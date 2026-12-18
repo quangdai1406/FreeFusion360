@@ -130,10 +130,10 @@
       "what": "Maps Line, Circle and Nurbs variants. The NURBS arm stores degree, knots and control points.",
       "why": "Pcurves are stored alongside coedges, so they need the same round trip as 3D curves.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/checkpoint.rs:674.",
       "if_broken": "Coedge pcurves would be lost after reload.",
       "gotchas": "calls.csv records 0 callers, but encode_loop uses this function as a value in a map, so the resolver probably missed it. Verified by reading encode_loop.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "0439f264879fd7c3"
     },
     "calibr-features::checkpoint::encode_ev_kind": {
@@ -522,10 +522,10 @@
       "what": "Returns Close, Normal or Loose for the three fit classes.",
       "why": "Gives the UI a readable name for the fit class.",
       "ux": "Not verified.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A fit class would show with the wrong text.",
       "gotchas": "calls.csv records no callers. Whether the UI reads it was not verified.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "c2f88e78417265fb"
     },
     "calibr-features::hole_standards::HoleFitClass::parse": {
@@ -550,10 +550,10 @@
       "what": "Returns Clearance, Tapped, Counterbore or Countersink for the four kinds.",
       "why": "Gives the UI a readable name for the hole kind.",
       "ux": "Not verified.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A hole kind would show with the wrong text.",
       "gotchas": "calls.csv records no callers. Whether the UI reads it was not verified.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "c2f88e78417265fb"
     },
     "calibr-features::hole_standards::HoleStandardKind::parse": {
@@ -606,10 +606,10 @@
       "what": "Returns the text ISO Metric for IsoMetric and ANSI Unified for AnsiUnified.",
       "why": "Gives the UI a readable name for the standard system.",
       "ux": "Not verified.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A standard would show a raw enum name or a blank label.",
       "gotchas": "calls.csv records no callers. Whether the UI reads it was not verified.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "c2f88e78417265fb"
     },
     "calibr-features::hole_standards::HoleStandardSystem::parse": {
@@ -1404,10 +1404,10 @@
       "what": "Averages the start points of the outer loop's segments in profile coordinates and maps the result to 3D with the plane axes. Returns the plane origin when there are no segments.",
       "why": "Intended as a centre point for a revolve or sweep seed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/evaluator/features.rs:1309.",
       "if_broken": "Not verified beyond the one caller above. A wrong centre would shift the candidate angles of the revolve.",
       "gotchas": "This is a vertex average, not the area centroid. calls.csv records no callers, but resolve_revolve_up_to_face_angle calls it (verified by reading that function). The resolver missed the call.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "36f470496e091c55"
     },
     "calibr-features::evaluator::features::project_body_along_normal": {
@@ -2384,10 +2384,10 @@
       "what": "Returns SketchPlaneSpec::Custom with the plane's origin, u axis and v axis. The normal is not carried over.",
       "why": "Lets a sketch that references a named datum plane use the resolved geometry.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/evaluator/patterns.rs:826.",
       "if_broken": "A sketch on a datum plane would sit at the wrong origin or orientation.",
       "gotchas": "calls.csv records 0 callers. The only use found in the code is resolve_sketch_plane, which passes it as a function value through map. Verified by reading resolve_sketch_plane.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "02784915544a96c5"
     },
     "calibr-features::evaluator::types::EvalOutput::empty": {
@@ -2776,10 +2776,10 @@
       "what": "Compares the canonical components in order x, y, z using total_cmp.",
       "why": "Gives a fixed sort order for coordinates in canonical hashes.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/kernel/solid.rs:18, crates/calibr-features/src/kernel/solid.rs:212, crates/calibr-features/src/kernel/solid.rs:268.",
       "if_broken": "Coordinate lists would be sorted differently, so the same shape could get a different hash.",
       "gotchas": "The function is used as a value in sort_by in solid.rs (lines 212 and 268), which calls.csv does not show. The in_degree of 0 is a resolver miss.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "b7c83c95cfbefb59"
     },
     "calibr-features::kernel::helpers::collect_prev_edge_refs": {
@@ -4078,10 +4078,10 @@
       "what": "Same as anchor_for_face, for edges, with an edge signature built with slot 0.",
       "why": "Lets a later feature find this edge again.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Edge anchors would not resolve.",
       "gotchas": "calls.csv and a grep of the crates show no callers. The function is not used in this workspace.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "4ab0b618a02e85de"
     },
     "calibr-features::kernel::solid::KernelSolid::anchor_for_face": {
@@ -4386,10 +4386,10 @@
       "what": "Collects the solid faces and returns true when classify_sharp_edge gives a result for the edge.",
       "why": "Public check for a sharp edge of the solid.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Sharp-edge checks would be wrong.",
       "gotchas": "calls.csv and a grep of the crates show no callers. The function is public but not used in this workspace.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "4ab0b618a02e85de"
     },
     "calibr-features::kernel::solid::KernelSolid::mass_properties": {
@@ -4568,10 +4568,10 @@
       "what": "Calls check_manifold_and_euler on the solid. Maps NonManifoldEdge and OpenShell errors to NonManifold and other errors to Kernel. Then requires a finite, positive volume.",
       "why": "Validation gate that most feature steps call before returning a solid.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Invalid solids could be accepted, or valid ones rejected.",
       "gotchas": "calls.csv has no callers, but .validate() is called at many sites in calibr-features (for example in primitives.rs and booleans.rs). This is a resolver miss.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "4ab0b618a02e85de"
     },
     "calibr-features::kernel::solid::KernelSolid::validate_open_shell": {
@@ -5002,10 +5002,10 @@
       "what": "Multiplies the exact linear part by the point and adds the exact translation.",
       "why": "Gives exact transformed vertex coordinates.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Exact vertex coordinates would not match the transformed float points.",
       "gotchas": "calls.csv shows 0 callers, but transform_solid calls exact_xform.apply_point on exact vertex data (line 471). This is a resolver miss.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f62bc12fb844e080"
     },
     "calibr-features::kernel::transform::ExactAffine::from_transform": {
@@ -5044,10 +5044,10 @@
       "what": "Returns the linear part times the point plus the translation.",
       "why": "Used on every vertex and control point in transform_solid.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Transformed geometry would be in the wrong place.",
       "gotchas": "calls.csv shows 0 callers, but transform_solid calls xform.apply_point on vertices and control points (lines 469 and 743 onward). This is a resolver miss.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f62bc12fb844e080"
     },
     "calibr-features::kernel::transform::KernelTransform::apply_vector": {
@@ -5086,10 +5086,10 @@
       "what": "Returns the identity transform.",
       "why": "Lets KernelTransform be used where a default is needed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A default transform would not be the identity.",
       "gotchas": "calls.csv shows no callers. Not verified whether any caller uses the Default trait implementation.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f62bc12fb844e080"
     },
     "calibr-features::kernel::transform::KernelTransform::determinant": {
@@ -5436,10 +5436,10 @@
       "what": "Checks the punch radius is finite and not negative, the minimum flange is finite and positive, and there is at least one entry. For each entry checks: angle in (0, 180), thickness positive, inner radius not negative, deduction finite, V-die opening positive. Returns InvalidParameter with the index on the first failure.",
       "why": "Gate used by from_json, to_json and lookup_deduction.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Bad table values would reach the deduction lookup.",
       "gotchas": "calls.csv shows no callers, but validate is called inside from_json, to_json and lookup_deduction in this file. This is a resolver miss. Duplicate entries and unordered entries are not checked.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d738ed7afe69ec37"
     },
     "calibr-features::sheet_metal::bend_table::compute_bend": {
@@ -6360,10 +6360,10 @@
       "what": "For each leg, subtracts the outside setbacks of the bends on either side to get the straight length, rejecting legs at or below GEOM_TOL. It accumulates the developed neutral-axis length, adding each bend's allowance after the leg that precedes it, and records a BendZoneSpan with the interval for each bend.",
       "why": "Single place where the developed length and bend zones are computed for both the chained and contour paths.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/sheet_metal/v2.rs:397.",
       "if_broken": "Developed length and bend zones would be wrong for every chained and contour part.",
       "gotchas": "The source calls this function from from_chained_part and from_contour, but calls.csv records no resolved callers. Only the setbacks of adjacent bends are subtracted;",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f160fede030ac1ff"
     },
     "calibr-features::sheet_metal::v2::apply_cutouts_to_unbent_sheet": {
@@ -8208,10 +8208,10 @@
       "what": "Returns the Xy variant with z_mm equal to 0.0.",
       "why": "Default plane for inline sketch profiles when no plane is given.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Inline profiles without a plane would sit on the wrong plane.",
       "gotchas": "Resolved callers: 0 in calls.csv. Not verified whether any caller relies on this Default impl.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3a1fc0974a1bb3e5"
     },
     "calibr-features::spec::solid::SketchPlaneSpec::to_sketch_plane": {
@@ -8250,10 +8250,10 @@
       "what": "Returns the constant 5.0 degrees.",
       "why": "Default tangent chain tolerance for fillet and related feature specs when the field is omitted.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/spec/parse.rs:38, crates/calibr-features/src/spec/parse.rs:165, crates/calibr-features/src/spec/parse.rs:198.",
       "if_broken": "Tangent chain selection would use a different tolerance when the field is omitted.",
       "gotchas": "The calls.csv resolver records no callers, but the function is used as a serde default on three spec fields in this file and as a fallback in spec/parse.rs (grep verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3a1fc0974a1bb3e5"
     },
     "calibr-features::spec::solid::extract_single_profile": {
@@ -8292,10 +8292,10 @@
       "what": "Returns the constant 1e-2 millimetres.",
       "why": "Default sewing or surface tolerance when a surface feature omits it.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Surface features would sew or thicken with a different tolerance when the field is omitted.",
       "gotchas": "The calls.csv resolver records no callers, but grep shows it is used as a serde default on several surface spec fields in this file.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93c9ddad8a93e375"
     },
     "calibr-features::spec::surface::default_trim_tol_mm": {
@@ -8306,10 +8306,10 @@
       "what": "Returns the constant 1e-4 millimetres.",
       "why": "Default trim tolerance for surface trim specs when the field is omitted.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Trims would use a different tolerance when the field is omitted.",
       "gotchas": "The calls.csv resolver records no callers, but grep shows a serde default use in this file. The trim parser itself uses a separate literal default of 1e-4.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93c9ddad8a93e375"
     },
     "calibr-features::spec::surface::default_true": {
@@ -8320,10 +8320,10 @@
       "what": "Returns true.",
       "why": "Serde default for surface spec boolean fields that are on unless turned off.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Boolean fields would default to false when omitted.",
       "gotchas": "The calls.csv resolver records no callers; grep shows serde default use on several fields in this file.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93c9ddad8a93e375"
     },
     "calibr-features::spec::surface::parse_body_edge_selector_item": {

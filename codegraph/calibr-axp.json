@@ -63,10 +63,10 @@
       "what": "Passes an AXP error through, converts studio errors, turns a revision conflict into rev- tags, maps Cancelled to JobCancelled and InvalidInput to InvalidParams. All other variants become JobSpawn with the error text.",
       "why": "AXP clients receive protocol error codes, not engine error types.",
       "ux": "The error code and reason are shown to the AXP client.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:374, crates/calibr-axp/src/provider.rs:417, crates/calibr-axp/src/provider.rs:450.",
       "if_broken": "Clients would get the wrong error code and act on it wrongly.",
       "gotchas": "Variants such as HistoryEmpty, Filesystem and TaskJoin fall into the catch-all and are reported as JobSpawn, which is not a fitting code for them.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa86542a134488ed"
     },
     "calibr-axp::sanitize::escape_untrusted_closing_tag": {
@@ -161,10 +161,10 @@
       "what": "Sends the action with a oneshot reply channel. Returns the reply, or an error string if the receiver is closed or the reply channel is dropped.",
       "why": "Lets an AXP call run a Studio action on the GUI thread and return the result to the caller.",
       "ux": "Not visible. The caller sees the returned result or the error text.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The caller waits forever or gets a wrong result. A closed receiver returns the error text before any work happens.",
       "gotchas": "The two error texts are plain strings with no error type, so callers cannot tell them apart by type.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6cf942dbeec6b3e5"
     },
     "calibr-axp::controller::LiveStudioController::is_closed": {
@@ -175,10 +175,10 @@
       "what": "Returns the closed state of the underlying channel sender.",
       "why": "Lets the host check whether the GUI side is still listening before it sends work.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sim/src/dfm.rs:1008, crates/calibr-sim/src/dfm.rs:1044, crates/calibr-io/src/dxf.rs:844.",
       "if_broken": "The host could send actions to a GUI that has gone, and wait on a reply that never comes.",
       "gotchas": "not verified: whether any caller checks this before dispatch.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6cf942dbeec6b3e5"
     },
     "calibr-axp::controller::StudioAction::action_name": {
@@ -203,10 +203,10 @@
       "what": "Builds a result with ok set to false, the given summary, no toast, no state and a null data value.",
       "why": "Gives failed actions the same shape as successful ones, so callers can read the summary without a special case.",
       "ux": "The summary text is the message returned to the caller of the action.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/lib.rs:6, crates/calibr-sketch/src/error.rs:9, crates/calibr-sketch/src/error.rs:13.",
       "if_broken": "A failed action could report ok true, or return state data that does not belong to a failure.",
       "gotchas": "not verified: callers outside calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6cf942dbeec6b3e5"
     },
     "calibr-axp::engine::ActiveViewSnapshot::default": {
@@ -245,10 +245,10 @@
       "what": "Takes the read lock and returns a clone of the active view.",
       "why": "Lets callers read the camera and view labels without holding the lock.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/compute.rs:772, crates/calibr-app/src/state/actions/dispatch.rs:1973, crates/calibr-axp/src/provider.rs:574.",
       "if_broken": "Callers would report a stale camera or view label.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::apply_camera_command": {
@@ -273,10 +273,10 @@
       "what": "Clones the document and evaluation under the read lock, runs the audit in spawn_blocking and maps a join failure to TaskJoin.",
       "why": "Hygiene checks can be slow, so they run off the async thread.",
       "ux": "Not visible directly. The report is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Hygiene problems would go unreported.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::build_insert_feature_patch": {
@@ -287,10 +287,10 @@
       "what": "Picks the next feature id as the highest existing id plus one. Uses the given body, or the first body if none is given. If that body does not exist, adds an UpsertBody op named Body_<id>. Then appends an InsertFeature op for the new feature with the given kind, name and params, and returns the patch.",
       "why": "Feature creation from AXP or the GUI goes through one patch builder.",
       "ux": "Not visible directly. The new feature appears in the feature tree after the patch is committed.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:821, crates/calibr-axp/src/provider.rs:855, crates/calibr-axp/src/provider.rs:889.",
       "if_broken": "A new feature could get a clashing id or attach to the wrong body.",
       "gotchas": "The feature kind is not checked here. not verified: whether a later step rejects an unknown kind.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::capture_screenshot": {
@@ -329,10 +329,10 @@
       "what": "Clones the document while holding the read lock, then serialises the clone to canonical text outside the lock.",
       "why": "Serialisation runs after the lock is released, so readers are not blocked by the text conversion.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Callers would get text that does not match the document revision.",
       "gotchas": "Clones the document first, so each call costs a full copy plus serialisation.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::diagnose_model": {
@@ -343,10 +343,10 @@
       "what": "Clones the document, sketches and config under the read lock, runs the tutor diagnosis in spawn_blocking and maps a join failure to TaskJoin.",
       "why": "Sketch and rebuild diagnosis can be slow, so it runs off the async thread.",
       "ux": "Not visible directly. The report is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A sketch or feature problem would go undiagnosed or be reported for the wrong model.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::document": {
@@ -357,10 +357,10 @@
       "what": "Takes the read lock, clones the document and returns the clone.",
       "why": "Callers can work on the document without holding the lock.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A caller would see a stale or wrong document.",
       "gotchas": "The whole document is cloned on each call.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::drain_camera_commands": {
@@ -385,10 +385,10 @@
       "what": "Picks one body or all bodies from the evaluation (an error when none). Normalises the format name, then on a blocking thread tessellates the bodies for mesh formats or exports STEP, writes the file and returns byte count, units mm, body count, triangle count, bounding box, level of detail and a watertight flag. Parent folders are created as needed.",
       "why": "Export from AXP and the GUI goes through this one path.",
       "ux": "The file appears at the given path. The summary is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1106.",
       "if_broken": "The exported file would be empty, the wrong body, or not watertight when reported as watertight.",
       "gotchas": "Unknown formats are rejected only after the body lookup. The workspace file state is bumped only when a workspace root is set. not verified: how the watertight flag is set for STEP output.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::format_revision": {
@@ -399,10 +399,10 @@
       "what": "Returns the string rev- followed by the number.",
       "why": "Revision tags are shown to AXP clients in this form.",
       "ux": "Not visible. The tag is returned to AXP clients.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/engine.rs:902, crates/calibr-axp/src/engine.rs:1155, crates/calibr-axp/src/engine.rs:1237.",
       "if_broken": "Clients would see a revision tag that does not match what parse_revision expects.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::from_live_state": {
@@ -483,10 +483,10 @@
       "what": "Trims the input, drops an optional rev- prefix, and parses the rest as u64. Returns InvalidInput with the raw text when parsing fails.",
       "why": "Clients may send the tag back with or without its prefix.",
       "ux": "Not visible. A bad tag comes back to the client as an invalid-input error.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A valid revision would be rejected, or a bad one accepted.",
       "gotchas": "The prefix check is optional, so a bare number is accepted as well.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::preview_patch": {
@@ -511,10 +511,10 @@
       "what": "Serialises the report to JSON, using an empty object if serialisation fails, and stores it at the tooling review URI.",
       "why": "Makes the latest tooling review readable as a state resource.",
       "ux": "Not visible directly. The tooling review state shows it.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:382.",
       "if_broken": "Readers would see an empty tooling review without any error.",
       "gotchas": "A serialisation failure is replaced by an empty object with no log. Unlike the other setters, this does not bump the URI revision or notify subscribers.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::read_inner": {
@@ -539,10 +539,10 @@
       "what": "Takes the top of the redo stack and its snapshot if one exists. Dry run mirrors undo and returns a JSON diff or preview. A real redo follows the same steps as undo, using the redo stack.",
       "why": "Gives document redo, mirroring undo.",
       "ux": "The model moves forward in the GUI and the redo label changes.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The model would not match the history after a redo.",
       "gotchas": "The sketch handling differs from undo in the same way. An empty redo stack returns HistoryEmpty.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::reset_document": {
@@ -567,10 +567,10 @@
       "what": "Clones the document, evaluation and drawing sheet under the read lock, then calls the review_drawing function directly on the async thread.",
       "why": "Gives AXP and the GUI a drawing check against the active model.",
       "ux": "Not visible directly. The report is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The drawing review would check the wrong model or sheet.",
       "gotchas": "Unlike diagnose_model and audit_hygiene, the review runs on the async thread, not in spawn_blocking, so a slow review can stall the runtime.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::review_tooling": {
@@ -581,10 +581,10 @@
       "what": "Rejects a non-finite pull direction, a near-zero pull vector, and a draft angle outside [0, 90). Needs an evaluation. In spawn_blocking it reviews the mold tooling and, when export_step is set, exports the first body in the evaluation's body map to STEP AP242 text.",
       "why": "Checks a part's draft and parting for mold making, and can return the STEP file with the report.",
       "ux": "Not visible directly. The report and optional STEP bytes are returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:372.",
       "if_broken": "A bad pull direction or draft limit would give a misleading tooling report.",
       "gotchas": "The STEP export covers only the first body in the map's iteration order, while the review covers the evaluation. The doc comment calls it the primary body. not verified: how that order is defined.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::revision": {
@@ -595,10 +595,10 @@
       "what": "Takes the read lock and returns the revision counter.",
       "why": "Clients compare this to decide whether their view is current.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Clients would compare against a stale revision.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::revision_tag": {
@@ -609,10 +609,10 @@
       "what": "Returns format_revision applied to the current revision.",
       "why": "Gives AXP responses a ready tag without repeating the format.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Responses would carry the wrong revision tag.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::run_static_fea": {
@@ -623,10 +623,10 @@
       "what": "Checks the target edge size and the load are finite, and honours cancellation. Looks up the body from the evaluation, meshes it as Tet4 on a blocking thread, and fixes nodes on the z_min or x_min named set (or the lowest-z nodes if neither exists). Applies the load per node to the z_max or x_max set (or the highest-z nodes). It solves steel with CPU, stores the summary in the solver status and bumps the solver status URI.",
       "why": "Gives AXP a quick static stress check on a model without a separate FEA tool.",
       "ux": "Progress messages go to the job emitter. The summary is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1026.",
       "if_broken": "The displacement or stress numbers would describe the wrong load or support.",
       "gotchas": "The force is always applied in the minus Z direction, even when the loaded nodes come from the x_max set. The material is fixed to steel. The Tet4 mesh and the solve run without a convergence check shown here. not verified: how the loads are chosen when both named sets exist.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::set_active_view": {
@@ -637,10 +637,10 @@
       "what": "Replaces the active view snapshot and bumps the viewport camera URI, then notifies subscribers.",
       "why": "Camera readers need the latest view.",
       "ux": "Not visible directly. The viewport camera state shows it.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Camera readers would keep an old view.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::set_drawing_sheet": {
@@ -693,10 +693,10 @@
       "what": "Replaces the selection summary and bumps the active selection and document history URIs, then notifies subscribers.",
       "why": "Selection and history state both depend on the current selection.",
       "ux": "Not visible directly. The selection state reflects it.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Selection state would be stale for AXP readers.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::set_sketch": {
@@ -735,10 +735,10 @@
       "what": "Stores the root path and bumps the workspace files URI, then notifies subscribers.",
       "why": "The workspace files state is built from this folder.",
       "ux": "Not visible directly. The workspace file list shows the change.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The workspace file list would show the wrong folder.",
       "gotchas": "The path is stored as given with no existence check here. not verified: whether the caller checks it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bcf320aa53c3920a"
     },
     "calibr-axp::engine::CadSessionEngine::snapshot_stats_for_test": {
@@ -1267,10 +1267,10 @@
       "what": "Returns the current document as canonical CST text.",
       "why": "A convenience for callers that hold only the facade.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Callers would get stale or wrong CST text.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9fabd4742b8b915b"
     },
     "calibr-axp::meta_tools::CalibrAxpHost::delegate_subagent_session": {
@@ -1295,10 +1295,10 @@
       "what": "Returns and clears the queued camera commands.",
       "why": "The GUI reads the camera queue through the facade.",
       "ux": "Not visible. The queued commands move the viewport camera.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Camera commands would not reach the viewport.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9fabd4742b8b915b"
     },
     "calibr-axp::meta_tools::CalibrAxpHost::engine": {
@@ -1337,10 +1337,10 @@
       "what": "Writes CalibrAxpHost with the remaining fields left out.",
       "why": "The host holds locks and runtime state that are not useful in debug output.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Debug output would show nothing useful about the host.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9fabd4742b8b915b"
     },
     "calibr-axp::meta_tools::CalibrAxpHost::from_live_state": {
@@ -1477,10 +1477,10 @@
       "what": "Stores the given view snapshot on the engine.",
       "why": "A convenience for callers that hold only the facade.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Camera readers would keep an old view.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9fabd4742b8b915b"
     },
     "calibr-axp::meta_tools::CalibrAxpHost::set_workspace_root": {
@@ -1491,10 +1491,10 @@
       "what": "Sets the workspace root on the engine.",
       "why": "A convenience for callers that hold only the facade.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The workspace file list would show the wrong folder.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9fabd4742b8b915b"
     },
     "calibr-axp::meta_tools::CalibrAxpHost::studio_host": {
@@ -1687,10 +1687,10 @@
       "what": "Builds an object schema from the optimisation property pairs, with no required fields.",
       "why": "Gives the optimise tool a fixed set of accepted inputs.",
       "ux": "Not visible. Clients see the optimisation inputs.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:23, crates/calibr-axp/src/provider.rs:1049.",
       "if_broken": "Optimisation requests would be rejected or would accept unknown fields.",
       "gotchas": "The schema has no required fields, so an empty request is accepted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "591528b3895ab7dc"
     },
     "calibr-axp::schema::optimize_design_schema_props": {
@@ -1911,10 +1911,10 @@
       "what": "Converts the eye offset to a radius and two angles, then adds yaw in radians and pitch clamped to plus or minus 1.55 radians. Zoom divides the radius and is clamped to 0.2 to 5, with a radius floor of 0.5. Returns the new eye and the unchanged target.",
       "why": "Orbit and zoom camera commands are applied to the stored eye and target.",
       "ux": "The viewport camera moves on the screen.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:612.",
       "if_broken": "The camera would orbit the wrong way or jump.",
       "gotchas": "The radius is floored at 1.0 before the angles are computed. When the eye is at the target, both angles are zero. The pitch is clamped to about 89 degrees.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::destructive_approval_annotations": {
@@ -1925,10 +1925,10 @@
       "what": "Returns annotations with destructive true, not idempotent, and requires_approval true.",
       "why": "Destructive tools such as the document reset wait for an explicit approval.",
       "ux": "Not visible. The approval prompt appears to the user.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1135.",
       "if_broken": "A destructive tool could run without approval.",
       "gotchas": "not verified: which tools use these annotations, since no callers appear in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::empty_object_schema": {
@@ -1939,10 +1939,10 @@
       "what": "Returns an object schema with no properties and additionalProperties false.",
       "why": "Tools with no arguments reject any extra fields.",
       "ux": "Not visible. Clients see the schema when they inspect the tool.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:272, crates/calibr-axp/src/provider.rs:397, crates/calibr-axp/src/provider.rs:432.",
       "if_broken": "A no-argument tool would accept junk fields without error.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::extract_feature_params": {
@@ -1953,10 +1953,10 @@
       "what": "For each key in the arguments that is not in the ignored list, stores the value as text. Strings are copied, numbers and booleans are written out, and anything else is written as JSON text.",
       "why": "Feature patches take their parameters as text, so tool arguments are converted here.",
       "ux": "Not visible. The values become feature parameters in the model.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:818, crates/calibr-axp/src/provider.rs:886, crates/calibr-axp/src/provider.rs:949.",
       "if_broken": "A feature would be built with the wrong parameter values.",
       "gotchas": "Numbers are written with their default text form and no unit check. Nested arrays and objects are stored as raw JSON text.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::mutating_annotations": {
@@ -1967,10 +1967,10 @@
       "what": "Returns annotations with read_only false, destructive false, the given idempotent flag and no approval needed.",
       "why": "Marks model-changing tools that do not need approval.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:561, crates/calibr-axp/src/provider.rs:656, crates/calibr-axp/src/provider.rs:719.",
       "if_broken": "A changing tool could be labelled as read-only.",
       "gotchas": "The idempotent flag is passed in by the caller and not checked here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::optional_bool": {
@@ -1981,10 +1981,10 @@
       "what": "Returns None for a missing field or null, the value for a boolean, and InvalidParams for any other type.",
       "why": "Flags such as export_step are read with a clear error for a wrong type.",
       "ux": "A wrong type is reported to the client by name.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:370, crates/calibr-axp/src/provider.rs:1221.",
       "if_broken": "A flag would be set from the wrong value, or a bad type would be ignored.",
       "gotchas": "Unlike optional_f64 and optional_u64, a wrong type here is an error.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::optional_f64": {
@@ -1995,10 +1995,10 @@
       "what": "Returns the field as f64 when it is a JSON number, otherwise None.",
       "why": "Optional numeric arguments such as orbit angles and zoom are read here.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:369, crates/calibr-axp/src/provider.rs:568, crates/calibr-axp/src/provider.rs:569.",
       "if_broken": "A numeric argument could be read as absent.",
       "gotchas": "A value of the wrong type is silently treated as absent, unlike optional_bool.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::optional_positive_u32": {
@@ -2009,10 +2009,10 @@
       "what": "Returns the default when the field is missing. Returns InvalidParams when the value is not an unsigned integer, is zero, or does not fit in u32. Otherwise returns the value.",
       "why": "Counts and sizes in tool arguments must be at least one and fit in u32.",
       "ux": "A bad value is reported to the client by name, with the reason.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:496, crates/calibr-axp/src/provider.rs:497.",
       "if_broken": "A zero or oversized count could reach the solver.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::optional_str": {
@@ -2023,10 +2023,10 @@
       "what": "Returns the trimmed field value as a string, or None when the field is missing, not a string, or empty after trimming.",
       "why": "Optional tool arguments are read without errors when they are absent.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:498, crates/calibr-axp/src/provider.rs:567, crates/calibr-axp/src/provider.rs:572.",
       "if_broken": "An optional value with spaces would reach the tool with spaces, or a bad type would be read as absent without an error.",
       "gotchas": "A field of the wrong type is silently treated as absent. Unlike required_string, no error is raised.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::optional_u64": {
@@ -2037,10 +2037,10 @@
       "what": "Returns the field as u64 when it is an unsigned integer, otherwise None.",
       "why": "Optional numeric arguments such as body ids are read here.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:571, crates/calibr-axp/src/provider.rs:817, crates/calibr-axp/src/provider.rs:885.",
       "if_broken": "A wrong-type value would be ignored without a message.",
       "gotchas": "A negative number or a float is silently treated as absent.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::output_from_live_data": {
@@ -2065,10 +2065,10 @@
       "what": "Returns [0, 0, 1] when pull_dir is missing. Otherwise requires an array of exactly three finite numbers and returns them, or InvalidParams.",
       "why": "The mold pull direction defaults to Z when the caller gives none.",
       "ux": "A bad vector is reported to the client by name and index.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:368.",
       "if_broken": "A tooling review would run in the wrong pull direction.",
       "gotchas": "A zero vector is accepted here. The engine's review_tooling rejects it later, so the error appears in a different layer.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::read_only_annotations": {
@@ -2079,10 +2079,10 @@
       "what": "Returns annotations with read_only true, destructive false, idempotent true and no approval needed.",
       "why": "Tells the runtime a tool only reads, so it can run without asking.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:282, crates/calibr-axp/src/provider.rs:363, crates/calibr-axp/src/provider.rs:410.",
       "if_broken": "A read tool could be treated as a write, or the reverse.",
       "gotchas": "not verified: callers, since calls.csv has none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::required_string": {
@@ -2093,10 +2093,10 @@
       "what": "Returns the named field as a string slice when it is a string with text after trimming. Otherwise returns InvalidParams naming the field.",
       "why": "Tool arguments are checked in one place with a clear error.",
       "ux": "A missing field is reported to the client by name.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:661, crates/calibr-axp/src/provider.rs:662, crates/calibr-axp/src/provider.rs:816.",
       "if_broken": "A tool would run with an empty or missing name, or the error would not name the field.",
       "gotchas": "The returned slice is not trimmed, although the emptiness check trims. A value with spaces around it is returned as is.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::resolve_workspace_root": {
@@ -2107,10 +2107,10 @@
       "what": "Returns the override root when given, otherwise the workspace's root. Returns WorkspaceRequired when neither is set.",
       "why": "File tools need one root, and an explicit override wins over the session workspace.",
       "ux": "A missing root is reported to the client as a workspace required error.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1100, crates/calibr-axp/src/provider.rs:1538, crates/calibr-axp/src/provider.rs:1618.",
       "if_broken": "File tools would use the wrong folder or refuse to run.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::provider::snap_view_for_preset": {
@@ -2121,10 +2121,10 @@
       "what": "For front, back, left, right, top, bottom, iso and isometric, moves the eye onto that axis (or the iso diagonal) at its current distance from the target. Any other name returns without change.",
       "why": "Used when a camera preset is applied to the stored view.",
       "ux": "The viewport camera snaps to the preset.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:605.",
       "if_broken": "The view would not match the named preset.",
       "gotchas": "The fit preset is not handled here, so it leaves the eye unchanged. The distance is floored at 1.0.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "89eb97ce0e158380"
     },
     "calibr-axp::harness::CalibrDomain::host": {
@@ -2303,10 +2303,10 @@
       "what": "Returns modeler for Modeler and analyst_and_mfg for AnalystAndMfg.",
       "why": "The worker name is shown in events and sent to clients.",
       "ux": "Not visible. The name appears in worker events.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 17 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Clients would see a worker name that from_str_name does not accept.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c44888a97e7ec970"
     },
     "calibr-axp::harness::WorkerKind::capabilities": {
@@ -2429,10 +2429,10 @@
       "what": "Requires a non-empty id and title, at least one step, and a current step inside the step list. Rejects any step whose action is a tutorial control.",
       "why": "A tutorial spec built by hand or converted from a trajectory must be usable as is.",
       "ux": "The error text is shown to whoever built the tutorial.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A broken tutorial would start, or would loop through its own controls.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f00933602d42cfcc"
     },
     "calibr-axp::trajectory::Trajectory::chapters": {
@@ -2709,10 +2709,10 @@
       "what": "Returns Line, Circle, Ellipse or Nurbs for the matching curve kind.",
       "why": "The topology state reports edge curve kinds as text.",
       "ux": "Not visible. Clients see the curve kind in the topology.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/state_provider.rs:813.",
       "if_broken": "Edge curve kinds would be reported as the wrong type.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d79889ee4aefcf21"
     },
     "calibr-axp::state_provider::format_compact_ptn": {
@@ -2751,10 +2751,10 @@
       "what": "Returns Plane, Cylinder, Cone, Sphere, Torus or Nurbs for the matching surface kind.",
       "why": "The topology state reports surface kinds as text.",
       "ux": "Not visible. Clients see the surface kind in the topology.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/state_provider.rs:786.",
       "if_broken": "Surface kinds would be reported as the wrong type.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d79889ee4aefcf21"
     },
     "calibr-axp::review::anchor_feature_id": {
@@ -3031,10 +3031,10 @@
       "what": "Builds the assembly scene from the stored mates, solves it when any mates exist, then runs the interference and clearance check with fastener pairs skipped and a one-millimetre clearance minimum. Returns the counts, the list of interferences and clearance violations, and the smallest clearance (null when there are none).",
       "why": "Finds parts that collide or sit too close in the assembly.",
       "ux": "The interference and clearance lists appear in the assembly view.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1431.",
       "if_broken": "Collisions would be reported as clear, or the reverse.",
       "gotchas": "The solve result is discarded, so an assembly that did not converge is still checked, in its unsolved pose. Fastener pairs are skipped and the clearance threshold is fixed at 1 mm.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::assembly_mate": {
@@ -3045,10 +3045,10 @@
       "what": "Checks the offset is finite and the mate kind is valid. Stores the mate with lower-case kind, builds the assembly scene with the mates so far and solves it on a blocking thread. Then appends the mate to the stored list, bumps the revision and the project and history URIs, and returns the solve result (converged, residual and iterations).",
       "why": "Lets a user or AXP client constrain two parts together and see whether the solver converges.",
       "ux": "The mate count and solve result appear in the assembly view.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1390.",
       "if_broken": "A bad or unsolved mate would be kept, and the assembly would show it as valid.",
       "gotchas": "The mate is stored even when the solve does not converge. The result reports converged false, but the mate stays in the list. The mate is not an undo step, although the revision moves.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::assign_material": {
@@ -3059,10 +3059,10 @@
       "what": "A list request, or a question mark, returns every solid preset. Otherwise resolves the name (alias first, then the preset id), and returns InvalidInput with the available names if it is unknown. Under the write lock it sets the engine density and the body's material, updates the evaluated mass for that body, bumps the revision and state URIs, and returns the new revision with the mass, density and yield figures.",
       "why": "Gives each body a material so mass, density and stress use real values.",
       "ux": "The body's material and mass update in the GUI.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1322.",
       "if_broken": "Mass and stress would use the wrong density or yield value.",
       "gotchas": "The engine-wide density is changed to the preset density, not only the chosen body's. The revision moves but no undo entry is pushed, so this change cannot be undone with undo.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::document_history": {
@@ -3073,10 +3073,10 @@
       "what": "Copies the document, evaluation, body materials, selection and depths under the read lock, then builds the history JSON with the shared builder.",
       "why": "The document history panel and the history state both show this view.",
       "ux": "Not visible directly. The history panel shows the features, parameters and bodies.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1269, crates/calibr-axp/src/state_provider.rs:138, crates/calibr-axp/src/state_provider.rs:212.",
       "if_broken": "The history panel would show a stale or wrong feature tree.",
       "gotchas": "none noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::generate_cam": {
@@ -3087,10 +3087,10 @@
       "what": "Fails with InvalidInput when no evaluation exists. Otherwise clones the evaluation and runs compute_cam_for_eval on a blocking thread with the tool diameter, stepdown, feed and optional output path.",
       "why": "Entry point for the CAM tool.",
       "ux": "The CAM summary is returned, and the G-code file is written when a path is given.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1627.",
       "if_broken": "The G-code would be for the wrong part or with the wrong settings.",
       "gotchas": "Only the first body is machined (see compute_cam_for_eval).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::generate_drawing": {
@@ -3101,10 +3101,10 @@
       "what": "Takes the first evaluated body and its material (default STEEL). On a blocking thread it builds an A3 sheet with FRONT, TOP, RIGHT and ISOMETRIC views (first-angle projection), then exports SVG (the default), DXF or PDF/A-2b. Writes the bytes to output_path, creating parent folders, when a path is given. Stores the sheet as the drawing sheet, bumps the revision and the project summary, drawing review and document history URIs, and returns the summary.",
       "why": "Gives the user a drawing of the part for review and release.",
       "ux": "The sheet appears in the drawing review, and the file is written when a path is given.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1570.",
       "if_broken": "A drawing would show the wrong body, or the wrong file format would be written.",
       "gotchas": "Defect: when no title is given, the sheet title is the body name, but the returned JSON reports the title as Drawing. Only the first body is drawn. The format is checked only inside the blocking task, after all four views are projected, so a bad format name fails late.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::import_file": {
@@ -3115,10 +3115,10 @@
       "what": "Converts the file with parse_import_file_to_cst, then calls apply_cst with no expected revision. Returns the format, path, body and feature counts, and the new revision and revision tag.",
       "why": "Lets a user open a supported file in the studio as an editable model.",
       "ux": "The model is replaced in the GUI.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1698.",
       "if_broken": "An import could overwrite a newer model without warning.",
       "gotchas": "Defect: apply_cst is called with no expected revision, so an import never detects a conflicting edit made since the file was read. The reported body and feature counts are those of the placeholder CST, not the file's geometry (see parse_import_file_to_cst).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::list_files": {
@@ -3129,10 +3129,10 @@
       "what": "With no subdir, scans the workspace root. Otherwise the subdir must be relative, and only normal names and current-folder markers are allowed; an absolute path, a parent-folder step, a root or a drive prefix is refused with InvalidInput. The scan runs on a blocking thread via scan_workspace_cad_files and returns its listing.",
       "why": "Clients browse the CAD files in the workspace without leaving it.",
       "ux": "The file list appears in the workspace panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/assistant.rs:72, crates/calibr-app/src/state/copilot.rs:1080, crates/calibr-axp/src/provider.rs:54.",
       "if_broken": "Clients could list files outside the workspace.",
       "gotchas": "The traversal check is lexical on the subdir string, and the scan itself is not checked here; how symbolic links are handled was not verified (see scan_workspace_cad_files).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::run_cfd": {
@@ -3143,10 +3143,10 @@
       "what": "Clones the evaluation under the read lock, then runs compute_cfd_for_eval on a blocking thread with the given mode, inlet velocity and fluid. Returns its JSON or error.",
       "why": "Entry point for the CFD tool.",
       "ux": "The CFD result is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1467.",
       "if_broken": "The CFD result would describe a different model or fluid than the one asked for.",
       "gotchas": "not verified: the behaviour when no evaluation exists, which is handled inside compute_cfd_for_eval and was not read here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::CadSessionEngine::run_mbd": {
@@ -3157,10 +3157,10 @@
       "what": "Fails with InvalidInput when no evaluation exists. Otherwise clones the evaluation and the stored assembly mates, then on a blocking thread converts the mates to joints (stored_mates_to_mbd_joints) and runs compute_mbd_for_eval_with_joints with the duration and gravity.",
       "why": "Entry point for the motion tool, using the mates the user has added.",
       "ux": "The motion result is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/provider.rs:1500.",
       "if_broken": "The motion run would use the wrong joints or the wrong bodies.",
       "gotchas": "Defects are in the mate conversion (stored_mates_to_mbd_joints), not here; see that function's node.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::active_model_bounds_mm": {
@@ -3241,10 +3241,10 @@
       "what": "Calls compute_mbd_for_eval_with_joints with an empty joint list and the same duration and gravity.",
       "why": "The simple motion check for a model with no mates.",
       "ux": "Not visible. The result is returned to the caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/lib.rs:103.",
       "if_broken": "A motion check would run with the wrong settings.",
       "gotchas": "not verified: its callers, since calls.csv has none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::compute_mbd_for_eval_with_joints": {
@@ -3297,10 +3297,10 @@
       "what": "Indexes the evaluated bodies, then for each enabled mate between two different bodies builds an anchor in each body's frame from the mate origins and centroids. Revolute, concentric and cylindrical mates become revolute motors, slider mates become slider forces, and distance mates become spring-dampers. Other kinds are skipped.",
       "why": "Lets a motion study use the assembly mates as joints.",
       "ux": "Not visible. The joints drive the motion simulation.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/motion.rs:544, crates/calibr-app/src/state/compute.rs:453, crates/calibr-app/src/state/actions/dispatch_workbenches.rs:1041.",
       "if_broken": "Joints would connect the wrong bodies or have the wrong type.",
       "gotchas": "Parallel, perpendicular and coincident mates are dropped silently. Motor torques and damping are set to zero. Spring stiffness is fixed at 50 N per m. not verified: the callers, since calls.csv has none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb490180a31ecb16"
     },
     "calibr-axp::workflows::parse_import_file_to_cst": {
@@ -3437,10 +3437,10 @@
       "what": "Returns already_satisfied when that flag is set, else converged when converged is set, else max_iterations_reached.",
       "why": "Gives the status field of the headless result.",
       "ux": "The status appears in the result.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-axp/src/workflows_optimize.rs:857.",
       "if_broken": "The status could disagree with the convergence flags.",
       "gotchas": "calls.csv records no caller, but the source calls this from the headless path of execute_sim_optimize_cap.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "70a0ecbdaed1ab84"
     },
     "calibr-axp::workflows_optimize::mesh_triangles_area_mm2": {

@@ -1154,10 +1154,10 @@
       "what": "Takes the pending patches out of the buffer and applies each one with apply_patch, labelled Recovered WAL with its number. Returns the number of patches taken.",
       "why": "Recovery must restore the work that was in flight, as undoable edits.",
       "ux": "Not visible. It runs when the user chooses to recover unsaved work.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A failure midway leaves the earlier patches applied and the rest lost.",
       "gotchas": "The buffer is emptied before the patches are applied. If one patch fails, the function returns the error and the remaining patches are dropped from the buffer with no message.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::can_redo": {
@@ -1168,10 +1168,10 @@
       "what": "Returns true when the redo stack has at least one entry.",
       "why": "The Redo control should be disabled when there is nothing to redo.",
       "ux": "Not visible. It enables or disables the Redo control.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong value leaves Redo enabled with nothing to redo, or disabled while there is an edit to reapply.",
       "gotchas": "Only checks the stack length.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::can_undo": {
@@ -1182,10 +1182,10 @@
       "what": "Returns true when the undo stack has at least one entry.",
       "why": "The Undo control should be disabled when there is nothing to undo.",
       "ux": "Not visible. It enables or disables the Undo control.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong value leaves Undo enabled with nothing to undo, or disabled while there is an edit to revert.",
       "gotchas": "Only checks the stack length.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::check_wal_recovery": {
@@ -1196,10 +1196,10 @@
       "what": "Computes the content hash of the current document, loads the WAL patches stored under that hash from the model store, saves them in wal_recovery_patches, and returns their count.",
       "why": "After a crash the recovery prompt needs to know how many unsaved patches are waiting.",
       "ux": "Not visible. It decides whether the recovery prompt is shown.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missing recovery prompt loses unsaved work from the last session; an extra prompt is only a nuisance.",
       "gotchas": "Patches are matched only by the current content hash, so a document that changed since the crash will not match them.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::clear_redo_history": {
@@ -1224,10 +1224,10 @@
       "what": "Calls CommandHistory::new with default_cst_document() and DEFAULT_UNDO_CAPACITY (128).",
       "why": "A new studio session needs an editable starting document with its own undo history.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missing default document starts the session with an empty history.",
       "gotchas": "The default document includes the three configurations (Standard, Heavy-Duty, Lightweight) and a 80 x 40 x 16 mm box.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::discard_wal_recovery": {
@@ -1238,10 +1238,10 @@
       "what": "Clears the wal_recovery_patches buffer without applying anything.",
       "why": "The user can choose to drop recovered work.",
       "ux": "Not visible. It runs when the user chooses to discard recovered work.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not clearing the buffer means the recovery prompt keeps appearing.",
       "gotchas": "Discarded patches are not written anywhere, so the work is lost.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::evict_for_byte_budget": {
@@ -1336,10 +1336,10 @@
       "what": "Returns the stored max_snapshot_bytes value.",
       "why": "The UI and tests can read the limit back.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/document.rs:123, crates/calibr-app/src/document.rs:159, crates/calibr-axp/src/engine.rs:521.",
       "if_broken": "A wrong value only changes what is reported, not the eviction, which uses the stored field.",
       "gotchas": "Read-only: the budget cannot be changed after construction.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::new": {
@@ -1350,10 +1350,10 @@
       "what": "Calls with_capacity_and_budget with the given entry capacity and DEFAULT_UNDO_MAX_BYTES (64 MiB).",
       "why": "Callers pass only the entry limit and get the default snapshot budget.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 90 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong capacity keeps too few or too many undo steps.",
       "gotchas": "A capacity of 0 disables labels and snapshots (see with_capacity_and_budget).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::redo": {
@@ -1364,10 +1364,10 @@
       "what": "Pops the redo entry. If it has a snapshot, the document is set to its after state and the snapshot moves to the undo queue. Otherwise the forward patch is applied, and on failure the entry is restored and the error returned. Then it trims the undo snapshot and label queues, pops the redo label (default Edit), pushes it onto the undo labels and sets dirty to true.",
       "why": "The mirror of undo, so that undo and redo stay in step.",
       "ux": "Not visible. It runs when the user presses Redo.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A failed forward patch returns an error and leaves the history as it was.",
       "gotchas": "Dirty is set to true even when the redo returns to the saved state (the saved point is not compared). A missing label falls back to the text Edit.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::replace_document_undoable": {
@@ -1406,10 +1406,10 @@
       "what": "Pops the undo entry. If it has a snapshot, the document is set to the snapshot's before state and the snapshot moves to the redo queue. Otherwise the inverse patch is applied, and on failure the entry is pushed back and the error returned. It then trims the redo snapshot and label queues to the redo length, pops the undo label (default Edit), pushes it to the redo labels and sets dirty to true. It returns the label.",
       "why": "The user expects Undo to step back through edits and to keep track of which edit was undone.",
       "ux": "Not visible. It runs when the user presses Undo or uses the history controls.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A failed inverse patch returns an error and leaves the history as it was, so the user sees no change.",
       "gotchas": "Dirty is set to true even when the undo brings the document back to its saved state, because the saved point is not compared. A missing label falls back to the text Edit.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::CommandHistory::with_capacity_and_budget": {
@@ -1518,10 +1518,10 @@
       "what": "Creates a Sheet 1 config, sets the section, dimension and title block flags from the arguments, then calls build_drawing_sheet_render_configured with sheet index 0, total 1 and empty assembly maps.",
       "why": "The drawing view can be rebuilt from the current evaluation without a saved sheet config.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A failed build leaves the drawing workspace without a sheet.",
       "gotchas": "Assembly components are never included. The sheet is always 'Sheet 1' with index 0 of 1.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::build_hlr_drawing_sheet_configured": {
@@ -1672,10 +1672,10 @@
       "what": "Returns None when there is no native dialog. Otherwise it picks a filter name and extensions from the format (IGES, STL, 3MF, OBJ, GLB, DXF, SVG, PDF/A-2b, and STEP for anything else), then opens the Export CAD / Mesh / Vector dialog with the default name and directory if they are valid, and returns the chosen path.",
       "why": "Each export format should save with its own file type.",
       "ux": "A native Export CAD / Mesh / Vector window with a file-type filter for the chosen format.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/lib.rs:43, crates/calibr-app/src/components/viewport.rs:30, crates/calibr-app/src/components/viewport.rs:2172.",
       "if_broken": "A wrong filter suggests the wrong extension for the chosen format.",
       "gotchas": "The GLTF format name is not in the match, so it falls to the STEP filter even though export_scene_with_eval_and_meshes writes GLB bytes for GLTF. The format names here must match the export dispatch by hand.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::export_scene_to_disk": {
@@ -1686,10 +1686,10 @@
       "what": "Calls export_scene_with_eval with no evaluation, so the B-Rep export paths use the mesh fallbacks.",
       "why": "Used when only the viewport mesh is available.",
       "ux": "Not visible. It backs the export actions when no evaluated solid is present.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Wrong output or no file when the chosen format needs an evaluated solid (PDF/A-2b always errors here).",
       "gotchas": "Passing None means PDF/A-2b export fails with an error that no evaluated solid exists, and DXF and SVG use the bounding-profile fallback.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::export_scene_with_eval": {
@@ -1840,10 +1840,10 @@
       "what": "Calls open_session_model_store_guarded and maps the result to the store only. It calls std::mem::forget on the guard, so the file is not removed when the store is dropped.",
       "why": "Returns a store that the caller can keep for the whole process without tying it to a guard.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A failure to open yields None, and the caller runs without a cache.",
       "gotchas": "The guard is leaked on purpose, so every call leaves one calibr-studio-cache file in the OS temp directory for the rest of the process run, and nothing removes it later.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "691c05fc6bc96846"
     },
     "calibr-app::document::open_session_model_store_guarded": {
@@ -3562,10 +3562,10 @@
       "what": "Takes the scene bounding box (default 80 by 40 by 16 mm when none). Hydraulic diameter is the smaller of the Y and Z extents, with a floor of 5 mm, converted to metres. It uses fixed roughness 1.5e-6 m and fixed Reynolds 25000, calls cfdr colebrook_white_friction_factor, and maps errors to a render error. It sets the DOF label and a toast with the diameter and friction factor, and returns the factor. Read in full; colebrook_white_friction_factor not verified.",
       "why": "Gives a quick hydraulic friction number for the body shape.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong friction factor would mislead a duct sizing check.",
       "gotchas": "Roughness and Reynolds number are fixed constants, not taken from the user or from a flow setup, so the result does not depend on the flow the user intends. The diameter comes from the bounding box, not from any real flow path. The doc comment says the duct is derived from the body dimensions, which is only true in this rough sense.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "e8af81975cbab3e5"
     },
     "calibr-app::state::analysis::StudioState::run_live_dfm": {
@@ -3618,10 +3618,10 @@
       "what": "Counts the bodies and the document features, and builds a summary line with the unit label, which it stores in the DOF label and a toast and returns. Read in full.",
       "why": "Gives a quick readiness line for the MBD workflow.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong count would misreport the document contents in the status line.",
       "gotchas": "The text says Ready no matter what the document contains; no tolerance, PMI or annotation check is made. The counts are from the document and the body list, not from any MBD data.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "e8af81975cbab3e5"
     },
     "calibr-app::state::analysis::StudioState::run_mold_tooling_analysis": {
@@ -4262,10 +4262,10 @@
       "what": "Keeps only the attached mentions that are not equal to the given text. Read in full.",
       "why": "Lets the user drop a chip from the context bar.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/assistant.rs:1194.",
       "if_broken": "A stale chip would keep an item in the Assistant context.",
       "gotchas": "The mention text stays in the prompt input, so the Assistant still sees the reference after the chip is removed. No caller is recorded in calls.csv, so the chip control is not verified from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "53c412987debfece"
     },
     "calibr-app::state::assistant::StudioState::assistant_reset_popup_geometry": {
@@ -4276,10 +4276,10 @@
       "what": "Builds a default popup geometry that keeps the current open flag, clamps it to the viewport, and stores it in the popup and in the settings copy. Read in full.",
       "why": "Lets the user recover a popup that was moved off screen.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/assistant.rs:287.",
       "if_broken": "A bad geometry would leave the popup off screen.",
       "gotchas": "The new geometry is not saved to disk by this function. No caller is recorded in calls.csv, so the reset path is not verified from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "53c412987debfece"
     },
     "calibr-app::state::assistant::StudioState::assistant_save_popup_geometry": {
@@ -4304,10 +4304,10 @@
       "what": "When an API key edit is open, it writes the trimmed draft into the active profile. It parses the context limit draft (an error returns a message with the minimum) and sets the profile context window, clamped to the minimum. On non-wasm it validates the base URL. It then syncs the context limit, updates the popup and prompt history in the settings, saves them, and sets the feedback to Settings saved securely. Errors are returned as strings. Read in full; save_default and validate_base_url not verified.",
       "why": "Gives the settings tab one save with validation.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/assistant.rs:827.",
       "if_broken": "A bad save could store an invalid endpoint or a wrong key.",
       "gotchas": "The API key and context limit changes are applied to the in-memory profile before the parse and URL checks, so a validation failure leaves those edits in memory (not on disk) and clears the editing flag. A later save would then store them. The success text is set only after the disk save. No caller is recorded in calls.csv, so the settings button path is not verified from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "53c412987debfece"
     },
     "calibr-app::state::assistant::StudioState::assistant_select_profile": {
@@ -4374,10 +4374,10 @@
       "what": "Maps each message to a chat turn: user messages get the user role and every other message gets the assistant role, with the message text. Read in full.",
       "why": "Gives the harness the prior conversation in the form it expects.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Wrong roles would make the model treat its own words as the user's.",
       "gotchas": "Every non-user message, including system notes and error text, is sent with the assistant role. No caller is recorded in calls.csv, so the harness path is not verified from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "53c412987debfece"
     },
     "calibr-app::state::assistant::StudioState::build_axp_selection_summary": {
@@ -4612,10 +4612,10 @@
       "what": "Refuses to remove the only configuration, and refuses to remove the active configuration (checked against both the state and the document header). Otherwise it applies a RemoveConfig patch through apply_cst_patch with a Remove Config label, resyncs the configuration list and parameter rows, and sets a toast. Read in full; apply_cst_patch not verified.",
       "why": "Gives the design table modal a delete with the same safety rules as the document.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/modals.rs:575.",
       "if_broken": "Deleting the wrong configuration would remove parameter overrides the user needs.",
       "gotchas": "The function does not check whether another configuration or a feature refers to the removed configuration, so references are left to the patch code (not verified). It does not evaluate after the removal here, unlike apply_config and upsert, so the displayed geometry depends on apply_cst_patch doing that (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d73406a05918a8eb"
     },
     "calibr-app::state::configs::StudioState::sync_configs_from_doc": {
@@ -4682,10 +4682,10 @@
       "what": "Calls assistant_start_detach_server, then launches the current executable with the assistant-window flag and the endpoint. The token is passed in the CALIBR_ASSISTANT_TOKEN environment variable. It then closes and un-pops the in-app popup, saves the popup settings, and shows a toast. Read in full; the child process behaviour is not verified.",
       "why": "Gives the user a detached Assistant that keeps working while the main window is in use.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 (see calls.csv).",
+      "when": "Resolved callers: 0 (see calls.csv). Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/assistant.rs:465.",
       "if_broken": "If the flags or the endpoint are wrong the window would open with no connection, and the user would see only a toast.",
       "gotchas": "The child handle is dropped without a wait, so the child is not tracked. The save result is discarded with let underscore. A spawn failure returns an error, but the server from the earlier step is left running.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "cb0326805dbb1cdc"
     },
     "calibr-app::state::copilot::StudioState::assistant_start_detach_server": {
@@ -5172,10 +5172,10 @@
       "what": "Returns a fixed subtitle string for each of the nine playbook variants, using a match.",
       "why": "Gives each playbook kind a fixed one-line description in one place.",
       "ux": "Not verified: where the subtitle is displayed. calls.csv has no caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/assistant.rs:529, crates/calibr-app/src/components/start_hub.rs:157, crates/calibr-app/src/components/start_hub.rs:181.",
       "if_broken": "A wrong subtitle would be shown for the wrong playbook kind.",
       "gotchas": "Not verified: the callers, since calls.csv shows none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32c959ce1c6e57c7"
     },
     "calibr-app::state::copilot_types::CopilotPlaybookKind::title": {
@@ -5186,10 +5186,10 @@
       "what": "Returns a fixed title string for each of the nine playbook variants, using a match.",
       "why": "Gives each playbook kind a fixed display title in one place.",
       "ux": "Not verified: where the title is displayed. calls.csv has no caller.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong title would be shown for the wrong playbook kind.",
       "gotchas": "Not verified: the callers, since calls.csv shows none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32c959ce1c6e57c7"
     },
     "calibr-app::state::copilot_types::CopilotState::context_meter_compact": {
@@ -5298,10 +5298,10 @@
       "what": "Returns the result of automation::build_studio_automation_state for this state.",
       "why": "Gives automation a read-only snapshot of the studio state.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Automation would see a wrong state.",
       "gotchas": "Not verified: its caller, since calls.csv has none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32b0a9e61f3c88c2"
     },
     "calibr-app::state::core::StudioState::active_body_id": {
@@ -5340,10 +5340,10 @@
       "what": "Returns ViewportSnapshot::from_state for this state.",
       "why": "Gives the viewport bridge a read-only view of the current workspace.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A stale or wrong snapshot would show in the viewport bridge.",
       "gotchas": "Not verified: its caller, since calls.csv has none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32b0a9e61f3c88c2"
     },
     "calibr-app::state::core::StudioState::apply_resolved_theme": {
@@ -5438,10 +5438,10 @@
       "what": "Returns the bvh_build_count field.",
       "why": "Exposes a counter for tests that check how often the BVH is rebuilt.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/picking.rs:101.",
       "if_broken": "A wrong value would mislead a test about rebuild counts.",
       "gotchas": "Not verified: where the counter is incremented (not in this function).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32b0a9e61f3c88c2"
     },
     "calibr-app::state::core::StudioState::capture_active_tab_snapshot": {
@@ -5732,10 +5732,10 @@
       "what": "Returns the mesh_rebuild_count field.",
       "why": "Exposes a counter so a test can check how often meshes are rebuilt.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/evaluate.rs:262.",
       "if_broken": "A wrong value would mislead a test about rebuild counts.",
       "gotchas": "Not verified: where the counter is incremented (not in this function).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32b0a9e61f3c88c2"
     },
     "calibr-app::state::core::StudioState::new_document_tab": {
@@ -5956,10 +5956,10 @@
       "what": "Only when both width and height are above zero and the size changed: stores the new size and calls bump_layout_revision.",
       "why": "The aspect ratio and the layout depend on the viewport size, so a real change bumps the layout.",
       "ux": "Not visible. The viewport aspect follows the window size.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missed size update leaves the camera aspect wrong.",
       "gotchas": "A zero width or height is silently ignored, so the stored size can lag the real window.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32b0a9e61f3c88c2"
     },
     "calibr-app::state::core::StudioState::set_workspace": {
@@ -5998,10 +5998,10 @@
       "what": "Gets the scene bounding box, snaps the camera to the given direction toward the eye and optional up hint, then invalidates the render preview and bumps the scene revision.",
       "why": "Gives a view at an arbitrary direction, not only the standard views.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:750.",
       "if_broken": "A wrong view direction.",
       "gotchas": "Not verified: whether the up hint is validated by the camera (not in this function).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "32b0a9e61f3c88c2"
     },
     "calibr-app::state::core::StudioState::suspend_active_tab": {
@@ -6754,10 +6754,10 @@
       "what": "Returns at once when no step has this id. Otherwise it stores the step id, the draft body, axis and distance (distance text with one decimal place). If the step's body is in the scene, it selects only that body, clears faces and edges, clears the world triad anchor and refreshes the gizmo handles. Always bumps the sketch revision.",
       "why": "Gives the step list one way to select a step and load its values.",
       "ux": "Highlights the chosen step in the exploded view list and selects its body.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/assembly_drawing.rs:338.",
       "if_broken": "An unknown id returns with no change. A step whose body is missing from the scene still sets the draft body id to that missing body.",
       "gotchas": "The draft body is set even when the body is not in the scene, and then select_explode_body would refuse it. The distance text has one decimal place.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c66114dcbc8c23a1"
     },
     "calibr-app::state::explode::StudioState::set_explode_factor": {
@@ -6796,10 +6796,10 @@
       "what": "If the view is exploded, it collapses it and sets the active tool to Assembly. Otherwise it runs auto_explode_assembly. It returns the exploded_view flag after the change.",
       "why": "Gives a single on/off action for the exploded view.",
       "ux": "Switches the exploded view on or off from a toggle.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "If auto_explode_assembly returns early with no bodies, the view stays off and false is returned.",
       "gotchas": "The tool is set to Assembly only on the collapse path. The expand path sets MoveFace inside auto_explode_assembly. The return value is read after the change.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c66114dcbc8c23a1"
     },
     "calibr-app::state::explode::translate_scene_body_delta": {
@@ -8602,10 +8602,10 @@
       "what": "Labels the feature with the angle, depends on the body's latest feature, sets angle_deg and pull direction 0 0 1, inserts the feature and sets a toast. Read in full.",
       "why": "Default draft action.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:1527.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv. The angle is not validated and the pull direction is fixed to +Z.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "91f338632bc72173"
     },
     "calibr-app::state::features::StudioState::append_draft_feature_on": {
@@ -8672,10 +8672,10 @@
       "what": "Uses the scene bounding box to set spacing to the X extent plus 12 mm with a minimum of 24 mm, then calls append_linear_pattern_feature_with with count 2 and direction X. Read in full.",
       "why": "One-click pattern default.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv. The spacing uses the whole scene, not the active body.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "91f338632bc72173"
     },
     "calibr-app::state::features::StudioState::append_linear_pattern_feature_full": {
@@ -8756,10 +8756,10 @@
       "what": "Calls append_mirror_feature_on with the text yz. Read in full.",
       "why": "Default mirror action.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "91f338632bc72173"
     },
     "calibr-app::state::features::StudioState::append_mirror_feature_on": {
@@ -8812,10 +8812,10 @@
       "what": "Labels the feature with the thickness, depends on the body's latest feature, takes the body box (or scene box or default) and the top centre, and sets thickness, open_faces to near the top centre and face_tol 1.0 mm. Inserts the feature and sets a toast. Read in full.",
       "why": "Shell with a fixed open-face choice from the older path.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:1515.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv. Not verified whether anything calls it by name outside the indexed code. The newer append_shell_feature_on covers the same job with anchor faces.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "91f338632bc72173"
     },
     "calibr-app::state::features::StudioState::append_shell_feature_on": {
@@ -8938,10 +8938,10 @@
       "what": "Returns false when there are no handles. Otherwise casts a ray through the pixel, picks a handle within pixel tolerance, finds its kind, starts the drag and returns true. Read in full.",
       "why": "Pointer entry point for starting a gizmo drag.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:568.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv, so it may be called from code the index does not resolve. Not verified.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6e101bf28b8139a0"
     },
     "calibr-app::state::gizmo::StudioState::build_gizmo_patch": {
@@ -9372,10 +9372,10 @@
       "what": "Mirror of undo: uses the sketch redo stack in a sketch session, otherwise redoes the document history, with the same ghost, conflict, config and parameter syncs and the same scene clear when no features remain. Returns false with a toast when nothing is left to redo. Read in full.",
       "why": "Redo path for both sketch and document edits.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified). Same error-after-move behaviour as undo.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d7f22223637f90cd"
     },
     "calibr-app::state::history::StudioState::remove_param": {
@@ -9414,10 +9414,10 @@
       "what": "Sets cache_store to the given store. Read in full.",
       "why": "Lets the host inject a cache store for model results (intent not verified).",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv. Not verified whether it is used by name outside the indexed code.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d7f22223637f90cd"
     },
     "calibr-app::state::history::StudioState::set_feature_suppressed": {
@@ -9498,10 +9498,10 @@
       "what": "If in a sketch session and a sketch undo entry exists, it pushes the current sketch to redo, restores the previous sketch and returns true. Otherwise it undoes the document history. On success it clears copilot ghost previews, marks a pending copilot patch as conflicting, syncs configs and parameters, and re-evaluates the scene, or clears the scene when no features remain. Returns false with a toast when nothing is left to undo. Read in full.",
       "why": "Undo path for both sketch and document edits.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv, so the shortcut path may not go through this name (not verified). The re-evaluation error is returned with the question mark after the history has already moved back.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d7f22223637f90cd"
     },
     "calibr-app::state::inspector::StudioState::active_param_env": {
@@ -10030,10 +10030,10 @@
       "what": "With at least two selected edges it calls the boundary fill path with a new body, g2 continuity and a tolerance of 0.01 mm. Otherwise it takes the first two named sketches the same way, or returns a CLI error. Read in full.",
       "why": "Boundary fill action from the ribbon.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified). The tolerance 0.01 mm and g2 are fixed here. Sketch order is from map key order, not verified to be deterministic.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "57a1a3c5245828f2"
     },
     "calibr-app::state::mesh_surface::StudioState::surface_boundary_fill_from_refs": {
@@ -10058,10 +10058,10 @@
       "what": "Calls surface_extend_with with no target, no face and side u_max. Read in full.",
       "why": "Default extend action.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "57a1a3c5245828f2"
     },
     "calibr-app::state::mesh_surface::StudioState::surface_extend_with": {
@@ -10142,10 +10142,10 @@
       "what": "With at least two selected edges, it uses the first as profile, the second as rail, and the third (if any) as second rail, all with g2 continuity. Otherwise it takes the first two named sketches as profile and rail, and returns a CLI error if fewer than two exist. Read in full.",
       "why": "Sweep action from the ribbon.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified). Edges beyond the third are ignored silently. The sketch pair comes from map key order, which is not verified to be deterministic.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "57a1a3c5245828f2"
     },
     "calibr-app::state::mesh_surface::StudioState::surface_sweep_from_refs": {
@@ -10198,10 +10198,10 @@
       "what": "Uses the selected open surface bodies when at least two are selected, otherwise the first two open surface bodies from the tree. Returns an error when fewer than two are found. Calls surface_trim_bodies with keep target positive, keep tool positive, keep tool off, consume tool on and tolerance 0.01 mm. Read in full.",
       "why": "Trim action from the ribbon.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified). The flags and tolerance are fixed here. The body order comes from the selection set when two or more are selected.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "57a1a3c5245828f2"
     },
     "calibr-app::state::mesh_surface::StudioState::surface_trim_bodies": {
@@ -10268,10 +10268,10 @@
       "what": "Returns the palette items for the Mcad profile. Read in full.",
       "why": "Gives a palette list when no profile is known.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9151a3a8cf25ce75"
     },
     "calibr-app::state::palette::icon_for_feature_kind": {
@@ -10352,10 +10352,10 @@
       "what": "Maps each DraftingCommand variant to a CadIcon: Line to Line, Circle to Circle, Arc to Arc, Offset to Offset2d, Trim to Trim, Layer to Layers, Block to Folder, Dim to Measure.",
       "why": "Gives each 2D command a recognizable icon.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong icon would show the wrong glyph for a drafting command.",
       "gotchas": "Block uses the Folder icon, which is a loose match for a block definition. Not verified: where this icon is rendered.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "be1d19405ea115bc"
     },
     "calibr-app::state::part_types::DraftingCommand::keyword": {
@@ -10380,10 +10380,10 @@
       "what": "Trims the input and returns an AppError::Cli if it is empty. It splits the first whitespace-separated word, uppercases it, and matches LINE/L, CIRCLE/C, ARC/A, OFFSET/O, TRIM/TR, LAYER/LA, BLOCK/B, DIM/D. The rest of the line, trimmed and non-empty, is returned as an optional argument. Any other word returns AppError::Cli listing the accepted commands.",
       "why": "Lets the user type short or long 2D command names into the command bar.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 7 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "An unknown word returns an error, so the command is rejected with a message rather than silently ignored.",
       "gotchas": "The error message lists only the long names and omits the aliases. Not verified: how the command bar shows the returned error.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "be1d19405ea115bc"
     },
     "calibr-app::state::part_types::MakerShapeKind::cst_kind": {
@@ -10422,10 +10422,10 @@
       "what": "Maps Box, Wedge and Prism to CadIcon::Cube; Cylinder and Cone to CadIcon::Extrude; Sphere and Torus to CadIcon::Revolve; Text3d to CadIcon::Sketch.",
       "why": "Gives each primitive a shared icon from the existing icon set.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong icon mapping would show the wrong glyph for a shape in any menu that uses it.",
       "gotchas": "Not verified: which menu uses this icon (no resolved callers in calls.csv).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "be1d19405ea115bc"
     },
     "calibr-app::state::part_types::MakerShapeKind::label": {
@@ -10436,10 +10436,10 @@
       "what": "Returns a fixed display string for each MakerShapeKind variant via an exhaustive match: Box, Cylinder, Sphere, Cone, Torus, Wedge, Prism, and Text 3D for Text3d.",
       "why": "Gives the user-facing name of each primitive shape without storing it in the enum.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong string would only change the label text; no state is affected.",
       "gotchas": "Not verified: which UI surface shows this label (no resolved callers in calls.csv).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "be1d19405ea115bc"
     },
     "calibr-app::state::part_types::explode_axis_from_label": {
@@ -10562,10 +10562,10 @@
       "what": "Returns false when there are fewer than two hits. Otherwise it steps the index forward for a non-negative delta or backward for a negative one, with wrap-around, applies that hit and bumps the scene revision. Read in full.",
       "why": "Lets the user cycle through overlapping hits at one pixel.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:857, crates/calibr-app/src/components/viewport.rs:1621.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified). A negative step uses total minus one, which is the same as stepping back by one with wrap-around.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "beb78054aff24dfa"
     },
     "calibr-app::state::picking::StudioState::format_selection_summary_label": {
@@ -10870,10 +10870,10 @@
       "what": "Calls sheet_base_flange_with with width 100, depth 60, thickness 2 and K-factor 0.44. Read in full.",
       "why": "One-click default base flange from the toolbar.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified against the UI). The defaults are fixed in code.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "684fc53785e7f71c"
     },
     "calibr-app::state::sheet_metal::StudioState::sheet_base_flange_with": {
@@ -10926,10 +10926,10 @@
       "what": "Calls sheet_edge_flange_with on the right edge with length 25, angle 90, radius 2. Read in full.",
       "why": "One-click default edge flange.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Not applicable: no caller in calls.csv.",
       "gotchas": "Zero resolved callers in calls.csv (not verified against the UI).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "684fc53785e7f71c"
     },
     "calibr-app::state::sheet_metal::StudioState::sheet_edge_flange_full": {
@@ -11122,10 +11122,10 @@
       "what": "Calls matlr_elastic_and_yield and copies the material id and name, the modulus, Poisson's ratio and yield (the study kind is discarded), density, thermal conductivity and thermal expansion coefficient.",
       "why": "Lets a body take its material from the library.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong copy would give the body the wrong material properties.",
       "gotchas": "Unlike to_isotropic_material, no clamping is applied to density or conductivity here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimBodyMaterial::from_setup_default": {
@@ -11206,10 +11206,10 @@
       "what": "Returns Frictional, Frictionless or Bonded.",
       "why": "Gives the contact inspector a readable mode name.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong contact mode.",
       "gotchas": "Not verified: which inspector uses this label.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimContactMode::slug": {
@@ -11220,10 +11220,10 @@
       "what": "Returns frictional, frictionless or bonded.",
       "why": "Gives each contact mode a stable string id.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A changed id would break stored contacts matched by this id.",
       "gotchas": "Not verified: where the id is parsed back.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadDirection::cardinal_unit": {
@@ -11262,10 +11262,10 @@
       "what": "Returns Global -Z, Global +Z, Global -X, Global +X, Global -Y, Global +Y, Normal to Face or Custom Vector.",
       "why": "Gives the load direction picker a readable name.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong direction name.",
       "gotchas": "Not verified: which picker uses this label.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadDirection::short_tag": {
@@ -11276,10 +11276,10 @@
       "what": "Returns -Z, +Z, -X, +X, -Y, +Y, Normal or Vec.",
       "why": "Gives a compact direction tag for glyphs or callouts.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong tag would show the wrong direction on a callout.",
       "gotchas": "Not verified: which glyph or callout uses this tag.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadDirection::slug": {
@@ -11290,10 +11290,10 @@
       "what": "Returns neg_z, pos_z, neg_x, pos_x, neg_y, pos_y, normal or custom.",
       "why": "Gives each direction a stable string id.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A changed id would break stored load directions matched by this id.",
       "gotchas": "Not verified: where the id is parsed back.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadItem::default": {
@@ -11318,10 +11318,10 @@
       "what": "Exhaustive match returning a one-word tag per variant: Distributed, Pressure, Point, Torque, Hydrostatic, Bearing, Remote, Gravity, Centrifugal.",
       "why": "Gives viewport callouts a compact name for each load.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong tag would show the wrong name on a callout.",
       "gotchas": "Not verified: the callout renderer is not verified (no resolved callers in calls.csv).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadKind::field_label": {
@@ -11332,10 +11332,10 @@
       "what": "Exhaustive match returning the field name shown for the load's main value: Force Fz, Pressure, Point Fz, Torque, Ref Pressure p0, Bearing Force, Remote Force, Gravity g, and Angular Vel with an omega symbol.",
       "why": "Each load kind has a different primary value, so the inspector needs a label that names it.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong label would name the wrong quantity in the load inspector.",
       "gotchas": "Not verified: the inspector caller is not in calls.csv for this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadKind::label": {
@@ -11346,10 +11346,10 @@
       "what": "Exhaustive match: DistributedForce to Distributed Force, Pressure to Normal Pressure, PointForce to Point Load, Torque to Torque / Moment, Hydrostatic to Hydrostatic Pressure, Bearing to Bearing Load, RemoteForce to Remote Force, Gravity to Gravity, Centrifugal to Centrifugal.",
       "why": "Gives the load list a readable name per load kind.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong load name in the load list.",
       "gotchas": "Not verified: which list shows this label (no resolved callers in calls.csv).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadKind::slug": {
@@ -11360,10 +11360,10 @@
       "what": "Exhaustive match returning distributed, pressure, point, torque, hydrostatic, bearing, remote, gravity or centrifugal for the matching variant.",
       "why": "Gives each load kind a short stable id for storage or lookup.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A changed id would break any stored load looked up by this id.",
       "gotchas": "The PointForce variant maps to point and Pressure maps to pressure, so the id does not always match the variant name. Not verified: where the id is consumed.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimLoadKind::unit_label": {
@@ -11430,10 +11430,10 @@
       "what": "Calls apply_matlr_preset_for_body with no target body and no first body, and returns its bool result.",
       "why": "A simple entry point for applying a preset to the setup's primary material.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A failed preset returns false, and the caller must check it.",
       "gotchas": "Not verified: the caller of this method (none in calls.csv).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimSetupState::apply_matlr_preset_for_body": {
@@ -11724,10 +11724,10 @@
       "what": "Builds a MaterialRegistry. If it has ti_6al_4v, converts that solid with from_matlr_solid and renames it to Ti-6Al-4V. Otherwise calls with_material with modulus 113800 MPa, Poisson 0.342, yield 880 MPa, density 4430, conductivity 6.7, and expansion 8.6e-6.",
       "why": "Gives callers a titanium preset whether or not the library is available.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "A wrong fallback would give a titanium study the wrong properties.",
       "gotchas": "Calls.csv records no callers for this function, so it may be used only through a path that the graph does not resolve. Not verified: where it is used.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimSetupState::update_body_material_props": {
@@ -11794,10 +11794,10 @@
       "what": "Exhaustive match returning a display string per SimStudyKind: Static, Modal, Buckling, h-Adaptive, Orthotropic, Thermo-Mech, Thermal, SIMP Topology, Contact, Bolt Preload, Elastoplastic.",
       "why": "Gives the study picker a readable name for each study kind.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong study name in any picker that uses it.",
       "gotchas": "Not verified: which picker uses this label (no resolved callers in calls.csv).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimStudyKind::slug": {
@@ -11808,10 +11808,10 @@
       "what": "Exhaustive match returning a snake_case id per SimStudyKind: static, modal, buckling, h_adaptive, orthotropic, thermo_mech, thermal, simp, contact, bolt_preload, elastoplastic.",
       "why": "Gives each study kind a stable string id, separate from the display label, for storage or lookup.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A changed slug would break any stored study that is looked up by this id.",
       "gotchas": "Not verified: where the slug is stored or parsed. There is no parser in this function, so the slug must match elsewhere.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimSupportItem::default": {
@@ -11836,10 +11836,10 @@
       "what": "Returns Fixed, Roller, Pin, Prescribed Disp., Symmetry or Elastic Winkler.",
       "why": "Gives the support list a readable name.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong support name.",
       "gotchas": "Not verified: which list uses this label.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimSupportKind::slug": {
@@ -11850,10 +11850,10 @@
       "what": "Returns fixed, roller, pin, prescribed_displacement, symmetry or elastic_winkler.",
       "why": "Gives each support kind a stable string id.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A changed id would break stored supports matched by this id.",
       "gotchas": "Not verified: where the id is parsed back.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimTargetRegion::default": {
@@ -11878,10 +11878,10 @@
       "what": "Faces: empty when every entry is blank after trimming. CircularPatch and RectPatch: empty when the face label is blank. Point and AllBodies: always false.",
       "why": "Lets the UI and the solver skip targets that are not set.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrongly true result would make a valid target look unset.",
       "gotchas": "Point and AllBodies never report empty even if the position or body set is unset. Not verified: the callers of is_empty, since calls.csv has none.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimTargetRegion::primary_label": {
@@ -11934,10 +11934,10 @@
       "what": "Returns Fixed Temp, Convection or Heat Flux for the three variants.",
       "why": "Gives the thermal BC picker a readable name.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong BC name in the picker.",
       "gotchas": "Not verified: which picker uses this label.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::SimThermalBcKind::slug": {
@@ -11948,10 +11948,10 @@
       "what": "Returns fixed_temp, convection or heat_flux.",
       "why": "Gives each thermal BC kind a stable string id.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A changed id would break stored thermal BCs that are matched by this id.",
       "gotchas": "Not verified: where the id is parsed back.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sim_types::default_axis_z": {
@@ -12466,10 +12466,10 @@
       "what": "A const fn. It sets in_2d to true when the studio is in a sketch session or the active profile is Drafting2d, and then returns is_sketch_draw_tool_active_parts with in_2d and the active tool.",
       "why": "Gives the studio state a single check for whether pointer input should draw.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong result would route pointer input to the wrong handler.",
       "gotchas": "No resolved callers in calls.csv, so the function is not connected in the indexed graph. Not verified: whether the caller is reached through the viewport_live slice, which calls the parts helper directly.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d115a6a155bd3119"
     },
     "calibr-app::state::sketch::StudioState::open_sketch_dim_edit": {
@@ -12550,10 +12550,10 @@
       "what": "Returns false at once when pending_sketch_plane_pick is not set. Otherwise it gets the nearest datum hit from pick_datum_plane_hit and the BVH ray hits at the pixel (edge tolerance 6 px, vertex tolerance 9 px). It keeps only Face hits whose body solid gives Ok from planar_face_profile and takes the nearest. If a planar face is hit and is not further than the datum hit plus 1e-6 (or there is no datum hit), it clears body, face and edge selection, selects that face, sets selection_label to the face and body, and calls start_sketch_on_selected_face; an error goes to the toast and the function still returns true. Otherwise, if there is a datum hit, it dispatches a SketchStart action with that plane slug and the current sketch_plane_offset_mm, with errors going to the toast, and returns true. If neither hit exists it returns false.",
       "why": "Lets the user click a planar face or a datum plane to choose where a new sketch goes.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:561.",
       "if_broken": "If the pick is wrong the sketch starts on the wrong face or plane. If the pending flag is never cleared, later clicks keep being treated as plane picks.",
       "gotchas": "No resolved callers in calls.csv, so this path is not connected in the indexed graph. Not verified: whether the caller is a closure or a dispatch that calls.csv does not resolve. On the face path the pending_sketch_plane_pick flag is not cleared in this function, and the error from start_sketch_on_selected_face is shown but returns true anyway.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d115a6a155bd3119"
     },
     "calibr-app::state::sketch::StudioState::pick_sketch_point_handle_at": {
@@ -12704,10 +12704,10 @@
       "what": "If the sketch has no segments it first adds a 30 mm line. It takes the last segment and adds Horizontal for a Line, or Fixed for any other kind. The add result is discarded with let _. It then runs solve_sketch on a CpuClient with the default solver config, discarding that result too. It refreshes the DOF label, shows the toast 'applied geometric constraint and solved', and returns Ok.",
       "why": "Gives a one-step geometric constraint on the latest geometry.",
       "ux": "Shows a toast message 'Sketch: applied geometric constraint and solved'.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "A wrong constraint, or a sketch left unsolved, would change the geometry without a visible error.",
       "gotchas": "Both the constraint add and the solve results are discarded, so the success toast is shown even when the constraint was not added or the solve failed. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d115a6a155bd3119"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_constraint_spec": {
@@ -12900,10 +12900,10 @@
       "what": "Returns false if not in a 2D session or the Drafting2d profile, or while the plane pick is pending. ConvertEntities: ray-picks an edge (tolerance 8 px edge, 10 px vertex) and converts it, showing a toast on error; with no edge it shows 'click a 3D B-Rep edge'; always returns true. Measure: a dimension callout opens the inline editor; a segment is selected and dimensioned with add_dimension_to_selected_segment (errors shown as a toast); otherwise false. With no draw tool active: if a tool is set it returns false; else it tries in order a dimension callout (opens editor), a constraint glyph (selects it), a point handle (starts an ActiveSketchDrag with a clone of the sketch for undo), and a segment (selects it). If none matches it clears the constraint, editor and segment selection when any was set and returns false. With a draw tool: it ensures the sketch, projects the pointer, and for Spline starts a scribble at that point. For the other tools with a draw anchor set, it checks the rectangle width and height, rejects a point within 0.5 of the anchor, pushes an undo snapshot and creates the shape (line, rectangle with four lines and four Horizontal and Vertical constraints, circle, 90 degree arc, slot, polygon with the configured sides, ellipse with a minor radius of half the distance), refreshes the DOF label and shows a message. With no anchor it sets the anchor and shows a prompt for the tool.",
       "why": "Drives every sketch click: picking, dimensioning, dragging and drawing.",
       "ux": "Shows prompts and results in a toast for each step, such as 'Line start ... click end point' and 'Sketch: rectangle drawn'.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:576.",
       "if_broken": "A wrong branch would add the wrong shape, select the wrong item or start a drag on the wrong point.",
       "gotchas": "No resolved callers in calls.csv. Defects: the rectangle branch adds all four lines in one tuple (every add runs even if one fails), but the success toast is shown whether or not the lines and constraints were added; the shape add results are discarded, so a failed circle, arc, slot, polygon or ellipse still shows a drawn message; undo is pushed before the shape is created, so a failed shape leaves an undo entry. The arc is always a 90 degree arc from the pointer direction.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d115a6a155bd3119"
     },
     "calibr-app::state::sketch::StudioState::sketch_pointer_move": {
@@ -12914,10 +12914,10 @@
       "what": "If a live drag is active it clones the drag and calls step_sketch_drag_solve_move on the active sketch; on success it stores the drag, refreshes the DOF label and returns true, otherwise false (the drag stays active). With no drag: in a 2D session or the Drafting2d profile with no active tool, it looks up the dimension callout (then the constraint glyph) under the pointer and updates hovered_sketch_constraint, bumping the revision and returning true only when the hover changes. Otherwise, if no draw tool is active it returns false. Else it calls ensure_active_sketch and step_sketch_pointer_move, bumps the revision when the hover or scribble changed, and returns that flag.",
       "why": "Keeps the drag, hover and draw preview responsive on each pointer move.",
       "ux": "The hover highlight, drag position and the draw preview follow the pointer.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Stale hover or preview would show on the canvas. A failed drag step would leave the sketch at its last good position.",
       "gotchas": "No resolved callers in calls.csv. Defect: in the draw-tool path ensure_active_sketch is called on every move, which also clears pending_sketch_plane_pick. A failed drag step returns false without ending the drag.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d115a6a155bd3119"
     },
     "calibr-app::state::sketch::StudioState::sketch_pointer_up": {
@@ -12928,10 +12928,10 @@
       "what": "If a live drag is active it takes it, pushes its initial sketch onto the undo stack (keeping at most 64), clears the redo stack, clears the hover point, refreshes the DOF label, shows 'Sketch: committed live drag' and returns true. Otherwise, if the studio is in a 2D session or the Drafting2d profile, the active tool is Spline and there are scribble points, it takes the points and clears the draw anchor. With fewer than two points it bumps the revision and returns false. With construction mode on or off it fits a NURBS curve to the points with fit_scribble_nurbs (tolerance 0.25, not closed), pushes an undo snapshot, adds the curve as a segment, refreshes the DOF label, shows 'Fitted NURBS spline from N samples' and returns true. If the fit fails it bumps the revision and returns false. Otherwise it returns false.",
       "why": "Commits a drag or a freehand spline on release.",
       "ux": "Shows 'Sketch: committed live drag' or 'Fitted NURBS spline from N samples'.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/root.rs:1190, crates/calibr-app/src/components/viewport.rs:768.",
       "if_broken": "A missed commit would lose the drag or the spline. A bad fit would add an odd curve.",
       "gotchas": "No resolved callers in calls.csv. A fit failure drops the scribble points silently: they are taken before the fit, with no message and no undo entry. Fewer than two points also drops the stroke silently.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d115a6a155bd3119"
     },
     "calibr-app::state::sketch::StudioState::sketch_region_boolean_op": {
@@ -13278,10 +13278,10 @@
       "what": "Clones id, title, steps and current_step from an OnboardingTutorial into a new OnboardingTutorialSpec.",
       "why": "Would let a running tutorial be turned back into its spec form.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "No caller is resolved in calls.csv, so a wrong copy would not be seen through any indexed path.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "e04ab21e3f99a889"
     },
     "calibr-app::state::start_hub::StudioState::activate_tutorial": {
@@ -13572,10 +13572,10 @@
       "what": "When the inspector is a tool setup it clears the active part collector, hides the inspector and clears text-input focus. Otherwise it does nothing.",
       "why": "Gives the Cancel button a clean exit.",
       "ux": "Shown as the tool setup panel closing with no change to the model.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/tool_setup.rs:1408.",
       "if_broken": "A panel that stays open after cancel would block other tools.",
       "gotchas": "No resolved callers in calls.csv, so the trigger for this function is not confirmed by the index.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d3f8aee383feb272"
     },
     "calibr-app::state::tool_setup::StudioState::execute_tool_setup": {
@@ -13628,10 +13628,10 @@
       "what": "A const match over the 34 ToolSetupKind variants returning a title such as \"Linear Pattern\", \"Hole Wizard\", \"Loft Surface\", \"Repair Scan Mesh\" or \"Unfold Flat Pattern\".",
       "why": "Gives each tool setup panel a readable heading.",
       "ux": "Not verified: no resolved callers in calls.csv, so the place the title is drawn is not confirmed.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong title would give the setup panel the wrong heading.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d3f8aee383feb272"
     },
     "calibr-app::state::tool_setup::ToolSetupState::defaults_for": {
@@ -13712,10 +13712,10 @@
       "what": "Returns Some with the live camera, or None when the lock fails.",
       "why": "Lets the viewport read the current camera for picking and projection.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A None result leaves the viewport without a camera for that frame.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::flush_to_state": {
@@ -13754,10 +13754,10 @@
       "what": "Returns true when the live data has an active gizmo drag. Returns false when the lock fails.",
       "why": "A simple check the viewport uses before it routes input to the gizmo.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/root.rs:1172, crates/calibr-app/src/components/viewport.rs:647, crates/calibr-app/src/components/viewport.rs:1348.",
       "if_broken": "A wrong answer would route input to the wrong handler.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::has_active_pointer_drag": {
@@ -13768,10 +13768,10 @@
       "what": "Returns true when the pointer drag has an action, a button, an engaged drag, or a pending viewcube. Returns false when the lock fails.",
       "why": "Lets the viewport tell a drag is running without copying the whole state.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/root.rs:1167.",
       "if_broken": "A wrong answer would start or skip drag handling.",
       "gotchas": "A failed lock returns false, so a drag can look finished while the lock is held. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::has_active_sketch_drag": {
@@ -13782,10 +13782,10 @@
       "what": "Returns true when the live data has an active sketch drag. Returns false when the lock fails.",
       "why": "A simple check the viewport uses before it routes input to a sketch drag.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/root.rs:1173.",
       "if_broken": "A wrong answer would route input to the wrong handler.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::hover": {
@@ -13796,10 +13796,10 @@
       "what": "Returns a clone of the live hover state, or the default when the lock fails.",
       "why": "Lets the viewport read the hover without holding the lock.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/uniforms.rs:494, crates/calibr-view/src/uniforms.rs:497, crates/calibr-view/src/overlay.rs:453.",
       "if_broken": "A default result would clear the hover highlight.",
       "gotchas": "A failed lock reads as no hover. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::hover_at_live": {
@@ -13824,10 +13824,10 @@
       "what": "Returns false when the lock fails. Otherwise it returns true when a gizmo drag, a sketch drag or sketch scribble points are active. It also returns true when nav_action_none is set and either a 2D sketch draw tool is active, or a 2D sketch with no tool has an active sketch or a hovered constraint.",
       "why": "Lets the viewport decide whether a pointer press should go to the sketch or gizmo instead of the camera.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:646.",
       "if_broken": "A wrong answer would send a sketch press to the camera or the reverse.",
       "gotchas": "The nav_action_none argument gates the tool and sketch checks but not the drag and scribble checks. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::is_sketch_draw_tool_active": {
@@ -13838,10 +13838,10 @@
       "what": "Returns false when the lock fails. Otherwise it returns is_sketch_draw_tool_active_parts for the in-2D flag and the active tool.",
       "why": "Lets the viewport know whether to route pointer input to a draw tool.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong answer would route draw input to the wrong place.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::new": {
@@ -13880,10 +13880,10 @@
       "what": "Locks the data, reads the viewport height, applies pan_camera_by with that height and dx and dy, sets the camera dirty flag and bumps the revision.",
       "why": "Pan on drag runs on the live copy.",
       "ux": "Shown as the scene moving with the pointer.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:686.",
       "if_broken": "A wrong height would scale the pan wrongly.",
       "gotchas": "Only the viewport height is passed, so the pan scale does not depend on the width. A failed lock silently does nothing. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::pointer_drag": {
@@ -13894,10 +13894,10 @@
       "what": "Locks the data and returns a clone of its pointer_drag, or the default state when the lock fails.",
       "why": "Lets the viewport read the drag state without holding the lock.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:610, crates/calibr-app/src/state/viewport_live.rs:345, crates/calibr-app/src/state/viewport_live.rs:401.",
       "if_broken": "A default result when the lock fails would look like no drag.",
       "gotchas": "A poisoned or contended lock is reported as no drag. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::reset_from_state": {
@@ -13950,10 +13950,10 @@
       "what": "Locks the data and replaces pointer_drag with the given value, if the lock can be taken.",
       "why": "Records the current pointer drag so the viewport can resume it.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:591, crates/calibr-app/src/components/viewport.rs:596, crates/calibr-app/src/components/viewport.rs:622.",
       "if_broken": "A missing store would leave a drag unrecorded.",
       "gotchas": "Does not bump the revision. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::set_viewcube_hovered_live": {
@@ -13964,10 +13964,10 @@
       "what": "Returns false when the lock fails or the flag already has this value. Otherwise it stores the flag, sets the viewcube dirty flag, bumps the revision and returns true.",
       "why": "Lets a hover on the viewcube reach the bridge without a full state update.",
       "ux": "Shown as the viewcube highlight changing under the pointer.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:509, crates/calibr-app/src/components/viewport.rs:714.",
       "if_broken": "A missed update leaves the viewcube highlight stale.",
       "gotchas": "The return value tells the caller whether anything changed. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::set_viewport_size": {
@@ -13978,10 +13978,10 @@
       "what": "Ignores a zero width or height. Otherwise it stores the width and height in the live data, if the lock can be taken.",
       "why": "Keeps the live copy's viewport size in step with the window.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A stale size would make picking and projection use the wrong area.",
       "gotchas": "This setter does not bump the revision, so a size change on its own is not sent to the bridge until something else bumps it. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::sketch_pointer_move_live": {
@@ -14034,10 +14034,10 @@
       "what": "Locks the data and uses std::mem::take to return pointer_drag and leave its default in place. On a failed lock it returns the default.",
       "why": "Lets the viewport consume a drag once, so it is not handled twice.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/root.rs:1178, crates/calibr-app/src/components/viewport.rs:503, crates/calibr-app/src/components/viewport.rs:739.",
       "if_broken": "A drag read twice or never would be handled wrongly.",
       "gotchas": "A failed lock returns the default and leaves nothing to consume, so the drag is lost silently. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::update_gizmo_drag_live": {
@@ -14062,10 +14062,10 @@
       "what": "Returns the viewcube_hovered flag from the live data, or false when the lock fails.",
       "why": "Lets the viewport read the viewcube hover flag.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/raster/overlays.rs:994, crates/calibr-view/src/gpu/types.rs:485, crates/calibr-view/src/gpu/types.rs:710.",
       "if_broken": "A wrong flag would highlight the wrong control.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::ViewportLiveSlice::zoom_by_live": {
@@ -14076,10 +14076,10 @@
       "what": "Locks the data, converts the cursor position to normalised device coordinates using the viewport size (floored at 1), applies zoom_camera_by with delta_y and those coordinates, sets the camera dirty flag and bumps the revision.",
       "why": "Wheel zoom runs on the live copy and zooms toward the cursor.",
       "ux": "Shown as the scene zooming toward the cursor.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:687.",
       "if_broken": "A wrong conversion would zoom toward the wrong point.",
       "gotchas": "A failed lock silently does nothing. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3bb33ab46246757d"
     },
     "calibr-app::state::viewport_live::active_tab_id_for_state": {
@@ -14160,10 +14160,10 @@
       "what": "A const match over the 8 variants returning a CadIcon. Draft maps to CadIcon::MoveFace, Cut maps to CadIcon::CutExtrude and the others map to the icon with the same name.",
       "why": "Pairs each feature builder with its icon.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong icon would show the wrong glyph for the builder.",
       "gotchas": "Draft uses the MoveFace icon, which may not be the intended icon for a draft feature; not verified against the icon set.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::FeatureBuilderKind::title": {
@@ -14174,10 +14174,10 @@
       "what": "A const match over the 8 FeatureBuilderKind variants returning titles: Extrude Boss, Cut Extrude, Revolve, Hole, Fillet, Chamfer, Shell and Draft.",
       "why": "Gives each feature builder a readable title.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong title would show the wrong builder name; no resolved caller in calls.csv.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::InitialStudioState::eq": {
@@ -14188,10 +14188,10 @@
       "what": "Compares the two wrappers by Arc pointer identity (Arc::ptr_eq), not by the contents they hold.",
       "why": "Lets the wrapper be compared cheaply without a deep comparison.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Two wrappers with equal contents but different Arcs compare unequal.",
       "gotchas": "Equality is identity-based: two separate Arcs with equal contents are not equal. No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::InspectorPanel::is_docked": {
@@ -14342,10 +14342,10 @@
       "what": "A const match over the 11 variants returning a CadIcon. Cam maps to CadIcon::Manufacturing, the other modes map to the icon with the same name.",
       "why": "Pairs each mode with its icon in one place.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong icon would show the wrong glyph for a mode; no resolved caller in calls.csv.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::WorkspaceMode::label": {
@@ -14356,10 +14356,10 @@
       "what": "A const match over the 11 WorkspaceMode variants returning the title-case label (for example Cam gives \"CAM\", SheetMetal gives \"SheetMetal\").",
       "why": "Provides the human label separate from the lowercase slug.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong name for a mode; no resolved caller in calls.csv.",
       "gotchas": "Not verified: where the label is rendered, because no caller is resolved in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::WorkspaceMode::rail_label": {
@@ -14384,10 +14384,10 @@
       "what": "A const match over the 11 WorkspaceMode variants returning a fixed lowercase slug (for example Part gives \"part\", SheetMetal gives \"sheetmetal\", Cam gives \"cam\").",
       "why": "Gives a stable, lowercase identifier per mode separate from the display label.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/automation.rs:391, crates/calibr-app/src/components/workspace_rail.rs:34.",
       "if_broken": "A wrong slug would make a mode unreachable by its identifier; no caller is resolved in calls.csv to observe this.",
       "gotchas": "No resolved callers in calls.csv, so the slug is not used by any indexed code path.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::WorkspaceProfile::default_nav_preset": {
@@ -14412,10 +14412,10 @@
       "what": "A const match over the 6 WorkspaceProfile variants returning MCAD, Direct, Maker, Drafting 2D, Sim/CAM or Viz.",
       "why": "Gives the profile a readable name for menus.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would show the wrong profile name; no resolved caller in calls.csv.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::WorkspaceProfile::next": {
@@ -14426,10 +14426,10 @@
       "what": "Returns the next profile in a fixed ring: Mcad to Direct, Direct to Maker, Maker to Drafting2d, Drafting2d to SimCam, SimCam to Viz, and Viz back to Mcad.",
       "why": "Lets a single control step through the profiles in order.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong step would skip a profile; no resolved caller in calls.csv.",
       "gotchas": "No resolved callers in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::compute_layout": {
@@ -14454,10 +14454,10 @@
       "what": "Returns true when window_w is greater than 0 and less than SINGLE_DOCK_BREAKPOINT_PX.",
       "why": "Narrow windows use a single dock layout.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A wrong result would pick the wrong dock layout for narrow windows; no resolved caller in calls.csv.",
       "gotchas": "A window width of 0 returns false, so an unmeasured window is not treated as single-dock.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "534ee74a4712add4"
     },
     "calibr-app::state::workspace::responsive_dock_widths": {
@@ -15280,10 +15280,10 @@
       "what": "Renders a span with the brand-mark class containing an SVG of size size (default 20) on a 24 by 24 view box. It draws a hexagonal outline, the top and centre edges of a cube, and a filled centre dot, all with the current colour.",
       "why": "The brand mark is shown in the chrome and needs no image file.",
       "ux": "Shows the Calibr logo mark in the app chrome.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/lib.rs:39, crates/calibr-app/src/components/start_hub.rs:8, crates/calibr-app/src/components/mod.rs:26.",
       "if_broken": "A missing mark has no effect on other controls.",
       "gotchas": "The size is used for both width and height, so a non-square mark is impossible.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a9200e5367b9e5d3"
     },
     "calibr-app::components::icons::CadIcon::description": {
@@ -15308,10 +15308,10 @@
       "what": "Maps each icon variant to its display text, for example Part to Part, Sheet Metal to Sheet Metal, Search to Commands and Sun to Light Theme. The first 60 lines of the match were read; the last 15 arms were not verified.",
       "why": "Tooltips and palette entries show the same label for each icon.",
       "ux": "Shows the label in tooltips and command lists.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not applicable: the match is total for the arms that were read.",
       "gotchas": "Several labels differ from the enum name (Offset2d shows as Offset, Fillet2d as Sketch Fillet, Search as Commands). Not verified: the last 15 arms.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a9200e5367b9e5d3"
     },
     "calibr-app::components::icons::CadIcon::shortcut": {
@@ -15336,10 +15336,10 @@
       "what": "Takes the icon and size (default 16). Sets the view box and stroke width from icon_svg_metrics, then matches the icon and renders its SVG paths and shapes (for example Part, Cube, Sketch, Surface and Assembly). The first 70 lines of the match were read, covering Part through Settings, MoreHorizontal, Plus, Play and Support. The remaining arms were not verified.",
       "why": "The icons are drawn in code so they inherit the current text colour and need no assets.",
       "ux": "Shows the icon at the requested size in toolbars, menus and browsers.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/lib.rs:39, crates/calibr-app/src/components/ergo_panel.rs:9, crates/calibr-app/src/components/motion_panel.rs:8.",
       "if_broken": "An icon without an arm would render an empty SVG if the match has a fallback that draws nothing (not verified).",
       "gotchas": "Not verified: the arms after Support, and whether the match has a fallback arm.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a9200e5367b9e5d3"
     },
     "calibr-app::components::icons::icon_svg_metrics": {
@@ -16330,10 +16330,10 @@
       "what": "Keeps a baseline (index, id, item) in a signal, refreshed when the index or id changes. It is dirty when the current item differs from the baseline. When not dirty it renders nothing. When dirty it shows a live preview note and a Cancel button, which restores the baseline item into loads[load_idx] when the id matches and shows a toast, and an Apply button, which sets the baseline to the current item, shows a toast and commits the sim item edit.",
       "why": "Load edits show live in the viewport, and this bar lets the user keep them or revert them to the last applied state.",
       "ux": "Visible as a bar under the load editor only while a load has unapplied edits.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:13.",
       "if_broken": "If the id no longer matches the baseline, Cancel does nothing and the bar stays visible.",
       "gotchas": "When the baseline is None (a newly created load), Cancel has no effect because the restore needs Some. The bar then stays visible with no way to revert from it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::SimStudyTypeSelector": {
@@ -16344,10 +16344,10 @@
       "what": "Reads the StudioState context, the viewport bridge context and the mounted nodes context, and holds a pending study in a local signal. Renders a Study type PopoverSelect listing SimStudyKind::ALL. Choosing the current study clears any pending switch. If any supports, loads, thermal BCs, contacts or bolt preloads exist, it sets the pending study and shows a banner with Keep Current and Switch Study buttons. Otherwise it switches the study at once, updates the overlay arrows and syncs the bridge. Switch Study applies the pending study the same way.",
       "why": "Changing the study can invalidate existing BCs, so the switch asks for confirmation when BCs are present.",
       "ux": "Visible as the Study type select in the simulation inspector. The banner appears under it when a switch needs confirmation.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:13.",
       "if_broken": "If the pending state is lost, the study keeps its current kind and the banner is not shown.",
       "gotchas": "The banner text says existing supports, loads or physics BCs may not apply, but the switch does not clear or convert any BC. The confirm path sets study_kind directly and does not call commit_sim_item_edit, so the legacy copy is not synced on switch.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::SimSupportDraftBar": {
@@ -16358,10 +16358,10 @@
       "what": "Same structure as SimLoadDraftBar for supports: a baseline (index, id, item) signal refreshed on index or id change, a dirty check, a live preview note, a Cancel button that restores the support when the id matches (with toast) and an Apply button that rebases the baseline and commits the sim item edit (with toast).",
       "why": "Support edits follow the same preview and revert pattern as load edits.",
       "ux": "Visible as a bar under the support editor only while a support has unapplied edits.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:13.",
       "if_broken": "If the id no longer matches the baseline, Cancel does nothing and the bar stays visible.",
       "gotchas": "When the baseline is None (a newly created support), Cancel has no effect, so the bar stays visible. The same applies to the load bar.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::commit_sim_item_edit": {
@@ -16372,10 +16372,10 @@
       "what": "Calls sim_setup.sync_items_to_legacy(), then update_sim_overlay_arrows(), then bump_sketch_revision(), then sync_bridge with a read of the bridge handle. Takes no return value. The four steps run in this fixed order.",
       "why": "Every sim item edit must refresh the legacy copy, the overlay arrows and the viewport bridge together, so the edit sites call this one helper.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:121, crates/calibr-app/src/components/inspector/sim_sections.rs:156, crates/calibr-app/src/components/inspector/sim_sections.rs:178.",
       "if_broken": "If sync_items_to_legacy is skipped, the legacy setup keeps the old values. Not verified: what sync_items_to_legacy does inside.",
       "gotchas": "calls.csv records no resolved caller, although the section closures in this file call it many times. Errors are not returned from any step.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::ensure_active_bolt_mut": {
@@ -16386,10 +16386,10 @@
       "what": "If sim_setup.bolt_preloads is empty, pushes a SimBoltPreloadItem with the next id, the name 'Bolt {id}' and the default fields, and sets active_bolt_idx to 0. Then clamps active_bolt_idx to the last index and returns a mutable reference to that item.",
       "why": "Bolt input closures need a valid target item even when no bolt preload exists yet.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:691, crates/calibr-app/src/components/inspector/sim_sections.rs:703.",
       "if_broken": "Not applicable: the list is non-empty after the push.",
       "gotchas": "An edit on an empty list creates a bolt preload with default values and gives no notice.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::ensure_active_contact_mut": {
@@ -16400,10 +16400,10 @@
       "what": "If sim_setup.contacts is empty, pushes a SimContactItem with the next id, the name 'Contact {id}' and the default fields, and sets active_contact_idx to 0. Then clamps active_contact_idx to the last index and returns a mutable reference to that item.",
       "why": "Contact input closures need a valid target even when no pair exists yet.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:486, crates/calibr-app/src/components/inspector/sim_sections.rs:552, crates/calibr-app/src/components/inspector/sim_sections.rs:567.",
       "if_broken": "Not applicable: the list is non-empty after the push.",
       "gotchas": "An edit on an empty list creates a contact pair with default values and gives no notice.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::ensure_active_thermal_bc_mut": {
@@ -16414,10 +16414,10 @@
       "what": "If sim_setup.thermal_bcs is empty, pushes a SimThermalBcItem with the next id, the name 'Thermal BC {id}' and the default fields, and sets active_thermal_bc_idx to 0. Then clamps active_thermal_bc_idx to the last index and returns a mutable reference to that item.",
       "why": "Inspector edit closures need a valid target item even when the list is empty, so the first edit creates the item.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:177, crates/calibr-app/src/components/inspector/sim_sections.rs:219, crates/calibr-app/src/components/inspector/sim_sections.rs:237.",
       "if_broken": "Not applicable: the list is non-empty after the push, so the index is always in range.",
       "gotchas": "An edit on an empty list adds a new thermal BC with default values and gives no notice. The function does not set selected_node, so the sidebar selection is not changed by this path.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::ensure_bolt_at": {
@@ -16428,10 +16428,10 @@
       "what": "If the list is empty, pushes a default bolt preload and sets active_bolt_idx to 0. Then clamps target_idx to the last index, stores it in active_bolt_idx, and returns a mutable reference to the item.",
       "why": "The single-item bolt inspector edits a preload chosen by index.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:1604, crates/calibr-app/src/components/inspector/sim_sections.rs:1619.",
       "if_broken": "Not applicable: the index is clamped into range.",
       "gotchas": "target_idx is clamped with no message, and the active index is changed as a side effect.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::ensure_contact_at": {
@@ -16442,10 +16442,10 @@
       "what": "If the list is empty, pushes a default contact pair and sets active_contact_idx to 0. Then clamps target_idx to the last index, stores it in active_contact_idx, and returns a mutable reference to the item.",
       "why": "The single-item contact inspector edits a pair chosen by index.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:1396, crates/calibr-app/src/components/inspector/sim_sections.rs:1415, crates/calibr-app/src/components/inspector/sim_sections.rs:1433.",
       "if_broken": "Not applicable: the index is clamped into range.",
       "gotchas": "target_idx is clamped with no message, and the active index is changed as a side effect.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::ensure_thermal_bc_at": {
@@ -16456,10 +16456,10 @@
       "what": "If the list is empty, pushes a default thermal BC and sets active_thermal_bc_idx to 0. Then clamps target_idx to the last index, stores that index in active_thermal_bc_idx, and returns a mutable reference to the item.",
       "why": "The single-item thermal inspector edits a row that is chosen by index, not by the active index.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:1092, crates/calibr-app/src/components/inspector/sim_sections.rs:1110, crates/calibr-app/src/components/inspector/sim_sections.rs:1127.",
       "if_broken": "Not applicable: the index is clamped into range.",
       "gotchas": "target_idx is clamped with no message, so an out-of-range index edits the last item. The function also changes the active index as a side effect.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::render_bolt_preload_inspector": {
@@ -16526,10 +16526,10 @@
       "what": "Renders a row with a ChevronDown CadIconSvg (size 14) and a span with the title text, styled as a bold heading. The icon has no click handler, so it is a visual mark only.",
       "why": "The flat inspector sections share one heading style.",
       "ux": "Visible as the bold heading of each flat simulation inspector section.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:976, crates/calibr-app/src/components/inspector/sim_sections.rs:1025, crates/calibr-app/src/components/inspector/sim_sections.rs:1079.",
       "if_broken": "Not verified: how CadIconSvg renders when the icon is missing.",
       "gotchas": "The chevron is decorative: it does not expand or collapse the section.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::section_flat_readout": {
@@ -16540,10 +16540,10 @@
       "what": "Renders a row with a field-label span showing the label and a value span showing the value. When mono is true the value uses the field-value mono class. When mono is false it uses the sans-serif font and the primary text colour through an inline style.",
       "why": "Read-only values in the flat inspector share one layout.",
       "ux": "Visible as a read-only row in the flat simulation inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim_sections.rs:977, crates/calibr-app/src/components/inspector/sim_sections.rs:1026, crates/calibr-app/src/components/inspector/sim_sections.rs:1240.",
       "if_broken": "Not applicable: the function has no failure path.",
       "gotchas": "The mono flag is the only way to choose the font; the inline style overrides the class when mono is false.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::section_flat_row_class": {
@@ -16568,10 +16568,10 @@
       "what": "Builds a list of bolt rows (label with index, preload N and target face; select and x remove), a Bolt Face collector row that toggles the BoltPreload collector, a Preload F_p input in N (must be > 0) and a Lock k input in N/mm (must be > 0). Default displays are 5000 N and 1000000 N/mm when no item exists.",
       "why": "Bolt preloads are listed and edited in the simulation inspector so each preload has a face and a force.",
       "ux": "Visible as the Bolt Preload block of the simulation inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:15, crates/calibr-app/src/components/inspector/sim.rs:2034.",
       "if_broken": "Invalid force or stiffness values are dropped silently.",
       "gotchas": "The Lock k input parses with Dimension::DIMENSIONLESS although its label is N/mm. The row remove button clamps active_bolt_idx but does not set selected_node, unlike the single-item inspector. The bolt axis is not shown in this block.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::sim_contact_section": {
@@ -16582,10 +16582,10 @@
       "what": "Builds a select of contact modes, a list of contact rows (index and mode label; select and x remove), a Contact Type PopoverSelect, Master Face and Slave Face collector rows (each toggles its collector and shows a toast), a Friction mu input shown only when the mode is Frictional, and a Stiff k_n input in N/mm. Friction accepts v >= 0 and stiffness accepts v > 0; other values are dropped.",
       "why": "Contact pairs are configured in the same inspector pattern as thermal BCs and bolts.",
       "ux": "Visible as the Contact Pairs block of the simulation inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:15, crates/calibr-app/src/components/inspector/sim.rs:2031.",
       "if_broken": "With no pairs, the section shows the add button and default values.",
       "gotchas": "The stiffness input parses with Dimension::DIMENSIONLESS although its unit label is N/mm. The contact row label does not show the face targets. Modes other than Frictional show no friction input (the mode variants are not verified beyond Frictional).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::sim_elastoplastic_section": {
@@ -16596,10 +16596,10 @@
       "what": "Shows a Tangent E_t input in MPa that is stored only when the parsed value is >= 0 and below youngs_modulus_mpa. Shows a read-only Hardening H readout in MPa computed by plastic_config.hardening_modulus_mpa(youngs_modulus_mpa). Shows a Load Steps slider (1 to 30, stored clamped to 1..50) that syncs the bridge on commit.",
       "why": "The plastic settings are kept in the inspector so the user sees the hardening modulus that follows from E_t.",
       "ux": "Visible as the Elastoplasticity (J2) block of the simulation inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:15, crates/calibr-app/src/components/inspector/sim.rs:2036.",
       "if_broken": "An invalid E_t value is dropped silently and the field keeps showing the typed text until the next render.",
       "gotchas": "The Tangent E_t input writes plastic_config.tangent_modulus_mpa without sync_bridge or commit, unlike the Load Steps slider. Not verified: the body of hardening_modulus_mpa.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::sim_simp_section": {
@@ -16610,10 +16610,10 @@
       "what": "Shows sliders for Vol Frac (0.10 to 0.90, step 0.05), Max Iter (5 to 100, step 5, stored clamped to 1..200) and Cutoff rho (0.05 to 0.95, step 0.05). Shows text inputs for Penalty p and Filter R in mm. Penalty is stored only when the parsed value is in 1.0..=6.0. Filter R is stored when the parsed length is >= 0. The Cutoff slider calls apply_fea_post_settings and sync_bridge on both preview and commit.",
       "why": "SIMP settings are edited in the inspector so the user can tune the topology run before solving.",
       "ux": "Visible as the SIMP Topology block of the simulation inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:16, crates/calibr-app/src/components/inspector/sim.rs:2029.",
       "if_broken": "An out-of-range Penalty or a negative Filter R is dropped with no message, and the field keeps showing the typed text until the next render.",
       "gotchas": "Penalty and Filter R write to simp_config without sync_bridge or commit_sim_item_edit, unlike the sliders. The Max Iter clamp allows 200, but the slider maximum is 100, so the upper part of the clamp cannot be reached from this control.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::sim_study_results_cards": {
@@ -16624,10 +16624,10 @@
       "what": "Shows, when present: Min and Max Temp (thermal); Initial and Final C, SIMP Iters and Retained count (SIMP); Stick, Slip and Separated counts with Active-Set iterations (contact); the first bolt force, the first bolt closure, and the flange Separated or Clamped state (bolt); and Max Plastic strain with NR Status (elastoplastic). Each block renders only when its source values are set. Retained counts simp_densities >= the current simp_config.density_threshold.",
       "why": "Results appear next to the inputs so the user can read the outcome of the last run without leaving the inspector.",
       "ux": "Visible as the results readouts in the simulation inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/sim.rs:16, crates/calibr-app/src/components/inspector/sim.rs:2302.",
       "if_broken": "A missing result hides its block, so a stale or failed run can look like a run with no results.",
       "gotchas": "Retained is recomputed against the cutoff currently in the slider, not the cutoff used for the solve, so it changes when the user moves the Cutoff slider after a run. Only the first bolt force and closure are shown when several bolts exist.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "226c018d7e1d94f1"
     },
     "calibr-app::components::inspector::sim_sections::sim_thermal_section": {
@@ -16764,10 +16764,10 @@
       "what": "Parses the text with parse_markdown_blocks, then renders a md-root div with one element per block: Heading (class md-h1 for level 1, md-h2 for level 2, md-h3 for any other level), Paragraph (md-p), BulletList (ul md-list), OrderedList (ol md-list ordered), Table (md-table-wrap with thead and tbody, cells rendered as they are), and CodeBlock (md-code-block with an optional language label and a pre block holding the raw code). Text inside blocks goes through render_inline.",
       "why": "A small markdown renderer lets assistant and help text show headings, lists, tables and code without a markdown dependency.",
       "ux": "Visible wherever markdown text is shown in the panels.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/assistant.rs:16, crates/calibr-app/src/components/assistant.rs:980.",
       "if_broken": "Unparseable text still renders as paragraphs, since every non-blank line falls into a block.",
       "gotchas": "Level 4 headings (####) are parsed but rendered with the md-h3 class, because the match maps every level above 2 to md-h3. Table rows are rendered as parsed, so a row with fewer cells than the header gets fewer td elements and no padding.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "796e78a4ce7ccc48"
     },
     "calibr-app::components::markdown::split_table_row": {
@@ -16792,10 +16792,10 @@
       "what": "Reads the state, viewport bridge and mounted-nodes contexts, and copies the material library and design table modal state, the sim material id for the target body, the title and the design table configs, params and active config out of StudioState. When material_library_modal.open is set it renders a two-pane modal with a search box, category tabs (All, Metals, Polymers, Composites, Other), a filtered material list and an engineering properties pane (E, Poisson ratio, yield, density, thermal conductivity, CTE). Its Apply button dispatches SimApplyMaterial with the previewed slug. When design_table_modal.open is set it renders a Design Table modal: a VirtualDataGrid with a Config column, one column per design parameter, and Material and Part number columns. It has Add Config, Delete Config (disabled for the active config or when only one exists), Activate Config (dispatches SidebarApplyConfig by name) and Close.",
       "why": "Modal dialogs are mounted once at app level so any panel can open them through the modal state.",
       "ux": "Visible as the Material Library popup and the Design Table popup when their modal state is open.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/root.rs:22.",
       "if_broken": "With both modals closed it renders nothing. Not verified: how the Dioxus root mounts it.",
       "gotchas": "Apply in the material modal dispatches SimApplyMaterial with only the slug and never passes the target body, even when material_modal_target_body is set. Apply does not clear material_modal_target_body, while Cancel does. Renaming a config through a grid edit uses the typed name without a duplicate-name check in this file. A parameter edit that fails to resolve sets a toast and leaves the config unchanged.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "49ca6c9e44133202"
     },
     "calibr-app::components::motion_panel::MotionPanel": {
@@ -16806,10 +16806,10 @@
       "what": "Reads the state and viewport bridge contexts and the optional LowerPanelOpenSignal. Copies the motion workbench state and the (id, name) list of scene bodies. Renders joints_and_drivers_card, solver_setup_card and playback_timeline_card, then a status line and an error box when motion.status or motion.error are set.",
       "why": "One panel groups the motion inputs and the playback control.",
       "ux": "Visible as the Motion inspector panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/panel.rs:19.",
       "if_broken": "Not verified: the behaviour when the lower panel context is absent (the open timeline button then does nothing).",
       "gotchas": "The body list comes from scene.bodies, and the joint child and parent options use those ids.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "94c2d283e74c4cda"
     },
     "calibr-app::components::motion_panel::flat_row_class": {
@@ -16834,10 +16834,10 @@
       "what": "Renders a row with a ChevronDown CadIconSvg (size 14) and a span with the title, styled as a bold heading. The icon has no click handler.",
       "why": "The motion inspector sections share the same heading style as the other flat inspector panels.",
       "ux": "Visible as the bold heading of each motion inspector section.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not verified: how CadIconSvg renders when the icon is missing.",
       "gotchas": "The chevron is decorative and does not collapse the section.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "94c2d283e74c4cda"
     },
     "calibr-app::components::motion_panel::joints_and_drivers_card": {
@@ -16848,10 +16848,10 @@
       "what": "Shows a Joints and Drivers heading with the joint count and a Sync Mates button (sync_motion_from_assembly(true)). Shows three add buttons (Revolute, Slider, Spring) that dispatch MotionAddJoint with a child body equal to the first scene body and fixed defaults: axis [0,0,1], torque 2.0, force 25.0, stiffness 500.0. Lists each joint with an enabled checkbox and an Edit button. For the selected joint it shows a heading, a Parent select (ground or a body id), a Child select, axis preset buttons (match within 0.05), and the kind-specific input: Torque for RevoluteMotor, Force for SliderForce, Stiffness for SpringDamper (must be >= 0). Damping is shown for every kind and must be >= 0.",
       "why": "Joints and their drivers are edited together so the selected joint has one editor.",
       "ux": "Visible as the Joints and Drivers section of the motion inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/motion_panel.rs:58.",
       "if_broken": "With no bodies the add buttons are disabled. With no joints the section shows 'No joints configured (free-fall dynamics).'",
       "gotchas": "Parent and Child values are parsed with eval_inline_expr and rounded to a body id. A parent or child id is not checked against the body list. The Torque, Force and Damping inputs use Dimension::DIMENSIONLESS though Torque and Force have N m and N labels. The Force and Torque inputs have no range check, unlike Stiffness and Damping. Not verified: the body of sync_motion_from_assembly.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "94c2d283e74c4cda"
     },
     "calibr-app::components::motion_panel::playback_timeline_card": {
@@ -16862,10 +16862,10 @@
       "what": "If motion.result is None, renders the header and the text 'Run Simulate MBD to record trajectory.'. Otherwise it clamps playback_step to the last step and renders a Step slider (0 to max(max_step, 1), disabled when there is no step). Preview sets playing to false and scrubs to the step. Commit dispatches MotionScrub. Reset dispatches MotionReset and Play dispatches MotionTogglePlay, whose label is Pause or Play. The readouts for the current frame are Time (s), Kinetic E (J), Potential E (J), Max Drift (J, from the result), Constraint Err (from the result) and Reactions (count of joint reactions).",
       "why": "Playback is controlled from the inspector, and the frame readouts show the energy and constraint checks of the run.",
       "ux": "Visible as the Playback Timeline section of the motion inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/motion_panel.rs:60.",
       "if_broken": "With no result the section shows only the run prompt.",
       "gotchas": "The slider's on_preview stops playback but the Play button shows the state from motion.playing at render time. The step is clamped in rendering only. The Reset, Play and scrub results are discarded with let _ so a failing action gives no feedback here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "94c2d283e74c4cda"
     },
     "calibr-app::components::motion_panel::playback_timeline_header": {
@@ -16876,10 +16876,10 @@
       "what": "Renders a flat heading 'Playback Timeline' and an Open Timeline button (id motion.open_timeline). The button calls open_tab with LOWER_PANEL_TAB_TIMELINE when the lower panel signal is present and does nothing otherwise.",
       "why": "The timeline can be docked in the lower panel, so this header offers that entry point.",
       "ux": "Visible as the heading of the Playback Timeline section.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/motion_panel.rs:475, crates/calibr-app/src/components/motion_panel.rs:487.",
       "if_broken": "Without the lower panel signal the button does nothing and gives no message.",
       "gotchas": "The silent no-op when lower_panel is None is not reported to the user.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "94c2d283e74c4cda"
     },
     "calibr-app::components::motion_panel::solver_setup_card": {
@@ -16890,10 +16890,10 @@
       "what": "Shows three inputs. Duration in s is stored only when the parsed value is in (0, 60]. Time Step in s is stored only when in (0, 1]. Gravity Z in m/s2 is stored for any parsed value. Each invalid value sets a toast with a message and leaves the stored value unchanged.",
       "why": "The solver settings that the motion run uses are edited in one section.",
       "ux": "Visible as the Solver Setup section of the motion inspector.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/motion_panel.rs:59.",
       "if_broken": "Out-of-range values are rejected with a toast and the old value is kept.",
       "gotchas": "Gravity Z has no range check, so a parse error is the only rejection. The inputs use Dimension::DIMENSIONLESS for values in s and m/s2.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "94c2d283e74c4cda"
     },
     "calibr-app::components::print_preflight_panel::PrintPreflightPanel": {
@@ -16904,10 +16904,10 @@
       "what": "Reads the state and viewport bridge contexts and copies the pre-flight config and report. Builds the summary card and one finding card per body when a report exists. Each setting falls back to a default when its stored value is not finite or not valid: overhang 45.0 deg (clamped to 0..90), bed Z 0.0 mm, bed X and Y 250.0 mm, max Z 250.0 mm and min wall 0.8 mm. Renders the summary, a Pre-Flight Settings section with inputs for Overhang (deg), Bed Z, Bed X, Bed Y, Max Z and Min Wall (mm), then Clear Highlights (dispatches PrintPreflightClear) and Re-Check (dispatches PrintPreflightRecheck) buttons, then the body cards. Overhang accepts 0 to 90 deg. Bed X, Bed Y and Max Z must be above 0, Min Wall must be 0 or above, and Bed Z has no range check.",
       "why": "Print checks are configured and reviewed in one panel next to the model.",
       "ux": "Visible as the Print Pre-Flight panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/panel.rs:20.",
       "if_broken": "Invalid entries are rejected with a toast on commit. While typing, invalid values are dropped without a message.",
       "gotchas": "Bed Z accepts any length, including negative values, with no check. The overhang on_input and on_commit both replace the typed degree sign with ' deg' before parsing. The Clear Highlights and Re-Check results are reported only as a toast on error, and the sync runs in both cases.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "1547d623d642e394"
     },
     "calibr-app::components::print_preflight_panel::body_finding_card": {
@@ -16946,10 +16946,10 @@
       "what": "Renders a row with a ChevronDown CadIconSvg (size 14) and a span with the title, styled as a bold heading. The icon has no click handler.",
       "why": "The pre-flight sections share the heading style of the other flat inspector panels.",
       "ux": "Visible as the heading of each pre-flight section.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not verified: how CadIconSvg renders when the icon is missing.",
       "gotchas": "The chevron is decorative and does not collapse the section.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "1547d623d642e394"
     },
     "calibr-app::components::print_preflight_panel::summary_card": {
@@ -16974,10 +16974,10 @@
       "what": "Reads the state and viewport bridge contexts and copies a RenderPanelView: preset, exposure, HDRI rotation, ground plane flag, active material slug, the active render material (falling back to DisplayMaterial::aluminum), whether bodies exist, running flag, sample counts, status, error, HDRI environment and the camera focal length, f-stop and focus distance. Renders environment_card, camera_lens_card, material_card and path_trace_card, then a status line and an error box when set.",
       "why": "One panel gathers the render studio controls, and reads the render state once per render.",
       "ux": "Visible as the Render Studio inspector panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/inspector/panel.rs:21.",
       "if_broken": "A missing active material falls back to aluminum, so the material card always shows values.",
       "gotchas": "The aluminum fallback hides the case where no active render material exists.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::apply_bsdf_field": {
@@ -16988,10 +16988,10 @@
       "what": "Returns for a non-finite value. Casts the value to f32, returns without change while a render is running, then calls update_render_material_bsdf with a closure that sets the matching field (base red, green or blue, metallic, roughness, IOR, transmission, clearcoat, clearcoat roughness or anisotropy). An error from that call is shown as a toast, and the bridge is synced in both cases.",
       "why": "Every BSDF slider uses one path that maps a field enum to the material field.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/render_studio_panel.rs:508, crates/calibr-app/src/components/render_studio_panel.rs:509.",
       "if_broken": "A failed material update shows its error in a toast and the bridge is still synced.",
       "gotchas": "A value written during a running render is dropped with no message. The BSDF function has no clamp; the slider bounds are the only range control.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::apply_lens_if_idle": {
@@ -17002,10 +17002,10 @@
       "what": "Returns without change while render_studio.running is true. Otherwise takes each optional value, falling back to the current scene camera value when it is None, calls set_render_camera_lens with the three values, and syncs the bridge.",
       "why": "Lens edits from several inputs share one path that is skipped during a render.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/render_studio_panel.rs:355, crates/calibr-app/src/components/render_studio_panel.rs:372, crates/calibr-app/src/components/render_studio_panel.rs:379.",
       "if_broken": "During a render the lens edit is dropped with no message.",
       "gotchas": "A lens edit made while a render runs is lost, not queued. The silent drop is the only feedback.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::bsdf_slider": {
@@ -17016,10 +17016,10 @@
       "what": "Renders a NumericSlider with the given id, label, min, max and step, precision 2, no unit and the disabled flag. Both on_preview and on_commit call apply_bsdf_field with the same field.",
       "why": "The material sliders differ only in their field, bounds and id.",
       "ux": "Visible as a slider row in the Appearance and Material section.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/render_studio_panel.rs:566, crates/calibr-app/src/components/render_studio_panel.rs:567, crates/calibr-app/src/components/render_studio_panel.rs:568.",
       "if_broken": "Not applicable: the slider has no failure path of its own.",
       "gotchas": "Preview and commit both write the material and sync the bridge, so every drag step performs a full material update.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::camera_lens_card": {
@@ -17030,10 +17030,10 @@
       "what": "Formats the focus text (empty when the focus distance is 0 or less). Shows a Lens Preset select over FOCAL_PRESETS_MM, a Focal input in mm (stored when > 0), an Aperture select over APERTURE_PRESETS (default Pinhole when no preset is within 0.05 of the f-stop), and a Focus input in mm with placeholder Auto. Empty text or 'auto' sets focus to 0.0, which means automatic focus. A positive value is stored. Each change goes through apply_lens_if_idle.",
       "why": "Camera lens settings are edited next to the render output they affect.",
       "ux": "Visible as the Camera and Lens (35mm) section of the render studio panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/render_studio_panel.rs:126.",
       "if_broken": "Invalid focal and focus values are ignored: the on_input path gives no message and the commit path shows a toast.",
       "gotchas": "The Focal on_input does not show a toast for a non-positive or unparsed value, unlike its on_commit. The focal preset label is matched with the value format {mm:.0} as well, so a preset that differs by less than 0.5 mm is shown as selected.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::default_png_export_filename": {
@@ -17072,10 +17072,10 @@
       "what": "Clamps the HDRI rotation to 0..360 and exposure to 0.2..3.0 for display. Shows an HDRI preset select (the label whose preset matches the scene environment, default Softbox), an HDRI Rot slider (0 to 360 deg, step 5) and an Exposure slider (0.2 to 3.0 EV, step 0.05), and a Ground Plane checkbox. Each change is ignored while a render is running. Each applied change clears last_frame_rgba, bumps the scene revision and syncs the bridge. The ground plane toggle also sets scene.enable_ground_shadow to the same value.",
       "why": "Lighting is adjusted live from the same panel as the render.",
       "ux": "Visible as the Environment (HDRI) section of the render studio panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/render_studio_panel.rs:125.",
       "if_broken": "A non-finite slider value is ignored.",
       "gotchas": "The HDRI preset select has no fallback for an environment that matches no preset: it displays Softbox while the scene keeps its own value. The ground plane toggle changes scene.enable_ground_shadow as well, so the two stay coupled.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::flat_row_class": {
@@ -17100,10 +17100,10 @@
       "what": "Renders a row with a ChevronDown CadIconSvg (size 14) and a span with the title, styled as a bold heading. The icon has no click handler.",
       "why": "The render studio sections share the heading style of the other flat inspector panels.",
       "ux": "Visible as the heading of each render studio section.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not verified: how CadIconSvg renders when the icon is missing.",
       "gotchas": "The chevron is decorative and does not collapse the section.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::material_card": {
@@ -17114,10 +17114,10 @@
       "what": "Shows a Material PopoverSelect over MATERIAL_PRESETS (searchable). Choosing an entry calls apply_render_material_preset and, on error, stores the error and shows a toast. Shows a Base Albedo swatch and its hex value from the base RGB (clamped 0..1). Then nine sliders: Red, Green, Blue, Metallic, Roughness, IOR, Clearcoat, Coat Rough and Anisotropy. Controls are disabled while rendering or when the scene has no bodies.",
       "why": "The render material is chosen and tuned in one section.",
       "ux": "Visible as the Appearance and Material section of the render studio panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/render_studio_panel.rs:127.",
       "if_broken": "A failed preset apply is shown as an error and a toast.",
       "gotchas": "The preset select is not guarded by has_bodies, only the running flag disables it. Not verified: whether apply_render_material_preset needs a body.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::path_trace_card": {
@@ -17128,10 +17128,10 @@
       "what": "Shows a segmented quality control over RenderQualityPreset::ALL. Clicking a preset dispatches a render-studio action with the preset label in lower case and shows a toast on error. Shows the resolution from the preset dimensions and the samples as completed over target. When not running it shows the output size with a PNG suffix and an Export PNG button. The button calls pick_png_export_path. A chosen path dispatches dispatch_path_trace with that path. On native without a file dialog it also shows a toast with the destination. If no path is chosen it sets the status and toast to Export cancelled.",
       "why": "The progressive path trace is started and exported from this section.",
       "ux": "Visible as the Progressive Path Trace section of the render studio panel.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/render_studio_panel.rs:128.",
       "if_broken": "A failed preset dispatch is shown as a toast. Export with no dialog writes to the temp directory (see pick_png_export_path).",
       "gotchas": "The quality buttons are disabled while running but the Export PNG button is shown only when not running, so the export cannot be started during a render.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::render_studio_panel::pick_png_export_path": {
@@ -20124,10 +20124,10 @@
       "what": "Sets width and height from Draft (320 by 240), target_samples 8, max_bounces 4, exposure 1.0, clamp_radiance 10.0, ground plane on, HDRI rotation 0.0 and environment SceneHdri.",
       "why": "Gives a default render configuration that matches the Draft preset.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Default renders use the wrong size or sample count.",
       "gotchas": "The preset values are copied directly rather than from RenderStudioState::default, so the two defaults can drift apart.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "198629cbd971f497"
     },
     "calibr-app::render_studio::RenderStudioSettings::from": {
@@ -20320,10 +20320,10 @@
       "what": "Returns a reference to the LocalEndpointManifest held by the endpoint guard.",
       "why": "Lets callers read the published address and token without owning the guard.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/main.rs:164, crates/calibr-app/src/bin/calibr_screenshots.rs:131, crates/calibr-app/src/bin/calibr_cu.rs:404.",
       "if_broken": "Not verified: the callers of this accessor.",
       "gotchas": "None found.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2fce5611750ae59e"
     },
     "calibr-app::automation::AutomationServerGuard::pid_manifest_path": {
@@ -20446,10 +20446,10 @@
       "what": "Keeps ASCII letters and digits in lowercase. Each run of other characters becomes a single dash, and no dash is added before the first kept character. A trailing dash is removed. Non-ASCII letters are dropped, not transliterated.",
       "why": "Gives UI elements stable identifiers in the automation tree, based on their visible labels.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/automation.rs:392, crates/calibr-app/src/automation.rs:525, crates/calibr-app/src/lib.rs:34.",
       "if_broken": "A label with no ASCII letters or digits gives an empty slug, so the element gets no usable id.",
       "gotchas": "Non-ASCII text such as accented letters is removed, so two labels that differ only in those letters get the same slug. Not verified: whether callers in other crates depend on this.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2fce5611750ae59e"
     },
     "calibr-app::ergo::StudioState::clear_ergonomic_overlay": {
@@ -21272,10 +21272,10 @@
       "what": "Locks the bridge and returns last_render_ms, or None when the lock is poisoned or no time was stored.",
       "why": "Lets callers show how long the last viewport frame took.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Returns None for a poisoned lock.",
       "gotchas": "paint writes this value only when a frame was measured. Frames that are cached, reused from a render image or drawn from a blank background keep the previous value.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "408a63c01ec91bc6"
     },
     "calibr-app::viewport_bridge::bridge_scale": {
@@ -21286,10 +21286,10 @@
       "what": "Locks the bridge and returns last_scale, or None when the lock is poisoned.",
       "why": "Lets callers read the scale the viewport last drew at.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Returns None for a poisoned lock.",
       "gotchas": "The value is 1.0 until the first paint, and paint stores the sanitized scale.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "408a63c01ec91bc6"
     },
     "calibr-app::viewport_bridge::bridge_size": {
@@ -21300,10 +21300,10 @@
       "what": "Locks the bridge and returns last_size, or None when the lock is poisoned.",
       "why": "Lets callers read the size the viewport last drew at, for example to match captures to it.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:37, crates/calibr-app/src/components/viewport.rs:433, crates/calibr-app/src/components/viewport.rs:537.",
       "if_broken": "Returns None for a poisoned lock.",
       "gotchas": "last_size is set by paint, so it is the last painted size and not the size most recently requested.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "408a63c01ec91bc6"
     },
     "calibr-app::viewport_bridge::build_overlay_3d_lines": {
@@ -21370,10 +21370,10 @@
       "what": "Calls build_sketch_plane_grid_lines_with_camera with the snapshot scene camera and the given aspect.",
       "why": "Gives a grid builder for callers that have no live camera.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Returns an empty list when the grid is off or there is no active sketch.",
       "gotchas": "No caller in calls.csv, so the function may be unused in the resolved graph. Not verified outside calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "408a63c01ec91bc6"
     },
     "calibr-app::viewport_bridge::build_sketch_plane_grid_lines_with_camera": {
@@ -21594,10 +21594,10 @@
       "what": "Reads the SHARED_NUMR_WGPU_CLIENT once-cell and returns a clone of the Arc of the stored client when one was installed.",
       "why": "Gives numerical code that runs on the GPU the same client as the viewport.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/lib.rs:88.",
       "if_broken": "Returns None when no client was installed or installation failed.",
       "gotchas": "No caller in calls.csv, so the accessor may be unused on the paths calls.csv records. Not verified outside the resolved graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "408a63c01ec91bc6"
     },
     "calibr-app::viewport_bridge::shared_render_gpu_device": {
@@ -21888,10 +21888,10 @@
       "what": "Maps Contour2d to 2D Contour, AdaptivePocket to Adaptive Pocket, Drill to Drill Cycle, and ParallelFinish to Parallel Finish.",
       "why": "Operation lists and the operation editor show these names.",
       "ux": "Shows the operation name in the CAM panel and the browser.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Not applicable: the match is total over the four kinds.",
       "gotchas": "None found.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a5a839b8611afbcd"
     },
     "calibr-app::cam::CamWorkbenchState::default": {
@@ -22126,10 +22126,10 @@
       "what": "Trims and upper-cases the text. Accepts G54 through G59. Any other value returns an error that names the expected range.",
       "why": "The CAM action takes the offset as a string from the command or the palette.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/cam_panel.rs:11, crates/calibr-app/src/components/cam_panel.rs:269.",
       "if_broken": "An unknown value returns an error and the offset is not set.",
       "gotchas": "Only G54 to G59 are accepted, so G54.1 style extended offsets are rejected.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a5a839b8611afbcd"
     },
     "calibr-app::cam::post_dialect_label": {
@@ -22742,10 +22742,10 @@
       "what": "Returns an error for frames 0. Creates output_dir, builds one SceneBvh and the turntable cameras, and creates a ProgressivePathTracer for the config size. For each camera: checks the cancel flag and returns a report with the frames written so far and cancelled true; resets the tracer; runs target_samples passes on a copy of the scene with that camera, returning cancelled true if a pass does not complete; resolves an RGBA8 frame; writes frame_NNNN.png through write_png_file and records its path. Returns the report with cancelled false when all frames finish. Compiled only when not targeting wasm32.",
       "why": "Produces an image sequence that can later be turned into a video by another tool, without needing the video feature.",
       "ux": "Not visible. Writes a folder of PNG frames.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "The sequence has missing or wrong frames.",
       "gotchas": "target_samples is not checked for zero; a zero value runs no passes before the frame is resolved, and that result is not verified. The config exposure is used for the resolve, but the report does not say how many samples each frame received. The cancel check is per frame and per pass, so a cancelled run leaves a partial folder.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "198629cbd971f497"
     },
     "calibr-app::render_studio::video_export::export_turntable_video": {
@@ -22756,10 +22756,10 @@
       "what": "Always returns AppError::Render with the message that the video-export feature is not enabled and to rebuild with --features video-export. Uses the same signature as the feature-enabled version. This is the second cfg-gated definition under the same qualified name; the functions.csv row for this stub has no resolved calls or callees.",
       "why": "Keeps callers compiling when video export is not built, and gives a clear message.",
       "ux": "Shows an error message when the user asks for a video without the feature built.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "A video request fails with a message that the feature is off.",
       "gotchas": "The stub and the feature version share one qualified name, so the functions.csv graph cannot tell them apart.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "198629cbd971f497"
     },
     "calibr-app::render_studio::write_png_file": {
@@ -24254,10 +24254,10 @@
       "what": "Clones the action, computes its timeout with resolve_action_timeout_ms and no explicit override, then runs CuSession::post_action inside with_session. Any --timeout-ms value is therefore not applied here.",
       "why": "Gives callers one call that sends an action and returns its result.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A resolve error (only possible with an explicit 0 timeout, which this path never passes) would be returned as an error string.",
       "gotchas": "The method has no timeout parameter, so callers cannot override the timeout. Not verified: whether run calls this method or CuSession::post_action directly.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0e0f39cb05303f5"
     },
     "calibr-app::bin::calibr_cu::CuClient::presence": {
@@ -24268,10 +24268,10 @@
       "what": "Runs CuSession::presence inside with_session and returns the HostPresence value.",
       "why": "Lets the CLI check whether a human user is active before it drives the UI.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Session open or read failure is returned as an error string.",
       "gotchas": "No callers are recorded in calls.csv for this method.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0e0f39cb05303f5"
     },
     "calibr-app::bin::calibr_cu::CuClient::resolve": {
@@ -24310,10 +24310,10 @@
       "what": "Runs CuSession::state inside with_session, so a session is opened and closed around the read. Returns the StudioAutomationState.",
       "why": "Gives the CLI a single call for the studio state without the caller managing a session.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Session open or read failure is returned as an error string.",
       "gotchas": "Calls to CuClient::state from run are not recorded in calls.csv (0 callers), so the caller list is not known from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c0e0f39cb05303f5"
     },
     "calibr-app::bin::calibr_cu::CuClient::with_session": {
@@ -25052,10 +25052,10 @@
       "what": "Maps Draft, Studio and Production to the strings Draft, Studio and Production. Const fn.",
       "why": "Gives the compact quality chip its text from one place.",
       "ux": "Not verified; no resolved caller was found in calls.csv.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong label would be shown if a caller used it.",
       "gotchas": "Labels are fixed English strings.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "198629cbd971f497"
     },
     "calibr-app::render_studio::RenderQualityPreset::max_bounces": {

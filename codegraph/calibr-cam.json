@@ -175,10 +175,10 @@
       "what": "Calls validate, then returns min and max corners. For a box these are the stored corners. For a cylinder each axis is extended by radius x sqrt(1 - u_i^2) around the two end centres, which encloses the tilted circular ends.",
       "why": "The dexel grid and collision checks start from these bounds.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The dexel grid would not cover the stock.",
       "gotchas": "Cylinder bounds are a conservative box, so a grid built from them is larger than the stock.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0a3f13e377ad36d0"
     },
     "calibr-cam::tools::StockSpec::validate": {
@@ -189,10 +189,10 @@
       "what": "For a box, checks finite corners with max greater than min on every axis; for a cylinder, checks finite centre, positive radius and height, and a usable axis.",
       "why": "Stock volume and bounds depend on these dimensions.",
       "ux": "Surfaces as a parameter error.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Zero-size stock would produce empty dexel grids.",
       "gotchas": "Checks the cylinder axis only for usability, not for alignment.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0a3f13e377ad36d0"
     },
     "calibr-cam::tools::StockSpec::volume_mm3": {
@@ -371,10 +371,10 @@
       "what": "Checks that the origin and the orientation angles are finite.",
       "why": "A NaN origin or angle would corrupt the work offset in the program.",
       "ux": "Surfaces as a parameter error.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The post-processor would emit a NaN offset.",
       "gotchas": "Finiteness only; no range check on the angles.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0a3f13e377ad36d0"
     },
     "calibr-cam::tools::WorkOffset::gcode": {
@@ -413,10 +413,10 @@
       "what": "Validates the workplane and the local toolpath, requires a positive clearance sphere radius, and requires the local plane to be XY.",
       "why": "3+2 indexing only supports XY-plane local toolpaths, so other planes must be rejected here.",
       "ux": "Surfaces as a parameter error naming the XY requirement.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A non-XY local plane would be silently mis-rotated.",
       "gotchas": "Other planes are rejected, not converted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "3de3fed52b81771f"
     },
     "calibr-cam::indexed::IndexedWorkPlane::is_tilted": {
@@ -637,10 +637,10 @@
       "what": "Sums the move counts of the operations.",
       "why": "Used for summaries and size checks.",
       "ux": "Visible in summaries.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-cli/src/manufacturing.rs:375, crates/calibr-app/src/components/cam_panel.rs:815, crates/calibr-axp/src/workflows.rs:971.",
       "if_broken": "A summary would misreport program size.",
       "gotchas": "Counts moves, not distance or time.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d652fd4a1f33bd6c"
     },
     "calibr-cam::toolpath::CamProgram::validate": {
@@ -651,10 +651,10 @@
       "what": "Validates the work offset, the stock, and at least one operation, then validates every operation.",
       "why": "Gates the whole program before simulation or output.",
       "ux": "Surfaces as a parameter or toolpath error.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "An invalid program could be written out.",
       "gotchas": "Does not check that operations fit inside the stock.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d652fd4a1f33bd6c"
     },
     "calibr-cam::toolpath::MachiningPlane::gcode": {
@@ -665,10 +665,10 @@
       "what": "Returns G17 for XY and G18 for XZ.",
       "why": "Lathe programs must run in G18; milling in G17.",
       "ux": "Visible as the plane word in the program.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A lathe program would run in the wrong plane.",
       "gotchas": "Only two planes exist.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d652fd4a1f33bd6c"
     },
     "calibr-cam::toolpath::ToolMove::axis": {
@@ -735,10 +735,10 @@
       "what": "Validates the tool, requires a finite safe height, requires at least one move, and validates every move.",
       "why": "Rejects empty or malformed operations before simulation or output.",
       "ux": "Surfaces as a parameter or toolpath error.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "An empty operation would be emitted as an empty program section.",
       "gotchas": "Does not check that the plane matches the move kinds.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d652fd4a1f33bd6c"
     },
     "calibr-cam::toolpath::TriangleSurface::bounds_mm": {
@@ -749,10 +749,10 @@
       "what": "Returns the min and max corners over all vertices. Errors when there are no vertices.",
       "why": "The finish generator uses these bounds for its scan window and Z checks.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong window would skip or over-run the surface.",
       "gotchas": "Uses all vertices, including unused ones.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d652fd4a1f33bd6c"
     },
     "calibr-cam::toolpath::TriangleSurface::from_brep_solid": {
@@ -1225,10 +1225,10 @@
       "what": "Creates a CPU device and runtime and calls remaining_volume_mm3_with_runtime in F64.",
       "why": "Convenience entry point for simple callers.",
       "ux": "Visible as the remaining volume in reports.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-cam/src/dexel.rs:759, crates/calibr-cli/src/manufacturing.rs:403.",
       "if_broken": "The remaining volume would be wrong for callers that use it.",
       "gotchas": "Always uses the CPU runtime.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "be95e71cdcb4f910"
     },
     "calibr-cam::dexel::DexelGrid::remaining_volume_mm3_with_runtime": {

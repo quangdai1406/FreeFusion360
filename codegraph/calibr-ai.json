@@ -20,10 +20,10 @@
       "what": "Exhaustive match over every CadCommand variant. Each arm returns a fixed static string such as set_parameter or capture_screenshot. No wildcard arm exists, so a new variant fails to compile until it is named here.",
       "why": "The doc comment says the result must match CadCommandMeta::name, so one table of names is kept here.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A command would be looked up by a name that does not match its metadata entry.",
       "gotchas": "None noted. Matching against all_command_metadata names is checked only by a test that asserts the names exist, not by this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::CadCommand::namespace": {
@@ -34,10 +34,10 @@
       "what": "Exhaustive match that groups variants into document, sketch, solid, surface, sheet_metal, mesh, assembly, simulation, cam, io, hygiene and viewport. Returns a static string.",
       "why": "Doc comment: groups related commands for registries and help output.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/inspector.rs:1652, crates/calibr-model/src/ptn.rs:156, crates/calibr-model/src/ptn.rs:181.",
       "if_broken": "Commands would be listed under the wrong functional group in registries.",
       "gotchas": "Not verified: that every namespace string here equals the namespace text typed by hand in all_command_metadata.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::CadCommandExecutor::execute": {
@@ -48,10 +48,10 @@
       "what": "Declares execute(cmd, dry_run, expected_revision) returning a CadCommandResult or AiError. Doc comment: when expected_revision is Some and does not match the current revision, implementations must return AiError::RevisionConflict. Declaration only.",
       "why": "Gives every command one optimistic-concurrency entry point with a dry-run flag.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Commands could run against a stale revision without a conflict error.",
       "gotchas": "The concurrency rule is a comment obligation on implementers. Nothing in this trait enforces it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::HeadlessViewportHost::camera_snapshot": {
@@ -62,10 +62,10 @@
       "what": "Returns a JSON object with headless set to true, eye at [0, 0, 100], target at the origin and up at [0, 1, 0]. The values are constants.",
       "why": "Gives headless callers a valid camera shape so the JSON field set matches a real viewport.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A consumer reading the camera fields would get fixed values that do not reflect any real view.",
       "gotchas": "The snapshot is a fixed placeholder, not a real camera pose.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::HeadlessViewportHost::capture_png": {
@@ -76,10 +76,10 @@
       "what": "Always returns the error headless viewport cannot capture PNG.",
       "why": "No renderer exists in headless mode, so capture is refused explicitly.",
       "ux": "Not visible. The error text reaches the caller of a capture request.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A headless capture request would fail instead of producing an image.",
       "gotchas": "Through the default capture_png_with_mode, a viewport request on this host also ends here with this error.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::HeadlessViewportHost::pick_ray": {
@@ -90,10 +90,10 @@
       "what": "Always returns None. The headless host has no geometry view to pick from.",
       "why": "Doc comment: default no-GPU host for CLI, batch and WASM use.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Picks in headless runs would always report no hit.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::ViewportHost::camera_snapshot": {
@@ -104,10 +104,10 @@
       "what": "Declares a method that returns the active camera pose and projection parameters as a JSON value. Declaration only.",
       "why": "Gives callers a copy of the view state without access to the renderer.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Camera state would be missing from the reported viewport data.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::ViewportHost::capture_png": {
@@ -118,10 +118,10 @@
       "what": "Declares a method that captures the viewport at width by height pixels and returns PNG bytes, or an error string. Declaration only.",
       "why": "Backs the capture_screenshot command for hosts that can render.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A screenshot request would fail for a host that has no capture path.",
       "gotchas": "The default capture_png_with_mode forwards only the viewport mode to this method.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::ViewportHost::capture_png_with_mode": {
@@ -146,10 +146,10 @@
       "what": "Declares a method that casts a ray from origin along dir and returns optional hit metadata as JSON. Declaration only, no body.",
       "why": "Lets the CAD core ask a rendering backend for picks without depending on a GPU crate.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Pick requests would have no implementation and the caller gets no hit.",
       "gotchas": "None noted. The headless implementation always returns None.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::all_command_metadata": {
@@ -174,10 +174,10 @@
       "what": "Copies the name, description, namespace and flags from the MetaSpec, stores the given input schema and attaches standard_output_schema() as the output schema.",
       "why": "Keeps the 46 metadata literals short by sharing the flag and schema plumbing.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-ai/src/commands.rs:546, crates/calibr-ai/src/commands.rs:566, crates/calibr-ai/src/commands.rs:585.",
       "if_broken": "Metadata entries would carry wrong flags or schemas.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::commands::empty_input_schema": {
@@ -384,10 +384,10 @@
       "what": "Returns MM for Millimetre and THOU for Thou.",
       "why": "Used when writing the unit keyword into an .emn header.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 17 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A written file would carry a unit keyword the reader does not accept.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "31683c33118f72e5"
     },
     "calibr-ai::idf::IdfUnit::fmt": {
@@ -398,10 +398,10 @@
       "what": "Writes the output of as_str to the formatter.",
       "why": "Lets a unit be formatted with the normal display machinery.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Error text or logs would show the wrong unit name.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "31683c33118f72e5"
     },
     "calibr-ai::idf::IdfUnit::to_mm_scale": {
@@ -888,10 +888,10 @@
       "what": "Returns a reference to the map from document URI to text. The map is a BTreeMap, so iteration order is deterministic.",
       "why": "Lets a host read the open buffers without owning them.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-ai/src/lsp.rs:220, crates/calibr-ai/src/lsp.rs:251, crates/calibr-ai/src/lsp.rs:262.",
       "if_broken": "A host would read stale or missing buffers.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f20dcb3ca2462ae2"
     },
     "calibr-ai::lsp::LspServer::handle_completion": {
@@ -986,10 +986,10 @@
       "what": "Returns true once a shutdown request has been handled by handle_message.",
       "why": "Lets the host know the client asked to stop.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "The host could keep serving after shutdown.",
       "gotchas": "The exit notification does not set any flag, so a host must check this flag itself.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f20dcb3ca2462ae2"
     },
     "calibr-ai::lsp::LspServer::new": {
@@ -1840,10 +1840,10 @@
       "what": "Returns a reference to the CstDocument.",
       "why": "Lets a host read the document the server is working on.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A host would read a stale or wrong document.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::document_mut": {
@@ -1854,10 +1854,10 @@
       "what": "Returns a mutable reference to the CstDocument.",
       "why": "Lets a host edit the document directly.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A direct edit would bypass the server's checks.",
       "gotchas": "Edits made through this reference skip the patch path in apply_patch. Not verified whether the lifecycle check applies to them.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::evaluator_config": {
@@ -1868,10 +1868,10 @@
       "what": "Returns a reference to the EvaluatorConfig.",
       "why": "Lets a host see which density and tolerances the server uses.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A host would see the wrong config values.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::handle_json_rpc": {
@@ -1910,10 +1910,10 @@
       "what": "Returns clones of the tool specs in name order, because the tool table is a BTreeMap.",
       "why": "Used by the tools/list response and by hosts that show a tool menu.",
       "ux": "Not visible. The names and descriptions reach the MCP client.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-ai/src/mcp.rs:224.",
       "if_broken": "Clients would not see the tools, or would see them in changing order.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::new": {
@@ -1924,10 +1924,10 @@
       "what": "Stores the document and config and fills the tool table from default_tool_registry.",
       "why": "Doc comment: wraps a document for MCP inspection and patching.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 90 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The server would expose no tools or act on the wrong document.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::set_evaluator_config": {
@@ -1938,10 +1938,10 @@
       "what": "Stores the new config. Later dry runs and mass computations use it.",
       "why": "Lets a host change density or tolerances without rebuilding the server.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Later evaluations would use the old config.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::tool_apply_patch": {
@@ -2148,10 +2148,10 @@
       "what": "Returns max_iterations clamped to the range 1 to 24.",
       "why": "Doc comment: the supported optimizer budget.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-study/src/closed_loop.rs:447.",
       "if_broken": "A goal could ask for zero iterations or an unbounded run.",
       "gotchas": "The stored max_iterations is not clamped. Only callers that use this method get the limit.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "ed6138c579c2e384"
     },
     "calibr-ai::optimize::OptimizeGoal::default": {
@@ -2176,10 +2176,10 @@
       "what": "Adds Min FOS, Max Disp and Mass parts for each set bound, joined with a middle dot. With no bounds it returns Unconstrained design check.",
       "why": "Doc comment: concise human text for the goal.",
       "ux": "Visible: the goal line in optimization output.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-cam/src/post.rs:698, crates/calibr-dogfood/src/actor.rs:463, crates/calibr-dogfood/src/actor.rs:468.",
       "if_broken": "The user would see the wrong goal text.",
       "gotchas": "None noted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "ed6138c579c2e384"
     },
     "calibr-ai::optimize::OptimizeGoal::validate": {
@@ -2204,10 +2204,10 @@
       "what": "Writes Min FOS, Peak VM, Max Disp and Mass as before to after values, with two, one, three and one decimal places. Returns the string.",
       "why": "Doc comment: concise human before and after summary.",
       "ux": "Visible: the before and after line in optimization output.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/copilot_optimize.rs:257, crates/calibr-app/src/state/copilot_optimize.rs:264.",
       "if_broken": "The user would see wrong before and after numbers.",
       "gotchas": "The write result is ignored with let _ =. Writing into a String cannot fail, so this is safe in practice.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "ed6138c579c2e384"
     },
     "calibr-ai::optimize::default_max_iterations": {

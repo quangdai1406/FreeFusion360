@@ -34,10 +34,10 @@
       "what": "Copies id, name, both override maps, material, part number, bom_excluded and the FEA defeature radius from a parsed ConfigDecl, cloning the maps and strings.",
       "why": "Lets FamilyTable and patch code work with the plain Configuration type instead of the lossless CST node.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missing field here would drop that override when a family table is built from the document.",
       "gotchas": "Only the semantic fields are copied; the CST raw text and span of the ConfigDecl are not carried over.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "e61308b22c8e33cf"
     },
     "calibr-model::config::Configuration::new": {
@@ -76,10 +76,10 @@
       "what": "Returns a reference to the configuration with the given id, or ModelError::UnknownConfig when the id is absent.",
       "why": "Gives resolve and callers a checked lookup that turns a missing id into an error.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong result would make resolve use the wrong overrides or fail with the wrong error.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "e61308b22c8e33cf"
     },
     "calibr-model::config::FamilyTable::insert": {
@@ -90,10 +90,10 @@
       "what": "Inserts the configuration keyed by its id, replacing any existing entry with the same id without reporting it.",
       "why": "Lets callers add or update a variant in the in-memory table.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "An unintended overwrite would replace a configuration silently.",
       "gotchas": "Silent replacement: the return value of the map insert is discarded and the function does not check that the id exists in the document.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "e61308b22c8e33cf"
     },
     "calibr-model::config::FamilyTable::resolve": {
@@ -230,10 +230,10 @@
       "what": "Writes to_text, so the exact source is shown.",
       "why": "Lets the document be printed or logged as its source text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Printed documents would not match the file.",
       "gotchas": "Shows comments and layout, unlike to_canonical_text.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d35cd764732dd4f2"
     },
     "calibr-model::cst::document::CstDocument::header": {
@@ -258,10 +258,10 @@
       "what": "Returns the item slice, including trivia, in document order.",
       "why": "Lets callers walk the full document, comments included.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/profile.rs:1172, crates/calibr-assembly/src/interference.rs:172, crates/calibr-studio-core/src/session.rs:267.",
       "if_broken": "Callers would see an incomplete view of the document.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d35cd764732dd4f2"
     },
     "calibr-model::cst::document::CstDocument::mates": {
@@ -426,10 +426,10 @@
       "what": "Writes the value in double quotes, escaping quote, backslash, newline, carriage return and tab.",
       "why": "Produces text that parse_quoted_string reads back to the same value.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-model/src/cst/document.rs:15, crates/calibr-model/src/cst/document.rs:383, crates/calibr-model/src/cst/document.rs:391.",
       "if_broken": "Names would not round-trip, or would produce invalid CST text.",
       "gotchas": "Other control characters are written as-is.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ce9732efda61a30"
     },
     "calibr-model::cst::parse::insert_kv_entries": {
@@ -804,10 +804,10 @@
       "what": "For blocks with no braces or a single-line form, fills an empty opening ending and returns Some(true). For multi-line blocks, fills an empty closing ending, appends it to the closing text, and returns Some(false). Otherwise it returns None.",
       "why": "Lets the owning declaration know whether to re-render the header only or the whole declaration.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended text could be written after a block that has no line ending, or the wrong re-render would run.",
       "gotchas": "The return value is used by the callers to pick the re-render path; a None means nothing changed.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::BlockMeta::new_empty": {
@@ -832,10 +832,10 @@
       "what": "If the line has no ending, sets the default ending and re-renders the raw line.",
       "why": "Lets a new line be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended lines could join onto this one.",
       "gotchas": "Only an empty ending is filled.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::BodyDecl::new": {
@@ -860,10 +860,10 @@
       "what": "Sets raw to indent + `body <id> <quoted name>` + comment suffix + line ending.",
       "why": "Keeps the raw text in step with the id and name.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Body edits would not be written to the document.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::BodyDecl::set_name": {
@@ -888,10 +888,10 @@
       "what": "If the block layout filled a missing ending, re-renders the declaration.",
       "why": "Lets a component be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended components could join the next line.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ComponentDecl::format_header_prefix": {
@@ -902,10 +902,10 @@
       "what": "Writes `<indent>component <id> <quoted name>`, then ` grounded` when set and ` parent=<id>` when a parent is set.",
       "why": "Shared header text for component renders.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Component headers would not parse back to the same flags.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ComponentDecl::new": {
@@ -930,10 +930,10 @@
       "what": "Builds the header and passes it with the property map and layout to render_kv_block, which returns the full raw text.",
       "why": "Single place that turns component fields into document text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Component text in the saved document would be wrong.",
       "gotchas": "The property map is rendered only when no stored lines exist; see render_kv_block.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ComponentDecl::with_grounded": {
@@ -986,10 +986,10 @@
       "what": "If the block layout filled a missing ending (opening or closing), re-renders the declaration.",
       "why": "Lets a configuration be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended configurations could join the next line.",
       "gotchas": "Re-renders the full declaration for either kind of fill, which goes through the inline-style defect described in ConfigDecl::rerender_all.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ConfigDecl::new": {
@@ -1000,10 +1000,10 @@
       "what": "Creates a ConfigDecl with the given id and name, empty overrides, no optional properties, and a multi-line block layout (set explicitly, unlike other declarations). It then renders the raw text.",
       "why": "Builds a configuration in code.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 90 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A new configuration would not round-trip through the parser.",
       "gotchas": "Because the style is set to MultiLine, a new configuration with no entries is written as an empty multi-line block (`{` and `}` on separate lines), not as the single-line empty form.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ConfigDecl::rebuild_from_fields": {
@@ -1028,10 +1028,10 @@
       "what": "Writes the header `config <id> <quoted name>`. With the empty single-line style it writes `{ }`. With no style it writes the header alone. Otherwise it writes the opening brace, then the stored lines and closing text.",
       "why": "Single place that turns configuration fields into document text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Configuration text would be wrong or missing entries after an edit.",
       "gotchas": "DEFECT (read from code, not run): the single-line inline style is not handled, so it falls into the block path. That path writes the stored lines, which are empty for inline blocks, so the inline entries are dropped from the raw text. ensure_eol reaches this when the configuration is the last line with no newline. The read is that this appears to drop entries; not run.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::CstItem::ensure_eol": {
@@ -1042,10 +1042,10 @@
       "what": "For trivia, appends the default ending when the raw text does not end with LF. For every other variant, calls that variant's ensure_eol.",
       "why": "Lets a document be extended after its last line when that line has no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Items appended after a line with no newline could join it.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::CstItem::raw_text": {
@@ -1070,10 +1070,10 @@
       "what": "If the block layout filled a missing ending, re-renders the declaration.",
       "why": "Lets an external link be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended links could join the next line.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ExternalLinkDecl::format_header_prefix": {
@@ -1084,10 +1084,10 @@
       "what": "Writes `<indent>external_link <id> <format> <quoted name> <quoted path>` and appends ` blake3=<digest>` when a digest is set.",
       "why": "Shared header text for external link renders.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "External link headers would not parse back.",
       "gotchas": "The format is written bare, not quoted, which matches the parser.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ExternalLinkDecl::new": {
@@ -1112,10 +1112,10 @@
       "what": "Builds the header and passes it with the parameter map and layout to render_kv_block, which returns the full raw text.",
       "why": "Single place that turns external link fields into document text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "External link text in the saved document would be wrong.",
       "gotchas": "The parameter map is rendered only when no stored lines exist; see render_kv_block.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ExternalLinkDecl::with_content_blake3": {
@@ -1140,10 +1140,10 @@
       "what": "Inserts or replaces a parameter, clears all stored block lines, sets the style to multi-line, and re-renders the declaration from the parameter map.",
       "why": "Adds or changes an import or rebinding parameter in code.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Link parameters could be missing from the saved text.",
       "gotchas": "Clearing the stored lines also removes comment lines inside the link block, which are not regenerated.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::FeatureDecl::ensure_eol": {
@@ -1154,10 +1154,10 @@
       "what": "Asks the block layout to fill a missing ending. If it reports the opening ending was filled, re-renders the whole declaration. If it reports the closing ending was filled, re-renders the header only.",
       "why": "Lets a feature be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended features could join the next line, or the closing brace would be missing its newline.",
       "gotchas": "Depends on the return value of BlockMeta::ensure_eol; a None leaves the text unchanged.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::FeatureDecl::format_header_prefix": {
@@ -1168,10 +1168,10 @@
       "what": "Writes `<indent>feature <id> <kind> <quoted name>`, then ` suppressed` if set, ` body=<id>` if a body is set, and ` deps=<list>` if there are dependencies.",
       "why": "Shared header text for every feature render path.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Feature headers would not parse back to the same modifiers.",
       "gotchas": "Modifier order is fixed (suppressed, body, deps), which can differ from the order in an original file; the raw text is replaced on re-render.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::FeatureDecl::new": {
@@ -1196,10 +1196,10 @@
       "what": "Re-renders the full raw text from the typed fields. With no parameters it writes the header alone (or with empty braces when the style is empty braces). With the inline style it writes the parameters on one line in key order, joined with `; `. Otherwise it writes a multi-line block, using stored lines when present and generating them from the parameters when not.",
       "why": "Single place that turns feature fields into document text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Feature text in the saved document would be wrong, including missing closing braces.",
       "gotchas": "DEFECT (read from code, not run): when the style is MultiLine and no lines are stored, the generated entries are written without the closing text, so the block is never closed. The inline style writes parameters in BTreeMap key order, so the original order is lost. Read from cst/types.rs around lines 461-481.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::FeatureDecl::rerender_header_only": {
@@ -1266,10 +1266,10 @@
       "what": "Inserts or replaces one key-value parameter by calling set_param_value with the value present.",
       "why": "Adds a property to a feature block in code.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The parameter would be missing or the wrong text would be written.",
       "gotchas": "The key and value are not checked for identifier or expression syntax.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::FeatureDecl::with_params": {
@@ -1294,10 +1294,10 @@
       "what": "Sets the suppressed flag and re-renders the whole declaration. Returns the updated value.",
       "why": "Lets a feature be created or changed as suppressed while keeping its block.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The suppressed modifier would be missing or wrong in the document.",
       "gotchas": "Only the header changes on re-render for a block with stored lines, because rerender_all keeps them.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::HeaderLine::ensure_eol": {
@@ -1308,10 +1308,10 @@
       "what": "If the line has no ending (last line of a file with no newline), sets the given default ending and re-renders the raw text.",
       "why": "Lets a new line be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended lines could join onto the previous line.",
       "gotchas": "Only an empty ending is filled; an existing LF or CRLF is kept.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::HeaderLine::new": {
@@ -1336,10 +1336,10 @@
       "what": "Builds the directive text (`calibr <version>`, `units <u>`, `lifecycle <s>`, `active_config <id>`, `rollback <id>`) and sets raw to indent + text + comment suffix + line ending.",
       "why": "Keeps the raw text in step with the typed directive.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Header text written back to the document would not match the directive.",
       "gotchas": "Rendering does not check the directive value; the parser is where values are validated.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::HeaderLine::set_directive": {
@@ -1364,10 +1364,10 @@
       "what": "If the block layout filled a missing ending, re-renders the declaration.",
       "why": "Lets a mate be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended mates could join the next line.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::MateDecl::format_header_prefix": {
@@ -1378,10 +1378,10 @@
       "what": "Writes `<indent>mate <id> <kind> <quoted name>` and appends ` suppressed` when set.",
       "why": "Shared header text for mate renders.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Mate headers would not parse back to the same flags.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::MateDecl::new": {
@@ -1406,10 +1406,10 @@
       "what": "Builds the header and passes it with the parameter map and layout to render_kv_block, which returns the full raw text.",
       "why": "Single place that turns mate fields into document text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Mate text in the saved document would be wrong.",
       "gotchas": "The parameter map is rendered only when no stored lines exist; see render_kv_block.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::MateDecl::with_param": {
@@ -1420,10 +1420,10 @@
       "what": "Inserts or replaces a parameter, clears all stored block lines, sets the style to multi-line, and re-renders the declaration from the parameter map.",
       "why": "Adds or changes a mate parameter in code.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Mate parameters could be missing from the saved text.",
       "gotchas": "Clearing the stored lines also removes any comment lines inside the mate block, which are not regenerated.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::MateDecl::with_suppressed": {
@@ -1434,10 +1434,10 @@
       "what": "Sets the suppressed flag and re-renders the declaration. Returns the updated value.",
       "why": "Lets a mate be created or changed as suppressed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The suppressed modifier would be missing or wrong in the saved text.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ModelStateDecl::ensure_eol": {
@@ -1448,10 +1448,10 @@
       "what": "If the block layout filled a missing ending, re-renders the declaration.",
       "why": "Lets a model state be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended model states could join the next line.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ModelStateDecl::format_header_prefix": {
@@ -1462,10 +1462,10 @@
       "what": "Writes `<indent>model_state <id> <quoted name>`. There are no modifiers.",
       "why": "Shared header text for model state renders.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Model state headers would not parse back.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ModelStateDecl::new": {
@@ -1490,10 +1490,10 @@
       "what": "Builds the header and passes it with the override map and layout to render_kv_block, which returns the full raw text.",
       "why": "Single place that turns model state fields into document text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Model state text in the saved document would be wrong.",
       "gotchas": "The override map is rendered only when no stored lines exist; see render_kv_block.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ModelStateDecl::with_override": {
@@ -1518,10 +1518,10 @@
       "what": "If the line has no ending, sets the default ending and re-renders the raw line.",
       "why": "Lets a new line be appended after a line that had no newline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 11 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Appended lines could join onto this one.",
       "gotchas": "Only an empty ending is filled.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ParamDecl::new": {
@@ -1546,10 +1546,10 @@
       "what": "Sets raw to indent + `param <name> = <expr>` + comment suffix + line ending.",
       "why": "Keeps the raw text in step with the name and expression.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Parameter edits would not be written to the document.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ParamDecl::set_expr": {
@@ -1574,10 +1574,10 @@
       "what": "Joins the numeric ids with commas and no spaces, for example `1,4,7`.",
       "why": "Writes the deps= modifier of a feature header.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-model/src/cst/document.rs:23, crates/calibr-model/src/cst/document.rs:400, crates/calibr-model/src/cst/types.rs:419.",
       "if_broken": "Dependency lists would not parse back to the same ids.",
       "gotchas": "An empty list gives an empty string; the caller skips the modifier in that case.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::render_kv_block": {
@@ -1644,10 +1644,10 @@
       "what": "Checks the body exists, then returns the feature ids whose body equals it, in document order.",
       "why": "Lets callers evaluate or display one body of a multi-body part.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A body could show the wrong features or none.",
       "gotchas": "Returns every feature of the body, including suppressed and rolled-back ones; it does not consult the evaluation plan.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a499b85bd2a3b9c5"
     },
     "calibr-model::dag::FeatureDag::from_document": {
@@ -1700,10 +1700,10 @@
       "what": "When suppressing, fails with FeatureHasActiveDependents if cascade is false and active dependents exist, otherwise suppresses the feature and (with cascade) its active dependents. When unsuppressing, walks suppressed upstream dependencies, fails with SuppressedDependency for a suppressed direct dependency when cascade is false, otherwise unsuppresses them. Returns the ids changed.",
       "why": "Implements suppression edits with optional cascade on the feature graph.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/scenes/verify_features.rs:475, crates/calibr-app/src/state/history.rs:468.",
       "if_broken": "A feature could be suppressed while dependents stay active, or unsuppressed while upstream stays suppressed.",
       "gotchas": "Only the in-memory DAG is changed; the document's suppression flag is not updated. The patch path (apply_set_feature_suppressed) edits only the document flag and does not call this function, so the cascade logic is not applied on that path. The active-dependents walk also inherits the stop-at-suppressed behaviour described for active_dependents.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a499b85bd2a3b9c5"
     },
     "calibr-model::dag::FeatureDag::topo_order_all": {
@@ -1756,10 +1756,10 @@
       "what": "Returns 1 for add and subtract, 2 for multiply and divide, and 4 for power.",
       "why": "Lets the formatter decide where parentheses are needed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Formatted output could lose or add parentheses and change meaning on reparse.",
       "gotchas": "Used through Expr::precedence and fmt_with_prec, which set their own minimums for each operand side.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::BinaryOp::symbol": {
@@ -1770,10 +1770,10 @@
       "what": "Maps Add, Sub, Mul, Div and Pow to the characters plus, minus, star, slash and caret.",
       "why": "Lets the canonical Expr formatter write infix operators.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Formatted expressions would use the wrong operator text.",
       "gotchas": "Used by fmt_with_prec (expr.rs line 323); calls.csv does not resolve that use.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::BuiltinFn::as_str": {
@@ -1784,10 +1784,10 @@
       "what": "Maps each BuiltinFn variant to its lowercase name, such as sin or atan2.",
       "why": "Gives the canonical name for printing and for error messages.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 17 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Printed calls would not reparse, and error text would name the wrong function.",
       "gotchas": "Must stay in step with from_name; the two lists are written by hand.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::BuiltinFn::from_name": {
@@ -1854,10 +1854,10 @@
       "what": "Calls fmt_with_prec with minimum precedence 0.",
       "why": "Gives Expr its canonical text form.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Canonical text would be wrong everywhere it is printed.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::Expr::fmt_with_prec": {
@@ -1896,10 +1896,10 @@
       "what": "Returns 6 for literals, constants, parameters and calls, 3 for unary operators, and the operator's own precedence for binary nodes.",
       "why": "Input to the parenthesis decision in fmt_with_prec.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Printed expressions could gain or lose parentheses.",
       "gotchas": "Called only from fmt_with_prec, so calls.csv may not resolve it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::Expr::referenced_params": {
@@ -1924,10 +1924,10 @@
       "what": "Returns pi or tau.",
       "why": "Gives the canonical spelling used when an expression is printed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 17 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A printed constant would not reparse to the same constant.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::MathConst::value": {
@@ -1966,10 +1966,10 @@
       "what": "Returns the stored default unit.",
       "why": "Lets callers and tests read the unit the table was built with.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Callers would see the wrong unit.",
       "gotchas": "Reports the unit only; the value is not used for evaluation (see from_exprs_with_unit).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::eval_expr": {
@@ -1980,10 +1980,10 @@
       "what": "Parses the given text and evaluates it against the table's resolved values.",
       "why": "Lets callers evaluate a new expression without adding it to the table.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sim/src/mesher.rs:404, crates/calibr-study/src/closed_loop.rs:294, crates/calibr-features/src/spec/parse_helpers.rs:345.",
       "if_broken": "Ad hoc expressions would give wrong results or accept unknown names.",
       "gotchas": "Parse errors come back as ExprSyntax with the full text. Unknown names fail with UnknownParameter.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::eval_order": {
@@ -1994,10 +1994,10 @@
       "what": "Returns the names in the order they were resolved.",
       "why": "Lets callers see the dependency order that was used.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-ai/src/mcp.rs:431, crates/calibr-ai/src/mcp.rs:433.",
       "if_broken": "Callers would report a wrong dependency order.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::expr": {
@@ -2008,10 +2008,10 @@
       "what": "Returns the parsed Expr for the name, or None.",
       "why": "Lets callers inspect how a parameter was written.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/geometry.rs:1228, crates/calibr-sketch/src/geometry.rs:1437, crates/calibr-view/src/overlay.rs:399.",
       "if_broken": "Callers would inspect the wrong expression.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::from_exprs": {
@@ -2050,10 +2050,10 @@
       "what": "Returns a copy of the resolved SI Quantity for the name, or None.",
       "why": "Lets feature evaluation read parameter values.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Features would read the wrong dimension or value.",
       "gotchas": "Returns None for unknown names; the caller must decide how to report that.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::new": {
@@ -2064,10 +2064,10 @@
       "what": "Returns Default::default().",
       "why": "Named constructor for an empty table.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 90 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Empty tables would differ from the default.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::raw_exprs": {
@@ -2078,10 +2078,10 @@
       "what": "Returns the name-to-raw-text map that was passed in.",
       "why": "Lets callers see the original strings for reporting or writing back.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-ai/src/lsp.rs:403, crates/calibr-ai/src/mcp.rs:439.",
       "if_broken": "Callers would see the wrong source text.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::values": {
@@ -2092,10 +2092,10 @@
       "what": "Returns a reference to the name-to-Quantity map.",
       "why": "Lets callers iterate every resolved parameter.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/layers.rs:147, crates/calibr-sketch/src/constraints.rs:1628, crates/calibr-sketch/src/constraints.rs:1638.",
       "if_broken": "Callers would see a stale or incomplete map.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::ParameterTable::with_default_unit": {
@@ -2106,10 +2106,10 @@
       "what": "Stores the given unit as the default and returns the table.",
       "why": "Lets a caller record the document's unit on an empty table.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "The default would not be stored.",
       "gotchas": "The stored unit is never read by any evaluation in this file. Bare numbers stay dimensionless, so this setting has no effect on values (see from_exprs_with_unit).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::Parser::is_eof": {
@@ -2288,10 +2288,10 @@
       "what": "Returns the source text from the current position to the end.",
       "why": "Used only for the trailing-token error message.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The error would show the wrong tail text.",
       "gotchas": "The slice is taken from a byte position. The parser only advances over ASCII bytes, so the position stays on a character boundary (reasoned from the code, not run).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::Parser::skip_ws": {
@@ -2442,10 +2442,10 @@
       "what": "Subtracts the seven base exponents of the divisor from the dividend with checked subtraction.",
       "why": "Gives the dimension of a quotient of two quantities.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Quotients would carry the wrong dimension.",
       "gotchas": "Overflow is reported as NonFiniteValue.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Dimension::checked_mul": {
@@ -2456,10 +2456,10 @@
       "what": "Adds the seven base exponents of two dimensions, with checked addition that fails with NonFiniteValue on overflow.",
       "why": "Gives the dimension of a product of two quantities.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Products would carry the wrong dimension.",
       "gotchas": "Overflow is reported as NonFiniteValue, which is the wrong error for an exponent overflow.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Dimension::checked_pow": {
@@ -2470,10 +2470,10 @@
       "what": "Multiplies each base exponent by an i8 power with checked multiplication.",
       "why": "Gives the dimension of a quantity raised to an integer power.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Powers would carry the wrong dimension.",
       "gotchas": "Overflow is reported as NonFiniteValue.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Dimension::checked_sqrt": {
@@ -2484,10 +2484,10 @@
       "what": "Returns the halved exponents when every exponent is even, otherwise DimensionMismatch.",
       "why": "Gives the dimension of a square root.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Square roots of odd dimensions could be accepted.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Dimension::fmt": {
@@ -2498,10 +2498,10 @@
       "what": "Prints dimensionless as 'dimensionless'. Otherwise it prints each non-zero base exponent in the order m, rad, kg, s, K, A, mol, with '^n' for exponents other than one, joined by '*'.",
       "why": "Gives readable dimension names in error messages.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Error messages would show the wrong dimension.",
       "gotchas": "Dimensions are printed in SI base symbols (m and kg), not the user's units, so a length error reads as m.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Quantity::checked_abs": {
@@ -2540,10 +2540,10 @@
       "what": "Returns DivisionByZero when the divisor value is zero, then divides the values and combines the dimensions.",
       "why": "Gives quotients the right dimension and refuses division by zero.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Division by zero could produce a non-finite value.",
       "gotchas": "The zero check runs before the dimension check, so a zero divisor of the wrong dimension reports DivisionByZero.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Quantity::checked_max": {
@@ -2582,10 +2582,10 @@
       "what": "Multiplies the values and combines the dimensions with Dimension::checked_mul.",
       "why": "Gives products the right dimension.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Products would carry the wrong dimension.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Quantity::checked_neg": {
@@ -2610,10 +2610,10 @@
       "what": "Requires a dimensionless exponent. A dimensionless base uses powf. A dimensioned base takes an integer exponent with powi and the dimension raised to that power. A half-integer exponent is handled as a square root and a power, and needs a non-negative base for the root. Other exponents are DimensionMismatch.",
       "why": "Implements the caret operator with dimension rules.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Powers would carry the wrong dimension or a non-finite value.",
       "gotchas": "A negative base with a fractional exponent on a dimensionless value gives NaN, which Quantity::new reports as NonFiniteValue. A negative dimensioned base with a half-integer exponent is also NonFiniteValue.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Quantity::checked_sqrt": {
@@ -2624,10 +2624,10 @@
       "what": "Rejects a negative value with NonFiniteValue, halves the dimension exponents, and takes the square root of the value.",
       "why": "Implements sqrt for quantities.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Square roots of negative values or odd dimensions would be wrong.",
       "gotchas": "A negative input is reported as NonFiniteValue rather than a domain error.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Quantity::checked_sub": {
@@ -2694,10 +2694,10 @@
       "what": "Calls the free function to_unit with self and the unit.",
       "why": "Method form of the conversion.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Callers would get the wrong number or an error.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Unit::as_str": {
@@ -2708,10 +2708,10 @@
       "what": "Returns the canonical symbol for each unit, such as mm, in, deg, K, dK, dC, MPa.",
       "why": "Gives the text form written into headers and expressions.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 17 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Written units would not parse back to the same unit.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Unit::dimension": {
@@ -2736,10 +2736,10 @@
       "what": "Writes as_str.",
       "why": "Lets units appear in messages and canonical text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong unit text in messages and written text.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Unit::from_str": {
@@ -2750,10 +2750,10 @@
       "what": "Delegates to parse_unit.",
       "why": "Lets standard string parsing produce a Unit.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Same as parse_unit.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7dd0b1a9feafcf5b"
     },
     "calibr-model::units::Unit::is_length": {
@@ -2820,10 +2820,10 @@
       "what": "Maps each DTO curve variant back one to one.",
       "why": "Lets stored curve kinds be compared with live geometry.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Edge signature checks would fail for the wrong curve type.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::CurveKindDto::from": {
@@ -2834,10 +2834,10 @@
       "what": "Maps Line, Circle, Ellipse and Nurbs one to one.",
       "why": "Serializable curve classification for edge signatures.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Edge signatures would compare with the wrong curve type.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::DisambiguationStage::from": {
@@ -2848,10 +2848,10 @@
       "what": "Maps the five stages back one to one.",
       "why": "Lets stored stages be compared with kernel results.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Stage comparisons would be wrong.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::DisambiguationStageDto::from": {
@@ -2862,10 +2862,10 @@
       "what": "Maps the five stages one to one: Unambiguous, SemanticProvenance, Adjacency, GeometricSignature and DeterministicTieBreak.",
       "why": "Records which tie-break stage picked the entity.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Diagnostics would name the wrong stage.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::EdgeQuery::try_from": {
@@ -2960,10 +2960,10 @@
       "what": "Maps Face, Edge and Vertex one to one.",
       "why": "Lets stored kinds be used for kernel queries.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Queries would target the wrong kind of entity.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::EntityKindDto::from": {
@@ -2974,10 +2974,10 @@
       "what": "Maps Face, Edge and Vertex one to one.",
       "why": "Serializable form of the kernel entity kind.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A face reference could be stored as an edge.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::ExactRational::try_from": {
@@ -3058,10 +3058,10 @@
       "what": "Maps each DTO variant back to the matching LocalRole variant with the same fields.",
       "why": "Lets stored roles be used in kernel queries.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Kernel queries would match the wrong role.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::LocalRoleDto::from": {
@@ -3072,10 +3072,10 @@
       "what": "Maps each LocalRole variant to the matching DTO variant, copying indices and the intersection and semantic fields.",
       "why": "Serializable form of the semantic role of an entity inside its feature.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Role matching would fail, so entities would not resolve to their stored roles.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::OriginFeature::from": {
@@ -3086,10 +3086,10 @@
       "what": "Copies feature_id and step from the DTO back into the cadr OriginFeature.",
       "why": "Lets stored references be used for live kernel resolution.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Resolution would look up the wrong origin.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::OriginFeatureDto::from": {
@@ -3100,10 +3100,10 @@
       "what": "Copies feature_id and step from the cadr OriginFeature into the DTO.",
       "why": "Keeps PTN references serializable in the CST and cache formats.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Persistent references would point at the wrong feature or step.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PersistentRef::from": {
@@ -3114,10 +3114,10 @@
       "what": "Converts origin, kind and role back and copies split_index and lineage_hash.",
       "why": "Lets stored references be used for kernel lookup.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Lookups would miss the intended entity.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PersistentRefDto::from": {
@@ -3142,10 +3142,10 @@
       "what": "Maps Resolved (converting the stage), Deleted with its step, MissingHistory and IncompatibleGeometry.",
       "why": "Brings the kernel's resolution status into the model's serializable form.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A deleted entity could be reported as resolved.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PtnResolution::into_result": {
@@ -3170,10 +3170,10 @@
       "what": "Returns true only for the Resolved variant.",
       "why": "Lets callers check a resolution without matching all variants.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A failed resolution could be treated as a hit.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PtnResolver::new": {
@@ -3212,10 +3212,10 @@
       "what": "Converts the anchor to an EdgeQuery (failing with PtnError when it is not an edge anchor) and resolves it against the history.",
       "why": "Lets stored edge anchors be resolved from their history alone.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Anchors could resolve to the wrong edge or be silently accepted.",
       "gotchas": "Conversion errors come back as ModelError rather than as a PtnResolution status.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PtnResolver::resolve_edge_anchor_in_model": {
@@ -3226,10 +3226,10 @@
       "what": "Converts the anchor to an EdgeQuery and calls resolve_edge_in_model.",
       "why": "Resolves a stored edge anchor against the current B-Rep.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/kernel/solid.rs:904.",
       "if_broken": "A stale edge anchor could be used as if it were current.",
       "gotchas": "Conversion errors are returned before any model check runs.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PtnResolver::resolve_edge_in_model": {
@@ -3268,10 +3268,10 @@
       "what": "Converts the anchor to a FaceQuery (failing with PtnError if the anchor is not a face anchor) and resolves it against the history.",
       "why": "Lets stored anchors be resolved from their history alone.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Anchors could resolve to the wrong face or be silently accepted.",
       "gotchas": "Conversion errors come back as ModelError rather than as a PtnResolution status.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PtnResolver::resolve_face_anchor_in_model": {
@@ -3324,10 +3324,10 @@
       "what": "Converts the anchor to a VertexQuery (failing with PtnError when it is not a vertex anchor) and resolves it against the history.",
       "why": "Lets stored vertex anchors be resolved from their history alone.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Anchors could resolve to the wrong vertex or be silently accepted.",
       "gotchas": "Conversion errors come back as ModelError rather than as a PtnResolution status.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PtnResolver::resolve_vertex_anchor_in_model": {
@@ -3338,10 +3338,10 @@
       "what": "Converts the anchor to a VertexQuery and calls resolve_vertex_in_model.",
       "why": "Resolves a stored vertex anchor against the current B-Rep.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-features/src/kernel/solid.rs:916.",
       "if_broken": "A stale vertex anchor could be used as if it were current.",
       "gotchas": "Conversion errors are returned before any model check runs.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::PtnResolver::resolve_vertex_in_model": {
@@ -3366,10 +3366,10 @@
       "what": "Maps each DTO surface variant back one to one.",
       "why": "Lets stored surface kinds be compared with live geometry.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Signature checks would fail for the wrong surface type.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::SurfaceKindDto::from": {
@@ -3380,10 +3380,10 @@
       "what": "Maps Plane, Cylinder, Cone, Sphere, Torus and Nurbs one to one.",
       "why": "Serializable surface classification for signatures.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Geometric signatures would compare with the wrong surface type.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::ptn::TopoTag::from": {
@@ -3492,10 +3492,10 @@
       "what": "Writes the wrapped static string unchanged.",
       "why": "Lets a static context label be shown in messages.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Context text would be missing from messages that use it.",
       "gotchas": "ErrorContext is re-exported from lib.rs, and a grep of /home/user/calibr found no other use of the type in the workspace.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9f321e6cfeb70428"
     },
     "calibr-model::error::ModelError::format_cycle": {
@@ -3506,10 +3506,10 @@
       "what": "Forwards a feature id slice to format_feature_cycle and returns the string.",
       "why": "Gives callers outside the module the same cycle text used in DependencyCycle errors.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Callers would show a different cycle text than the error itself.",
       "gotchas": "Only covers feature cycles; parameter cycles have no public formatter here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9f321e6cfeb70428"
     },
     "calibr-model::error::format_feature_cycle": {
@@ -3534,10 +3534,10 @@
       "what": "Joins feature ids with ', ' for the FeatureHasActiveDependents message.",
       "why": "Lists the active dependents in the suppression error.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-model/src/error.rs:140.",
       "if_broken": "The error message would list the wrong dependents.",
       "gotchas": "The thiserror attribute on FeatureHasActiveDependents calls this, which may not be counted in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9f321e6cfeb70428"
     },
     "calibr-model::error::format_param_cycle": {
@@ -3548,10 +3548,10 @@
       "what": "Joins the parameter names with ' -> ' for the ParameterCycle error message.",
       "why": "Gives a readable cycle path in parameter cycle errors.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-model/src/error.rs:54.",
       "if_broken": "The error message would show a wrong or empty cycle path.",
       "gotchas": "The thiserror attribute on ParameterCycle (error.rs line 54) calls this, which may not be counted as a call in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "9f321e6cfeb70428"
     },
     "calibr-model::ids::BodyId::fmt": {
@@ -3562,10 +3562,10 @@
       "what": "Writes the inner u64 as plain decimal text with no prefix.",
       "why": "Lets body ids appear unchanged in CST text and error messages.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Malformed ids would appear in CST output and error messages.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "39b352ff4fa7a0b5"
     },
     "calibr-model::ids::ConfigId::fmt": {
@@ -3576,10 +3576,10 @@
       "what": "Writes the inner u64 as plain decimal text with no prefix.",
       "why": "Lets configuration ids appear unchanged in CST text and error messages.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Malformed ids would appear in CST output and error messages.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "39b352ff4fa7a0b5"
     },
     "calibr-model::ids::ContentHash::fmt": {
@@ -3646,10 +3646,10 @@
       "what": "Writes the inner u64 as plain decimal text with no prefix.",
       "why": "Lets feature ids appear unchanged in CST text and error messages.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Malformed ids would appear in CST output and error messages.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "39b352ff4fa7a0b5"
     },
     "calibr-model::ids::RevisionId::fmt": {
@@ -3660,10 +3660,10 @@
       "what": "Writes the inner u64 as plain decimal text with no prefix.",
       "why": "Lets revision ids appear unchanged in log and error text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Malformed ids would appear in logs.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "39b352ff4fa7a0b5"
     },
     "calibr-model::io::write_atomic": {
@@ -3702,10 +3702,10 @@
       "what": "Maps each state to its CST keyword: in_work, in_review, released or obsolete.",
       "why": "Keeps the text written into the header identical to what parse_str reads back.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 17 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Header text would not parse back to the same state.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "52b8bd78041869a4"
     },
     "calibr-model::lifecycle::LifecycleState::can_transition_to": {
@@ -3730,10 +3730,10 @@
       "what": "Writes as_str.",
       "why": "Lets states appear in messages and in CST text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong keyword text in messages or output.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "52b8bd78041869a4"
     },
     "calibr-model::lifecycle::LifecycleState::from_str": {
@@ -3744,10 +3744,10 @@
       "what": "Delegates to parse_str.",
       "why": "Lets standard string parsing (str::parse) produce a LifecycleState.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Same as parse_str.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "52b8bd78041869a4"
     },
     "calibr-model::lifecycle::LifecycleState::is_editable": {
@@ -3814,10 +3814,10 @@
       "what": "Returns true when the ops vector has no entries.",
       "why": "Lets callers skip applying a patch that would do nothing.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A non-empty patch could be skipped, or an empty one applied needlessly.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d8cfe2a06a7edd8a"
     },
     "calibr-model::patch::CstPatch::new": {
@@ -4150,10 +4150,10 @@
       "what": "Wraps the hash in a CheckpointKey.",
       "why": "Lets callers use a digest they already have as a cache key.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Lookups would use a different key than the one stored.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::Configuration::from": {
@@ -4164,10 +4164,10 @@
       "what": "Restores every field from the archive form, converting the suppression keys back to FeatureId.",
       "why": "Lets archived UpsertConfig ops be replayed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Replayed configuration edits would be wrong.",
       "gotchas": "Same type name as config::Configuration::from, but this one converts from the archive form (StoredConfiguration) rather than from a ConfigDecl.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::CstPatch::try_from": {
@@ -4206,10 +4206,10 @@
       "what": "Returns the length of the checkpoint table, converted to usize with saturation.",
       "why": "Lets callers and tests see how many entries are stored.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Tests or callers would see the wrong count.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::ModelStore::checkpoint_total_bytes": {
@@ -4220,10 +4220,10 @@
       "what": "Returns the running byte total stored in the meta table, or zero if absent.",
       "why": "Lets callers see the cache size against the byte bound.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "The size check could be wrong.",
       "gotchas": "This is the stored running total, so it is only as accurate as the eviction code keeps it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::ModelStore::clear_redo": {
@@ -4234,10 +4234,10 @@
       "what": "Loads the stack, clears its redo buffer, and saves it.",
       "why": "Drops redo steps that a new edit has made invalid.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Stale redo steps could survive in the store.",
       "gotchas": "Load and save are separate transactions.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::ModelStore::config": {
@@ -4248,10 +4248,10 @@
       "what": "Returns a copy of the bounds this store was opened with.",
       "why": "Lets callers read the limits in effect.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/scene.rs:1043, crates/calibr-view/src/pathtrace.rs:172, crates/calibr-view/src/pathtrace.rs:186.",
       "if_broken": "Callers would act on the wrong limits.",
       "gotchas": "The returned config is the open-time value, not the stored undo capacity.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::ModelStore::evict_lru": {
@@ -4332,10 +4332,10 @@
       "what": "Loads the stack, sets its capacity to the configured value, pushes the entry (which clears redo), and saves the stack.",
       "why": "Records an edit in the persisted history.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The persisted history could miss an edit or keep a stale redo branch.",
       "gotchas": "Load and save are two separate transactions, so the read-modify-write is not atomic across concurrent writers.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::ModelStore::put_checkpoint": {
@@ -4360,10 +4360,10 @@
       "what": "Loads the stack, pops the newest redo entry back to undo, saves the stack, and returns the entry.",
       "why": "Lets the persisted history step forward.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The stored history could step to the wrong entry.",
       "gotchas": "Load and save are separate transactions, so the step is not atomic.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::ModelStore::save_undo_stack": {
@@ -4388,10 +4388,10 @@
       "what": "Loads the stack, pops the newest undo entry into redo, saves the stack, and returns the entry.",
       "why": "Lets the persisted history step back.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The stored history could step to the wrong entry.",
       "gotchas": "Load and save are separate transactions, so the step is not atomic.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::ModelStore::wal_append": {
@@ -4612,10 +4612,10 @@
       "what": "Returns the configured capacity.",
       "why": "Lets callers see the bound.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-studio-core/src/history.rs:43, crates/calibr-studio-core/src/history.rs:92, crates/calibr-studio-core/src/history.rs:93.",
       "if_broken": "Callers would see the wrong bound.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::clear_redo": {
@@ -4626,10 +4626,10 @@
       "what": "Empties the redo buffer.",
       "why": "Called when a new edit makes the redo steps invalid.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Redo could reapply steps that no longer fit the document.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::new": {
@@ -4654,10 +4654,10 @@
       "what": "Removes and returns the front entry of the undo buffer. The redo buffer is not touched.",
       "why": "Lets callers trim the oldest history without changing the current position.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/document.rs:151.",
       "if_broken": "The wrong history entry could be dropped.",
       "gotchas": "Unlike undo, the removed entry is not moved to redo, so it is lost.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::push_undo": {
@@ -4668,10 +4668,10 @@
       "what": "Clears the redo buffer first. When capacity is zero it returns without storing. Otherwise it drops the oldest entries until there is room and appends the new entry.",
       "why": "Records an edit and discards any redo branch that no longer applies.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Stale redo steps could be reapplied after a new edit.",
       "gotchas": "The redo clear happens even when capacity is zero, and a zero-capacity stack silently drops every entry.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::redo": {
@@ -4682,10 +4682,10 @@
       "what": "Pops the newest redo entry and, when capacity is above zero, pushes a clone back onto the undo buffer, dropping the oldest undo entries to make room. Returns the entry.",
       "why": "Reverses an undo step.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Redo could reapply the wrong step.",
       "gotchas": "Only history bookkeeping happens here; the document is not changed (see redo_document).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::redo_document": {
@@ -4696,10 +4696,10 @@
       "what": "Looks at the newest redo entry, applies its redo patch to the document, then moves the entry back to undo. Returns false when there is nothing to redo. If the patch fails, the error is returned and the stack is unchanged.",
       "why": "Performs one redo step on the document and the history together.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "The document and the history could disagree.",
       "gotchas": "Same pattern as undo_document.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::redo_len": {
@@ -4710,10 +4710,10 @@
       "what": "Returns the length of the redo buffer.",
       "why": "Lets callers know whether redo is available.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Callers could offer redo when none exists.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::try_from": {
@@ -4738,10 +4738,10 @@
       "what": "Pops the newest undo entry and, when capacity is above zero, pushes a clone onto the redo buffer, dropping the oldest redo entries to make room. Returns the entry.",
       "why": "Records the step so redo can reapply it.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 8 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Undo and redo would get out of step.",
       "gotchas": "Only history bookkeeping happens here; the document is not changed (see undo_document).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::undo_document": {
@@ -4752,10 +4752,10 @@
       "what": "Looks at the newest undo entry, applies its undo patch to the document, then moves the entry to redo. Returns false when there is nothing to undo. If the patch fails, the error is returned and the stack is unchanged.",
       "why": "Performs one undo step on the document and the history together.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "The document and the history could disagree about the current step.",
       "gotchas": "The inverse patch returned by apply_patch is discarded. The redo side is the stored entry itself, so nothing is lost.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::UndoStack::undo_len": {
@@ -4766,10 +4766,10 @@
       "what": "Returns the length of the undo buffer.",
       "why": "Lets callers know whether undo is available.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Callers could offer undo when none exists.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::decode_rkyv": {
@@ -4836,10 +4836,10 @@
       "what": "Converts any displayable error to ModelError::Store with its text.",
       "why": "Gives cache failures one error variant.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-model/src/store.rs:299, crates/calibr-model/src/store.rs:301, crates/calibr-model/src/store.rs:304.",
       "if_broken": "Errors would lose their text or change variant.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     },
     "calibr-model::store::u8_to_lifecycle": {
@@ -4892,10 +4892,10 @@
       "what": "Converts any displayable error to ModelError::Wal with its text.",
       "why": "Keeps WAL failures distinct from other cache failures.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-model/src/store.rs:357, crates/calibr-model/src/store.rs:359, crates/calibr-model/src/store.rs:362.",
       "if_broken": "WAL failures would be reported under the wrong variant.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93d7cc43724a6be0"
     }
   }

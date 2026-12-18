@@ -104,10 +104,10 @@
       "what": "Returns matched_faces / total_faces as f64, and 1.0 when total_faces is zero.",
       "why": "Gives a single ratio for judging how much of a revised external STEP solid kept its face identities.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A wrong ratio would let a poor rebind pass or fail a caller's threshold.",
       "gotchas": "An empty old solid returns 1.0, so an empty solid reads as a perfect match.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "dc149650ef29a090"
     },
     "calibr-step::anycad::collect_solid_faces": {
@@ -328,10 +328,10 @@
       "what": "Applies only the upper-left 3x3 rotation block, so translation is ignored.",
       "why": "Moves direction vectors, such as axes, from body frame into assembly frame.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong rotation would tilt every transformed axis.",
       "gotchas": "No resolved caller in calls.csv; any use is unindexed (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "f9a3238f0fa907ff"
     },
     "calibr-step::model::StepPlacement::apply_point": {
@@ -342,10 +342,10 @@
       "what": "Multiplies the upper 3x4 block by the point and returns the transformed point.",
       "why": "Moves points from body frame into assembly frame.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong transform would misplace every point of a transformed body.",
       "gotchas": "No resolved caller in calls.csv; any use is unindexed (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "f9a3238f0fa907ff"
     },
     "calibr-step::model::StepPlacement::compose": {
@@ -370,10 +370,10 @@
       "what": "Returns StepPlacement::identity().",
       "why": "Lets placement fields in structs default to the identity transform.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A non-identity default would shift every body that omits a placement.",
       "gotchas": "None found in the code; no resolved caller uses it directly.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "f9a3238f0fa907ff"
     },
     "calibr-step::model::StepPlacement::from_axis2": {
@@ -454,10 +454,10 @@
       "what": "Returns a copy whose translation column is multiplied by the factor; the rotation is unchanged.",
       "why": "Intended for changing units on a placement without touching its orientation.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong factor would move the body to the wrong place after conversion.",
       "gotchas": "No resolved caller in calls.csv; unit scaling elsewhere is done on coordinates directly (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "f9a3238f0fa907ff"
     },
     "calibr-step::model::StepRgb::new": {
@@ -594,10 +594,10 @@
       "what": "Returns the peeked token if one is stored; otherwise skips whitespace and comments, then lexes a token and returns it with the line where it starts.",
       "why": "Drives every token consumption in the parser.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A skipped or repeated token would corrupt every entity that follows.",
       "gotchas": "calls.csv lists no callers even though the parser calls it throughout; the index misses these edges (not a code defect).",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "4aac4ca7420fe18a"
     },
     "calibr-step::p21::Lexer::peek": {
@@ -692,10 +692,10 @@
       "what": "Returns Some(true) for .T. or .TRUE., Some(false) for .F. or .FALSE., and None otherwise.",
       "why": "Orientation and same-sense flags in the B-Rep records are booleans.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-dogfood/src/auditor.rs:871, crates/calibr-dogfood/src/auditor.rs:926, crates/calibr-dogfood/src/auditor.rs:980.",
       "if_broken": "A misread flag would reverse face or edge orientation.",
       "gotchas": "calls.csv lists no callers, but import.rs calls it directly for orientation flags, so the index misses those edges.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "4aac4ca7420fe18a"
     },
     "calibr-step::p21::P21Value::as_entity_ref": {
@@ -720,10 +720,10 @@
       "what": "Returns the uppercase enumeration name for Enum and None for every other variant.",
       "why": "Enumerations such as knot specs and modifiers are matched by name.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-step/src/import.rs:253, crates/calibr-step/src/import.rs:258, crates/calibr-step/src/import.rs:300.",
       "if_broken": "Missed enum names would fall back to default knot or modifier choices.",
       "gotchas": "Unlike as_bool, it does not accept a Typed wrapper. calls.csv lists no callers, but import.rs calls it directly, so the index misses those edges.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "4aac4ca7420fe18a"
     },
     "calibr-step::p21::P21Value::as_integer": {
@@ -748,10 +748,10 @@
       "what": "Returns the items as a slice for List and None for every other variant.",
       "why": "Lists of references, knots and coordinates are read through this accessor.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missed list would produce an empty body or assembly.",
       "gotchas": "calls.csv lists no callers, but import.rs calls it in several places, so the index misses those edges.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "4aac4ca7420fe18a"
     },
     "calibr-step::p21::P21Value::as_real": {
@@ -1056,10 +1056,10 @@
       "what": "Maps UNIFORM_KNOTS, QUASI_UNIFORM_KNOTS and PIECEWISE_BEZIER_KNOTS (case-insensitive) to their variants; every other name becomes Unspecified.",
       "why": "Turns the knot_spec enumeration of a B-spline record into the enum that drives knot synthesis.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-step/src/import.rs:1614, crates/calibr-step/src/import.rs:1637, crates/calibr-step/src/import.rs:1813.",
       "if_broken": "A wrong spec would synthesize the wrong default knot layout for a file with no explicit knots.",
       "gotchas": "Unknown or misspelled names silently become Unspecified. calls.csv lists no callers, but import.rs uses it as a function value in several map_or calls, so the index misses those edges.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "22f7748014071d97"
     },
     "calibr-step::nurbs_norm::boehm_insert_unclamped": {
@@ -2624,10 +2624,10 @@
       "what": "Maps sixteen SI prefix names, from EXA to ATTO, to their powers of ten, and returns 1.0 for any other name.",
       "why": "Units such as MILLIMETRE are written as a prefix on METRE.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-step/src/import.rs:254, crates/calibr-step/src/import.rs:301.",
       "if_broken": "A missed prefix would scale a length unit by the wrong factor.",
       "gotchas": "An unknown or misspelled prefix returns 1.0 silently. calls.csv lists no callers, but import.rs uses it through map_or in the unit decoders, so the index misses those edges.",
-      "cases": "Resolved callers: 0 in calls.csv",
+      "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
       "file_sha16": "275d86020a244a70"
     },
     "calibr-step::export::Exporter::emit_assembly_node": {
