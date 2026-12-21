@@ -3,6 +3,7 @@
 
 pub mod brep_features;
 pub mod collision;
+pub mod cutting_data;
 pub mod dexel;
 pub mod error;
 pub mod indexed;
@@ -21,6 +22,7 @@ pub use brep_features::{
 pub use collision::{
     CollisionReport, DEFAULT_HOLDER_LENGTH_MM, check_indexed_collisions, check_toolpath_collisions,
 };
+pub use cutting_data::{CuttingAdvice, CuttingDataRow, CuttingDataTable, advise};
 pub use dexel::{
     DexelGrid, GougeReport, verify_indexed_operation_gouges,
     verify_indexed_operation_gouges_with_runtime, verify_toolpath_gouges,
