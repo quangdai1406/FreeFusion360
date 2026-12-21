@@ -1,5 +1,7 @@
 //! Python binding for Calibr.
 
+mod dimensions;
+
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -12,7 +14,7 @@ use calibr::model::CstDocument;
 use calibr::regen::build_regen_report;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
+use pyo3::types::{PyDict, PyList};
 
 fn regen_json(path: &Path) -> Result<String, String> {
     let fail = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
@@ -72,10 +74,56 @@ fn tool_library<'py>(py: Python<'py>, text: &str) -> PyResult<Bound<'py, PyAny>>
     py.import("json")?.call_method1("loads", (out.to_string(),))
 }
 
+fn loads<'py>(py: Python<'py>, text: Result<String, String>) -> PyResult<Bound<'py, PyAny>> {
+    let text = text.map_err(PyValueError::new_err)?;
+    py.import("json")?.call_method1("loads", (text,))
+}
+
+/// Lists the reference point and radius of each face that a dimension can anchor to.
+#[pyfunction]
+fn face_points<'py>(py: Python<'py>, path: &str) -> PyResult<Bound<'py, PyAny>> {
+    let text = py.detach(|| dimensions::face_points(Path::new(path)));
+    loads(py, text)
+}
+
+/// Returns the anchor of the only face whose reference point is within `tol_mm` of `point`.
+#[pyfunction]
+fn anchor_at<'py>(
+    py: Python<'py>,
+    path: &str,
+    point: [f64; 3],
+    tol_mm: f64,
+) -> PyResult<Bound<'py, PyAny>> {
+    let text = py.detach(|| dimensions::anchor_at(Path::new(path), point, tol_mm));
+    loads(py, text)
+}
+
+/// Returns the sheet point of each anchor in an orthographic view, or a dangling-anchor error.
+#[pyfunction]
+fn resolve_anchors<'py>(
+    py: Python<'py>,
+    path: &str,
+    view: &str,
+    origin_mm: [f64; 2],
+    scale: f64,
+    anchors: &Bound<'py, PyList>,
+) -> PyResult<Bound<'py, PyAny>> {
+    let anchors: String = py
+        .import("json")?
+        .call_method1("dumps", (anchors,))?
+        .extract()?;
+    let text = py
+        .detach(|| dimensions::resolve_anchors(Path::new(path), view, origin_mm, scale, &anchors));
+    loads(py, text)
+}
+
 /// The `calibr_py` Python module.
 #[pymodule]
 fn calibr_py(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(regen, module)?)?;
     module.add_function(wrap_pyfunction!(post, module)?)?;
-    module.add_function(wrap_pyfunction!(tool_library, module)?)
+    module.add_function(wrap_pyfunction!(tool_library, module)?)?;
+    module.add_function(wrap_pyfunction!(face_points, module)?)?;
+    module.add_function(wrap_pyfunction!(anchor_at, module)?)?;
+    module.add_function(wrap_pyfunction!(resolve_anchors, module)?)
 }

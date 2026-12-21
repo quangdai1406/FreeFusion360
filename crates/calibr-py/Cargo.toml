@@ -15,6 +15,7 @@ test = false
 doctest = false
 
 [dependencies]
+cadr = { workspace = true, default-features = false }
 calibr = { path = "../..", default-features = false, features = ["rayon"] }
 pyo3 = "0.30"
 serde_json = { workspace = true }
