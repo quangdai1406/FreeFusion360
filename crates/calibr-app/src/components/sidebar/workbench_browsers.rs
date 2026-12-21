@@ -288,6 +288,15 @@ const fn cam_tool_kind_label(kind: ToolKind) -> &'static str {
         ToolKind::BullNoseEndMill => "Bull-Nose Endmill",
         ToolKind::TwistDrill => "Twist Drill",
         ToolKind::LatheTurningInsert => "Turning Insert",
+        ToolKind::Tap => "Tap",
+        ToolKind::ThreadMill => "Thread Mill",
+        ToolKind::ChamferMill => "Chamfer Mill",
+        ToolKind::SpotDrill => "Spot Drill",
+        ToolKind::FaceMill => "Face Mill",
+        ToolKind::Engraver => "Engraver",
+        ToolKind::BoringBar => "Boring Bar",
+        ToolKind::GroovingInsert => "Grooving Insert",
+        ToolKind::ThreadingInsert => "Threading Insert",
     }
 }
 

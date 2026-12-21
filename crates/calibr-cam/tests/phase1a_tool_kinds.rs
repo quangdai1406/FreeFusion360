@@ -1,0 +1,166 @@
+//! New tool kind tests for `calibr-cam`: validation, holder and shank, missing geometry, old JSON.
+
+use calibr_cam::{CamError, ToolKind, ToolSpec, ToolSpecBuilder};
+
+fn base(kind: ToolKind) -> ToolSpecBuilder {
+    ToolSpec::builder(kind)
+        .id(1)
+        .diameter_mm(8.0)
+        .flute_length_mm(20.0)
+        .rpm(4_000.0)
+        .feed_mm_min(400.0)
+        .plunge_mm_min(150.0)
+}
+
+fn has_holder_and_shank(tool: &ToolSpec) -> bool {
+    tool.shank_diameter_mm > 0.0
+        && tool.stickout_mm >= tool.flute_length_mm
+        && tool.holder_diameter_mm >= tool.diameter_mm
+}
+
+fn is_invalid(result: Result<ToolSpec, CamError>) -> bool {
+    matches!(result, Err(CamError::InvalidParameter(_)))
+}
+
+#[test]
+fn tap_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::Tap).thread_pitch_mm(1.25).validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn tap_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::Tap).validate()));
+    assert!(is_invalid(
+        base(ToolKind::Tap).thread_pitch_mm(0.0).validate()
+    ));
+}
+
+#[test]
+fn thread_mill_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::ThreadMill).thread_pitch_mm(1.5).validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn thread_mill_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::ThreadMill).validate()));
+}
+
+#[test]
+fn chamfer_mill_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::ChamferMill)
+        .point_angle_deg(90.0)
+        .validate()?;
+    assert!(has_holder_and_shank(&tool));
+    let dz = tool
+        .tip_z_offset(2.0)
+        .ok_or(CamError::InvalidParameter("offset".to_string()))?;
+    assert!((dz - 2.0).abs() < 1.0e-9);
+    Ok(())
+}
+
+#[test]
+fn chamfer_mill_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::ChamferMill).validate()));
+    assert!(is_invalid(
+        base(ToolKind::ChamferMill)
+            .point_angle_deg(180.0)
+            .validate()
+    ));
+}
+
+#[test]
+fn spot_drill_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::SpotDrill)
+        .point_angle_deg(120.0)
+        .validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn spot_drill_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::SpotDrill).validate()));
+}
+
+#[test]
+fn face_mill_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::FaceMill).corner_radius_mm(0.8).validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn face_mill_rejects_missing_required_geometry() {
+    assert!(is_invalid(
+        base(ToolKind::FaceMill).corner_radius_mm(4.0).validate()
+    ));
+}
+
+#[test]
+fn engraver_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::Engraver).point_angle_deg(60.0).validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn engraver_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::Engraver).validate()));
+}
+
+#[test]
+fn boring_bar_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::BoringBar).corner_radius_mm(0.4).validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn boring_bar_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::BoringBar).validate()));
+}
+
+#[test]
+fn grooving_insert_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::GroovingInsert)
+        .insert_width_mm(3.0)
+        .validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn grooving_insert_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::GroovingInsert).validate()));
+}
+
+#[test]
+fn threading_insert_validates_and_has_holder_and_shank() -> Result<(), CamError> {
+    let tool = base(ToolKind::ThreadingInsert)
+        .thread_pitch_mm(1.5)
+        .validate()?;
+    assert!(has_holder_and_shank(&tool));
+    Ok(())
+}
+
+#[test]
+fn threading_insert_rejects_missing_required_geometry() {
+    assert!(is_invalid(base(ToolKind::ThreadingInsert).validate()));
+}
+
+#[test]
+fn old_tool_json_without_new_fields_still_loads() -> Result<(), Box<dyn std::error::Error>> {
+    let old = r#"{"id":1,"kind":"FlatEndMill","diameter_mm":6.0,"flute_length_mm":20.0,
+        "corner_radius_mm":0.0,"shank_diameter_mm":6.0,"stickout_mm":30.0,
+        "holder_diameter_mm":20.0,"rpm":10000.0,"feed_mm_min":1200.0,"plunge_mm_min":300.0}"#;
+    let tool: ToolSpec = serde_json::from_str(old)?;
+    tool.validate()?;
+    assert_eq!(tool.point_angle_deg, None);
+    let round = serde_json::to_string(&tool)?;
+    assert!(!round.contains("point_angle_deg"));
+    Ok(())
+}

@@ -227,6 +227,16 @@ impl ToolpathOperation {
     /// Checks tool, clearance height, and every move in the operation.
     pub fn validate(&self) -> Result<(), CamError> {
         self.tool.validate()?;
+        if matches!(
+            self.tool.kind,
+            ToolKind::GroovingInsert | ToolKind::ThreadingInsert
+        ) && self.plane != MachiningPlane::Xz
+        {
+            return Err(CamError::InvalidParameter(format!(
+                "{:?} requires the G18 XZ plane",
+                self.tool.kind
+            )));
+        }
         check_finite(self.safe_z_mm, "operation.safe_z_mm")?;
         if self.moves.is_empty() {
             return Err(CamError::Toolpath(format!(

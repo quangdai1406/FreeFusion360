@@ -24,6 +24,24 @@ pub enum ToolKind {
     TwistDrill,
     /// Single-point lathe turning insert with specified nose radius.
     LatheTurningInsert,
+    /// Machine tap; requires `thread_pitch_mm`.
+    Tap,
+    /// Single-profile thread mill; requires `thread_pitch_mm`.
+    ThreadMill,
+    /// Conical chamfer mill; requires `point_angle_deg`.
+    ChamferMill,
+    /// Spot drill; requires `point_angle_deg`.
+    SpotDrill,
+    /// Face mill with an optional corner radius below the cutting radius.
+    FaceMill,
+    /// Conical engraving tool; requires `point_angle_deg`.
+    Engraver,
+    /// Single-point boring bar; requires `corner_radius_mm > 0`.
+    BoringBar,
+    /// Lathe grooving insert (G18 only); requires `insert_width_mm`.
+    GroovingInsert,
+    /// Lathe threading insert (G18 only); requires `thread_pitch_mm`.
+    ThreadingInsert,
 }
 
 /// Complete specification of a CNC cutting tool and its nominal cutting conditions.
@@ -53,6 +71,15 @@ pub struct ToolSpec {
     pub feed_mm_min: f64,
     /// Nominal axial plunge feed rate in millimeters per minute (`> 0`).
     pub plunge_mm_min: f64,
+    /// Included point or cone angle in degrees for conical tools (`0 < angle < 180`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub point_angle_deg: Option<f64>,
+    /// Thread pitch in millimeters for taps, thread mills and threading inserts (`> 0`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thread_pitch_mm: Option<f64>,
+    /// Insert width in millimeters for grooving inserts (`> 0`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub insert_width_mm: Option<f64>,
 }
 
 impl ToolSpec {
@@ -77,6 +104,9 @@ impl ToolSpec {
             rpm,
             feed_mm_min,
             plunge_mm_min,
+            point_angle_deg: None,
+            thread_pitch_mm: None,
+            insert_width_mm: None,
         }
     }
 
@@ -101,6 +131,9 @@ impl ToolSpec {
             rpm,
             feed_mm_min,
             plunge_mm_min,
+            point_angle_deg: None,
+            thread_pitch_mm: None,
+            insert_width_mm: None,
         }
     }
 
@@ -126,6 +159,9 @@ impl ToolSpec {
             rpm,
             feed_mm_min,
             plunge_mm_min,
+            point_angle_deg: None,
+            thread_pitch_mm: None,
+            insert_width_mm: None,
         }
     }
 
@@ -149,6 +185,9 @@ impl ToolSpec {
             rpm,
             feed_mm_min: plunge_mm_min,
             plunge_mm_min,
+            point_angle_deg: None,
+            thread_pitch_mm: None,
+            insert_width_mm: None,
         }
     }
 
@@ -166,6 +205,9 @@ impl ToolSpec {
             rpm,
             feed_mm_min,
             plunge_mm_min: feed_mm_min,
+            point_angle_deg: None,
+            thread_pitch_mm: None,
+            insert_width_mm: None,
         }
     }
 
@@ -245,13 +287,49 @@ impl ToolSpec {
                     )));
                 }
             }
-            ToolKind::LatheTurningInsert => {
+            ToolKind::LatheTurningInsert | ToolKind::BoringBar => {
                 if self.corner_radius_mm <= 0.0 {
                     return Err(CamError::InvalidParameter(format!(
-                        "LatheTurningInsert requires corner_radius_mm > 0, got {}",
+                        "{:?} requires corner_radius_mm > 0, got {}",
+                        self.kind, self.corner_radius_mm
+                    )));
+                }
+            }
+            ToolKind::Tap | ToolKind::ThreadMill | ToolKind::ThreadingInsert => {
+                require_positive_option(self.thread_pitch_mm, self.kind, "thread_pitch_mm")?;
+                if self.kind != ToolKind::ThreadingInsert && self.corner_radius_mm > 1.0e-9 {
+                    return Err(CamError::InvalidParameter(format!(
+                        "{:?} requires corner_radius_mm == 0, got {}",
+                        self.kind, self.corner_radius_mm
+                    )));
+                }
+            }
+            ToolKind::ChamferMill | ToolKind::SpotDrill | ToolKind::Engraver => {
+                let angle =
+                    require_positive_option(self.point_angle_deg, self.kind, "point_angle_deg")?;
+                if angle >= 180.0 {
+                    return Err(CamError::InvalidParameter(format!(
+                        "{:?} requires 0 < point_angle_deg < 180, got {angle}",
+                        self.kind
+                    )));
+                }
+                if self.corner_radius_mm > 1.0e-9 {
+                    return Err(CamError::InvalidParameter(format!(
+                        "{:?} requires corner_radius_mm == 0, got {}",
+                        self.kind, self.corner_radius_mm
+                    )));
+                }
+            }
+            ToolKind::FaceMill => {
+                if self.corner_radius_mm >= r {
+                    return Err(CamError::InvalidParameter(format!(
+                        "FaceMill requires 0 <= corner_radius_mm < {r}, got {}",
                         self.corner_radius_mm
                     )));
                 }
+            }
+            ToolKind::GroovingInsert => {
+                require_positive_option(self.insert_width_mm, self.kind, "insert_width_mm")?;
             }
         }
         Ok(())
@@ -266,12 +344,12 @@ impl ToolSpec {
         }
         match self.kind {
             ToolKind::FlatEndMill => Some(0.0),
-            ToolKind::BallEndMill | ToolKind::LatheTurningInsert => {
+            ToolKind::BallEndMill | ToolKind::LatheTurningInsert | ToolKind::BoringBar => {
                 let rad = self.corner_radius_mm;
                 let under = (rad * rad - radial_dist_mm * radial_dist_mm).max(0.0);
                 Some(rad - under.sqrt())
             }
-            ToolKind::BullNoseEndMill => {
+            ToolKind::BullNoseEndMill | ToolKind::FaceMill => {
                 let rc = self.corner_radius_mm;
                 let r_flat = (r_max - rc).max(0.0);
                 if radial_dist_mm <= r_flat {
@@ -286,7 +364,170 @@ impl ToolSpec {
                 let tan_half = DRILL_POINT_HALF_ANGLE_DEG.to_radians().tan();
                 Some(radial_dist_mm / tan_half)
             }
+            ToolKind::ChamferMill | ToolKind::SpotDrill | ToolKind::Engraver => {
+                let half_angle = 0.5 * self.point_angle_deg?.to_radians();
+                Some(radial_dist_mm / half_angle.tan())
+            }
+            ToolKind::Tap
+            | ToolKind::ThreadMill
+            | ToolKind::GroovingInsert
+            | ToolKind::ThreadingInsert => Some(0.0),
         }
+    }
+}
+
+fn require_positive_option(
+    value: Option<f64>,
+    kind: ToolKind,
+    name: &str,
+) -> Result<f64, CamError> {
+    match value {
+        Some(v) if v.is_finite() && v > 0.0 => Ok(v),
+        Some(v) => Err(CamError::InvalidParameter(format!(
+            "{kind:?} requires {name} > 0, got {v}"
+        ))),
+        None => Err(CamError::InvalidParameter(format!(
+            "{kind:?} requires {name}"
+        ))),
+    }
+}
+
+/// Builder for [`ToolSpec`]; unset required values stay `0` and fail validation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ToolSpecBuilder {
+    spec: ToolSpec,
+}
+
+impl ToolSpec {
+    /// Starts a builder for `kind`; no cutting value is defaulted.
+    pub fn builder(kind: ToolKind) -> ToolSpecBuilder {
+        ToolSpecBuilder {
+            spec: ToolSpec {
+                id: 0,
+                kind,
+                diameter_mm: 0.0,
+                flute_length_mm: 0.0,
+                corner_radius_mm: 0.0,
+                shank_diameter_mm: 0.0,
+                stickout_mm: 0.0,
+                holder_diameter_mm: 0.0,
+                rpm: 0.0,
+                feed_mm_min: 0.0,
+                plunge_mm_min: 0.0,
+                point_angle_deg: None,
+                thread_pitch_mm: None,
+                insert_width_mm: None,
+            },
+        }
+    }
+}
+
+impl ToolSpecBuilder {
+    /// Sets the magazine or turret station number.
+    #[must_use]
+    pub fn id(mut self, id: u32) -> Self {
+        self.spec.id = id;
+        self
+    }
+
+    /// Sets the cutting diameter in millimeters.
+    #[must_use]
+    pub fn diameter_mm(mut self, v: f64) -> Self {
+        self.spec.diameter_mm = v;
+        self
+    }
+
+    /// Sets the flute length in millimeters.
+    #[must_use]
+    pub fn flute_length_mm(mut self, v: f64) -> Self {
+        self.spec.flute_length_mm = v;
+        self
+    }
+
+    /// Sets the corner or nose radius in millimeters.
+    #[must_use]
+    pub fn corner_radius_mm(mut self, v: f64) -> Self {
+        self.spec.corner_radius_mm = v;
+        self
+    }
+
+    /// Sets the shank diameter in millimeters; unset uses the cutting diameter.
+    #[must_use]
+    pub fn shank_diameter_mm(mut self, v: f64) -> Self {
+        self.spec.shank_diameter_mm = v;
+        self
+    }
+
+    /// Sets the stickout in millimeters; unset uses the flat endmill rule.
+    #[must_use]
+    pub fn stickout_mm(mut self, v: f64) -> Self {
+        self.spec.stickout_mm = v;
+        self
+    }
+
+    /// Sets the holder diameter in millimeters; unset uses the flat endmill rule.
+    #[must_use]
+    pub fn holder_diameter_mm(mut self, v: f64) -> Self {
+        self.spec.holder_diameter_mm = v;
+        self
+    }
+
+    /// Sets the spindle speed in revolutions per minute.
+    #[must_use]
+    pub fn rpm(mut self, v: f64) -> Self {
+        self.spec.rpm = v;
+        self
+    }
+
+    /// Sets the cutting feed in millimeters per minute.
+    #[must_use]
+    pub fn feed_mm_min(mut self, v: f64) -> Self {
+        self.spec.feed_mm_min = v;
+        self
+    }
+
+    /// Sets the plunge feed in millimeters per minute.
+    #[must_use]
+    pub fn plunge_mm_min(mut self, v: f64) -> Self {
+        self.spec.plunge_mm_min = v;
+        self
+    }
+
+    /// Sets the included point angle in degrees.
+    #[must_use]
+    pub fn point_angle_deg(mut self, v: f64) -> Self {
+        self.spec.point_angle_deg = Some(v);
+        self
+    }
+
+    /// Sets the thread pitch in millimeters.
+    #[must_use]
+    pub fn thread_pitch_mm(mut self, v: f64) -> Self {
+        self.spec.thread_pitch_mm = Some(v);
+        self
+    }
+
+    /// Sets the insert width in millimeters.
+    #[must_use]
+    pub fn insert_width_mm(mut self, v: f64) -> Self {
+        self.spec.insert_width_mm = Some(v);
+        self
+    }
+
+    /// Fills the unset shank, stickout and holder values and checks every rule for the kind.
+    pub fn validate(self) -> Result<ToolSpec, CamError> {
+        let mut spec = self.spec;
+        if spec.shank_diameter_mm == 0.0 {
+            spec.shank_diameter_mm = spec.diameter_mm;
+        }
+        if spec.stickout_mm == 0.0 {
+            spec.stickout_mm = (spec.flute_length_mm * 1.5).max(spec.flute_length_mm + 10.0);
+        }
+        if spec.holder_diameter_mm == 0.0 {
+            spec.holder_diameter_mm = (spec.diameter_mm * 2.5).max(20.0);
+        }
+        spec.validate()?;
+        Ok(spec)
     }
 }
 

@@ -793,6 +793,15 @@ impl StudioState {
             }
             ToolKind::TwistDrill => ToolSpec::twist_drill(next_id, 5.0, 25.0, 6_000.0, 240.0),
             ToolKind::LatheTurningInsert => ToolSpec::lathe_insert(next_id, 0.4, 2_000.0, 200.0),
+            ToolKind::Tap
+            | ToolKind::ThreadMill
+            | ToolKind::ChamferMill
+            | ToolKind::SpotDrill
+            | ToolKind::FaceMill
+            | ToolKind::Engraver
+            | ToolKind::BoringBar
+            | ToolKind::GroovingInsert
+            | ToolKind::ThreadingInsert => return,
         };
         self.cam.tools.push(tool);
         self.cam.selected_tool_idx = self.cam.tools.len().saturating_sub(1);

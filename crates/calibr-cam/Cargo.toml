@@ -16,6 +16,9 @@ numr = { workspace = true, default-features = false }
 serde = { workspace = true }
 thiserror = { workspace = true }
 
+[dev-dependencies]
+serde_json = { workspace = true }
+
 [features]
 default = ["rayon"]
 rayon = ["cadr/rayon", "numr/rayon"]

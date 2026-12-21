@@ -264,6 +264,22 @@ impl DexelGrid {
             ));
         }
 
+        let tilted_supported = matches!(
+            op.tool.kind,
+            ToolKind::FlatEndMill | ToolKind::BullNoseEndMill | ToolKind::BallEndMill
+        );
+        if !tilted_supported
+            && op.moves.iter().any(|mv| {
+                let a = mv.axis();
+                a[0].abs() > 1.0e-9 || a[1].abs() > 1.0e-9 || (a[2] - 1.0).abs() > 1.0e-9
+            })
+        {
+            return Err(CamError::Simulation(format!(
+                "tilted-axis dexel simulation is not implemented for {:?}",
+                op.tool.kind
+            )));
+        }
+
         let step = 0.45 * self.dx_mm.min(self.dy_mm);
         let mut prev_pos: Option<[f64; 3]> = None;
         let mut prev_axis: Option<[f64; 3]> = None;

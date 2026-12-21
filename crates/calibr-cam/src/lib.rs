@@ -40,4 +40,4 @@ pub use toolpath::{
     generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
     generate_parallel_surface_finish,
 };
-pub use tools::{StockSpec, ToolKind, ToolSpec, WorkCoordinateSystem, WorkOffset};
+pub use tools::{StockSpec, ToolKind, ToolSpec, ToolSpecBuilder, WorkCoordinateSystem, WorkOffset};
