@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::{CamError, check_finite};
 use crate::indexed::IndexedOperation;
 use crate::post_template::{Field, PostTemplate};
-use crate::toolpath::{CamProgram, MachiningPlane, ToolMove, ToolpathOperation};
+use crate::toolpath::{CamProgram, DrillCycleKind, MachiningPlane, ToolMove, ToolpathOperation};
 use crate::tools::WorkCoordinateSystem;
 
 /// Supported CNC controller G-code post-processor dialects.
@@ -500,7 +500,10 @@ pub fn lint_gcode_safety(
                         modal_motion = Some(LintMotion::ArcCw);
                     } else if (val - 3.0).abs() < 1.0e-6 {
                         modal_motion = Some(LintMotion::ArcCcw);
-                    } else if (val - 81.0).abs() < 1.0e-6 || (val - 83.0).abs() < 1.0e-6 {
+                    } else if [73.0, 76.0, 81.0, 83.0, 84.0, 85.0, 86.0]
+                        .iter()
+                        .any(|code| (val - code).abs() < 1.0e-6)
+                    {
                         modal_motion = Some(LintMotion::Drill);
                     } else if (val - 80.0).abs() < 1.0e-6 {
                         modal_motion = None;
@@ -876,9 +879,36 @@ fn emit_operation_body(
                 retract_z,
                 peck_depth_mm,
                 feed_mm_min,
+                cycle,
                 ..
             } => {
-                if !template.has_block("drill_cycle") {
+                let special = match cycle {
+                    None | Some(DrillCycleKind::Spot | DrillCycleKind::Peck { .. }) => None,
+                    Some(kind) => Some(special_cycle(op, template, kind, feed_mm_min)?),
+                };
+                let peck_depth_mm = match cycle {
+                    Some(DrillCycleKind::Peck { q_mm }) => Some(q_mm),
+                    _ => peck_depth_mm,
+                };
+                if let Some((block, code, q_mm)) = special {
+                    let q_word = match q_mm {
+                        Some(q) => format!(" Q{}", fmt_finite(q, 3)?),
+                        None => String::new(),
+                    };
+                    let fields = [
+                        ("cycle", Field::Text(code.to_string())),
+                        ("x", Field::Text(fmt_finite(x, 3)?)),
+                        ("y", Field::Text(fmt_finite(y, 3)?)),
+                        ("z", Field::Text(fmt_finite(z_bottom, 3)?)),
+                        ("r", Field::Text(fmt_finite(retract_z, 3)?)),
+                        ("q_word", Field::Text(q_word)),
+                        ("f", Field::Text(fmt_finite(feed_mm_min, 1)?)),
+                    ];
+                    emit_block(out, template, block, &fields)?;
+                    in_drill_cycle = true;
+                    active_motion = None;
+                    active_feed = Some(feed_mm_min);
+                } else if !template.has_block("drill_cycle") {
                     emit_expanded_drill(
                         out,
                         x,
@@ -926,6 +956,56 @@ fn emit_operation_body(
     }
     emit_block(out, template, "spindle_off", &[])?;
     Ok(())
+}
+
+fn special_cycle(
+    op: &ToolpathOperation,
+    template: &PostTemplate,
+    kind: DrillCycleKind,
+    feed_mm_min: f64,
+) -> Result<(&'static str, &'static str, Option<f64>), CamError> {
+    let (name, block, code, q_mm) = match kind {
+        DrillCycleKind::ChipBreak { q_mm } => ("chip break", "chip_break_cycle", "G73", Some(q_mm)),
+        DrillCycleKind::Tap { pitch_mm, rigid } => {
+            if rigid {
+                return Err(CamError::InvalidParameter(
+                    "rigid tap is controller specific and is not supported by the post".to_string(),
+                ));
+            }
+            let expected = op.tool.rpm.round() * pitch_mm;
+            if (feed_mm_min - expected).abs() > 0.05 {
+                return Err(CamError::InvalidParameter(format!(
+                    "tap feed {feed_mm_min} must equal spindle speed times pitch ({expected})"
+                )));
+            }
+            ("tap", "tap_cycle", "G84", None)
+        }
+        DrillCycleKind::Bore {
+            dwell_s: Some(_), ..
+        } => {
+            return Err(CamError::InvalidParameter(
+                "bore dwell is controller specific and is not supported by the post".to_string(),
+            ));
+        }
+        DrillCycleKind::Bore {
+            spindle_stop: true, ..
+        } => ("bore", "bore_stop_cycle", "G86", None),
+        DrillCycleKind::Bore { .. } => ("bore", "bore_cycle", "G85", None),
+        DrillCycleKind::FineBore { shift_mm } => {
+            ("fine bore", "fine_bore_cycle", "G76", Some(shift_mm))
+        }
+        DrillCycleKind::Spot | DrillCycleKind::Peck { .. } => {
+            return Err(CamError::InvalidParameter(
+                "spot and peck cycles use the drill_cycle block".to_string(),
+            ));
+        }
+    };
+    if !template.has_block(block) {
+        return Err(CamError::InvalidParameter(format!(
+            "post template has no [{block}] block, so it cannot output a {name} cycle"
+        )));
+    }
+    Ok((block, code, q_mm))
 }
 
 #[allow(clippy::too_many_arguments)]

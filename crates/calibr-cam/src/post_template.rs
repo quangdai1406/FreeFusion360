@@ -18,7 +18,14 @@ const REQUIRED_BLOCKS: [&str; 10] = [
     "footer",
 ];
 
-const OPTIONAL_BLOCKS: [&str; 1] = ["drill_cycle"];
+const OPTIONAL_BLOCKS: [&str; 6] = [
+    "drill_cycle",
+    "chip_break_cycle",
+    "tap_cycle",
+    "bore_cycle",
+    "bore_stop_cycle",
+    "fine_bore_cycle",
+];
 
 /// A field value substituted into a template line.
 #[derive(Debug, Clone)]
@@ -217,7 +224,8 @@ fn allowed_fields(block: &str) -> &'static [&'static str] {
         "op_comment" => &["op"],
         "tool_change" | "tool_change_xy" => &["tool"],
         "spindle_on" => &["rpm", "tool"],
-        "drill_cycle" => &["cycle", "x", "y", "z", "r", "q_word", "f"],
+        "drill_cycle" | "chip_break_cycle" | "tap_cycle" | "bore_cycle" | "bore_stop_cycle"
+        | "fine_bore_cycle" => &["cycle", "x", "y", "z", "r", "q_word", "f"],
         _ => &[],
     }
 }

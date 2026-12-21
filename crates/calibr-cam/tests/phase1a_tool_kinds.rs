@@ -281,6 +281,7 @@ fn tilted_drill_cycle_is_rejected_by_dexel_simulation() -> Result<(), CamError> 
             peck_depth_mm: None,
             feed_mm_min: 150.0,
             axis,
+            cycle: None,
         }];
         op
     };

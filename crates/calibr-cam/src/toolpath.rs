@@ -64,6 +64,59 @@ pub enum OperationKind {
     Chamfer2d,
 }
 
+/// Canned hole cycle carried by [`ToolMove::DrillCycle`].
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum DrillCycleKind {
+    /// Single feed to depth (`G81`).
+    Spot,
+    /// Full retract pecking (`G83`).
+    Peck {
+        /// Peck increment.
+        q_mm: f64,
+    },
+    /// Short retract chip breaking (`G73`).
+    ChipBreak {
+        /// Peck increment.
+        q_mm: f64,
+    },
+    /// Right-hand tapping (`G84`); the feed is spindle speed times pitch.
+    Tap {
+        /// Thread pitch.
+        pitch_mm: f64,
+        /// Rigid (synchronised) tapping.
+        rigid: bool,
+    },
+    /// Boring, feeding out (`G85`) or rapid out with the spindle stopped (`G86`).
+    Bore {
+        /// Dwell at depth.
+        dwell_s: Option<f64>,
+        /// Stop the spindle at depth.
+        spindle_stop: bool,
+    },
+    /// Fine boring with a side shift before retract (`G76`).
+    FineBore {
+        /// Side shift.
+        shift_mm: f64,
+    },
+}
+
+impl DrillCycleKind {
+    /// Checks that every dimension is finite and positive.
+    pub fn validate(&self) -> Result<(), CamError> {
+        match *self {
+            Self::Spot => Ok(()),
+            Self::Peck { q_mm } | Self::ChipBreak { q_mm } => {
+                check_positive(q_mm, "cycle.q_mm").map(|_| ())
+            }
+            Self::Tap { pitch_mm, .. } => check_positive(pitch_mm, "cycle.pitch_mm").map(|_| ()),
+            Self::Bore { dwell_s, .. } => {
+                dwell_s.map_or(Ok(()), |s| check_positive(s, "cycle.dwell_s").map(|_| ()))
+            }
+            Self::FineBore { shift_mm } => check_positive(shift_mm, "cycle.shift_mm").map(|_| ()),
+        }
+    }
+}
+
 /// Single elementary CNC motion or canned cycle with 3-axis or 5-axis tool-axis orientation.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub enum ToolMove {
@@ -121,6 +174,9 @@ pub enum ToolMove {
         feed_mm_min: f64,
         /// Unit tool-axis orientation vector pointing from tip toward spindle.
         axis: [f64; 3],
+        /// Cycle other than the spot or peck cycle implied by `peck_depth_mm`.
+        #[serde(default)]
+        cycle: Option<DrillCycleKind>,
     },
 }
 
@@ -199,8 +255,12 @@ impl ToolMove {
                 retract_z,
                 peck_depth_mm,
                 feed_mm_min,
+                cycle,
                 ..
             } => {
+                if let Some(cycle) = cycle {
+                    cycle.validate()?;
+                }
                 check_finite(x, "drill.x")?;
                 check_finite(y, "drill.y")?;
                 check_finite(z_bottom, "drill.z_bottom")?;
@@ -889,6 +949,52 @@ pub struct DrillCycleConfig {
     pub peck_depth_mm: Option<f64>,
 }
 
+/// Generates one cycle per hole for tapping, chip breaking or boring; `cfg.peck_depth_mm` must be
+/// `None` because the cycle carries its own values.
+pub fn generate_hole_cycle(
+    tool: &ToolSpec,
+    cfg: &DrillCycleConfig,
+    cycle: DrillCycleKind,
+) -> Result<ToolpathOperation, CamError> {
+    tool.validate()?;
+    cycle.validate()?;
+    if cfg.peck_depth_mm.is_some() {
+        return Err(CamError::InvalidParameter(
+            "hole cycle takes its peck value from the cycle, not peck_depth_mm".to_string(),
+        ));
+    }
+    let kinds: &[ToolKind] = match cycle {
+        DrillCycleKind::Spot => &[ToolKind::TwistDrill, ToolKind::SpotDrill],
+        DrillCycleKind::Peck { .. } | DrillCycleKind::ChipBreak { .. } => &[ToolKind::TwistDrill],
+        DrillCycleKind::Tap { .. } => &[ToolKind::Tap],
+        DrillCycleKind::Bore { .. } | DrillCycleKind::FineBore { .. } => {
+            &[ToolKind::BoringBar, ToolKind::FlatEndMill]
+        }
+    };
+    if !kinds.contains(&tool.kind) {
+        return Err(CamError::InvalidParameter(format!(
+            "{cycle:?} requires one of {kinds:?}, got {:?}",
+            tool.kind
+        )));
+    }
+    let feed_mm_min = match cycle {
+        DrillCycleKind::Tap { pitch_mm, .. } => {
+            if tool
+                .thread_pitch_mm
+                .is_none_or(|p| (p - pitch_mm).abs() > 1.0e-9)
+            {
+                return Err(CamError::InvalidParameter(format!(
+                    "tap pitch {:?} does not match the cycle pitch {pitch_mm}",
+                    tool.thread_pitch_mm
+                )));
+            }
+            tool.rpm.round() * pitch_mm
+        }
+        _ => tool.plunge_mm_min,
+    };
+    hole_operation(tool, cfg, feed_mm_min, Some(cycle))
+}
+
 /// Generates spot (`G81`) or peck (`G83`) drilling cycle moves from hole centers and depths.
 pub fn generate_drill_cycles(
     tool: &ToolSpec,
@@ -901,6 +1007,15 @@ pub fn generate_drill_cycles(
             tool.kind
         )));
     }
+    hole_operation(tool, cfg, tool.plunge_mm_min, None)
+}
+
+fn hole_operation(
+    tool: &ToolSpec,
+    cfg: &DrillCycleConfig,
+    feed_mm_min: f64,
+    cycle: Option<DrillCycleKind>,
+) -> Result<ToolpathOperation, CamError> {
     if cfg.holes.is_empty() {
         return Err(CamError::InvalidParameter(
             "drill cycle requires at least one hole".to_string(),
@@ -935,8 +1050,9 @@ pub fn generate_drill_cycles(
             z_bottom: hole.top_z_mm - hole.depth_mm,
             retract_z,
             peck_depth_mm: cfg.peck_depth_mm,
-            feed_mm_min: tool.plunge_mm_min,
+            feed_mm_min,
             axis: Z_AXIS,
+            cycle,
         });
     }
 

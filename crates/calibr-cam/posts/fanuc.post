@@ -23,6 +23,16 @@ M09
 M05
 [drill_cycle]
 {cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
+[chip_break_cycle]
+{cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
+[tap_cycle]
+{cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
+[bore_cycle]
+{cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
+[bore_stop_cycle]
+{cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
+[fine_bore_cycle]
+{cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
 [footer]
 {safe_retract}
 M30

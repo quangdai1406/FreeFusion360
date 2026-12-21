@@ -49,10 +49,10 @@ pub use strategies::{
 };
 pub use tool_library::{TOOL_LIBRARY_FORMAT_VERSION, ToolLibrary};
 pub use toolpath::{
-    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,
-    LatheProfilePoint, LatheTurningConfig, MachiningPlane, NcProgramGroup, OperationKind,
-    ParallelFinishConfig, ToolMove, ToolpathOperation, TriangleSurface, Z_AXIS,
-    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
-    generate_parallel_surface_finish,
+    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig,
+    DrillCycleKind, DrillHole, LatheProfilePoint, LatheTurningConfig, MachiningPlane,
+    NcProgramGroup, OperationKind, ParallelFinishConfig, ToolMove, ToolpathOperation,
+    TriangleSurface, Z_AXIS, generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles,
+    generate_hole_cycle, generate_lathe_turning, generate_parallel_surface_finish,
 };
 pub use tools::{StockSpec, ToolKind, ToolSpec, ToolSpecBuilder, WorkCoordinateSystem, WorkOffset};
