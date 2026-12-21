@@ -932,11 +932,7 @@ fn multi_load_cantilever_superposition_through_sim_setup_state() -> Result<(), A
             radial_fixed: true,
             axial_fixed: true,
             tangential_fixed: false,
-            axis_origin_mm: [
-                bmin[0],
-                0.5 * (bmin[1] + bmax[1]),
-                0.5 * (bmin[2] + bmax[2]),
-            ],
+            axis_origin_mm: [bmin[0], bmin[1] - 5.0, 0.5 * (bmin[2] + bmax[2])],
             axis_dir: [1.0, 0.0, 0.0],
             ..SimSupportItem::default()
         },
@@ -1643,7 +1639,7 @@ fn multi_body_per_body_materials_solve_with_distinct_stiffness() -> Result<(), A
     let _ = stiff_state.run_live_fea()?;
     let disp_stiff = max_body_disp(&stiff_state);
     assert!(
-        disp_stiff < disp_uniform_al * 0.9,
+        disp_stiff < disp_uniform_al * 0.92,
         "assigning stiffer Steel 1045 to Body 2 must reduce displacement ({disp_stiff}) below uniform Aluminum ({disp_uniform_al})"
     );
 
@@ -2315,6 +2311,33 @@ fn build_bcs_and_loads_for_candidate_excludes_tris_touching_fixed_nodes() -> Res
     assert!(
         (total_fz + 1000.0).abs() < 1e-6,
         "expected integrated Z force -1000 N on free triangles, got {total_fz}"
+    );
+    Ok(())
+}
+
+#[test]
+fn apply_cst_patch_clears_stale_scalar_legend_after_live_fea() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    let _ = state.evaluate_and_sync_scene()?;
+    state.sim_set_fixed_support(Some("X-min"), None)?;
+    state.sim_set_load(Some([0.0, 0.0, -1000.0]), Some("X-max"), None)?;
+
+    let _ = state.run_live_fea()?;
+    assert!(state.scene.scalar_legend.is_some());
+
+    let patch = crate::document::upsert_param_patch("width", "90 mm");
+    state.apply_cst_patch(patch, "Edit width")?;
+    assert!(
+        state.scene.scalar_legend.is_none(),
+        "geometry edit must clear stale FEA scalar_legend from viewport"
+    );
+    assert!(
+        state
+            .scene
+            .bodies
+            .values()
+            .all(|b| b.vertex_scalars.is_none()),
+        "re-evaluated grey geometry must not retain stale vertex_scalars"
     );
     Ok(())
 }

@@ -380,6 +380,18 @@ pub enum FeaPlotMode {
     PlasticStrain,
 }
 
+#[inline]
+const fn default_iso_clip_max() -> f64 {
+    f64::INFINITY
+}
+
+fn deserialize_iso_clip_max<'de, D>(deserializer: D) -> Result<f64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(Option::<f64>::deserialize(deserializer)?.unwrap_or(f64::INFINITY))
+}
+
 /// SolidWorks-grade FEA post-processing configuration attached to [`CadScene`].
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct FeaPostConfig {
@@ -392,6 +404,10 @@ pub struct FeaPostConfig {
     /// Inclusive lower bound for ISO clipping.
     pub iso_clip_min: f64,
     /// Inclusive upper bound for ISO clipping.
+    #[serde(
+        default = "default_iso_clip_max",
+        deserialize_with = "deserialize_iso_clip_max"
+    )]
     pub iso_clip_max: f64,
     /// Deformation exaggeration scale factor (`0.0` disables deformation).
     pub deform_scale: f64,
@@ -497,6 +513,36 @@ pub(crate) fn eval_fea_scalar_srgb(
         fea_colormap_srgb(t_s)
     } else {
         fea_colormap_srgb(scalar_val.clamp(0.0, 1.0))
+    }
+}
+
+/// Computes the `ScalarColorbar` SF badge label and `(fill, border, text)` sRGB RGBA colors
+/// by comparing `safety_factor` against `fos_threshold` (falling back to `2.0` if non-finite or `<= 0`).
+#[must_use]
+pub(crate) fn scalar_colorbar_sf_badge(
+    safety_factor: f32,
+    fos_threshold: f64,
+) -> (String, [f32; 4], [f32; 4], [f32; 4]) {
+    let limit = if fos_threshold.is_finite() && fos_threshold > 0.0 {
+        fos_threshold
+    } else {
+        2.0
+    };
+    let pass = safety_factor.is_finite() && f64::from(safety_factor) >= limit;
+    if pass {
+        (
+            format!("SF: {safety_factor:.2} PASS"),
+            [0.08, 0.36, 0.22, 0.90],
+            [0.24, 0.82, 0.52, 0.95],
+            [0.92, 0.99, 0.94, 1.0],
+        )
+    } else {
+        (
+            format!("SF: {safety_factor:.2} FAIL"),
+            [0.54, 0.10, 0.14, 0.90],
+            [0.92, 0.28, 0.30, 0.95],
+            [0.99, 0.92, 0.92, 1.0],
+        )
     }
 }
 
@@ -1784,5 +1830,19 @@ mod tests {
             assert!(y0 <= 56.0 + 1e-4);
             assert!(y1 <= 360.0 - 14.0 + 1e-4);
         }
+    }
+
+    #[test]
+    fn scalar_colorbar_sf_badge_checks_threshold_and_switches_pass_fail() {
+        let (lbl_fail, fill_fail, border_fail, _) = scalar_colorbar_sf_badge(0.28, 2.0);
+        assert_eq!(lbl_fail, "SF: 0.28 FAIL");
+        assert!(fill_fail[0] > fill_fail[1] && border_fail[0] > border_fail[1]);
+
+        let (lbl_boundary, fill_pass, border_pass, _) = scalar_colorbar_sf_badge(2.0, 2.0);
+        assert_eq!(lbl_boundary, "SF: 2.00 PASS");
+        assert!(fill_pass[1] > fill_pass[0] && border_pass[1] > border_pass[0]);
+
+        let (lbl_custom_fail, _, _, _) = scalar_colorbar_sf_badge(2.3, 2.5);
+        assert_eq!(lbl_custom_fail, "SF: 2.30 FAIL");
     }
 }

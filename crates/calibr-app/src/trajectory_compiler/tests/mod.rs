@@ -1,3 +1,5 @@
+mod demos;
+
 use std::fs;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -30,11 +32,11 @@ use crate::state::{
 };
 use crate::studio_renderer::PersistentStudioRenderer;
 
-fn repo_root() -> PathBuf {
+pub(super) fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn verify_non_black_png(path: &Path) -> Result<(), Box<dyn std::error::Error>> {
+pub(super) fn verify_non_black_png(path: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let bytes = fs::read(path)?;
     let decoder = png::Decoder::new(Cursor::new(&bytes));
     let mut reader = decoder.read_info()?;
@@ -112,6 +114,8 @@ fn render_captions_srt_skips_empty_narration_while_advancing_time() {
         motion_fps: None,
         pace_wpm: None,
         theme: None,
+        tempo: None,
+        doc_title: None,
         initial_cst: None,
         steps: vec![
             TrajectoryStep {
@@ -153,7 +157,7 @@ fn render_captions_srt_skips_empty_narration_while_advancing_time() {
         ],
     };
 
-    let srt = render_captions_srt(&traj, &build_step_schedules(&traj));
+    let srt = render_captions_srt(&traj, &build_step_schedules(&traj, 1.0));
     assert_eq!(
         srt,
         "1\n00:00:00,000 --> 00:00:00,800\nFirst line.\n\n2\n00:00:01,300 --> 00:00:02,500\nThird line.\n"
@@ -184,6 +188,8 @@ fn step_schedule_applies_pace_wpm_scales_transitions_and_aligns_outputs() {
         motion_fps: Some(60),
         pace_wpm: Some(140),
         theme: None,
+        tempo: None,
+        doc_title: None,
         initial_cst: None,
         steps: vec![
             TrajectoryStep {
@@ -221,7 +227,7 @@ fn step_schedule_applies_pace_wpm_scales_transitions_and_aligns_outputs() {
         ],
     };
 
-    let schedules = build_step_schedules(&traj);
+    let schedules = build_step_schedules(&traj, 1.0);
     assert_eq!(schedules.len(), 2);
     assert_eq!(schedules[0].start_ticks, 0);
     assert_eq!(schedules[0].duration_ms(), 6_800);
@@ -374,6 +380,7 @@ fn effective_glide_ticks_folds_hold_slack_and_reserves_hover_settle() {
         click_ticks: 45_000,
         camera_ticks: 0,
         hold_ticks: 225_000,
+        tempo: 1.0,
     };
     // dist=2000 -> travel=550 ms + 220 ms hover pause = 770 ms (46_200 ticks).
     let eff = effective_glide_ticks(sched, 500, 2000.0);
@@ -398,6 +405,7 @@ fn effective_glide_ticks_folds_hold_slack_and_reserves_hover_settle() {
         click_ticks: 44_000,
         camera_ticks: 0,
         hold_ticks: 1_000,
+        tempo: 1.0,
     };
     let eff_tight = effective_glide_ticks(tight, 250, 2000.0);
     assert_eq!(eff_tight, 15_000);
@@ -414,6 +422,7 @@ fn mounting_bracket_1440p60_tutorial_validates_and_replays_cleanly()
         repo_root().join("scenarios/tutorials/mounting_bracket_1440p60.trajectory.json");
     let raw = fs::read_to_string(&traj_path)?;
     let traj = Trajectory::from_json_str(&raw)?;
+    validate_no_magic_demo_steps(&traj)?;
     assert_eq!(traj.resolution, Some([2560, 1440]));
     assert_eq!(traj.ui_scale, Some(2.0));
     assert_eq!(traj.motion_fps, Some(60));
@@ -492,7 +501,7 @@ fn mounting_bracket_1440p60_tutorial_validates_and_replays_cleanly()
         "SketchStart, WorkspaceSet, SimApplyMaterial, SimSetFixedSupport, and SimSetLoad must enable motion: true"
     );
 
-    let schedules = build_step_schedules(&traj);
+    let schedules = build_step_schedules(&traj, 1.0);
     for (step, sched) in traj.steps.iter().zip(schedules.iter()) {
         assert_eq!(
             sched.glide_ticks + sched.click_ticks + sched.camera_ticks + sched.hold_ticks,
@@ -538,6 +547,8 @@ fn mounting_bracket_1440p60_tutorial_validates_and_replays_cleanly()
         out_dir: out_dir.clone(),
         video: TrajectoryVideoMode::None,
         reference_frames_dir: None,
+        strict_demo: true,
+        tempo: None,
     };
     let report = compile_trajectory_file(&traj_path, &opts)?;
     assert!(
@@ -594,6 +605,8 @@ fn compile_trajectory_light_theme_renders_brighter_than_dark_theme()
         motion_fps: Some(60),
         pace_wpm: None,
         theme: Some(theme.to_owned()),
+        tempo: None,
+        doc_title: None,
         initial_cst: None,
         steps: vec![TrajectoryStep {
             chapter: "01 Setup".to_owned(),
@@ -622,6 +635,8 @@ fn compile_trajectory_light_theme_renders_brighter_than_dark_theme()
             out_dir: out_light.clone(),
             video: TrajectoryVideoMode::None,
             reference_frames_dir: None,
+            strict_demo: false,
+            tempo: None,
         },
     )?;
     let dark_report = compile_trajectory(
@@ -630,6 +645,8 @@ fn compile_trajectory_light_theme_renders_brighter_than_dark_theme()
             out_dir: out_dark.clone(),
             video: TrajectoryVideoMode::None,
             reference_frames_dir: None,
+            strict_demo: false,
+            tempo: None,
         },
     )?;
 
@@ -689,6 +706,8 @@ fn public_trajectories_compile_cleanly_for_ci_docs_and_tutorial()
             out_dir: out_dir.clone(),
             video: video_mode,
             reference_frames_dir: None,
+            strict_demo: false,
+            tempo: None,
         };
         let report = compile_trajectory_file(&traj_path, &opts)
             .map_err(|err| format!("compile `{}` failed: {err}", traj_path.display()))?;
@@ -892,6 +911,7 @@ fn sketch_draw_rect_canvas_drag_emits_rubber_band_frames_and_live_dims() -> Resu
         click_ticks: 45_000,
         camera_ticks: 0,
         hold_ticks: 165_000,
+        tempo: 1.0,
     };
 
     let mut drag_hovers = Vec::new();
@@ -1082,6 +1102,7 @@ fn trajectory_choreographies_open_popovers_show_datum_triad_and_pick_3d_faces() 
         click_ticks: 39_000,
         camera_ticks: 0,
         hold_ticks: 174_000,
+        tempo: 1.0,
     };
 
     // 1. SketchStart choreography enters pending_sketch_plane_pick datum triad + focuses offset.
@@ -1290,6 +1311,30 @@ fn trajectory_choreographies_open_popovers_show_datum_triad_and_pick_3d_faces() 
     sim_state.open_popover_id = None;
 
     // 5. SimSetFixedSupport face-pick choreography selects Support(0), activates collector, and projects X-min face centroid.
+    // Orient camera toward -X so X-min is front-facing before picking, and verify back-facing rejection on X-max first.
+    sim_state.scene.camera.eye = [-75.0, -100.0, 105.0];
+    sim_state.scene.camera.target = [38.0, 0.0, 22.0];
+    sim_state.scene.camera.up = [0.0, 0.0, 1.0];
+    sim_state.scene_revision = sim_state.scene_revision.saturating_add(1);
+    let back_err = run_sim_face_pick_choreography(
+        &mut sim_renderer,
+        &mut sim_state,
+        1280,
+        720,
+        1.0,
+        sched,
+        "sim.load_set",
+        SimCollectorTarget::Load,
+        "X-max",
+        mesh_out.end_pointer,
+        |_rgba, _fticks, _st, _ptr| Ok(()),
+    );
+    assert!(
+        matches!(back_err, Err(ref msg) if msg.contains("back-facing")),
+        "expected back-facing error when picking X-max from -X view"
+    );
+    sim_state.active_sim_collector = None;
+
     let mut saw_support_selection = false;
     let mut saw_collector_ring = false;
     let face_out = run_sim_face_pick_choreography(
@@ -1325,7 +1370,11 @@ fn trajectory_choreographies_open_popovers_show_datum_triad_and_pick_3d_faces() 
     let sim_vp = compute_layout(&sim_state, 1280, 720);
     assert!(project_world_to_physical(&sim_state, &sim_vp, 1.0, x_min_world).is_some());
 
-    // 6. SimSetLoad face-pick choreography selects Load(0), activates collector, and locates sim.load_set.
+    // 6. SimSetLoad face-pick choreography orbits to +X (X-max front-facing), selects Load(0), activates collector, and locates sim.load_set.
+    sim_state.scene.camera.eye = [165.0, -85.0, 80.0];
+    sim_state.scene.camera.target = [38.0, 20.0, 25.0];
+    sim_state.scene.camera.up = [0.0, 0.0, 1.0];
+    sim_state.scene_revision = sim_state.scene_revision.saturating_add(1);
     let mut saw_load_selection = false;
     let mut saw_load_collector = false;
     let load_out = run_sim_face_pick_choreography(
@@ -1437,4 +1486,12 @@ fn sim_face_pick_projects_onto_visible_face_in_mounting_bracket_tutorial()
         "projected X-max pixel {xmax_px_post:?} must hit actual visible X-max face via hover_at"
     );
     Ok(())
+}
+
+pub(super) struct TempDirGuard(pub(super) PathBuf);
+
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
 }

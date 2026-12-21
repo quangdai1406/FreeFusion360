@@ -213,11 +213,58 @@ pub(super) fn state_render_digests(
         u8::from(sim.load_glyphs_visible),
         u8::from(sim.is_solving),
     ]);
+    if let Some(ref mesh) = sim.last_fea_mesh {
+        dom_h.update(&[1]);
+        dom_h.update(&(mesh.nodes.len() as u64).to_le_bytes());
+        dom_h.update(&(mesh.elements.len() as u64).to_le_bytes());
+    } else {
+        dom_h.update(&[0]);
+    }
     dom_h.update(&(sim.active_support_idx as u64).to_le_bytes());
     dom_h.update(&(sim.active_load_idx as u64).to_le_bytes());
     hash_str(&mut dom_h, &sim.browser_filter);
     dom_h.update(&[u8::from(state.motion.playing)]);
     dom_h.update(&(state.motion.playback_step as u64).to_le_bytes());
+    dom_h.update(&(state.motion.selected_joint_idx as u64).to_le_bytes());
+    hash_f64_slice(
+        &mut dom_h,
+        &[
+            state.motion.duration_s,
+            state.motion.time_step_s,
+            state.motion.gravity_m_s2,
+        ],
+    );
+    dom_h.update(&(state.motion.joints.len() as u64).to_le_bytes());
+    for j in &state.motion.joints {
+        dom_h.update(&j.id.to_le_bytes());
+        hash_str(&mut dom_h, &j.name);
+        dom_h.update(&[j.kind as u8, u8::from(j.enabled)]);
+        dom_h.update(&j.parent_body.map_or(u64::MAX, |b| b.0).to_le_bytes());
+        dom_h.update(&j.child_body.0.to_le_bytes());
+        hash_f64_slice(&mut dom_h, &j.axis);
+        hash_f64_slice(
+            &mut dom_h,
+            &[
+                j.motor_torque_nm,
+                j.damping,
+                j.force_n,
+                j.stiffness_n_per_m,
+                j.rest_length_mm,
+            ],
+        );
+    }
+    if let Some(ref st) = state.motion.status {
+        dom_h.update(&[1]);
+        hash_str(&mut dom_h, st);
+    } else {
+        dom_h.update(&[0]);
+    }
+    if let Some(ref err) = state.motion.error {
+        dom_h.update(&[1]);
+        hash_str(&mut dom_h, err);
+    } else {
+        dom_h.update(&[0]);
+    }
     let motion_time_s = state
         .motion
         .result
@@ -233,6 +280,10 @@ pub(super) fn state_render_digests(
             .map_or(0_u64, |r| r.steps.len() as u64)
             .to_le_bytes(),
     );
+    dom_h.update(&(state.motion.fixed_bodies.len() as u64).to_le_bytes());
+    for bid in &state.motion.fixed_bodies {
+        dom_h.update(&bid.0.to_le_bytes());
+    }
     dom_h.update(&(state.cam.gcode_text.len() as u64).to_le_bytes());
     dom_h.update(&[
         u8::from(state.cam.dexel_grid.is_some()),

@@ -149,10 +149,30 @@ impl TetMesh {
                 }
             };
 
+            let cm = [
+                scale3(c[0], quality::MM_TO_M),
+                scale3(c[1], quality::MM_TO_M),
+                scale3(c[2], quality::MM_TO_M),
+                scale3(c[3], quality::MM_TO_M),
+            ];
+            let linear_det_m = tet_det4(cm[0], cm[1], cm[2], cm[3]);
+            let vol_m3 = linear_det_m / 6.0;
+            let sj_m = tet_min_scaled_jacobian(cm);
+            let elem_min_det_j_m = match self.order {
+                ElementOrder::Tet4 => linear_det_m,
+                ElementOrder::Tet10Straight | ElementOrder::Tet10Curved => {
+                    let mut pts10_m = [[0.0_f64; 3]; 10];
+                    for (slot, &ni) in pts10_m.iter_mut().zip(elem.iter()) {
+                        *slot = scale3(self.nodes[ni], quality::MM_TO_M);
+                    }
+                    tet10_min_gauss_det_j(&pts10_m)
+                }
+            };
+
             min_vol = min_vol.min(vol);
             max_vol = max_vol.max(vol);
             total_vol += vol;
-            min_sj = min_sj.min(sj);
+            min_sj = min_sj.min(sj).min(sj_m);
             min_det_j = min_det_j.min(elem_min_det_j);
 
             if !vol.is_finite()
@@ -161,8 +181,20 @@ impl TetMesh {
                 || sj <= 0.0
                 || !elem_min_det_j.is_finite()
                 || elem_min_det_j <= 0.0
+                || !vol_m3.is_finite()
+                || vol_m3 <= 0.0
+                || !sj_m.is_finite()
+                || sj_m <= 0.0
+                || !elem_min_det_j_m.is_finite()
+                || elem_min_det_j_m <= 0.0
             {
                 inverted += 1;
+                if !vol_m3.is_finite() || vol_m3 <= 0.0 {
+                    min_vol = min_vol.min(0.0);
+                }
+                if !elem_min_det_j_m.is_finite() || elem_min_det_j_m <= 0.0 {
+                    min_det_j = min_det_j.min(0.0);
+                }
             }
         }
 
@@ -596,7 +628,11 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
     sizing: &MeshSizingField,
     imprint_stage: Option<graded::ImprintStage>,
 ) -> Result<(TetMesh, AnalysisImprintMap), SimError> {
+    #[cfg(not(target_arch = "wasm32"))]
     let trace = std::env::var_os("CALIBR_SIM_TRACE").is_some();
+    #[cfg(target_arch = "wasm32")]
+    let trace = false;
+    #[cfg(not(target_arch = "wasm32"))]
     let mut t_step = trace.then(std::time::Instant::now);
 
     match model.check_manifold_and_euler(solid) {
@@ -610,6 +646,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
         }
         Err(other) => return Err(SimError::Brep(other)),
     }
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         eprintln!(
             "[mesher] check_manifold_and_euler: {} ms",
@@ -648,6 +685,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
         .collect();
     let orig_vertices = tess.vertices;
 
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         eprintln!(
             "[mesher] tessellate_solid: pts={}, surf_tris={} in {} ms",
@@ -685,6 +723,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
         sizing,
         &fallback_footprints,
     )?;
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         eprintln!(
             "[mesher] refine_surface_triangles_graded: pts={}, surf_tris={} in {} ms",
@@ -696,6 +735,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
     }
 
     let interior_pts = graded::generate_interior_points_graded(&pts, &surf_tris, sizing);
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         eprintln!(
             "[mesher] generate_interior_points_graded: interior_pts={} in {} ms",
@@ -714,6 +754,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
     for v in interior_indices {
         del.insert_point(v)?;
     }
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         eprintln!(
             "[mesher] Delaunay3d insert_point: tets={} in {} ms",
@@ -725,6 +766,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
 
     // Recover sharp B-Rep ridges and all boundary edges/faces as actual tetrahedral entities.
     let edge_res = del.recover_boundary_edges(32, trace);
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         let rounds = edge_res.as_ref().map_or(0, |&r| r);
         eprintln!(
@@ -737,6 +779,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
     edge_res?;
 
     let face_res = del.recover_boundary_faces(64, trace);
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         let rounds = face_res.as_ref().map_or(0, |&r| r);
         eprintln!(
@@ -749,6 +792,8 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
     face_res?;
 
     del.eliminate_interior_slivers(trace)?;
+    del.optimize_mesh_quality(model, trace)?;
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step.as_mut() {
         *t = std::time::Instant::now();
     }
@@ -778,6 +823,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
             (n10, e10, mids)
         }
     };
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(t) = t_step {
         eprintln!(
             "[mesher] extract_interior_mesh + promote: nodes={}, elements={} in {} ms",
@@ -3146,6 +3192,7 @@ impl Delaunay3d {
     fn eliminate_interior_slivers(&mut self, trace: bool) -> Result<(), SimError> {
         const MAX_PASSES: usize = 8;
 
+        #[cfg(not(target_arch = "wasm32"))]
         let t_start = trace.then(std::time::Instant::now);
         let mut is_interior = self.classify_interior_tets();
         let count_slivers = |del: &Self, interior: &[bool]| -> usize {
@@ -3169,6 +3216,7 @@ impl Delaunay3d {
 
         let before = count_slivers(self, &is_interior);
         if before == 0 {
+            #[cfg(not(target_arch = "wasm32"))]
             if let Some(t) = t_start {
                 let min_sj = min_interior_sj(self, &is_interior);
                 let ms = t.elapsed().as_millis();
@@ -3180,7 +3228,9 @@ impl Delaunay3d {
             return Ok(());
         }
 
+        #[cfg(not(target_arch = "wasm32"))]
         let mut peeled = 0usize;
+        #[cfg(not(target_arch = "wasm32"))]
         let mut flipped = 0usize;
 
         for pass in 0..MAX_PASSES {
@@ -3218,7 +3268,10 @@ impl Delaunay3d {
                     &mut is_interior,
                     trace,
                 ) {
-                    peeled += 1;
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        peeled += 1;
+                    }
                     pass_peeled += 1;
                 }
             }
@@ -3232,7 +3285,10 @@ impl Delaunay3d {
                     || self.try_sliver_32_flip(ti, &locked_faces, &surf_edges, &mut is_interior)?
                     || self.try_sliver_44_swap(ti, &locked_faces, &surf_edges, &mut is_interior)?
                 {
-                    flipped += 1;
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        flipped += 1;
+                    }
                     pass_flipped += 1;
                 }
             }
@@ -3251,6 +3307,7 @@ impl Delaunay3d {
             }
         }
 
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(t) = t_start {
             let after = count_slivers(self, &is_interior);
             let min_sj = min_interior_sj(self, &is_interior);
@@ -4035,6 +4092,9 @@ pub use graded::{
 #[path = "mesher_recovery.rs"]
 mod recovery;
 use recovery::*;
+
+#[path = "mesher_quality.rs"]
+mod quality;
 
 #[cfg(test)]
 #[path = "mesher_tests.rs"]

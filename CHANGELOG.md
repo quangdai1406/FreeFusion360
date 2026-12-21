@@ -7,6 +7,56 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-17
+
+### Added
+
+- Support for AXP protocol 1.0.0 across the desktop automation server, headless server, and CLI client, with automatic fallback to protocol 0.2.0 for older endpoints and structured error reporting.
+- Workspace read and write capability checks on CAD import, export, drawing export, CAM toolpath export, and file listing, plus artifact downloads and live progress updates for fluid, rigid-body motion, and CAM jobs.
+- New `calibr axp` server flags: `--min-protocol-version`, `--state-dir` for persistent sessions and on-disk artifacts, `--reattach-window-secs` for job reattachment, and `--socket` for Unix domain socket hosting.
+- Streaming progress waiting for long-running jobs and direct-to-disk artifact downloads in the desktop automation CLI client.
+- Tetrahedral mesh quality optimization and medial seeding for improved volume mesh element quality in structural simulation.
+- WebGPU viewport rendering, background worker synchronization, a light theme default, and SIMD-accelerated WebAssembly builds in the browser sandbox.
+
+### Changed
+
+- Updated capability input validation to use shared JSON Schema checking, capped loopback HTTP request bodies at 8 MiB, and set protocol 1.0.0 as the minimum default for loopback and desktop automation servers.
+- Desktop automation and assistant servers now bind their local ports before publishing discovery manifests and shut down cleanly on close.
+- Improved 3D viewport rendering performance through environment panel caching, raster buffer reuse, and backface culling.
+- Refined simulation mesh target edge sizing for thin-wall geometry.
+
+### Fixed
+
+- Marked CAD file export as a mutating operation and rejected absolute or parent-directory traversal paths when listing workspace files.
+- Fixed viewport grid line rendering artifacts and null clip-range handling in saved view settings.
+
+## [0.16.0] - 2026-12-16
+
+### Added
+
+- `calibr-studio-core` and `calibr-web` provide an interactive browser CAD sandbox with five parametric samples, ViewCube navigation, analytical section planes, FP64 linear static FEA contours, four-view ISO A3 drawings, and STEP or STL export.
+- `scripts/ci/build_web_wasm.sh` and the Pages workflow build and deploy the `calibr-web` WebAssembly bundle to GitHub Pages.
+- `calibr-assembly` exposes `HardwareDimensions` and `resolve_hardware_dimensions` for exact ISO and ASME fastener dimensions from the catalog tables.
+- The Insert Assembly Component inspector renders an isometric 3D preview, a dimensioned 2D orthographic drawing, specification badges, and inch length expression evaluation for all fastener families.
+- Motion setup adds per-body ground-pin toggles, auto-grounds base bodies, aligns rigid-body joints with assembly transforms, and preserves world-space joint anchors when changing parent or child bodies.
+- `calibr-axp` adds `UiClick`, `UiType`, `UiSelectOption`, `UiKeyPress`, `MotionSetBodyFixed`, `ToolSetupSetParam`, and `ToolSetupApply` actions alongside `min_fos_lt`, `min_fos_ge`, `explode_factor`, `tempo`, and `doc_title` trajectory controls.
+- Trajectory compilation supports `--tempo` playback scaling, strict interactive validation, 3D viewport mate picking, live UI replay, and animated exploded views and motion playback across the new optimization and assembly tutorials.
+
+### Changed
+
+- Concentric assembly mates probe host bore endpoints to seat coaxial fasteners flush, and exploded views separate horizontal sleeves and fasteners along world X while vertical bolts lift along Z.
+- The Motion workspace renames Run MBD to Run Motion, compacts the Motion panel and timeline controls, and closes the docked timeline when leaving Motion without an active job.
+- Browser lists and virtual trees remove duplicate standard codes and suffixes and tighten row spacing.
+
+### Fixed
+
+- `calibr-sim` guards mesher timing and trace environment reads for `wasm32` targets so volume meshing runs in browser builds.
+- Simulation meshing, live FEA, parametric design studies, and Assistant optimization share unified target edge sizing while `calibr-study` computes peak von Mises stress from nodal tensors.
+- FEA scalar colorbars compare safety factors against `fos_threshold`, geometry edits and empty-document undo or redo clear stale legends, and headless simulation meshing runs synchronously.
+- Assistant review cards pin above the chat composer, hide duplicate safety-factor rows, format arrows consistently, restrict the Back to properties button on narrow drawers, and fall back to `sketch_json` in document diffs.
+- Document tabs preserve width when clipping long titles, focused unit inputs keep active user edits across re-renders, viewport toasts hide while the Assistant drawer is open, and model snapshots retain inserted assembly components.
+- Assembly mate resolution breaks face alignment ties toward the target direction and applies distance mate flips directly.
+
 ## [0.15.0] - 2026-12-15
 
 ### Added
@@ -339,7 +389,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - First release: parametric modeling, sketching, assemblies, 2D drawings, STEP and mesh import and export, and simulation.
 
-[Unreleased]: https://github.com/ml-rust/calibr/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/ml-rust/calibr/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/ml-rust/calibr/compare/v0.15.0...v0.16.0
+[0.15.0]: https://github.com/ml-rust/calibr/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/ml-rust/calibr/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/ml-rust/calibr/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/ml-rust/calibr/compare/v0.11.0...v0.12.0
