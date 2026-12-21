@@ -4,7 +4,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use calibr::cam::{
-    CamProgram, PostDialect, PostTemplate, lint_gcode_safety, post_process_with_template,
+    CamProgram, PostDialect, PostTemplate, ToolLibrary, lint_gcode_safety,
+    post_process_with_template,
 };
 use calibr::features::{EvaluatorConfig, evaluate_document};
 use calibr::model::CstDocument;
@@ -63,9 +64,18 @@ fn post<'py>(
     json.call_method1("loads", (text,))
 }
 
+/// Parses a tool library and returns its tools and its canonical text.
+#[pyfunction]
+fn tool_library<'py>(py: Python<'py>, text: &str) -> PyResult<Bound<'py, PyAny>> {
+    let library = ToolLibrary::parse(text).map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let out = serde_json::json!({ "tools": library.tools, "text": library.to_text() });
+    py.import("json")?.call_method1("loads", (out.to_string(),))
+}
+
 /// The `calibr_py` Python module.
 #[pymodule]
 fn calibr_py(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(regen, module)?)?;
-    module.add_function(wrap_pyfunction!(post, module)?)
+    module.add_function(wrap_pyfunction!(post, module)?)?;
+    module.add_function(wrap_pyfunction!(tool_library, module)?)
 }
