@@ -96,6 +96,7 @@ calibr-study = { workspace = true, default-features = false }
 calibr-ergo = { workspace = true, default-features = false }
 cadr = { workspace = true, default-features = false }
 femr = { workspace = true, default-features = false }
+serde = { workspace = true }
 
 [features]
 default = ["rayon"]

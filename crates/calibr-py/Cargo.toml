@@ -1,0 +1,32 @@
+[package]
+name = "calibr-py"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Python binding for Calibr"
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "calibr_py"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+calibr = { path = "../..", default-features = false, features = ["rayon"] }
+pyo3 = "0.30"
+serde_json = { workspace = true }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"

@@ -1,0 +1,33 @@
+import json
+import os
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CALIBR = os.environ.get("CALIBR_BIN", str(ROOT / "target" / "debug" / "calibr"))
+
+
+def test_regen_returns_digest_for_starter_part(tmp_path):
+    import calibr_py
+
+    part = tmp_path / "starter.calibr"
+    subprocess.run([CALIBR, "new", str(part)], check=True)
+
+    report = calibr_py.regen(str(part))
+
+    cli = subprocess.run(
+        [CALIBR, "regen", str(part), "--json"], check=True, capture_output=True, text=True
+    )
+    assert report["digest"]
+    assert report == json.loads(cli.stdout)
+
+
+def test_regen_raises_for_missing_file(tmp_path):
+    import calibr_py
+
+    try:
+        calibr_py.regen(str(tmp_path / "absent.calibr"))
+    except ValueError as error:
+        assert "absent.calibr" in str(error)
+    else:
+        raise AssertionError("expected ValueError")
