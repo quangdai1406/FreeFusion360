@@ -38,6 +38,8 @@ const REQUIRED_KEYS: [&str; 10] = [
     "plunge_mm_min",
 ];
 
+type KeyLines = BTreeMap<String, (usize, String)>;
+
 const OPTIONAL_KEYS: [&str; 3] = ["point_angle_deg", "thread_pitch_mm", "insert_width_mm"];
 
 /// A set of validated tools, sorted by id.
@@ -113,7 +115,7 @@ impl ToolLibrary {
     pub fn parse(text: &str) -> Result<Self, CamError> {
         let mut lines = text.lines().enumerate().map(|(idx, line)| (idx + 1, line));
         let version = read_version(&mut lines)?;
-        let mut blocks: Vec<(usize, u32, BTreeMap<String, (usize, String)>)> = Vec::new();
+        let mut blocks: Vec<(usize, u32, KeyLines)> = Vec::new();
         for (line_no, line) in lines {
             let line = line.trim_end();
             if line.is_empty() {
@@ -210,7 +212,7 @@ fn read_version<'a>(lines: &mut impl Iterator<Item = (usize, &'a str)>) -> Resul
     Ok(version)
 }
 
-fn number(keys: &BTreeMap<String, (usize, String)>, key: &str) -> Result<f64, CamError> {
+fn number(keys: &KeyLines, key: &str) -> Result<f64, CamError> {
     let (line_no, raw) = keys.get(key).ok_or_else(|| {
         CamError::InvalidParameter(format!("tool library: key '{key}' is missing"))
     })?;
@@ -223,10 +225,7 @@ fn number(keys: &BTreeMap<String, (usize, String)>, key: &str) -> Result<f64, Ca
     Ok(value)
 }
 
-fn optional_number(
-    keys: &BTreeMap<String, (usize, String)>,
-    key: &str,
-) -> Result<Option<f64>, CamError> {
+fn optional_number(keys: &KeyLines, key: &str) -> Result<Option<f64>, CamError> {
     if keys.contains_key(key) {
         number(keys, key).map(Some)
     } else {
@@ -234,11 +233,7 @@ fn optional_number(
     }
 }
 
-fn build_tool(
-    line_no: usize,
-    id: u32,
-    keys: &BTreeMap<String, (usize, String)>,
-) -> Result<ToolSpec, CamError> {
+fn build_tool(line_no: usize, id: u32, keys: &KeyLines) -> Result<ToolSpec, CamError> {
     let context =
         |e: CamError| CamError::InvalidParameter(format!("tool {id} (line {line_no}): {e}"));
     let (kind_line, kind_text) = keys.get("kind").ok_or_else(|| {
