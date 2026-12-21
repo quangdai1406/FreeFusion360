@@ -1,5 +1,7 @@
 use super::support::*;
+use calibr::features::{EvaluatorConfig, evaluate_document};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 const LIBRARY: &str = "format_version = 1
 
 [tool 3]
@@ -79,5 +81,45 @@ async fn cam_generate_rejects_conflicting_tool_arguments() -> TestResult {
     ] {
         assert!(run(arguments.clone()).await?.is_none(), "{arguments}");
     }
+    Ok(())
+}
+
+const SLOT_DOC: &str = "calibr 1
+units mm
+lifecycle in_work
+
+body 1 \"P\"
+
+feature 1 box \"b\" body=1 {
+    width = 40 mm
+    depth = 40 mm
+    height = 10 mm
+}
+
+feature 2 cut \"c\" body=1 deps=1 {
+    plane = xy
+    origin_uv = [10 mm, 10 mm]
+    width = 6 mm
+    height = 6 mm
+    distance = 10 mm
+}
+";
+
+#[test]
+fn cam_reports_an_operation_it_could_not_generate() -> TestResult {
+    let doc = CstDocument::parse(SLOT_DOC)?;
+    let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+
+    let small = crate::compute_cam_for_eval(&eval, Some(2.0), Some(3.0), Some(800.0), None)?;
+    assert_eq!(small["skipped_operations"], json!([]));
+
+    let large = crate::compute_cam_for_eval(&eval, Some(20.0), Some(3.0), Some(800.0), None)?;
+    assert_eq!(large["pocket_count"], json!(1));
+    let skipped = large["skipped_operations"]
+        .as_array()
+        .ok_or("missing skipped_operations")?;
+    assert_eq!(skipped.len(), 1, "{skipped:?}");
+    assert_eq!(skipped[0]["name"], json!("2.5D Adaptive Pocket 1"));
+    assert!(skipped[0]["reason"].as_str().is_some_and(|r| !r.is_empty()));
     Ok(())
 }

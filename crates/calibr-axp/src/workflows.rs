@@ -903,6 +903,7 @@ fn compute_cam(
     )?;
 
     let mut operations = vec![contour_op];
+    let mut skipped = Vec::new();
 
     for (idx, pocket) in features.pockets.iter().enumerate() {
         if pocket.bottom_z_mm >= pocket.top_z_mm - 1.0e-3 {
@@ -919,8 +920,9 @@ fn compute_cam(
             stock_to_leave_mm: 0.1,
             trochoidal_pitch_mm: None,
         };
-        if let Ok(op) = generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
-            operations.push(op);
+        match generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
+            Ok(op) => operations.push(op),
+            Err(err) => skipped.push(json!({ "name": pocket_cfg.name, "reason": err.to_string() })),
         }
     }
 
@@ -958,8 +960,11 @@ fn compute_cam(
                 retract_clearance_mm: 2.0,
                 peck_depth_mm: Some((hole_d * 1.5).max(2.0)),
             };
-            if let Ok(op) = generate_drill_cycles(&drill_tool, &drill_cfg) {
-                operations.push(op);
+            match generate_drill_cycles(&drill_tool, &drill_cfg) {
+                Ok(op) => operations.push(op),
+                Err(err) => {
+                    skipped.push(json!({ "name": drill_cfg.name, "reason": err.to_string() }));
+                }
             }
         }
     }
@@ -1038,6 +1043,7 @@ fn compute_cam(
 
     Ok(json!({
         "operation_count": program.operations.len(),
+        "skipped_operations": skipped,
         "move_count": move_count,
         "outer_profile_vertex_count": outer_profile_vertex_count,
         "hole_count": features.holes.len(),
