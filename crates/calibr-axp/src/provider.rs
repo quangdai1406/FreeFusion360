@@ -1985,7 +1985,15 @@ fn require_fs_grant(
             } else {
                 RuntimeCapability::FsReadWorkspace(rel.to_path_buf())
             };
-            if ctx.effective_capabilities.permits(&rel_cap) {
+            let root_path = ws.root().join(rel);
+            let root_cap = if write {
+                RuntimeCapability::FsWrite(root_path)
+            } else {
+                RuntimeCapability::FsRead(root_path)
+            };
+            if ctx.effective_capabilities.permits(&rel_cap)
+                || ctx.effective_capabilities.permits(&root_cap)
+            {
                 return Ok(());
             }
         }
