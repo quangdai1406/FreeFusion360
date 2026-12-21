@@ -19,14 +19,5 @@ calibr = { path = "../..", default-features = false, features = ["rayon"] }
 pyo3 = "0.30"
 serde_json = { workspace = true }
 
-[lints.rust]
-unsafe_code = "deny"
-missing_docs = "warn"
-
-[lints.clippy]
-unwrap_used = "deny"
-expect_used = "deny"
-panic = "deny"
-todo = "deny"
-unimplemented = "deny"
-unreachable = "deny"
+[lints]
+workspace = true
