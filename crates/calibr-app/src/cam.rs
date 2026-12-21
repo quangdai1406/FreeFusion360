@@ -995,7 +995,12 @@ impl StudioState {
         let gcode = post_process_gcode(&program, self.cam.dialect)
             .map_err(|e| AppError::Render(e.to_string()))?;
         let summary = validate_gcode(&gcode).map_err(|e| AppError::Render(e.to_string()))?;
-        let min_rapid_z = self.cam.stock.bounds_mm().map_or(0.0, |(_, bmax)| bmax[2]);
+        let min_rapid_z = self
+            .cam
+            .stock
+            .bounds_mm()
+            .map(|(_, bmax)| bmax[2])
+            .map_err(|e| AppError::Render(e.to_string()))?;
         let lint = lint_gcode_safety(&gcode, min_rapid_z, false)
             .map_err(|e| AppError::Render(e.to_string()))?;
 
@@ -1048,7 +1053,12 @@ impl StudioState {
         let gcode =
             post_process_gcode(prog, dialect).map_err(|e| AppError::Render(e.to_string()))?;
         let summary = validate_gcode(&gcode).map_err(|e| AppError::Render(e.to_string()))?;
-        let min_rapid_z = self.cam.stock.bounds_mm().map_or(0.0, |(_, bmax)| bmax[2]);
+        let min_rapid_z = self
+            .cam
+            .stock
+            .bounds_mm()
+            .map(|(_, bmax)| bmax[2])
+            .map_err(|e| AppError::Render(e.to_string()))?;
         let lint = lint_gcode_safety(&gcode, min_rapid_z, false)
             .map_err(|e| AppError::Render(e.to_string()))?;
         let line_count = summary.line_count;
