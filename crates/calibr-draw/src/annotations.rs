@@ -656,6 +656,14 @@ pub struct OrdinateDimension {
     pub axis: OrdinateAxis,
     /// Optional explicit text override replacing the computed coordinate value.
     pub label_override: Option<String>,
+    /// When `Some`, `datum_origin_mm` is computed from this model anchor on every
+    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    #[serde(default)]
+    pub datum_anchor: Option<DrawingAnchor>,
+    /// When `Some`, `feature_point_mm` is computed from this model anchor on every
+    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    #[serde(default)]
+    pub feature_anchor: Option<DrawingAnchor>,
 }
 
 /// Consecutive end-to-end linear chain dimension sharing a common dimension line.
@@ -669,6 +677,132 @@ pub struct ChainDimension {
     pub horizontal: bool,
     /// Character height in millimetres.
     pub text_height_mm: f64,
+    /// When not empty, `points_mm` is computed from these model anchors on every
+    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    #[serde(default)]
+    pub anchors: Vec<DrawingAnchor>,
+}
+
+impl ChainDimension {
+    /// Returns the span of each consecutive point pair along the measured axis.
+    pub fn spans_mm(&self) -> Vec<f64> {
+        self.points_mm
+            .windows(2)
+            .map(|pair| span_along(pair[0], pair[1], self.horizontal))
+            .collect()
+    }
+}
+
+/// Baseline (parallel) dimension set: every dimension starts at the first point and the
+/// dimension lines are stacked `spacing_mm` apart.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BaselineDimension {
+    /// Feature points `[x_mm, y_mm]`; the first is the baseline datum (at least 2 points).
+    pub points_mm: Vec<[f64; 2]>,
+    /// When not empty, `points_mm` is computed from these model anchors on every
+    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    #[serde(default)]
+    pub anchors: Vec<DrawingAnchor>,
+    /// Signed offset of the first dimension line in millimetres perpendicular to the axis.
+    pub offset_mm: f64,
+    /// Step between stacked dimension lines in millimetres (`> 0`).
+    pub spacing_mm: f64,
+    /// When `true`, measures horizontal X spans; when `false`, measures vertical Y spans.
+    pub horizontal: bool,
+    /// Character height in millimetres.
+    pub text_height_mm: f64,
+}
+
+/// One dimension of a [`BaselineDimension`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BaselineSegment {
+    /// The baseline datum point.
+    pub datum_mm: [f64; 2],
+    /// The measured feature point.
+    pub feature_mm: [f64; 2],
+    /// Coordinate of this dimension line perpendicular to the measured axis.
+    pub line_coord_mm: f64,
+    /// Measured distance along the axis.
+    pub value_mm: f64,
+}
+
+impl BaselineDimension {
+    /// Checks the point count, spacing, text height and that every value is finite.
+    pub fn validate(&self) -> Result<(), DrawError> {
+        if self.points_mm.len() < 2 {
+            return Err(DrawError::InvalidDimension(
+                "baseline dimension requires at least 2 points".to_string(),
+            ));
+        }
+        if !self.spacing_mm.is_finite() || self.spacing_mm <= 0.0 {
+            return Err(DrawError::InvalidDimension(
+                "baseline dimension spacing_mm must be finite and greater than 0".to_string(),
+            ));
+        }
+        if !self.offset_mm.is_finite()
+            || !self.text_height_mm.is_finite()
+            || self.text_height_mm <= 0.0
+        {
+            return Err(DrawError::InvalidDimension(
+                "baseline dimension offset_mm and text_height_mm must be finite with text_height_mm > 0"
+                    .to_string(),
+            ));
+        }
+        for (idx, pt) in self.points_mm.iter().enumerate() {
+            if !pt[0].is_finite() || !pt[1].is_finite() {
+                return Err(DrawError::InvalidDimension(format!(
+                    "baseline dimension points_mm[{idx}] has non-finite coordinates"
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    /// Returns one segment per point after the first, with dimension lines stacked by
+    /// `spacing_mm`, starting `offset_mm` from the datum.
+    pub fn segments(&self) -> Result<Vec<BaselineSegment>, DrawError> {
+        self.validate()?;
+        let datum = self.points_mm[0];
+        let base = if self.horizontal { datum[1] } else { datum[0] } + self.offset_mm;
+        Ok(self.points_mm[1..]
+            .iter()
+            .enumerate()
+            .map(|(idx, &feature)| BaselineSegment {
+                datum_mm: datum,
+                feature_mm: feature,
+                line_coord_mm: base + idx as f64 * self.spacing_mm,
+                value_mm: span_along(datum, feature, self.horizontal),
+            })
+            .collect())
+    }
+}
+
+fn span_along(a: [f64; 2], b: [f64; 2], horizontal: bool) -> f64 {
+    if horizontal {
+        (b[0] - a[0]).abs()
+    } else {
+        (b[1] - a[1]).abs()
+    }
+}
+
+fn resolve_anchor_points(
+    anchors: &[DrawingAnchor],
+    views: &[ProjectedView],
+    model: &BrepModel,
+    history: &[EvolutionHistory],
+) -> Result<Vec<[f64; 2]>, DrawError> {
+    if anchors.len() < 2 {
+        return Err(DrawError::InvalidDimension(
+            "a dimension with anchors requires at least 2 anchors".to_string(),
+        ));
+    }
+    anchors
+        .iter()
+        .map(|anchor| {
+            let view = find_view(views, anchor.view_id)?;
+            Ok(resolve_anchor(anchor, model, history, view)?.point_2d)
+        })
+        .collect()
 }
 
 /// GD&T feature control frame annotation placed on a [`DrawingSheet`].
@@ -846,6 +980,8 @@ pub struct DrawingSheet {
     pub ordinate_dimensions: Vec<OrdinateDimension>,
     /// Consecutive end-to-end chain dimensions.
     pub chain_dimensions: Vec<ChainDimension>,
+    /// Baseline (parallel) dimension sets.
+    pub baseline_dimensions: Vec<BaselineDimension>,
     /// Optional color/layer plot style table applied during SVG and PDF/A-2b export.
     pub plot_style: Option<CtbPlotStyle>,
     /// External reference underlay sheets attached to this drawing.
@@ -882,6 +1018,7 @@ impl DrawingSheet {
             multi_leaders: Vec::new(),
             ordinate_dimensions: Vec::new(),
             chain_dimensions: Vec::new(),
+            baseline_dimensions: Vec::new(),
             plot_style: None,
             xrefs: Vec::new(),
             resolved_cache: ResolvedSheetCache::default(),
@@ -973,6 +1110,32 @@ impl DrawingSheet {
             let view = find_view(&self.views, balloon.anchor.view_id)?;
             let resolved = resolve_anchor(&balloon.anchor, model, history, view)?;
             new_cache.balloon_targets.push(resolved.point_2d);
+        }
+
+        for ord in &mut self.ordinate_dimensions {
+            if let Some(anchor) = &ord.datum_anchor {
+                let view = find_view(&self.views, anchor.view_id)?;
+                ord.datum_origin_mm = resolve_anchor(anchor, model, history, view)?.point_2d;
+            }
+            if let Some(anchor) = &ord.feature_anchor {
+                let view = find_view(&self.views, anchor.view_id)?;
+                ord.feature_point_mm = resolve_anchor(anchor, model, history, view)?.point_2d;
+            }
+        }
+
+        for chain in &mut self.chain_dimensions {
+            if !chain.anchors.is_empty() {
+                chain.points_mm =
+                    resolve_anchor_points(&chain.anchors, &self.views, model, history)?;
+            }
+        }
+
+        for baseline in &mut self.baseline_dimensions {
+            if !baseline.anchors.is_empty() {
+                baseline.points_mm =
+                    resolve_anchor_points(&baseline.anchors, &self.views, model, history)?;
+            }
+            baseline.validate()?;
         }
 
         for dt in &mut self.datum_targets {
@@ -1137,6 +1300,10 @@ impl DrawingSheet {
 
         for chain in &self.chain_dimensions {
             append_chain_dimension(&mut curves, &mut styled_texts, chain)?;
+        }
+
+        for baseline in &self.baseline_dimensions {
+            append_baseline_dimension(&mut curves, &mut styled_texts, baseline)?;
         }
 
         for dt in &self.datum_targets {
@@ -2276,6 +2443,45 @@ fn append_chain_dimension(
             layer: DrawingLayer::Text,
             pos: graphic.label_pos_mm,
             height_mm: chain.text_height_mm,
+            rotation_deg: 0.0,
+            alignment: TextAlignment::Center,
+            text: graphic.text,
+        });
+    }
+    Ok(())
+}
+
+fn append_baseline_dimension(
+    curves: &mut Vec<DrawingCurve>,
+    styled_texts: &mut Vec<StyledSheetText>,
+    baseline: &BaselineDimension,
+) -> Result<(), DrawError> {
+    for seg in baseline.segments()? {
+        let (d1, d2) = if baseline.horizontal {
+            (
+                [seg.datum_mm[0], seg.line_coord_mm],
+                [seg.feature_mm[0], seg.line_coord_mm],
+            )
+        } else {
+            (
+                [seg.line_coord_mm, seg.datum_mm[1]],
+                [seg.line_coord_mm, seg.feature_mm[1]],
+            )
+        };
+        let graphic = build_linear_graphic(
+            seg.datum_mm,
+            seg.feature_mm,
+            d1,
+            d2,
+            &fmt_dim_value(seg.value_mm),
+        );
+        for &(a, b) in &graphic.lines {
+            push_sheet_line(curves, DrawingLayer::Dim, a, b);
+        }
+        styled_texts.push(StyledSheetText {
+            layer: DrawingLayer::Text,
+            pos: graphic.label_pos_mm,
+            height_mm: baseline.text_height_mm,
             rotation_deg: 0.0,
             alignment: TextAlignment::Center,
             text: graphic.text,
