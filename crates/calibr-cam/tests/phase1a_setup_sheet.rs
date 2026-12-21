@@ -251,3 +251,24 @@ fn split_rejects_missing_operation_bad_index_and_repeated_number() -> Result<(),
     assert!(split_into_nc_programs(&program, &[]).is_err());
     Ok(())
 }
+
+#[test]
+fn setup_sheet_text_lists_tools_gates_and_unsigned_lines() -> Result<(), CamError> {
+    let program = three_op_program()?;
+    let text = build_setup_sheet(&program, &safety_for(&program)?)?.to_text();
+    assert!(text.starts_with("SETUP SHEET: THREE_AXIS_SAFE\n"));
+    let t02 = text
+        .find("  T02 ")
+        .ok_or(CamError::PostProcess("no T02".into()))?;
+    let t01 = text
+        .find("  T01 ")
+        .ok_or(CamError::PostProcess("no T01".into()))?;
+    assert!(t02 < t01);
+    assert!(text.contains("G-code lint: PASSED"));
+    assert!(text.contains("All software gates: PASSED"));
+    for line in MANUAL_GATE_LINES {
+        assert!(text.contains(line));
+    }
+    assert!(text.ends_with('\n'));
+    Ok(())
+}

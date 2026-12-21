@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::error::CamError;
-use crate::safety::SafetyGateReport;
+use crate::safety::{GateResult, SafetyGateReport};
 use crate::toolpath::{CamProgram, MachiningPlane, NcProgramGroup, OperationKind, ToolMove};
 use crate::tools::{StockSpec, ToolSpec, WorkCoordinateSystem};
 
@@ -49,6 +49,114 @@ pub struct SetupSheet {
     pub manual_gates: [&'static str; 3],
     /// Result of the software gates.
     pub safety: SafetyGateReport,
+}
+
+impl SetupSheet {
+    /// Renders the sheet as plain text with fixed wording. It lists the tools, the operations,
+    /// the software gate results and the three unsigned manual gate lines.
+    pub fn to_text(&self) -> String {
+        let mut lines: Vec<String> = Vec::new();
+        lines.push(format!("SETUP SHEET: {}", self.program));
+        lines.push(format!(
+            "Work offset: {} (origin {:.3} {:.3} {:.3} mm)",
+            self.wcs.offset.gcode(),
+            self.wcs.origin_mm[0],
+            self.wcs.origin_mm[1],
+            self.wcs.origin_mm[2]
+        ));
+        lines.push(stock_line(&self.stock));
+        lines.push(String::new());
+        lines.push("TOOLS (first use first)".to_string());
+        for tool in &self.tools {
+            lines.push(format!(
+                "  T{:02} {:?} dia {:.3} mm, flute {:.3} mm, stickout {:.3} mm, holder dia {:.3} mm, {:.0} rpm",
+                tool.id,
+                tool.kind,
+                tool.diameter_mm,
+                tool.flute_length_mm,
+                tool.stickout_mm,
+                tool.holder_diameter_mm,
+                tool.rpm
+            ));
+        }
+        lines.push(String::new());
+        lines.push("OPERATIONS".to_string());
+        for (idx, op) in self.operations.iter().enumerate() {
+            let feed = match op.feed_range_mm_min {
+                Some((lo, hi)) if (hi - lo).abs() < 1.0e-9 => format!("{lo:.1} mm/min"),
+                Some((lo, hi)) => format!("{lo:.1} to {hi:.1} mm/min"),
+                None => "no feed move".to_string(),
+            };
+            let time = match op.cut_time_s {
+                Some(seconds) => format!("{seconds:.1} s"),
+                None => "not estimated".to_string(),
+            };
+            lines.push(format!(
+                "  {}. {} ({:?}) T{:02}, {:.0} rpm, feed {feed}, cutting time {time}",
+                idx + 1,
+                op.name,
+                op.kind,
+                op.tool_id,
+                op.rpm
+            ));
+        }
+        lines.push(
+            "  Cutting time counts feed moves only. Rapids and tool changes are not counted."
+                .to_string(),
+        );
+        lines.push(String::new());
+        lines.push("SOFTWARE GATES".to_string());
+        lines.push(format!(
+            "  G-code lint: {}",
+            gate_text(&self.safety.lint_result)
+        ));
+        lines.push(format!(
+            "  Gouge check: {}",
+            gate_text(&self.safety.gouge_result)
+        ));
+        for (name, result, _) in &self.safety.collisions {
+            lines.push(format!("  Collision check, {name}: {}", gate_text(result)));
+        }
+        lines.push(format!(
+            "  All software gates: {}",
+            if self.safety.passed {
+                "PASSED"
+            } else {
+                "NOT PASSED"
+            }
+        ));
+        lines.push(String::new());
+        lines.push("MANUAL GATES (software cannot sign these)".to_string());
+        for line in self.manual_gates {
+            lines.push(format!("  {line}"));
+        }
+        let mut text = lines.join("\n");
+        text.push('\n');
+        text
+    }
+}
+
+fn gate_text(result: &GateResult) -> String {
+    match result {
+        GateResult::Passed => "PASSED".to_string(),
+        GateResult::Failed => "FAILED".to_string(),
+        GateResult::NotChecked { reason } => format!("NOT CHECKED ({reason})"),
+    }
+}
+
+fn stock_line(stock: &StockSpec) -> String {
+    match stock {
+        StockSpec::BoxStock { min_mm, max_mm } => format!(
+            "Stock: box {:.3} x {:.3} x {:.3} mm, min corner {:.3} {:.3} {:.3}",
+            max_mm[0] - min_mm[0],
+            max_mm[1] - min_mm[1],
+            max_mm[2] - min_mm[2],
+            min_mm[0],
+            min_mm[1],
+            min_mm[2]
+        ),
+        other => format!("Stock: {other:?}"),
+    }
 }
 
 /// Builds the setup sheet data. Fails when one tool id has two different tool specifications.

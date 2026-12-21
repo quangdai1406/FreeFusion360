@@ -12,10 +12,11 @@ use calibr::accel::{
 };
 use calibr::cam::{
     AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GcodeLintReport,
-    GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, StockSpec,
-    ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
-    generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety, post_process_gcode,
-    post_process_indexed_gcode, validate_gcode, verify_toolpath_gouges_with_runtime,
+    GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateConfig,
+    StockSpec, ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
+    build_setup_sheet, generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety,
+    post_process_gcode, post_process_indexed_gcode, run_safety_gates, validate_gcode,
+    verify_toolpath_gouges_with_runtime,
 };
 use calibr::features::{EvaluatorConfig, evaluate_document};
 use clap::ValueEnum;
@@ -197,13 +198,18 @@ pub fn cmd_cam(
     dialect: CliPostDialect,
     tool_dia: f64,
     indexed: bool,
-    tilt_a: f64,
-    tilt_b: f64,
-    tilt_c: f64,
+    tilt_deg: [f64; 3],
     backend: CliBackend,
+    setup_sheet: Option<&Path>,
     json: bool,
 ) -> Result<String, CliError> {
+    let [tilt_a, tilt_b, tilt_c] = tilt_deg;
     backend.validate_available()?;
+    if setup_sheet.is_some() && indexed {
+        return Err(CliError::InvalidArgs(
+            "--setup-sheet is not available with --indexed".to_string(),
+        ));
+    }
     if !tool_dia.is_finite() || tool_dia <= 0.0 {
         return Err(CliError::InvalidArgs(format!(
             "tool-dia must be finite and positive, got {tool_dia}"
@@ -378,6 +384,19 @@ pub fn cmd_cam(
             "G-code safety lint failed, nothing written: {}",
             lint.warnings.join("; ")
         )));
+    }
+    if let Some(sheet_path) = setup_sheet {
+        let gate_cfg = SafetyGateConfig {
+            dialect: dialect.to_post_dialect(),
+            min_rapid_z_mm: stock_max[2],
+            gouge_tol_mm: 0.05,
+            collision_tol_mm: 0.0,
+            dexel_resolution_mm: dexel_res,
+            expect_indexed_planes: false,
+        };
+        let safety = run_safety_gates(&program, &target_surface, &gate_cfg)?;
+        let sheet = build_setup_sheet(&program, &safety)?;
+        write_output_bytes(sheet_path, sheet.to_text().as_bytes())?;
     }
     let bytes_written = write_output_bytes(output, gcode_text.as_bytes())?;
 
@@ -767,6 +786,47 @@ mod tests {
         assert!(text.contains("dialect=siemens"));
         let siemens_gcode = fs::read_to_string(&siemens_path)?;
         assert!(siemens_gcode.contains("SUPA G00 Z0.000 D0"));
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_writes_plain_text_setup_sheet() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_sheet")?;
+        let part_path = guard.0.join("block.calibr");
+        let nc_path = guard.0.join("block.nc");
+        let sheet_path = guard.0.join("block_setup.txt");
+        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        let cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &nc_path.display().to_string(),
+            "--setup-sheet",
+            &sheet_path.display().to_string(),
+        ])?;
+        dispatch(cli)?;
+        let sheet = fs::read_to_string(&sheet_path)?;
+        assert!(sheet.starts_with("SETUP SHEET:"));
+        assert_eq!(sheet.matches("  T01 ").count(), 1);
+        assert!(
+            sheet.contains("Gate 4:") && sheet.contains("Gate 5:") && sheet.contains("Gate 6:")
+        );
+        assert!(sheet.contains("Signed: ____"));
+        assert!(sheet.contains("G-code lint: PASSED"));
+
+        let indexed_cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &guard.0.join("x.nc").display().to_string(),
+            "--indexed",
+            "--setup-sheet",
+            &guard.0.join("x.txt").display().to_string(),
+        ])?;
+        assert!(dispatch(indexed_cli).is_err());
+        assert!(!guard.0.join("x.nc").exists());
         Ok(())
     }
 

@@ -293,6 +293,9 @@ pub enum Command {
         /// Compute runtime backend (`cpu`, `wgpu`, or `cuda`).
         #[arg(long, value_enum, default_value_t = CliBackend::Cpu)]
         backend: CliBackend,
+        /// Write a plain-text setup sheet to this path (not available with `--indexed`).
+        #[arg(long)]
+        setup_sheet: Option<PathBuf>,
         /// Emit machine-readable JSON output.
         #[arg(long)]
         json: bool,
@@ -707,9 +710,18 @@ pub fn dispatch(cli: Cli) -> Result<String, CliError> {
             tilt_b,
             tilt_c,
             backend,
+            setup_sheet,
             json,
         } => cmd_cam(
-            &input, &output, dialect, tool_dia, indexed, tilt_a, tilt_b, tilt_c, backend, json,
+            &input,
+            &output,
+            dialect,
+            tool_dia,
+            indexed,
+            [tilt_a, tilt_b, tilt_c],
+            backend,
+            setup_sheet.as_deref(),
+            json,
         ),
         Command::Accel { kind, json } => cmd_accel(kind, json),
     }
