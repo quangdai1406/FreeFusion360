@@ -598,27 +598,34 @@ pub fn lint_gcode_safety(
                             "line {line_no}: rotary G00 index without preceding safe machine retract (G28/G53/SUPA)"
                         ));
                     }
-                    if has_xyz && !incremental_mode {
+                    if has_xyz {
+                        let armed_before = safe_retract_armed;
                         safe_retract_armed = false;
-                        if let Some(z) = z_val {
-                            min_observed_rapid_z_mm =
-                                Some(min_observed_rapid_z_mm.map_or(z, |m| m.min(z)));
-                            if z < min_rapid_z_mm - 1.0e-9 {
+                        let observed_z = match (incremental_mode, z_val, current_z) {
+                            (false, Some(z), _) => Some(z),
+                            (true, Some(dz), Some(cur_z)) => Some(cur_z + dz),
+                            (_, None, Some(cur_z)) => Some(cur_z),
+                            _ => None,
+                        };
+                        match observed_z {
+                            Some(z) => {
+                                min_observed_rapid_z_mm =
+                                    Some(min_observed_rapid_z_mm.map_or(z, |m| m.min(z)));
+                                if z < min_rapid_z_mm - 1.0e-9 {
+                                    low_rapid_count += 1;
+                                    warnings.push(format!(
+                                        "line {line_no}: rapid G00 at Z{z:.3} below min_rapid_z_mm ({min_rapid_z_mm:.3})"
+                                    ));
+                                }
+                                current_z = Some(z);
+                            }
+                            None if z_val.is_some() || !armed_before => {
                                 low_rapid_count += 1;
                                 warnings.push(format!(
-                                    "line {line_no}: rapid G00 Z{z:.3} below min_rapid_z_mm ({min_rapid_z_mm:.3})"
+                                    "line {line_no}: rapid G00 with unknown Z (no earlier Z word or machine retract), cannot prove it is above min_rapid_z_mm ({min_rapid_z_mm:.3})"
                                 ));
                             }
-                            current_z = Some(z);
-                        } else if let Some(cur_z) = current_z {
-                            min_observed_rapid_z_mm =
-                                Some(min_observed_rapid_z_mm.map_or(cur_z, |m| m.min(cur_z)));
-                            if cur_z < min_rapid_z_mm - 1.0e-9 {
-                                low_rapid_count += 1;
-                                warnings.push(format!(
-                                    "line {line_no}: lateral G00 XY rapid at modal Z{cur_z:.3} below min_rapid_z_mm ({min_rapid_z_mm:.3})"
-                                ));
-                            }
+                            None => {}
                         }
                     }
                 }
@@ -630,8 +637,12 @@ pub fn lint_gcode_safety(
                             "line {line_no}: cutting move executed with spindle off"
                         ));
                     }
-                    if !incremental_mode && let Some(z) = z_val {
-                        current_z = Some(z);
+                    if let Some(z) = z_val {
+                        current_z = if incremental_mode {
+                            current_z.map(|cur_z| cur_z + z)
+                        } else {
+                            Some(z)
+                        };
                     }
                 }
                 Some(LintMotion::Drill) => {
