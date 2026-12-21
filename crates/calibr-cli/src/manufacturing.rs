@@ -11,11 +11,11 @@ use calibr::accel::{
     compute_gear_geometry, compute_gear_stress,
 };
 use calibr::cam::{
-    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GcodeSummary,
-    GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, StockSpec, ToolSpec,
-    TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
-    generate_adaptive_pocket, generate_contour_2d, post_process_gcode, post_process_indexed_gcode,
-    validate_gcode, verify_toolpath_gouges_with_runtime,
+    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GcodeLintReport,
+    GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, StockSpec,
+    ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
+    generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety, post_process_gcode,
+    post_process_indexed_gcode, validate_gcode, verify_toolpath_gouges_with_runtime,
 };
 use calibr::features::{EvaluatorConfig, evaluate_document};
 use clap::ValueEnum;
@@ -117,6 +117,8 @@ pub struct CamReport {
     pub gouge: GougeReport,
     /// Validated G-code summary.
     pub gcode: GcodeSummary,
+    /// G-code safety lint report; the command fails when it does not pass.
+    pub lint: GcodeLintReport,
     /// Total bytes written to `output`.
     pub bytes_written: usize,
 }
@@ -359,6 +361,13 @@ pub fn cmd_cam(
 
     let gouge = verify_gouges_on_backend(backend, &dexel, &target_surface, 0.05)?;
     let gcode = validate_gcode(&gcode_text)?;
+    let lint = lint_gcode_safety(&gcode_text, stock_max[2], indexed)?;
+    if !lint.passed {
+        return Err(CliError::CheckFailed(format!(
+            "G-code safety lint failed, nothing written: {}",
+            lint.warnings.join("; ")
+        )));
+    }
     let bytes_written = write_output_bytes(output, gcode_text.as_bytes())?;
 
     let report = CamReport {
@@ -375,6 +384,7 @@ pub fn cmd_cam(
         total_moves: program.total_move_count(),
         gouge,
         gcode,
+        lint,
         bytes_written,
     };
 

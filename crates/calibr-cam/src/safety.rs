@@ -1,0 +1,161 @@
+//! Safety gate runner: posts a program and runs the G-code lint, dexel gouge and collision gates.
+
+use numr::dtype::DType;
+use numr::ops::{BinaryOps, ReduceOps, ScalarOps};
+use numr::runtime::Runtime;
+use numr::runtime::cpu::{CpuDevice, CpuRuntime};
+
+use crate::collision::{CollisionReport, check_toolpath_collisions};
+use crate::dexel::{DexelGrid, GougeReport, verify_toolpath_gouges_with_runtime};
+use crate::error::CamError;
+use crate::post::{GcodeLintReport, PostDialect, lint_gcode_safety, post_process_gcode};
+use crate::toolpath::{CamProgram, MachiningPlane, TriangleSurface};
+
+/// Outcome of one safety gate.
+#[derive(Debug, Clone, PartialEq)]
+pub enum GateResult {
+    /// The gate ran and found no violation.
+    Passed,
+    /// The gate ran and found a violation.
+    Failed,
+    /// The gate could not run; this is never a pass.
+    NotChecked {
+        /// Why the gate did not run.
+        reason: String,
+    },
+}
+
+/// Limits and options for [`run_safety_gates`]; every value is supplied by the caller.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SafetyGateConfig {
+    /// Controller dialect used to post the program.
+    pub dialect: PostDialect,
+    /// Lowest allowed work-coordinate Z for non-home rapid moves.
+    pub min_rapid_z_mm: f64,
+    /// Gouge depth tolerance.
+    pub gouge_tol_mm: f64,
+    /// Collision tolerance.
+    pub collision_tol_mm: f64,
+    /// Dexel grid spacing for the stock simulation.
+    pub dexel_resolution_mm: f64,
+    /// Whether the program is expected to contain indexed workplanes.
+    pub expect_indexed_planes: bool,
+}
+
+/// Result of every gate for one program.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SafetyGateReport {
+    /// Posted G-code that the lint ran on.
+    pub gcode: String,
+    /// Lint report for [`SafetyGateReport::gcode`].
+    pub lint: GcodeLintReport,
+    /// Result of the G-code safety lint.
+    pub lint_result: GateResult,
+    /// Dexel gouge report, when the gouge gate ran.
+    pub gouge: Option<GougeReport>,
+    /// Result of the dexel gouge gate.
+    pub gouge_result: GateResult,
+    /// Per-operation collision result: operation name, result and report.
+    pub collisions: Vec<(String, GateResult, Option<CollisionReport>)>,
+    /// `true` only when no gate failed and no gate is not checked.
+    pub passed: bool,
+}
+
+/// Runs the post, lint, dexel gouge and collision gates on the CPU.
+pub fn run_safety_gates(
+    program: &CamProgram,
+    target: &TriangleSurface,
+    cfg: &SafetyGateConfig,
+) -> Result<SafetyGateReport, CamError> {
+    let device = CpuDevice::new();
+    let client = CpuRuntime::default_client(&device);
+    run_safety_gates_with_runtime::<CpuRuntime>(program, target, cfg, &client, DType::F64)
+}
+
+/// Runs the post, lint, dexel gouge and collision gates on the supplied runtime.
+pub fn run_safety_gates_with_runtime<R>(
+    program: &CamProgram,
+    target: &TriangleSurface,
+    cfg: &SafetyGateConfig,
+    client: &R::Client,
+    dtype: DType,
+) -> Result<SafetyGateReport, CamError>
+where
+    R: Runtime<DType = DType>,
+    R::Client: BinaryOps<R> + ReduceOps<R> + ScalarOps<R>,
+{
+    program.validate()?;
+    let gcode = post_process_gcode(program, cfg.dialect)?;
+    let lint = lint_gcode_safety(&gcode, cfg.min_rapid_z_mm, cfg.expect_indexed_planes)?;
+    let lint_result = if lint.passed {
+        GateResult::Passed
+    } else {
+        GateResult::Failed
+    };
+
+    let has_non_milling = program
+        .operations
+        .iter()
+        .any(|op| op.plane != MachiningPlane::Xy);
+    let (gouge, gouge_result) = if has_non_milling {
+        (
+            None,
+            GateResult::NotChecked {
+                reason: "the dexel simulation covers G17 XY operations only".to_string(),
+            },
+        )
+    } else {
+        let mut dexel = DexelGrid::from_stock(&program.stock, cfg.dexel_resolution_mm)?;
+        dexel.simulate_program(program)?;
+        let report = verify_toolpath_gouges_with_runtime::<R>(
+            &dexel,
+            target,
+            cfg.gouge_tol_mm,
+            client,
+            dtype,
+        )?;
+        let result = if report.passed {
+            GateResult::Passed
+        } else {
+            GateResult::Failed
+        };
+        (Some(report), result)
+    };
+
+    let mut collisions = Vec::with_capacity(program.operations.len());
+    for op in &program.operations {
+        if op.plane == MachiningPlane::Xy {
+            let report = check_toolpath_collisions(op, target, cfg.collision_tol_mm)?;
+            let result = if report.passed {
+                GateResult::Passed
+            } else {
+                GateResult::Failed
+            };
+            collisions.push((op.name.clone(), result, Some(report)));
+        } else {
+            collisions.push((
+                op.name.clone(),
+                GateResult::NotChecked {
+                    reason: "collision checking supports G17 XY operations only".to_string(),
+                },
+                None,
+            ));
+        }
+    }
+
+    let all_passed = lint_result == GateResult::Passed
+        && gouge_result == GateResult::Passed
+        && collisions
+            .iter()
+            .all(|(_, result, _)| *result == GateResult::Passed);
+
+    Ok(SafetyGateReport {
+        gcode,
+        lint,
+        lint_result,
+        gouge,
+        gouge_result,
+        collisions,
+        passed: all_passed,
+    })
+}
