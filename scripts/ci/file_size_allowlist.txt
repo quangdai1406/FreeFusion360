@@ -1,6 +1,5 @@
 # Files over the 3000-line limit, capped at their current size. Split them and
 # lower or delete the entry; the gate fails if any of them grows.
 crates/calibr-cli/src/commands.rs 3066
-crates/calibr-draw/src/annotations.rs 3172
 crates/calibr-sim/src/mesher.rs 4155
 crates/calibr-step/src/import.rs 3363
