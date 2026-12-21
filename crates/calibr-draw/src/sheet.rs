@@ -270,6 +270,7 @@ mod tests {
             offset_mm: 15.0,
             horizontal: true,
             text_height_mm: 2.5,
+            anchors: Vec::new(),
         });
 
         let mut ctb = CtbPlotStyle::monochrome_default();
