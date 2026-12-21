@@ -1977,8 +1977,10 @@ fn require_fs_grant(
     if ctx.effective_capabilities.permits(&abs_cap) {
         return Ok(());
     }
+    let mut diag = format!("target={target:?}");
     if let Some(ws) = ctx.workspace.as_ref() {
         let ws_root = std::fs::canonicalize(ws.root()).unwrap_or_else(|_| ws.root().to_path_buf());
+        diag.push_str(&format!(" ws_raw={:?} ws_canon={ws_root:?} strip={:?}", ws.root(), target.strip_prefix(&ws_root).is_ok()));
         if let Ok(rel) = target.strip_prefix(&ws_root) {
             let rel_cap = if write {
                 RuntimeCapability::FsWriteWorkspace(rel.to_path_buf())
@@ -1992,9 +1994,9 @@ fn require_fs_grant(
     }
     Err(AxpError::CapabilityDenied {
         required: if write {
-            "fs.write($workspace)".to_owned()
+            format!("fs.write($workspace) DIAG {diag}")
         } else {
-            "fs.read($workspace)".to_owned()
+            format!("fs.read($workspace) DIAG {diag}")
         },
     })
 }
