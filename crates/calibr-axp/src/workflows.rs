@@ -16,7 +16,7 @@ use calibr::assembly::{
 };
 use calibr::cam::{
     AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,
-    ParallelFinishConfig, PostDialect, StockSpec, ToolMove, ToolSpec, TriangleSurface,
+    ParallelFinishConfig, PostDialect, StockSpec, ToolLibrary, ToolMove, ToolSpec, TriangleSurface,
     WorkCoordinateSystem, extract_brep_machining_features, generate_adaptive_pocket,
     generate_contour_2d, generate_drill_cycles, generate_parallel_surface_finish,
     post_process_gcode, validate_gcode,
@@ -800,9 +800,49 @@ pub fn compute_cam_for_eval(
     feed_mm_min: Option<f64>,
     output_path: Option<&Path>,
 ) -> Result<Value, CalibrAxpError> {
-    let tool_d = tool_diameter_mm.unwrap_or(6.0);
-    let stepdown = stepdown_mm.unwrap_or(2.0);
-    let feed = feed_mm_min.unwrap_or(800.0);
+    let settings = CamSettings {
+        tool_diameter_mm,
+        stepdown_mm,
+        feed_mm_min,
+        library_tool: None,
+    };
+    compute_cam(eval, &settings, output_path)
+}
+
+struct CamSettings {
+    tool_diameter_mm: Option<f64>,
+    stepdown_mm: Option<f64>,
+    feed_mm_min: Option<f64>,
+    library_tool: Option<ToolSpec>,
+}
+
+fn library_tool(path: &Path, tool_id: u32) -> Result<ToolSpec, CalibrAxpError> {
+    let text = std::fs::read_to_string(path).map_err(|err| {
+        CalibrAxpError::Filesystem(format!("failed to read `{}`: {err}", path.display()))
+    })?;
+    ToolLibrary::parse(&text)?
+        .get(tool_id)
+        .cloned()
+        .ok_or_else(|| {
+            CalibrAxpError::InvalidInput(format!("tool {tool_id} is not in {}", path.display()))
+        })
+}
+
+fn compute_cam(
+    eval: &calibr::features::PartEvaluation,
+    settings: &CamSettings,
+    output_path: Option<&Path>,
+) -> Result<Value, CalibrAxpError> {
+    let library = settings.library_tool.as_ref();
+    let tool_d = library
+        .map(|tool| tool.diameter_mm)
+        .or(settings.tool_diameter_mm)
+        .unwrap_or(6.0);
+    let stepdown = settings.stepdown_mm.unwrap_or(2.0);
+    let feed = library
+        .map(|tool| tool.feed_mm_min)
+        .or(settings.feed_mm_min)
+        .unwrap_or(800.0);
     if !tool_d.is_finite() || tool_d <= 0.0 {
         return Err(CalibrAxpError::InvalidInput(
             "tool_diameter_mm must be finite and positive".to_owned(),
@@ -834,14 +874,19 @@ pub fn compute_cam_for_eval(
     let profile_xy = features.outer_profile_xy.clone();
     let outer_profile_vertex_count = profile_xy.len();
 
-    let flat_tool = ToolSpec::flat_endmill(
-        1,
-        tool_d,
-        (z_top - z_bottom).max(tool_d * 2.0),
-        12_000.0,
-        feed,
-        (feed * 0.35).max(100.0),
-    );
+    let flat_tool = library.cloned().unwrap_or_else(|| {
+        ToolSpec::flat_endmill(
+            1,
+            tool_d,
+            (z_top - z_bottom).max(tool_d * 2.0),
+            12_000.0,
+            feed,
+            (feed * 0.35).max(100.0),
+        )
+    });
+    let taken = library.map(|tool| tool.id);
+    let ball_id = if taken == Some(2) { 1 } else { 2 };
+    let mut drill_ids = (3_u32..).filter(|id| Some(*id) != taken);
     let contour_op = generate_contour_2d(
         &flat_tool,
         &Contour2dConfig {
@@ -894,13 +939,13 @@ pub fn compute_cam_for_eval(
                 depth_mm: hole.depth_mm,
             });
         }
-        for (group_idx, (key, holes)) in hole_groups.into_iter().enumerate() {
+        for (key, holes) in hole_groups {
             let hole_d = group_diams.get(&key).copied().unwrap_or(tool_d);
             let max_depth = holes
                 .iter()
                 .fold(hole_d * 2.0, |acc, h| acc.max(h.depth_mm));
             let drill_tool = ToolSpec::twist_drill(
-                3 + group_idx as u32,
+                drill_ids.next().unwrap_or(u32::MAX),
                 hole_d,
                 max_depth.max(hole_d * 2.0),
                 6_000.0,
@@ -925,7 +970,7 @@ pub fn compute_cam_for_eval(
         TessellationLod::Fine,
     )?;
     let ball_tool = ToolSpec::ball_endmill(
-        2,
+        ball_id,
         tool_d,
         (z_top - z_bottom).max(tool_d * 2.0),
         14_000.0,
@@ -1630,8 +1675,12 @@ impl CadSessionEngine {
         stepdown_mm: Option<f64>,
         feed_mm_min: Option<f64>,
         output_path: Option<&Path>,
+        library: Option<(&Path, u32)>,
         emitter: Option<&axp_core::JobEmitter>,
     ) -> Result<Value, CalibrAxpError> {
+        let library_tool = library
+            .map(|(path, tool_id)| library_tool(path, tool_id))
+            .transpose()?;
         if let Some(em) = emitter {
             em.emit_progress(
                 10.0,
@@ -1649,13 +1698,13 @@ impl CadSessionEngine {
         };
         let path_opt = output_path.map(Path::to_path_buf);
         let res = tokio::task::spawn_blocking(move || {
-            compute_cam_for_eval(
-                &eval,
+            let settings = CamSettings {
                 tool_diameter_mm,
                 stepdown_mm,
                 feed_mm_min,
-                path_opt.as_deref(),
-            )
+                library_tool,
+            };
+            compute_cam(&eval, &settings, path_opt.as_deref())
         })
         .await
         .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;

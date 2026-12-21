@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `calibr.cam.generate` takes `tool_library_path` and `tool_id`. The library tool replaces the built-in endmill; its diameter and feed cannot be overridden in the same call.
 - Offset pocketing with islands, `generate_pocket_2d`, using the `cavalier_contours` crate. Library only. Corners sharper than the tool radius keep stock and are not reported.
 - `calibr_py.advise` (feeds and speeds from caller-supplied table rows) and `calibr_py.setup_sheet` (safety gates plus setup sheet).
 - Chip break, tap, bore and fine bore hole cycles (`generate_hole_cycle`, `DrillCycleKind`). Only the Fanuc and Haas posts output them; the other posts return an error. The codes are not checked against any controller manual. The safety lint now counts `G73`, `G76`, `G84`, `G85` and `G86` as cutting moves.

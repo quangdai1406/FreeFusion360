@@ -1644,18 +1644,21 @@ pub fn build_calibr_provider_with_options(
     {
         let eng = engine.clone();
         let write_root_override = confinement.write_root.clone();
+        let read_root_override = confinement.read_root.clone();
         register_cap!(
             builder,
             "calibr.cam.generate",
             "Generate 2.5D roughing and 3-axis finishing CNC toolpaths and optional Fanuc G-code .nc output",
-            "calibr.cam.generate(tool_diameter_mm?: number, stepdown_mm?: number, feed_mm_min?: number, path?: string): CamGenerateResult",
+            "calibr.cam.generate(tool_diameter_mm?: number, stepdown_mm?: number, feed_mm_min?: number, path?: string, tool_library_path?: string, tool_id?: integer): CamGenerateResult",
             json!({
                 "type": "object",
                 "properties": {
                     "tool_diameter_mm": { "type": "number", "exclusiveMinimum": 0 },
                     "stepdown_mm": { "type": "number", "exclusiveMinimum": 0 },
                     "feed_mm_min": { "type": "number", "exclusiveMinimum": 0 },
-                    "path": { "type": "string" }
+                    "path": { "type": "string" },
+                    "tool_library_path": { "type": "string" },
+                    "tool_id": { "type": "integer", "minimum": 0 }
                 },
                 "additionalProperties": false
             }),
@@ -1664,6 +1667,7 @@ pub fn build_calibr_provider_with_options(
             move |params, ctx| {
                 let eng = eng.clone();
                 let write_root_override = write_root_override.clone();
+                let read_root_override = read_root_override.clone();
                 let params_owned = params.clone();
                 Box::pin(async move {
                     let tool_d = optional_f64(&params_owned, "tool_diameter_mm");
@@ -1681,12 +1685,49 @@ pub fn build_calibr_provider_with_options(
                         }
                         None => None,
                     };
+                    let tool_id = optional_u64(&params_owned, "tool_id")
+                        .map(u32::try_from)
+                        .transpose()
+                        .map_err(|_| {
+                            CalibrAxpError::InvalidInput("tool_id is out of range".to_owned())
+                                .into_axp_error()
+                        })?;
+                    let library_path = match optional_str(&params_owned, "tool_library_path") {
+                        Some(raw) => {
+                            if tool_d.is_some() || feed.is_some() {
+                                return Err(CalibrAxpError::InvalidInput(
+                                    "the library tool sets the diameter and feed; remove tool_diameter_mm and feed_mm_min".to_owned(),
+                                )
+                                .into_axp_error());
+                            }
+                            let read_root = resolve_workspace_root(
+                                read_root_override.as_deref(),
+                                ctx.workspace.as_ref(),
+                            )?;
+                            let path = resolve_workspace_input_path(&read_root, raw)?;
+                            require_fs_grant(enforce_fs_grants, &ctx, &path, false)?;
+                            Some(path)
+                        }
+                        None => {
+                            if tool_id.is_some() {
+                                return Err(CalibrAxpError::InvalidInput(
+                                    "tool_id needs tool_library_path".to_owned(),
+                                )
+                                .into_axp_error());
+                            }
+                            None
+                        }
+                    };
+                    let library = library_path
+                        .as_deref()
+                        .map(|path| (path, tool_id.unwrap_or(1)));
                     let mut res = eng
                         .generate_cam(
                             tool_d,
                             stepdown,
                             feed,
                             output_path.as_deref(),
+                            library,
                             ctx.emitter.as_ref(),
                         )
                         .await
