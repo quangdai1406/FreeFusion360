@@ -361,13 +361,13 @@ pub fn cmd_cam(
 
     let gouge = verify_gouges_on_backend(backend, &dexel, &target_surface, 0.05)?;
     let gcode = validate_gcode(&gcode_text)?;
-    if !indexed && !gouge.passed {
+    if !gouge.passed {
         return Err(CliError::CheckFailed(format!(
             "gouge check failed (max {:.4} mm), nothing written",
             gouge.max_gouge_mm
         )));
     }
-    if !indexed && gouge.compared_cell_count == 0 {
+    if gouge.compared_cell_count == 0 {
         return Err(CliError::CheckFailed(
             "gouge check compared no cells, nothing written".to_string(),
         ));
@@ -787,20 +787,37 @@ mod tests {
             "--dialect",
             "fanuc",
             "--indexed",
+            "--tilt-b",
+            "-10.0",
+            "--backend",
+            "cpu",
+            "--json",
+        ])?;
+        let gouging_cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &guard.0.join("gouging.nc").display().to_string(),
+            "--indexed",
             "--tilt-a",
             "15.0",
             "--tilt-b",
             "-10.0",
             "--tilt-c",
             "5.0",
-            "--backend",
-            "cpu",
-            "--json",
         ])?;
+        let gouging_err = dispatch(gouging_cli).err().map(|e| e.to_string());
+        assert!(
+            gouging_err
+                .as_deref()
+                .is_some_and(|m| m.contains("gouge check failed"))
+        );
+        assert!(!guard.0.join("gouging.nc").exists());
         let fanuc_val: serde_json::Value = serde_json::from_str(&dispatch(fanuc_cli)?)?;
         assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
         assert_eq!(fanuc_val["backend"], serde_json::json!("cpu"));
-        assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([15.0, -10.0, 5.0]));
+        assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([0.0, -10.0, 0.0]));
         let fanuc_gcode = fs::read_to_string(&fanuc_nc)?;
         assert!(fanuc_gcode.contains("G68.2"));
         assert!(fanuc_gcode.contains("G53.1"));
@@ -816,7 +833,7 @@ mod tests {
             "siemens",
             "--indexed",
             "--tilt-b",
-            "20.0",
+            "-10.0",
         ])?;
         let _ = dispatch(siemens_cli)?;
         let siemens_gcode = fs::read_to_string(&siemens_nc)?;
