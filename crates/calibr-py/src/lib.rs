@@ -1,5 +1,6 @@
 //! Python binding for Calibr.
 
+mod cam;
 mod dimensions;
 
 use std::collections::BTreeMap;
@@ -117,10 +118,56 @@ fn resolve_anchors<'py>(
     loads(py, text)
 }
 
+/// Returns speed and feed from the caller's table rows, or `None` when no row matches.
+#[pyfunction]
+fn advise<'py>(
+    py: Python<'py>,
+    rows: &Bound<'py, PyList>,
+    tool: &Bound<'py, PyDict>,
+    flutes: u32,
+    material: &str,
+) -> PyResult<Bound<'py, PyAny>> {
+    let json = py.import("json")?;
+    let rows: String = json.call_method1("dumps", (rows,))?.extract()?;
+    let tool: String = json.call_method1("dumps", (tool,))?.extract()?;
+    let text = py.detach(|| cam::advice_json(&rows, &tool, flutes, material));
+    loads(py, text)
+}
+
+/// Runs the safety gates on `program` and returns its setup sheet.
+#[pyfunction]
+#[pyo3(signature = (program, positions, triangles, *, dialect, min_rapid_z_mm, gouge_tol_mm, collision_tol_mm, dexel_resolution_mm))]
+#[allow(clippy::too_many_arguments)]
+fn setup_sheet<'py>(
+    py: Python<'py>,
+    program: &Bound<'py, PyDict>,
+    positions: Vec<[f64; 3]>,
+    triangles: Vec<[usize; 3]>,
+    dialect: &str,
+    min_rapid_z_mm: f64,
+    gouge_tol_mm: f64,
+    collision_tol_mm: f64,
+    dexel_resolution_mm: f64,
+) -> PyResult<Bound<'py, PyAny>> {
+    let json = py.import("json")?;
+    let program: String = json.call_method1("dumps", (program,))?.extract()?;
+    let gates = cam::GateNumbers {
+        dialect,
+        min_rapid_z_mm,
+        gouge_tol_mm,
+        collision_tol_mm,
+        dexel_resolution_mm,
+    };
+    let text = py.detach(|| cam::setup_sheet_json(&program, positions, triangles, &gates));
+    loads(py, text)
+}
+
 /// The `calibr_py` Python module.
 #[pymodule]
 fn calibr_py(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(regen, module)?)?;
+    module.add_function(wrap_pyfunction!(advise, module)?)?;
+    module.add_function(wrap_pyfunction!(setup_sheet, module)?)?;
     module.add_function(wrap_pyfunction!(post, module)?)?;
     module.add_function(wrap_pyfunction!(tool_library, module)?)?;
     module.add_function(wrap_pyfunction!(face_points, module)?)?;
