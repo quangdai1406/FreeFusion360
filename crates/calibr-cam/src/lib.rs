@@ -9,6 +9,7 @@ pub mod indexed;
 pub mod post;
 pub mod post_template;
 pub mod safety;
+pub mod setup_sheet;
 pub mod toolpath;
 pub mod tools;
 
@@ -36,11 +37,14 @@ pub use safety::{
     GateResult, SafetyGateConfig, SafetyGateReport, run_safety_gates,
     run_safety_gates_with_runtime, run_safety_gates_with_template,
 };
+pub use setup_sheet::{
+    MANUAL_GATE_LINES, SetupSheet, SetupSheetOp, build_setup_sheet, split_into_nc_programs,
+};
 pub use toolpath::{
     AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,
-    LatheProfilePoint, LatheTurningConfig, MachiningPlane, OperationKind, ParallelFinishConfig,
-    ToolMove, ToolpathOperation, TriangleSurface, Z_AXIS, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
+    LatheProfilePoint, LatheTurningConfig, MachiningPlane, NcProgramGroup, OperationKind,
+    ParallelFinishConfig, ToolMove, ToolpathOperation, TriangleSurface, Z_AXIS,
+    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
     generate_parallel_surface_finish,
 };
 pub use tools::{StockSpec, ToolKind, ToolSpec, ToolSpecBuilder, WorkCoordinateSystem, WorkOffset};

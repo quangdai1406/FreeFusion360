@@ -251,6 +251,18 @@ impl ToolpathOperation {
     }
 }
 
+/// One NC program cut from a larger [`CamProgram`]: a program number, a name and the indices of
+/// the operations it holds, in run order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NcProgramGroup {
+    /// Numeric program identifier (`Oxxxx`) of the new program.
+    pub program_number: u32,
+    /// Descriptive title of the new program.
+    pub name: String,
+    /// Indices into the source program's operation list, in run order.
+    pub operation_indices: Vec<usize>,
+}
+
 /// Complete multi-operation CNC CAM program ready for simulation and G-code post-processing.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CamProgram {
