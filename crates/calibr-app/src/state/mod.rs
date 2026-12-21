@@ -4,7 +4,7 @@ mod actions;
 mod analysis;
 mod assembly;
 mod assistant;
-mod compute;
+pub(crate) mod compute;
 mod configs;
 mod copilot;
 mod copilot_optimize;

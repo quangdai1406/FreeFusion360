@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The app's CAM message names any operation that was not generated, and is shown as an error when there is one.
 - `calibr.cam.generate` lists each pocket or drill operation it could not generate in `skipped_operations`. Before, they were dropped without a word.
 - Dexel simulation now returns an error for a tilted tool axis unless the tool is a flat, bull-nose or ball end mill. This includes drills, which before gave a wrong result without an error.
 
