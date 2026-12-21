@@ -261,3 +261,32 @@ fn tilted_dexel_simulation_errors_for_new_kinds() -> Result<(), CamError> {
     assert!(dexel.simulate_operation(&upright).is_ok());
     Ok(())
 }
+
+#[test]
+fn tilted_drill_cycle_is_rejected_by_dexel_simulation() -> Result<(), CamError> {
+    let stock = StockSpec::BoxStock {
+        min_mm: [0.0, 0.0, 0.0],
+        max_mm: [20.0, 20.0, 10.0],
+    };
+    let tool = base(ToolKind::TwistDrill)
+        .point_angle_deg(118.0)
+        .validate()?;
+    let drill = |axis: [f64; 3]| {
+        let mut op = linear_op(tool.clone(), MachiningPlane::Xy, axis);
+        op.moves = vec![ToolMove::DrillCycle {
+            x: 10.0,
+            y: 10.0,
+            z_bottom: 2.0,
+            retract_z: 15.0,
+            peck_depth_mm: None,
+            feed_mm_min: 150.0,
+            axis,
+        }];
+        op
+    };
+    let mut dexel = DexelGrid::from_stock(&stock, 1.0)?;
+    let tilted = dexel.simulate_operation(&drill([0.6, 0.0, 0.8]));
+    assert!(matches!(tilted, Err(CamError::Simulation(_))));
+    dexel.simulate_operation(&drill([0.0, 0.0, 1.0]))?;
+    Ok(())
+}
