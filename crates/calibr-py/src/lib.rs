@@ -3,11 +3,15 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use calibr::cam::{
+    CamProgram, PostDialect, PostTemplate, lint_gcode_safety, post_process_with_template,
+};
 use calibr::features::{EvaluatorConfig, evaluate_document};
 use calibr::model::CstDocument;
 use calibr::regen::build_regen_report;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
 
 fn regen_json(path: &Path) -> Result<String, String> {
     let fail = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
@@ -27,8 +31,41 @@ fn regen<'py>(py: Python<'py>, path: &str) -> PyResult<Bound<'py, PyAny>> {
     py.import("json")?.call_method1("loads", (text,))
 }
 
+fn post_json(
+    template: &str,
+    dialect: &str,
+    program: &str,
+    min_rapid_z_mm: f64,
+) -> Result<String, String> {
+    let base: PostDialect = serde_json::from_value(serde_json::Value::from(dialect))
+        .map_err(|e| format!("dialect {dialect}: {e}"))?;
+    let program: CamProgram = serde_json::from_str(program).map_err(|e| format!("program: {e}"))?;
+    let template = PostTemplate::parse("python", base, template).map_err(|e| e.to_string())?;
+    let gcode = post_process_with_template(&program, &template).map_err(|e| e.to_string())?;
+    let lint = lint_gcode_safety(&gcode, min_rapid_z_mm, false).map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({ "gcode": gcode, "lint": lint }).to_string())
+}
+
+/// Posts `program` through `template` and returns the G-code and its safety lint report.
+#[pyfunction]
+fn post<'py>(
+    py: Python<'py>,
+    template: &str,
+    dialect: &str,
+    program: &Bound<'py, PyDict>,
+    min_rapid_z_mm: f64,
+) -> PyResult<Bound<'py, PyAny>> {
+    let json = py.import("json")?;
+    let program: String = json.call_method1("dumps", (program,))?.extract()?;
+    let text = py
+        .detach(|| post_json(template, dialect, &program, min_rapid_z_mm))
+        .map_err(PyValueError::new_err)?;
+    json.call_method1("loads", (text,))
+}
+
 /// The `calibr_py` Python module.
 #[pymodule]
 fn calibr_py(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    module.add_function(wrap_pyfunction!(regen, module)?)
+    module.add_function(wrap_pyfunction!(regen, module)?)?;
+    module.add_function(wrap_pyfunction!(post, module)?)
 }

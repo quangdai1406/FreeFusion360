@@ -9,7 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `calibr-py`, a Python module built with maturin, with `regen(path)` returning the same fields as `calibr regen --json`.
+- `calibr-py`, a Python module built with maturin, with `regen(path)` returning the same fields as `calibr regen --json`, and `post(template, dialect, program, min_rapid_z_mm)`, returning G-code and its safety lint report.
 
 ### Changed
 
