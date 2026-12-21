@@ -1,1 +1,2 @@
 crates/calibr-cam/tests/golden/*.nc text eol=lf
+crates/calibr-cam/posts/*.post text eol=lf
