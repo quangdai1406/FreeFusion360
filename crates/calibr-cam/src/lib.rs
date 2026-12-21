@@ -7,6 +7,7 @@ pub mod dexel;
 pub mod error;
 pub mod indexed;
 pub mod post;
+pub mod post_template;
 pub mod safety;
 pub mod toolpath;
 pub mod tools;
@@ -28,10 +29,12 @@ pub use indexed::{
 };
 pub use post::{
     GcodeLintReport, GcodeSummary, PostDialect, lint_gcode_safety, post_process_gcode,
-    post_process_indexed_gcode, validate_gcode,
+    post_process_indexed_gcode, post_process_with_template, validate_gcode,
 };
+pub use post_template::PostTemplate;
 pub use safety::{
-    GateResult, SafetyGateConfig, SafetyGateReport, run_safety_gates, run_safety_gates_with_runtime,
+    GateResult, SafetyGateConfig, SafetyGateReport, run_safety_gates,
+    run_safety_gates_with_runtime, run_safety_gates_with_template,
 };
 pub use toolpath::{
     AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,

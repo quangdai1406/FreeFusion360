@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{CamError, check_finite};
 use crate::indexed::IndexedOperation;
+use crate::post_template::{Field, PostTemplate};
 use crate::toolpath::{CamProgram, MachiningPlane, ToolMove, ToolpathOperation};
 use crate::tools::WorkCoordinateSystem;
 
@@ -100,7 +101,16 @@ impl ModalMotion {
 /// Post-processes a validated [`CamProgram`] into modal G-code text for the selected controller
 /// [`PostDialect`].
 pub fn post_process_gcode(program: &CamProgram, dialect: PostDialect) -> Result<String, CamError> {
+    post_process_with_template(program, &PostTemplate::builtin(dialect))
+}
+
+/// Post-processes a validated [`CamProgram`] with the given [`PostTemplate`].
+pub fn post_process_with_template(
+    program: &CamProgram,
+    template: &PostTemplate,
+) -> Result<String, CamError> {
     program.validate()?;
+    let dialect = template.base;
 
     let mut out = String::with_capacity(4096);
     emit_program_header(
@@ -108,7 +118,7 @@ pub fn post_process_gcode(program: &CamProgram, dialect: PostDialect) -> Result<
         program.program_number,
         &program.name,
         &program.wcs,
-        dialect,
+        template,
     )?;
 
     let mut active_plane = MachiningPlane::Xy;
@@ -125,11 +135,11 @@ pub fn post_process_gcode(program: &CamProgram, dialect: PostDialect) -> Result<
             active_plane = op.plane;
         }
 
-        emit_tool_change(&mut out, op, dialect)?;
-        emit_operation_body(&mut out, op, dialect)?;
+        emit_tool_change(&mut out, op, template)?;
+        emit_operation_body(&mut out, op, template)?;
     }
 
-    emit_program_footer(&mut out, dialect)?;
+    emit_program_footer(&mut out, template)?;
 
     Ok(out)
 }
@@ -154,8 +164,9 @@ pub fn post_process_indexed_gcode(
         op.validate()?;
     }
 
+    let template = &PostTemplate::builtin(dialect);
     let mut out = String::with_capacity(4096);
-    emit_program_header(&mut out, program_number, name, wcs, dialect)?;
+    emit_program_header(&mut out, program_number, name, wcs, template)?;
 
     for indexed_op in operations {
         let wp = &indexed_op.workplane;
@@ -171,8 +182,8 @@ pub fn post_process_indexed_gcode(
             }
         }
 
-        emit_safe_retract(&mut out, dialect)?;
-        emit_tool_change(&mut out, op, dialect)?;
+        emit_safe_retract(&mut out, template)?;
+        emit_tool_change(&mut out, op, template)?;
 
         // Indexed 3+2 tilted working plane activation and rotary positioning.
         let tilted = wp.is_tilted();
@@ -266,7 +277,7 @@ pub fn post_process_indexed_gcode(
             }
         }
 
-        emit_operation_body(&mut out, op, dialect)?;
+        emit_operation_body(&mut out, op, template)?;
 
         if tilted {
             match dialect {
@@ -285,7 +296,7 @@ pub fn post_process_indexed_gcode(
         }
     }
 
-    emit_program_footer(&mut out, dialect)?;
+    emit_program_footer(&mut out, template)?;
 
     Ok(out)
 }
@@ -708,20 +719,18 @@ pub fn lint_gcode_safety(
     })
 }
 
-fn emit_safe_retract(out: &mut String, dialect: PostDialect) -> Result<(), CamError> {
-    match dialect {
-        PostDialect::Fanuc => {
-            writeln!(out, "G28 G91 Z0.000").map_err(fmt_err)?;
-            writeln!(out, "G90").map_err(fmt_err)?;
-        }
-        PostDialect::Haas | PostDialect::Grbl | PostDialect::LinuxCnc => {
-            writeln!(out, "G53 G00 Z0.000").map_err(fmt_err)?;
-        }
-        PostDialect::Siemens => {
-            writeln!(out, "SUPA G00 Z0.000 D0").map_err(fmt_err)?;
-        }
-    }
+fn emit_block(
+    out: &mut String,
+    template: &PostTemplate,
+    block: &str,
+    fields: &[(&str, Field)],
+) -> Result<(), CamError> {
+    out.push_str(&template.render(block, fields)?);
     Ok(())
+}
+
+fn emit_safe_retract(out: &mut String, template: &PostTemplate) -> Result<(), CamError> {
+    emit_block(out, template, "safe_retract", &[])
 }
 
 fn emit_program_header(
@@ -729,65 +738,29 @@ fn emit_program_header(
     program_number: u32,
     name: &str,
     wcs: &WorkCoordinateSystem,
-    dialect: PostDialect,
+    template: &PostTemplate,
 ) -> Result<(), CamError> {
-    let safe_name = sanitize_comment(name);
-    writeln!(out, "%").map_err(fmt_err)?;
-    match dialect {
-        PostDialect::Fanuc => {
-            writeln!(out, "O{:04} ({safe_name})", program_number % 10_000).map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G49 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::Haas => {
-            writeln!(out, "O{:05} ({safe_name})", program_number % 100_000).map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G49 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::Siemens => {
-            writeln!(out, "; PROGRAM O{program_number:04} {safe_name}").map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::Grbl => {
-            writeln!(out, "({safe_name})").map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 {}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::LinuxCnc => {
-            writeln!(out, "({safe_name})").map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G49 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-    }
-    emit_safe_retract(out, dialect)
+    let fields = [
+        ("program_number", Field::Int(i64::from(program_number))),
+        ("name", Field::Text(sanitize_comment(name))),
+        ("wcs", Field::Text(wcs.offset.gcode().to_string())),
+    ];
+    emit_block(out, template, "header", &fields)
 }
 
-fn emit_program_footer(out: &mut String, dialect: PostDialect) -> Result<(), CamError> {
-    emit_safe_retract(out, dialect)?;
-    writeln!(out, "M30").map_err(fmt_err)?;
-    writeln!(out, "%").map_err(fmt_err)?;
-    Ok(())
+fn emit_program_footer(out: &mut String, template: &PostTemplate) -> Result<(), CamError> {
+    emit_block(out, template, "footer", &[])
 }
 
 fn emit_tool_change(
     out: &mut String,
     op: &ToolpathOperation,
-    dialect: PostDialect,
+    template: &PostTemplate,
 ) -> Result<(), CamError> {
-    match dialect {
-        PostDialect::Fanuc | PostDialect::Haas | PostDialect::LinuxCnc => {
-            writeln!(out, "T{:02} M06", op.tool.id).map_err(fmt_err)?;
-            if op.plane == MachiningPlane::Xy {
-                writeln!(out, "G43 H{:02}", op.tool.id).map_err(fmt_err)?;
-            }
-        }
-        PostDialect::Siemens => {
-            writeln!(out, "T{} D1", op.tool.id).map_err(fmt_err)?;
-            writeln!(out, "M06").map_err(fmt_err)?;
-        }
-        PostDialect::Grbl => {
-            writeln!(out, "T{} M06", op.tool.id).map_err(fmt_err)?;
-        }
+    let fields = [("tool", Field::Int(i64::from(op.tool.id)))];
+    emit_block(out, template, "tool_change", &fields)?;
+    if op.plane == MachiningPlane::Xy {
+        emit_block(out, template, "tool_change_xy", &fields)?;
     }
     Ok(())
 }
@@ -795,11 +768,15 @@ fn emit_tool_change(
 fn emit_operation_body(
     out: &mut String,
     op: &ToolpathOperation,
-    dialect: PostDialect,
+    template: &PostTemplate,
 ) -> Result<(), CamError> {
-    writeln!(out, "S{} M03", fmt_finite(op.tool.rpm.round(), 0)?).map_err(fmt_err)?;
+    let spindle_fields = [
+        ("rpm", Field::Text(fmt_finite(op.tool.rpm.round(), 0)?)),
+        ("tool", Field::Int(i64::from(op.tool.id))),
+    ];
+    emit_block(out, template, "spindle_on", &spindle_fields)?;
     if op.coolant {
-        writeln!(out, "M08").map_err(fmt_err)?;
+        emit_block(out, template, "coolant_on", &[])?;
     }
 
     let mut in_drill_cycle = false;
@@ -890,8 +867,7 @@ fn emit_operation_body(
                 feed_mm_min,
                 ..
             } => {
-                if dialect == PostDialect::Grbl {
-                    // Grbl does not implement G81/G83 canned cycles: expand to G00/G01.
+                if !template.has_block("drill_cycle") {
                     emit_expanded_drill(
                         out,
                         x,
@@ -909,19 +885,20 @@ fn emit_operation_body(
                     } else {
                         "G81"
                     };
-                    write!(
-                        out,
-                        "{cycle_code} G98 X{} Y{} Z{} R{}",
-                        fmt_finite(x, 3)?,
-                        fmt_finite(y, 3)?,
-                        fmt_finite(z_bottom, 3)?,
-                        fmt_finite(retract_z, 3)?
-                    )
-                    .map_err(fmt_err)?;
-                    if let Some(q) = peck_depth_mm {
-                        write!(out, " Q{}", fmt_finite(q, 3)?).map_err(fmt_err)?;
-                    }
-                    writeln!(out, " F{}", fmt_finite(feed_mm_min, 1)?).map_err(fmt_err)?;
+                    let q_word = match peck_depth_mm {
+                        Some(q) => format!(" Q{}", fmt_finite(q, 3)?),
+                        None => String::new(),
+                    };
+                    let fields = [
+                        ("cycle", Field::Text(cycle_code.to_string())),
+                        ("x", Field::Text(fmt_finite(x, 3)?)),
+                        ("y", Field::Text(fmt_finite(y, 3)?)),
+                        ("z", Field::Text(fmt_finite(z_bottom, 3)?)),
+                        ("r", Field::Text(fmt_finite(retract_z, 3)?)),
+                        ("q_word", Field::Text(q_word)),
+                        ("f", Field::Text(fmt_finite(feed_mm_min, 1)?)),
+                    ];
+                    emit_block(out, template, "drill_cycle", &fields)?;
                     in_drill_cycle = true;
                     active_motion = None;
                     active_feed = Some(feed_mm_min);
@@ -934,9 +911,9 @@ fn emit_operation_body(
         writeln!(out, "G80").map_err(fmt_err)?;
     }
     if op.coolant {
-        writeln!(out, "M09").map_err(fmt_err)?;
+        emit_block(out, template, "coolant_off", &[])?;
     }
-    writeln!(out, "M05").map_err(fmt_err)?;
+    emit_block(out, template, "spindle_off", &[])?;
     Ok(())
 }
 

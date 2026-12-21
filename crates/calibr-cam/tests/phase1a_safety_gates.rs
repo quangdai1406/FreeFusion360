@@ -2,8 +2,9 @@
 
 use calibr_cam::{
     CamError, CamProgram, Contour2dConfig, ContourSide, GateResult, LatheProfilePoint,
-    LatheTurningConfig, PostDialect, SafetyGateConfig, StockSpec, ToolSpec, TriangleSurface,
-    WorkCoordinateSystem, generate_contour_2d, generate_lathe_turning, run_safety_gates,
+    LatheTurningConfig, PostDialect, PostTemplate, SafetyGateConfig, StockSpec, ToolSpec,
+    TriangleSurface, WorkCoordinateSystem, generate_contour_2d, generate_lathe_turning,
+    run_safety_gates, run_safety_gates_with_template,
 };
 
 fn box_surface(max: [f64; 3]) -> Result<TriangleSurface, CamError> {
@@ -160,6 +161,19 @@ fn gate_runner_reports_not_checked_when_target_does_not_overlap_stock() -> Resul
     )?;
     let report = run_safety_gates(&program, &far, &config())?;
     assert!(matches!(report.gouge_result, GateResult::NotChecked { .. }));
+    assert!(!report.passed);
+    Ok(())
+}
+
+#[test]
+fn gate_runner_fails_lint_for_template_without_spindle_stop() -> Result<(), CamError> {
+    let base = include_str!("../posts/fanuc.post");
+    let broken = base.replace("[spindle_off]\nM05\n", "[spindle_off]\n");
+    let template = PostTemplate::parse("no_m05", PostDialect::Fanuc, &broken)?;
+    let program = contour_program(15.0)?;
+    let target = box_surface([20.0, 20.0, 5.0])?;
+    let report = run_safety_gates_with_template(&program, &target, &config(), &template)?;
+    assert_eq!(report.lint_result, GateResult::Failed);
     assert!(!report.passed);
     Ok(())
 }

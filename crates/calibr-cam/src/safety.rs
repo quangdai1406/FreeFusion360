@@ -8,7 +8,8 @@ use numr::runtime::cpu::{CpuDevice, CpuRuntime};
 use crate::collision::{CollisionReport, check_toolpath_collisions};
 use crate::dexel::{DexelGrid, GougeReport, verify_toolpath_gouges_with_runtime};
 use crate::error::CamError;
-use crate::post::{GcodeLintReport, PostDialect, lint_gcode_safety, post_process_gcode};
+use crate::post::{GcodeLintReport, PostDialect, lint_gcode_safety, post_process_with_template};
+use crate::post_template::PostTemplate;
 use crate::toolpath::{CamProgram, MachiningPlane, TriangleSurface};
 
 /// Outcome of one safety gate.
@@ -72,6 +73,19 @@ pub fn run_safety_gates(
     run_safety_gates_with_runtime::<CpuRuntime>(program, target, cfg, &client, DType::F64)
 }
 
+/// Runs the safety gates on the CPU, posting with `template` instead of the built-in one.
+/// The lint gate always runs on the text the template produces.
+pub fn run_safety_gates_with_template(
+    program: &CamProgram,
+    target: &TriangleSurface,
+    cfg: &SafetyGateConfig,
+    template: &PostTemplate,
+) -> Result<SafetyGateReport, CamError> {
+    let device = CpuDevice::new();
+    let client = CpuRuntime::default_client(&device);
+    run_gates::<CpuRuntime>(program, target, cfg, template, &client, DType::F64)
+}
+
 /// Runs the post, lint, dexel gouge and collision gates on the supplied runtime.
 pub fn run_safety_gates_with_runtime<R>(
     program: &CamProgram,
@@ -84,8 +98,24 @@ where
     R: Runtime<DType = DType>,
     R::Client: BinaryOps<R> + ReduceOps<R> + ScalarOps<R>,
 {
+    let template = PostTemplate::builtin(cfg.dialect);
+    run_gates::<R>(program, target, cfg, &template, client, dtype)
+}
+
+fn run_gates<R>(
+    program: &CamProgram,
+    target: &TriangleSurface,
+    cfg: &SafetyGateConfig,
+    template: &PostTemplate,
+    client: &R::Client,
+    dtype: DType,
+) -> Result<SafetyGateReport, CamError>
+where
+    R: Runtime<DType = DType>,
+    R::Client: BinaryOps<R> + ReduceOps<R> + ScalarOps<R>,
+{
     program.validate()?;
-    let gcode = post_process_gcode(program, cfg.dialect)?;
+    let gcode = post_process_with_template(program, template)?;
     let lint = lint_gcode_safety(&gcode, cfg.min_rapid_z_mm, cfg.expect_indexed_planes)?;
     let lint_result = if lint.passed {
         GateResult::Passed

@@ -6,10 +6,11 @@ use std::path::PathBuf;
 use cadr::brep::{TessellationLod, make_sphere};
 use calibr_cam::{
     AdaptivePocketConfig, CamError, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig,
-    DrillHole, LatheProfilePoint, LatheTurningConfig, ParallelFinishConfig, PostDialect, StockSpec,
-    ToolSpec, TriangleSurface, WorkCoordinateSystem, WorkOffset, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
-    generate_parallel_surface_finish, post_process_gcode,
+    DrillHole, LatheProfilePoint, LatheTurningConfig, ParallelFinishConfig, PostDialect,
+    PostTemplate, StockSpec, ToolSpec, TriangleSurface, WorkCoordinateSystem, WorkOffset,
+    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
+    generate_parallel_surface_finish, lint_gcode_safety, post_process_gcode,
+    post_process_with_template,
 };
 
 const DIALECTS: [(PostDialect, &str); 5] = [
@@ -278,4 +279,53 @@ fn current_post_output_matches_golden_bytes() -> Result<(), Box<dyn std::error::
     }
     assert_eq!(checked, 25);
     Ok(())
+}
+
+#[test]
+fn builtin_templates_match_golden_bytes() -> Result<(), Box<dyn std::error::Error>> {
+    let mut checked = 0_usize;
+    for (program_name, program) in programs()? {
+        for (dialect, dialect_name) in DIALECTS {
+            let gcode = post_process_with_template(&program, &PostTemplate::builtin(dialect))?;
+            let golden = fs::read(golden_path(dialect_name, program_name))?;
+            assert_eq!(
+                gcode.as_bytes(),
+                golden.as_slice(),
+                "{dialect_name} {program_name}"
+            );
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 25);
+    Ok(())
+}
+
+#[test]
+fn custom_template_without_m05_fails_lint() -> Result<(), CamError> {
+    let base = include_str!("../posts/fanuc.post");
+    let broken = base.replace("[spindle_off]\nM05\n", "[spindle_off]\n");
+    assert_ne!(base, broken);
+    let template = PostTemplate::parse("no_m05", PostDialect::Fanuc, &broken)?;
+    let text = post_process_with_template(&three_axis_safe()?, &template)?;
+    let report = lint_gcode_safety(&text, 0.0, false)?;
+    assert!(report.missing_spindle_stop);
+    assert!(!report.passed);
+    Ok(())
+}
+
+#[test]
+fn template_parse_rejects_unknown_block_field_and_missing_block() {
+    let base = include_str!("../posts/fanuc.post");
+    assert!(
+        PostTemplate::parse("t", PostDialect::Fanuc, &format!("{base}[bogus]\nM00\n")).is_err()
+    );
+    assert!(
+        PostTemplate::parse(
+            "t",
+            PostDialect::Fanuc,
+            &base.replace("S{rpm} M03", "S{speed} M03")
+        )
+        .is_err()
+    );
+    assert!(PostTemplate::parse("t", PostDialect::Fanuc, "[header]\n%\n").is_err());
 }

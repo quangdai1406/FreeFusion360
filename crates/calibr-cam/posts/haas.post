@@ -1,0 +1,28 @@
+[header]
+%
+O{program_number%5} ({name})
+G90 G21 G17 G40 G49 G80
+{wcs}
+{safe_retract}
+[safe_retract]
+G53 G00 Z0.000
+[op_comment]
+({op})
+[tool_change]
+T{tool:02} M06
+[tool_change_xy]
+G43 H{tool:02}
+[spindle_on]
+S{rpm} M03
+[coolant_on]
+M08
+[coolant_off]
+M09
+[spindle_off]
+M05
+[drill_cycle]
+{cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
+[footer]
+{safe_retract}
+M30
+%
