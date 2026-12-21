@@ -656,6 +656,14 @@ pub struct OrdinateDimension {
     pub axis: OrdinateAxis,
     /// Optional explicit text override replacing the computed coordinate value.
     pub label_override: Option<String>,
+    /// When `Some`, `datum_origin_mm` is computed from this model anchor on every
+    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    #[serde(default)]
+    pub datum_anchor: Option<DrawingAnchor>,
+    /// When `Some`, `feature_point_mm` is computed from this model anchor on every
+    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    #[serde(default)]
+    pub feature_anchor: Option<DrawingAnchor>,
 }
 
 /// Consecutive end-to-end linear chain dimension sharing a common dimension line.
@@ -973,6 +981,17 @@ impl DrawingSheet {
             let view = find_view(&self.views, balloon.anchor.view_id)?;
             let resolved = resolve_anchor(&balloon.anchor, model, history, view)?;
             new_cache.balloon_targets.push(resolved.point_2d);
+        }
+
+        for ord in &mut self.ordinate_dimensions {
+            if let Some(anchor) = &ord.datum_anchor {
+                let view = find_view(&self.views, anchor.view_id)?;
+                ord.datum_origin_mm = resolve_anchor(anchor, model, history, view)?.point_2d;
+            }
+            if let Some(anchor) = &ord.feature_anchor {
+                let view = find_view(&self.views, anchor.view_id)?;
+                ord.feature_point_mm = resolve_anchor(anchor, model, history, view)?.point_2d;
+            }
         }
 
         for dt in &mut self.datum_targets {

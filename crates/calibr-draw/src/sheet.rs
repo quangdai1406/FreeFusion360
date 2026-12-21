@@ -261,6 +261,8 @@ mod tests {
             leader_end_mm: [105.0, 62.0],
             axis: OrdinateAxis::X,
             label_override: None,
+            datum_anchor: None,
+            feature_anchor: None,
         });
 
         sheet.chain_dimensions.push(ChainDimension {
