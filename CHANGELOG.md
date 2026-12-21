@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- 2D milling strategies in `calibr-cam`: `generate_face`, `generate_slot`, `generate_trace`, `generate_engrave`, `generate_bore`, `generate_circular`, `generate_thread_mill` (right-hand internal) and `generate_chamfer_2d` (outer edge). They are library functions only; the app has no buttons for them yet.
 - `calibr-py`, a Python module built with maturin, with `regen(path)` returning the same fields as `calibr regen --json`, and `post(template, dialect, program, min_rapid_z_mm)`, returning G-code and its safety lint report, and `tool_library(text)`, returning the tools and canonical text of a `*.calibr-tools` file, and `face_points`, `anchor_at` and `resolve_anchors` for drawing anchors picked by 3D point.
 
 ### Changed

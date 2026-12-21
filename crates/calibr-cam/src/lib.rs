@@ -10,6 +10,7 @@ pub mod post;
 pub mod post_template;
 pub mod safety;
 pub mod setup_sheet;
+mod strategies;
 pub mod tool_library;
 pub mod toolpath;
 pub mod tools;
@@ -40,6 +41,11 @@ pub use safety::{
 };
 pub use setup_sheet::{
     MANUAL_GATE_LINES, SetupSheet, SetupSheetOp, build_setup_sheet, split_into_nc_programs,
+};
+pub use strategies::{
+    Chamfer2dConfig, FaceConfig, FollowCurveConfig, HelicalConfig, generate_bore,
+    generate_chamfer_2d, generate_circular, generate_engrave, generate_face, generate_slot,
+    generate_thread_mill, generate_trace,
 };
 pub use tool_library::{TOOL_LIBRARY_FORMAT_VERSION, ToolLibrary};
 pub use toolpath::{

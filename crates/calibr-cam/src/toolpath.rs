@@ -46,6 +46,22 @@ pub enum OperationKind {
     ParallelSurfaceFinish,
     /// Lathe roughing and profile finishing in `G18` XZ coordinates.
     LatheTurning,
+    /// Facing passes over the stock top.
+    Face,
+    /// Slot cut along an open curve, one tool diameter wide.
+    Slot,
+    /// Tool tip following an open curve in depth steps.
+    Trace,
+    /// Single shallow pass along an open curve.
+    Engrave,
+    /// Helical interpolation of a round hole.
+    Bore,
+    /// Circular interpolation of a round hole in depth steps.
+    Circular,
+    /// Single-point thread milling of a right-hand internal thread.
+    ThreadMill,
+    /// Edge chamfer around a closed profile.
+    Chamfer2d,
 }
 
 /// Single elementary CNC motion or canned cycle with 3-axis or 5-axis tool-axis orientation.
@@ -1406,7 +1422,7 @@ fn find_lathe_z_stop(
     z_stop
 }
 
-fn compute_z_levels(top_z: f64, bottom_z: f64, stepdown: f64) -> Vec<f64> {
+pub(crate) fn compute_z_levels(top_z: f64, bottom_z: f64, stepdown: f64) -> Vec<f64> {
     let depth = top_z - bottom_z;
     let count = (depth / stepdown).ceil().max(1.0) as usize;
     let dz = depth / count as f64;
@@ -1422,7 +1438,7 @@ fn compute_z_levels(top_z: f64, bottom_z: f64, stepdown: f64) -> Vec<f64> {
     levels
 }
 
-fn normalize_polygon_ccw(pts: &[[f64; 2]]) -> Result<Vec<[f64; 2]>, CamError> {
+pub(crate) fn normalize_polygon_ccw(pts: &[[f64; 2]]) -> Result<Vec<[f64; 2]>, CamError> {
     if pts.len() < 3 {
         return Err(CamError::InvalidGeometry(
             "2D polygon must contain at least 3 vertices".to_string(),
@@ -1486,7 +1502,7 @@ fn min_distance_to_polygon(pt: [f64; 2], poly: &[[f64; 2]]) -> f64 {
     best
 }
 
-fn unit_vec2(v: [f64; 2]) -> Result<[f64; 2], CamError> {
+pub(crate) fn unit_vec2(v: [f64; 2]) -> Result<[f64; 2], CamError> {
     let len = v[0].hypot(v[1]);
     if len <= 1.0e-12 {
         return Err(CamError::InvalidGeometry(
