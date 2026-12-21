@@ -403,6 +403,9 @@ fn require_positive_option(
 #[derive(Debug, Clone, PartialEq)]
 pub struct ToolSpecBuilder {
     spec: ToolSpec,
+    shank_diameter_mm: Option<f64>,
+    stickout_mm: Option<f64>,
+    holder_diameter_mm: Option<f64>,
 }
 
 impl ToolSpec {
@@ -425,6 +428,9 @@ impl ToolSpec {
                 thread_pitch_mm: None,
                 insert_width_mm: None,
             },
+            shank_diameter_mm: None,
+            stickout_mm: None,
+            holder_diameter_mm: None,
         }
     }
 }
@@ -461,21 +467,21 @@ impl ToolSpecBuilder {
     /// Sets the shank diameter in millimeters; unset uses the cutting diameter.
     #[must_use]
     pub fn shank_diameter_mm(mut self, v: f64) -> Self {
-        self.spec.shank_diameter_mm = v;
+        self.shank_diameter_mm = Some(v);
         self
     }
 
     /// Sets the stickout in millimeters; unset uses the flat endmill rule.
     #[must_use]
     pub fn stickout_mm(mut self, v: f64) -> Self {
-        self.spec.stickout_mm = v;
+        self.stickout_mm = Some(v);
         self
     }
 
     /// Sets the holder diameter in millimeters; unset uses the flat endmill rule.
     #[must_use]
     pub fn holder_diameter_mm(mut self, v: f64) -> Self {
-        self.spec.holder_diameter_mm = v;
+        self.holder_diameter_mm = Some(v);
         self
     }
 
@@ -524,15 +530,13 @@ impl ToolSpecBuilder {
     /// Fills the unset shank, stickout and holder values and checks every rule for the kind.
     pub fn validate(self) -> Result<ToolSpec, CamError> {
         let mut spec = self.spec;
-        if spec.shank_diameter_mm == 0.0 {
-            spec.shank_diameter_mm = spec.diameter_mm;
-        }
-        if spec.stickout_mm == 0.0 {
-            spec.stickout_mm = (spec.flute_length_mm * 1.5).max(spec.flute_length_mm + 10.0);
-        }
-        if spec.holder_diameter_mm == 0.0 {
-            spec.holder_diameter_mm = (spec.diameter_mm * 2.5).max(20.0);
-        }
+        spec.shank_diameter_mm = self.shank_diameter_mm.unwrap_or(spec.diameter_mm);
+        spec.stickout_mm = self
+            .stickout_mm
+            .unwrap_or_else(|| (spec.flute_length_mm * 1.5).max(spec.flute_length_mm + 10.0));
+        spec.holder_diameter_mm = self
+            .holder_diameter_mm
+            .unwrap_or_else(|| (spec.diameter_mm * 2.5).max(20.0));
         spec.validate()?;
         Ok(spec)
     }

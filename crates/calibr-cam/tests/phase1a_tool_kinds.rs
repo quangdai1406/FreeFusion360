@@ -290,3 +290,11 @@ fn tilted_drill_cycle_is_rejected_by_dexel_simulation() -> Result<(), CamError> 
     dexel.simulate_operation(&drill([0.0, 0.0, 1.0]))?;
     Ok(())
 }
+
+#[test]
+fn builder_rejects_explicit_zero_holder_and_shank_values() {
+    let tap = || base(ToolKind::Tap).thread_pitch_mm(1.25);
+    assert!(is_invalid(tap().stickout_mm(0.0).validate()));
+    assert!(is_invalid(tap().shank_diameter_mm(0.0).validate()));
+    assert!(is_invalid(tap().holder_diameter_mm(0.0).validate()));
+}
