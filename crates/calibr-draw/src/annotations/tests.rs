@@ -221,7 +221,6 @@ fn update_all_annotations_fails_on_dangling_datum_target_anchor()
     let valid_pref = PersistentRef::root(orig, EntityKind::Face, LocalRole::CapEnd { index: 0 });
     let valid_anchor = EntityAnchor::from_persistent_ref(valid_pref);
 
-    // 1. Empty views on sheet returns DanglingAnchor.
     let mut empty_sheet = DrawingSheet::new(
         SheetSize::A4,
         ProjectionStandard::AsmeThirdAngle,
@@ -240,7 +239,6 @@ fn update_all_annotations_fails_on_dangling_datum_target_anchor()
         Err(DrawError::DanglingAnchor(_))
     ));
 
-    // 2. Missing history returns DanglingAnchor.
     let mut sheet_with_view = DrawingSheet::new(
         SheetSize::A4,
         ProjectionStandard::AsmeThirdAngle,
@@ -260,7 +258,6 @@ fn update_all_annotations_fails_on_dangling_datum_target_anchor()
         Err(DrawError::DanglingAnchor(_))
     ));
 
-    // 3. Deleted / non-existent topological entity returns DanglingAnchor.
     let missing_pref = PersistentRef::root(
         OriginFeature::new(999, 0),
         EntityKind::Face,
