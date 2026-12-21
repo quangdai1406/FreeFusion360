@@ -299,7 +299,7 @@ pub enum Command {
         /// Tool id to take from the `--tools` library (defaults to `1`).
         #[arg(long, default_value_t = 1, requires = "tools")]
         tool_id: u32,
-        /// Write a plain-text setup sheet to this path (not available with `--indexed`).
+        /// Write the setup sheet to this path: a PDF/A page when the path ends in `.pdf`, else plain text (not available with `--indexed`).
         #[arg(long)]
         setup_sheet: Option<PathBuf>,
         /// Emit machine-readable JSON output.
