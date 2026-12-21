@@ -1,6 +1,9 @@
 //! New tool kind tests for `calibr-cam`: validation, holder and shank, missing geometry, old JSON.
 
-use calibr_cam::{CamError, ToolKind, ToolSpec, ToolSpecBuilder};
+use calibr_cam::{
+    CamError, DexelGrid, MachiningPlane, OperationKind, StockSpec, ToolKind, ToolMove, ToolSpec,
+    ToolSpecBuilder, ToolpathOperation,
+};
 
 fn base(kind: ToolKind) -> ToolSpecBuilder {
     ToolSpec::builder(kind)
@@ -162,5 +165,99 @@ fn old_tool_json_without_new_fields_still_loads() -> Result<(), Box<dyn std::err
     assert_eq!(tool.point_angle_deg, None);
     let round = serde_json::to_string(&tool)?;
     assert!(!round.contains("point_angle_deg"));
+    Ok(())
+}
+
+fn linear_op(tool: ToolSpec, plane: MachiningPlane, axis: [f64; 3]) -> ToolpathOperation {
+    ToolpathOperation {
+        name: "TEST".to_string(),
+        kind: OperationKind::Contour2d,
+        plane,
+        tool,
+        coolant: false,
+        safe_z_mm: 10.0,
+        moves: vec![ToolMove::Linear {
+            target: [5.0, 5.0, 1.0],
+            feed_mm_min: 100.0,
+            axis,
+        }],
+    }
+}
+
+#[test]
+fn engraver_cone_uses_half_angle_for_60_degrees() -> Result<(), CamError> {
+    let tool = base(ToolKind::Engraver).point_angle_deg(60.0).validate()?;
+    let dz = tool
+        .tip_z_offset(1.0)
+        .ok_or(CamError::InvalidParameter("offset".to_string()))?;
+    let expected = 1.0 / 30.0_f64.to_radians().tan();
+    assert!((dz - expected).abs() < 1.0e-9);
+    assert_eq!(tool.tip_z_offset(5.0), None);
+    Ok(())
+}
+
+#[test]
+fn cone_tool_rejects_cone_taller_than_flute() {
+    assert!(is_invalid(
+        base(ToolKind::Engraver)
+            .flute_length_mm(20.0)
+            .point_angle_deg(10.0)
+            .validate()
+    ));
+}
+
+#[test]
+fn face_mill_flat_and_corner_regions() -> Result<(), CamError> {
+    let tool = base(ToolKind::FaceMill).corner_radius_mm(1.0).validate()?;
+    let flat = tool
+        .tip_z_offset(2.0)
+        .ok_or(CamError::InvalidParameter("offset".to_string()))?;
+    assert!(flat.abs() < 1.0e-12);
+    let corner = tool
+        .tip_z_offset(4.0)
+        .ok_or(CamError::InvalidParameter("offset".to_string()))?;
+    assert!((corner - 1.0).abs() < 1.0e-9);
+    Ok(())
+}
+
+#[test]
+fn new_tool_fields_reject_non_finite_values() {
+    assert!(is_invalid(
+        base(ToolKind::Tap).thread_pitch_mm(f64::NAN).validate()
+    ));
+    assert!(is_invalid(
+        base(ToolKind::ChamferMill)
+            .point_angle_deg(f64::INFINITY)
+            .validate()
+    ));
+}
+
+#[test]
+fn lathe_only_inserts_are_rejected_on_the_xy_plane() -> Result<(), CamError> {
+    let groove = base(ToolKind::GroovingInsert)
+        .insert_width_mm(3.0)
+        .validate()?;
+    let op = linear_op(groove, MachiningPlane::Xy, [0.0, 0.0, 1.0]);
+    assert!(op.validate().is_err());
+    let thread = base(ToolKind::ThreadingInsert)
+        .thread_pitch_mm(1.5)
+        .validate()?;
+    let op = linear_op(thread, MachiningPlane::Xz, [0.0, 0.0, 1.0]);
+    assert!(op.validate().is_ok());
+    Ok(())
+}
+
+#[test]
+fn tilted_dexel_simulation_errors_for_new_kinds() -> Result<(), CamError> {
+    let stock = StockSpec::BoxStock {
+        min_mm: [0.0, 0.0, 0.0],
+        max_mm: [20.0, 20.0, 10.0],
+    };
+    let mut dexel = DexelGrid::from_stock(&stock, 1.0)?;
+    let tool = base(ToolKind::FaceMill).validate()?;
+    let tilted = linear_op(tool.clone(), MachiningPlane::Xy, [0.6, 0.0, 0.8]);
+    assert!(dexel.simulate_operation(&tilted).is_err());
+    let upright = linear_op(tool, MachiningPlane::Xy, [0.0, 0.0, 1.0]);
+    assert!(dexel.simulate_operation(&upright).is_ok());
     Ok(())
 }

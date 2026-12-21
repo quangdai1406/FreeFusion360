@@ -361,6 +361,17 @@ pub fn cmd_cam(
 
     let gouge = verify_gouges_on_backend(backend, &dexel, &target_surface, 0.05)?;
     let gcode = validate_gcode(&gcode_text)?;
+    if !indexed && !gouge.passed {
+        return Err(CliError::CheckFailed(format!(
+            "gouge check failed (max {:.4} mm), nothing written",
+            gouge.max_gouge_mm
+        )));
+    }
+    if !indexed && gouge.compared_cell_count == 0 {
+        return Err(CliError::CheckFailed(
+            "gouge check compared no cells, nothing written".to_string(),
+        ));
+    }
     let lint = lint_gcode_safety(&gcode_text, stock_max[2], indexed)?;
     if !lint.passed {
         return Err(CliError::CheckFailed(format!(

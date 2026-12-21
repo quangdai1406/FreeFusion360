@@ -54,6 +54,9 @@ pub struct GougeReport {
     pub removed_volume_mm3: f64,
     /// Remaining stock volume in cubic millimeters.
     pub remaining_volume_mm3: f64,
+    /// Number of dexel cells that were compared with an upward-facing target surface.
+    #[serde(default)]
+    pub compared_cell_count: usize,
     /// `true` when `max_gouge_mm <= tol_mm`.
     pub passed: bool,
 }
@@ -752,6 +755,11 @@ where
 
     let gouge_vals = tensor_to_f64(&masked_gouge)?;
     let gouge_cell_count = gouge_vals.iter().filter(|&&g| g > tol_mm).count();
+    let compared_cell_count = target_mask
+        .iter()
+        .zip(&dexel.active_mask)
+        .filter(|&(&t, &a)| t > 0.0 && a > 0.0)
+        .count();
 
     // Excess stock = sum(max(0, dexel_z - target_z) * active_mask) * cell_area
     let raw_excess = client.sub(&dexel_t, &target_t)?;
@@ -773,6 +781,7 @@ where
         excess_stock_volume_mm3,
         removed_volume_mm3,
         remaining_volume_mm3,
+        compared_cell_count,
         passed: max_gouge_mm <= tol_mm,
     })
 }

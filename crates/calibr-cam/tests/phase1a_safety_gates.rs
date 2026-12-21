@@ -146,3 +146,20 @@ fn gate_runner_fails_when_rapid_is_below_min_z() -> Result<(), CamError> {
     assert!(!report.passed);
     Ok(())
 }
+
+#[test]
+fn gate_runner_reports_not_checked_when_target_does_not_overlap_stock() -> Result<(), CamError> {
+    let program = contour_program(15.0)?;
+    let far = TriangleSurface::new(
+        vec![
+            [100.0, 100.0, 0.0],
+            [110.0, 100.0, 0.0],
+            [100.0, 110.0, 0.0],
+        ],
+        vec![[0, 1, 2]],
+    )?;
+    let report = run_safety_gates(&program, &far, &config())?;
+    assert!(matches!(report.gouge_result, GateResult::NotChecked { .. }));
+    assert!(!report.passed);
+    Ok(())
+}

@@ -319,6 +319,13 @@ impl ToolSpec {
                         self.kind, self.corner_radius_mm
                     )));
                 }
+                let cone_height = r / (0.5 * angle).to_radians().tan();
+                if cone_height > self.flute_length_mm + 1.0e-9 {
+                    return Err(CamError::InvalidParameter(format!(
+                        "{:?} cone height {cone_height} exceeds flute_length_mm {}",
+                        self.kind, self.flute_length_mm
+                    )));
+                }
             }
             ToolKind::FaceMill => {
                 if self.corner_radius_mm >= r {

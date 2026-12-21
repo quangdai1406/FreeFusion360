@@ -114,10 +114,14 @@ where
             client,
             dtype,
         )?;
-        let result = if report.passed {
-            GateResult::Passed
-        } else {
+        let result = if !report.passed {
             GateResult::Failed
+        } else if report.compared_cell_count == 0 {
+            GateResult::NotChecked {
+                reason: "no dexel cell overlaps an upward-facing target surface".to_string(),
+            }
+        } else {
+            GateResult::Passed
         };
         (Some(report), result)
     };
