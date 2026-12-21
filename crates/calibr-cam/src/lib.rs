@@ -10,6 +10,7 @@ pub mod post;
 pub mod post_template;
 pub mod safety;
 pub mod setup_sheet;
+pub mod tool_library;
 pub mod toolpath;
 pub mod tools;
 
@@ -40,6 +41,7 @@ pub use safety::{
 pub use setup_sheet::{
     MANUAL_GATE_LINES, SetupSheet, SetupSheetOp, build_setup_sheet, split_into_nc_programs,
 };
+pub use tool_library::{TOOL_LIBRARY_FORMAT_VERSION, ToolLibrary};
 pub use toolpath::{
     AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,
     LatheProfilePoint, LatheTurningConfig, MachiningPlane, NcProgramGroup, OperationKind,

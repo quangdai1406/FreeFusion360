@@ -13,10 +13,10 @@ use calibr::accel::{
 use calibr::cam::{
     AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GcodeLintReport,
     GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateConfig,
-    StockSpec, ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
-    build_setup_sheet, generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety,
-    post_process_gcode, post_process_indexed_gcode, run_safety_gates, validate_gcode,
-    verify_toolpath_gouges_with_runtime,
+    StockSpec, ToolLibrary, ToolSpec, TriangleSurface, WorkCoordinateSystem,
+    build_indexed_world_operations, build_setup_sheet, generate_adaptive_pocket,
+    generate_contour_2d, lint_gcode_safety, post_process_gcode, post_process_indexed_gcode,
+    run_safety_gates, validate_gcode, verify_toolpath_gouges_with_runtime,
 };
 use calibr::features::{EvaluatorConfig, evaluate_document};
 use clap::ValueEnum;
@@ -200,6 +200,7 @@ pub fn cmd_cam(
     indexed: bool,
     tilt_deg: [f64; 3],
     backend: CliBackend,
+    tool_library: Option<(&Path, u32)>,
     setup_sheet: Option<&Path>,
     json: bool,
 ) -> Result<String, CliError> {
@@ -222,6 +223,24 @@ pub fn cmd_cam(
             )));
         }
     }
+
+    let library_tool = match tool_library {
+        Some((path, tool_id)) => {
+            let text = std::fs::read_to_string(path).map_err(|source| CliError::Io {
+                path: path.display().to_string(),
+                source,
+            })?;
+            let library = ToolLibrary::parse(&text)?;
+            let tool = library.get(tool_id).cloned().ok_or_else(|| {
+                CliError::InvalidArgs(format!("tool {tool_id} is not in {}", path.display()))
+            })?;
+            Some(tool)
+        }
+        None => None,
+    };
+    let tool_dia = library_tool
+        .as_ref()
+        .map_or(tool_dia, |tool| tool.diameter_mm);
 
     let doc = read_and_parse(input)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
@@ -261,7 +280,10 @@ pub fn cmd_cam(
         max_mm: stock_max,
     };
     let flute_len = (part_height + top_allowance + 6.0).max(2.0 * tool_dia);
-    let tool = ToolSpec::flat_endmill(1, tool_dia, flute_len, 8000.0, 600.0, 200.0);
+    let tool = match library_tool {
+        Some(tool) => tool,
+        None => ToolSpec::flat_endmill(1, tool_dia, flute_len, 8000.0, 600.0, 200.0),
+    };
 
     let stock_boundary_xy = vec![
         [stock_min[0], stock_min[1]],
@@ -703,6 +725,8 @@ mod tests {
 
     use clap::Parser;
 
+    use calibr::cam::{ToolLibrary, ToolSpec};
+
     use crate::commands::{Cli, CliUnit, cmd_new, dispatch};
 
     static TEMP_COUNTER: AtomicU64 = AtomicU64::new(1);
@@ -827,6 +851,44 @@ mod tests {
         ])?;
         assert!(dispatch(indexed_cli).is_err());
         assert!(!guard.0.join("x.nc").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_uses_tool_from_library() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_tools")?;
+        let part_path = guard.0.join("block.calibr");
+        let nc_path = guard.0.join("block.nc");
+        let tools_path = guard.0.join("shop.calibr-tools");
+        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        let tool = ToolSpec::flat_endmill(4, 8.0, 24.0, 9000.0, 700.0, 250.0);
+        fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
+        let run = |extra: &[&str]| {
+            let mut args = vec![
+                "calibr".to_string(),
+                "cam".to_string(),
+                part_path.display().to_string(),
+                "--output".to_string(),
+                nc_path.display().to_string(),
+                "--tools".to_string(),
+                tools_path.display().to_string(),
+            ];
+            args.extend(extra.iter().map(|s| s.to_string()));
+            Cli::try_parse_from(args).map(dispatch)
+        };
+        let json = run(&["--tool-id", "4", "--json"])??;
+        let parsed: serde_json::Value = serde_json::from_str(&json)?;
+        assert_eq!(parsed["tool_diameter_mm"], serde_json::json!(8.0));
+        let gcode = fs::read_to_string(&nc_path)?;
+        assert!(gcode.contains("T04 M06"));
+        assert!(gcode.contains("S9000 M03"));
+
+        fs::remove_file(&nc_path)?;
+        assert!(run(&[])?.is_err());
+        assert!(run(&["--tool-id", "9"])?.is_err());
+        fs::write(&tools_path, "format_version = 2\n")?;
+        assert!(run(&["--tool-id", "4"])?.is_err());
+        assert!(!nc_path.exists());
         Ok(())
     }
 

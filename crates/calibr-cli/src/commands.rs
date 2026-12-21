@@ -293,6 +293,12 @@ pub enum Command {
         /// Compute runtime backend (`cpu`, `wgpu`, or `cuda`).
         #[arg(long, value_enum, default_value_t = CliBackend::Cpu)]
         backend: CliBackend,
+        /// Tool library file (`*.calibr-tools`); the tool named by `--tool-id` replaces the default endmill.
+        #[arg(long, conflicts_with = "tool_dia")]
+        tools: Option<PathBuf>,
+        /// Tool id to take from the `--tools` library (defaults to `1`).
+        #[arg(long, default_value_t = 1, requires = "tools")]
+        tool_id: u32,
         /// Write a plain-text setup sheet to this path (not available with `--indexed`).
         #[arg(long)]
         setup_sheet: Option<PathBuf>,
@@ -710,6 +716,8 @@ pub fn dispatch(cli: Cli) -> Result<String, CliError> {
             tilt_b,
             tilt_c,
             backend,
+            tools,
+            tool_id,
             setup_sheet,
             json,
         } => cmd_cam(
@@ -720,6 +728,7 @@ pub fn dispatch(cli: Cli) -> Result<String, CliError> {
             indexed,
             [tilt_a, tilt_b, tilt_c],
             backend,
+            tools.as_deref().map(|path| (path, tool_id)),
             setup_sheet.as_deref(),
             json,
         ),
