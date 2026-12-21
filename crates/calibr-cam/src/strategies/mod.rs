@@ -4,11 +4,13 @@ mod chamfer;
 mod face;
 mod follow_curve;
 mod helical;
+mod pocket_offset;
 
 pub use chamfer::{Chamfer2dConfig, generate_chamfer_2d};
 pub use face::{FaceConfig, generate_face};
 pub use follow_curve::{FollowCurveConfig, generate_engrave, generate_slot, generate_trace};
 pub use helical::{HelicalConfig, generate_bore, generate_circular, generate_thread_mill};
+pub use pocket_offset::{Pocket2dConfig, generate_pocket_2d};
 
 use crate::error::{CamError, check_finite, check_positive};
 use crate::toolpath::{MachiningPlane, OperationKind, ToolMove, ToolpathOperation, Z_AXIS};

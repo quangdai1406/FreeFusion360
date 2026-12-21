@@ -45,9 +45,9 @@ pub use setup_sheet::{
     MANUAL_GATE_LINES, SetupSheet, SetupSheetOp, build_setup_sheet, split_into_nc_programs,
 };
 pub use strategies::{
-    Chamfer2dConfig, FaceConfig, FollowCurveConfig, HelicalConfig, generate_bore,
-    generate_chamfer_2d, generate_circular, generate_engrave, generate_face, generate_slot,
-    generate_thread_mill, generate_trace,
+    Chamfer2dConfig, FaceConfig, FollowCurveConfig, HelicalConfig, Pocket2dConfig, generate_bore,
+    generate_chamfer_2d, generate_circular, generate_engrave, generate_face, generate_pocket_2d,
+    generate_slot, generate_thread_mill, generate_trace,
 };
 pub use tool_library::{TOOL_LIBRARY_FORMAT_VERSION, ToolLibrary};
 pub use toolpath::{

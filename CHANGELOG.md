@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Offset pocketing with islands, `generate_pocket_2d`, using the `cavalier_contours` crate. Library only. Corners sharper than the tool radius keep stock and are not reported.
 - `calibr_py.advise` (feeds and speeds from caller-supplied table rows) and `calibr_py.setup_sheet` (safety gates plus setup sheet).
 - Chip break, tap, bore and fine bore hole cycles (`generate_hole_cycle`, `DrillCycleKind`). Only the Fanuc and Haas posts output them; the other posts return an error. The codes are not checked against any controller manual. The safety lint now counts `G73`, `G76`, `G84`, `G85` and `G86` as cutting moves.
 - 2D milling strategies in `calibr-cam`: `generate_face`, `generate_slot`, `generate_trace`, `generate_engrave`, `generate_bore`, `generate_circular`, `generate_thread_mill` (right-hand internal) and `generate_chamfer_2d` (outer edge). They are library functions only; the app has no buttons for them yet.

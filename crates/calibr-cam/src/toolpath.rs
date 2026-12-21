@@ -62,6 +62,8 @@ pub enum OperationKind {
     ThreadMill,
     /// Edge chamfer around a closed profile.
     Chamfer2d,
+    /// Offset pocket clearing around optional islands.
+    Pocket2d,
 }
 
 /// Canned hole cycle carried by [`ToolMove::DrillCycle`].
