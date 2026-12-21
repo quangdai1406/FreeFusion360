@@ -20,7 +20,7 @@ pub struct ChainDimension {
     /// Character height in millimetres.
     pub text_height_mm: f64,
     /// When not empty, `points_mm` is computed from these model anchors on every
-    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    /// [`DrawingSheet::update_all_annotations`](super::DrawingSheet::update_all_annotations); a dangling anchor is an error.
     #[serde(default)]
     pub anchors: Vec<DrawingAnchor>,
 }
@@ -42,7 +42,7 @@ pub struct BaselineDimension {
     /// Feature points `[x_mm, y_mm]`; the first is the baseline datum (at least 2 points).
     pub points_mm: Vec<[f64; 2]>,
     /// When not empty, `points_mm` is computed from these model anchors on every
-    /// [`DrawingSheet::update_all_annotations`]; a dangling anchor is an error.
+    /// [`DrawingSheet::update_all_annotations`](super::DrawingSheet::update_all_annotations); a dangling anchor is an error.
     #[serde(default)]
     pub anchors: Vec<DrawingAnchor>,
     /// Signed offset of the first dimension line in millimetres perpendicular to the axis.
