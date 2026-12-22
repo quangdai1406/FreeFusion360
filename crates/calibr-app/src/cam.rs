@@ -906,6 +906,13 @@ impl StudioState {
                         if pocket.bottom_z_mm >= pocket.top_z_mm - 1.0e-3 {
                             continue;
                         }
+                        if pocket.sloped_walls {
+                            return Err(AppError::Render(
+                                "a pocket has sloped walls, and Adaptive Pocket would cut them; \
+                                 disable that operation"
+                                    .to_owned(),
+                            ));
+                        }
                         if !pocket.islands_xy.is_empty() {
                             return Err(AppError::Render(
                                 "a pocket has a boss, and Adaptive Pocket would cut it; \
