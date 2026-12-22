@@ -828,9 +828,8 @@ fn library_tool(path: &Path, tool_id: u32) -> Result<ToolSpec, CalibrAxpError> {
         })
 }
 
-const SLOPE_REASON: &str = "the pocket has sloped walls, and adaptive clearing would cut them";
-
-const ISLAND_REASON: &str = "the pocket has a boss, and adaptive clearing would cut it";
+const OBSTRUCTED_REASON: &str =
+    "the pocket has material above its floor that adaptive clearing would cut";
 
 fn compute_cam(
     eval: &calibr::features::PartEvaluation,
@@ -924,12 +923,8 @@ fn compute_cam(
             stock_to_leave_mm: 0.1,
             trochoidal_pitch_mm: None,
         };
-        if !pocket.islands_xy.is_empty() {
-            skipped.push(json!({ "name": pocket_cfg.name, "reason": ISLAND_REASON }));
-            continue;
-        }
-        if pocket.sloped_walls {
-            skipped.push(json!({ "name": pocket_cfg.name, "reason": SLOPE_REASON }));
+        if pocket.obstructed {
+            skipped.push(json!({ "name": pocket_cfg.name, "reason": OBSTRUCTED_REASON }));
             continue;
         }
         match generate_adaptive_pocket(&flat_tool, &pocket_cfg) {

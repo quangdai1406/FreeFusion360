@@ -19,8 +19,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Adaptive clearing refuses a pocket whose sloped walls it would cut.
-- CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part. A boss inside a pocket is now recorded, and Adaptive Pocket refuses that pocket.
+- CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part.
+- The app and `calibr.cam.generate` refuse a pocket with any surface above its floor and inside its outline, such as a ledge, rib, boss, sloped wall or overhang.
 - The app's CAM message names any operation that was not generated, and is shown as an error when there is one.
 - `calibr.cam.generate` lists each pocket or drill operation it could not generate in `skipped_operations`. Before, they were dropped without a word.
 - Dexel simulation now returns an error for a tilted tool axis unless the tool is a flat, bull-nose or ball end mill. This includes drills, which before gave a wrong result without an error.

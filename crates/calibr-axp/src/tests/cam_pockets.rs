@@ -78,10 +78,10 @@ fn boss_on_a_plate_is_not_a_pocket() -> TestResult {
 }
 
 #[test]
-fn boss_in_a_pocket_is_an_island_and_adaptive_clearing_skips_it() -> TestResult {
+fn boss_in_a_pocket_is_obstructed_and_adaptive_clearing_skips_it() -> TestResult {
     let found = pockets(&walled_boss())?;
     assert_eq!(depths(&found), [(10.0, 5.0)]);
-    assert_eq!(found[0].islands_xy.len(), 1);
+    assert!(found[0].obstructed);
 
     let data = crate::compute_cam_for_eval(
         &evaluate(&walled_boss())?,
@@ -122,6 +122,82 @@ fn walls_that_a_straight_tool_would_cut_are_refused() -> TestResult {
             json!("2.5D Adaptive Pocket 1"),
             "{points}"
         );
+    }
+    Ok(())
+}
+
+fn rect_cut(id: u32, plane: &str, origin: [f64; 2], size: [f64; 2], distance: f64) -> String {
+    let ([u, v], [w, h]) = (origin, size);
+    format!(
+        "feature {id} cut \"c{id}\" body=1 deps={} {{\n    plane = \"{plane}\"\n    origin_uv = [{u} mm, {v} mm]\n    width = {w} mm\n    height = {h} mm\n    distance = {distance} mm\n}}\n",
+        id - 1
+    )
+}
+
+fn plate() -> String {
+    block(1, [0.0, 0.0, 0.0], [40.0, 40.0, 10.0])
+}
+
+fn cam(body: &str) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
+    Ok(crate::compute_cam_for_eval(
+        &evaluate(body)?,
+        Some(3.0),
+        Some(2.0),
+        Some(500.0),
+        None,
+    )?)
+}
+
+#[test]
+fn pockets_with_material_above_their_floor_are_refused() -> TestResult {
+    let ledge = plate()
+        + &rect_cut(2, "xy", [10.0, 10.0], [10.0, 20.0], 10.0)
+        + &rect_cut(3, "xy@5 mm", [20.0, 10.0], [10.0, 20.0], 5.0);
+    let rib = plate()
+        + &rect_cut(2, "xy", [10.0, 10.0], [20.0, 20.0], 10.0)
+        + &block(3, [10.0, 18.0, 0.0], [20.0, 4.0, 3.0]);
+    let roofed = plate() + &side_cut("(10 mm, 3 mm), (30 mm, 3 mm), (30 mm, 7 mm), (10 mm, 7 mm)");
+    let t_slot = plate()
+        + &side_cut(
+            "(10 mm, 3 mm), (30 mm, 3 mm), (30 mm, 7 mm), (24 mm, 7 mm), (24 mm, 11 mm), (16 mm, 11 mm), (16 mm, 7 mm), (10 mm, 7 mm)",
+        );
+    let boss_in_recess = plate()
+        + &rect_cut(2, "xy@5 mm", [10.0, 10.0], [20.0, 20.0], 5.0)
+        + &rect_cut(3, "xy", [14.0, 14.0], [12.0, 12.0], 5.0)
+        + &block(4, [13.0, 19.0, 0.0], [9.0, 2.0, 1.0])
+        + &block(5, [18.0, 18.0, 0.0], [4.0, 4.0, 10.0]);
+    for (name, body) in [
+        ("ledge", ledge),
+        ("rib", rib),
+        ("roofed", roofed),
+        ("t_slot", t_slot),
+        ("boss_in_recess", boss_in_recess),
+    ] {
+        let data = cam(&body)?;
+        assert!(
+            data["skipped_operations"][0]["name"]
+                .as_str()
+                .is_some_and(|op| op.starts_with("2.5D Adaptive Pocket")),
+            "{name}: {:?}",
+            pockets(&body)?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn open_stepped_pockets_are_still_machined() -> TestResult {
+    let counterbore = plate()
+        + &rect_cut(2, "xy@5 mm", [10.0, 10.0], [20.0, 20.0], 5.0)
+        + &rect_cut(3, "xy", [14.0, 14.0], [12.0, 12.0], 5.0);
+    let two_pockets = plate()
+        + &rect_cut(2, "xy@5 mm", [4.0, 10.0], [12.0, 20.0], 5.0)
+        + &rect_cut(3, "xy@5 mm", [24.0, 10.0], [12.0, 20.0], 5.0);
+    for (name, body) in [("counterbore", counterbore), ("two_pockets", two_pockets)] {
+        let data = cam(&body).map_err(|err| format!("{name}: {err}"))?;
+        assert_eq!(data["pocket_count"].as_u64(), Some(2), "{name}");
+        assert!(data["operation_count"].as_u64() >= Some(3), "{name}");
+        assert_eq!(data["skipped_operations"], json!([]), "{name}");
     }
     Ok(())
 }
