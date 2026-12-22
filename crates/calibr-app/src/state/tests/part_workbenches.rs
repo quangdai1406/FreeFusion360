@@ -1,10 +1,12 @@
 //! Feature-tree, assembly, drawing, surface, sheet-metal, CAM, and Motion workbench state tests.
 
+use calibr::cam::ToolMove;
 use calibr::model::{BodyId, FeatureId};
 use calibr::sketch::{IconCullConfig, Sketch2d, SketchSegmentKind};
 use calibr::view::{ProjectionMode, StandardView};
 use calibr_axp::StudioAction;
 
+use crate::cam::CamOpKind;
 use crate::components::icons::CadIcon;
 use crate::components::tool_strip::execute_toolbar_action;
 use crate::error::AppError;
@@ -2000,5 +2002,47 @@ fn motion_set_body_fixed_grounds_base_while_driven_revolute_child_rotates() -> R
         child_after, &child_baseline,
         "driven revolute child body must rotate away from baseline"
     );
+    Ok(())
+}
+
+#[test]
+fn face_operation_cuts_from_stock_top_to_part_top() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "body 1 \"Plate\"\n",
+            "feature 1 box \"Base\" body=1 {\n",
+            "    width = 40 mm\n",
+            "    depth = 30 mm\n",
+            "    height = 10 mm\n",
+            "}\n",
+        )
+        .to_owned(),
+    })?;
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "cam".to_owned(),
+    })?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Face);
+    state.generate_cam_workbench_program()?;
+    let program = state
+        .cam
+        .program
+        .as_ref()
+        .ok_or_else(|| AppError::Cli("expected a CAM program".to_owned()))?;
+    assert_eq!(program.operations.len(), 1);
+    let cut_z: Vec<f64> = program.operations[0]
+        .moves
+        .iter()
+        .filter_map(|mv| match mv {
+            ToolMove::Linear { target, .. } => Some(target[2]),
+            _ => None,
+        })
+        .collect();
+    assert!(!cut_z.is_empty());
+    assert!(cut_z.iter().all(|z| (z - 10.0).abs() < 1.0e-9), "{cut_z:?}");
     Ok(())
 }

@@ -589,6 +589,11 @@ fn operations_tab(
             div { style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;",
                 button {
                     class: "secondary-btn",
+                    onclick: move |_| state.write().add_cam_operation(CamOpKind::Face),
+                    "+ Face"
+                }
+                button {
+                    class: "secondary-btn",
                     onclick: move |_| state.write().add_cam_operation(CamOpKind::Contour2d),
                     "+ Contour"
                 }
@@ -669,7 +674,10 @@ fn operations_tab(
                         },
                     }
                 }
-                if matches!(op.kind, CamOpKind::Contour2d | CamOpKind::AdaptivePocket) {
+                if matches!(
+                    op.kind,
+                    CamOpKind::Face | CamOpKind::Contour2d | CamOpKind::AdaptivePocket
+                ) {
                     UnitExprInput {
                         id: Some("cam.op_stepdown".to_owned()),
                         label: "Stepdown".to_owned(),
@@ -690,7 +698,10 @@ fn operations_tab(
                         },
                     }
                 }
-                if matches!(op.kind, CamOpKind::AdaptivePocket | CamOpKind::ParallelFinish) {
+                if matches!(
+                    op.kind,
+                    CamOpKind::Face | CamOpKind::AdaptivePocket | CamOpKind::ParallelFinish
+                ) {
                     UnitExprInput {
                         id: Some("cam.op_stepover".to_owned()),
                         label: "Stepover".to_owned(),

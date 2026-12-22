@@ -4,11 +4,11 @@
 use cadr::brep::TessellationLod;
 use calibr::cam::{
     AdaptivePocketConfig, BrepMachiningFeatures, CamProgram, CollisionReport, Contour2dConfig,
-    ContourSide, DexelGrid, DrillCycleConfig, DrillHole, GcodeLintReport, GcodeSummary,
+    ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig, GcodeLintReport, GcodeSummary,
     GougeReport, MachiningPlane, ParallelFinishConfig, PostDialect, StockSpec, ToolKind, ToolMove,
     ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem, WorkOffset,
     check_toolpath_collisions, extract_brep_machining_features, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_parallel_surface_finish,
+    generate_contour_2d, generate_drill_cycles, generate_face, generate_parallel_surface_finish,
     lint_gcode_safety, post_process_gcode, validate_gcode, verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
@@ -20,6 +20,8 @@ use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 /// Supported CAM operation types configurable in `InspectorPanel::CamSetup`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum CamOpKind {
+    /// Facing passes from the stock top down to the part top.
+    Face,
     /// 2.5D cutter-compensated contour profiling.
     Contour2d,
     /// 2.5D constant-engagement adaptive pocket clearing.
@@ -35,6 +37,7 @@ impl CamOpKind {
     #[must_use]
     pub const fn label(self) -> &'static str {
         match self {
+            Self::Face => "Face",
             Self::Contour2d => "2D Contour",
             Self::AdaptivePocket => "Adaptive Pocket",
             Self::Drill => "Drill Cycle",
@@ -727,7 +730,7 @@ impl StudioState {
         let id = self.cam.next_op_id;
         self.cam.next_op_id = self.cam.next_op_id.saturating_add(1);
         let default_tool_id = match kind {
-            CamOpKind::Contour2d | CamOpKind::AdaptivePocket => self
+            CamOpKind::Face | CamOpKind::Contour2d | CamOpKind::AdaptivePocket => self
                 .cam
                 .tools
                 .iter()
@@ -754,7 +757,7 @@ impl StudioState {
             enabled: true,
             stepdown_mm: 2.0,
             stepover_mm: 2.4,
-            stock_to_leave_mm: if kind == CamOpKind::ParallelFinish {
+            stock_to_leave_mm: if matches!(kind, CamOpKind::Face | CamOpKind::ParallelFinish) {
                 0.0
             } else {
                 0.2
@@ -853,6 +856,28 @@ impl StudioState {
                 .ok_or_else(|| AppError::Render("CAM tool library is empty".to_owned()))?;
 
             match entry.kind {
+                CamOpKind::Face => {
+                    let (stock_min, stock_max) = self
+                        .cam
+                        .stock
+                        .bounds_mm()
+                        .map_err(|e| AppError::Render(e.to_string()))?;
+                    let op = generate_face(
+                        &tool,
+                        &FaceConfig {
+                            name: entry.name.clone(),
+                            min_xy: [stock_min[0], stock_min[1]],
+                            max_xy: [stock_max[0], stock_max[1]],
+                            top_z_mm: stock_max[2],
+                            bottom_z_mm: features.z_top_mm,
+                            stepdown_mm: entry.stepdown_mm.max(0.1),
+                            stepover_mm: entry.stepover_mm,
+                            safe_z_mm: safe_z.max(stock_max[2] + 2.0),
+                        },
+                    )
+                    .map_err(|e| AppError::Render(e.to_string()))?;
+                    built_ops.push(op);
+                }
                 CamOpKind::Contour2d => {
                     let op = generate_contour_2d(
                         &tool,
