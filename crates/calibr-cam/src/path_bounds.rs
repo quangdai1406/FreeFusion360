@@ -1,4 +1,4 @@
-//! Checks that a clearing path keeps the cutter inside its boundary.
+//! Checks that a cutting path keeps the cutter on its side of a boundary.
 
 use crate::error::CamError;
 use crate::toolpath::ToolMove;
@@ -13,25 +13,53 @@ pub(crate) fn check_inside(
     top_z: f64,
     radius: f64,
 ) -> Result<(), CamError> {
+    if stays_clear(moves, outline, top_z, radius, true) {
+        return Ok(());
+    }
+    Err(CamError::Toolpath(
+        "the clearing path would leave the pocket outline; this pocket shape is not supported"
+            .to_owned(),
+    ))
+}
+
+/// Fails when a move below `top_z` brings a cutter of `radius` into `outline`.
+pub(crate) fn check_outside(
+    moves: &[ToolMove],
+    outline: &[[f64; 2]],
+    top_z: f64,
+    radius: f64,
+) -> Result<(), CamError> {
+    if stays_clear(moves, outline, top_z, radius, false) {
+        return Ok(());
+    }
+    Err(CamError::Toolpath(
+        "the contour path would cut into the part; this outline is not supported with this tool"
+            .to_owned(),
+    ))
+}
+
+fn stays_clear(
+    moves: &[ToolMove],
+    outline: &[[f64; 2]],
+    top_z: f64,
+    radius: f64,
+    inside: bool,
+) -> bool {
     let mut from: Option<[f64; 3]> = None;
     for step in moves {
-        let to = step.target();
         if let Some(start) = from {
             let points = path_points(start, step);
             for pair in points.windows(2) {
                 if let Some((p, q)) = below(pair[0], pair[1], top_z - 1.0e-6)
-                    && !keeps_clear(outline, p, q, radius - TOLERANCE_MM)
+                    && !keeps_clear(outline, p, q, radius - TOLERANCE_MM, inside)
                 {
-                    return Err(CamError::Toolpath(
-                        "the clearing path would leave the pocket outline; this pocket shape is not supported"
-                            .to_owned(),
-                    ));
+                    return false;
                 }
             }
         }
-        from = Some(to);
+        from = Some(step.target());
     }
-    Ok(())
+    true
 }
 
 fn path_points(start: [f64; 3], step: &ToolMove) -> Vec<[f64; 3]> {
@@ -80,7 +108,7 @@ fn below(p: [f64; 3], q: [f64; 3], z: f64) -> Option<([f64; 2], [f64; 2])> {
     Some((first, last))
 }
 
-fn keeps_clear(outline: &[[f64; 2]], p: [f64; 2], q: [f64; 2], radius: f64) -> bool {
+fn keeps_clear(outline: &[[f64; 2]], p: [f64; 2], q: [f64; 2], radius: f64, wanted: bool) -> bool {
     let mut inside = false;
     let next = outline.iter().cycle().skip(1);
     for (&a, &b) in outline.iter().zip(next) {
@@ -93,7 +121,7 @@ fn keeps_clear(outline: &[[f64; 2]], p: [f64; 2], q: [f64; 2], radius: f64) -> b
             return false;
         }
     }
-    inside
+    inside == wanted
 }
 
 fn segment_distance(p: [f64; 2], q: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {

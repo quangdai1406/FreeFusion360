@@ -9,7 +9,7 @@ use crate::error::{
     CamError, add3, check_finite, check_non_negative, check_positive, check_vec3_finite, cross3,
     dot3, norm3, normalize3, scale3, sub3,
 };
-use crate::path_bounds::check_inside;
+use crate::path_bounds::{check_inside, check_outside};
 use crate::tools::{StockSpec, ToolKind, ToolSpec, WorkCoordinateSystem};
 
 /// Default vertical 3-axis spindle tool vector (`+Z`).
@@ -758,6 +758,26 @@ pub fn generate_contour_2d(
                 segs.push((p0, p1, b));
             }
 
+            for i in 0..n {
+                let next = (i + 1) % n;
+                let (start, end, corner) = segs[i];
+                let (next_start, next_end, far) = segs[next];
+                let turn = (corner[0] - poly[i][0]) * (far[1] - corner[1])
+                    - (corner[1] - poly[i][1]) * (far[0] - corner[0]);
+                if turn >= 0.0 {
+                    continue;
+                }
+                let joined = join_offset_lines(
+                    (start, unit_vec2([end[0] - start[0], end[1] - start[1]])?),
+                    (
+                        next_start,
+                        unit_vec2([next_end[0] - next_start[0], next_end[1] - next_start[1]])?,
+                    ),
+                );
+                segs[i].1 = joined;
+                segs[next].0 = joined;
+            }
+
             // Entry point at midpoint of first offset segment; tangent along segment 0.
             let (s0_start, s0_end, _) = segs[0];
             let entry = [
@@ -916,6 +936,12 @@ pub fn generate_contour_2d(
             }
         }
     }
+
+    let check = match cfg.side {
+        ContourSide::Outer => check_outside,
+        ContourSide::Inner => check_inside,
+    };
+    check(&moves, &poly, cfg.top_z_mm, tool.radius_mm())?;
 
     Ok(ToolpathOperation {
         name: cfg.name.clone(),

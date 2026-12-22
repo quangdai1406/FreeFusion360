@@ -910,7 +910,12 @@ fn compute_cam(
     if features.outer_obstructed {
         skipped.push(json!({ "name": contour_cfg.name, "reason": OUTER_BLOCKED_REASON }));
     } else {
-        operations.push(generate_contour_2d(&flat_tool, &contour_cfg)?);
+        match generate_contour_2d(&flat_tool, &contour_cfg) {
+            Ok(op) => operations.push(op),
+            Err(err) => {
+                skipped.push(json!({ "name": contour_cfg.name, "reason": err.to_string() }));
+            }
+        }
     }
 
     for (idx, pocket) in features.pockets.iter().enumerate() {
