@@ -891,7 +891,7 @@ pub fn compute_cam_for_eval(
             }
             if hole.obstructed {
                 return Err(CalibrAxpError::InvalidInput(
-                    "a hole has material above its mouth that a drill from the top would cut"
+                    "a hole cannot be drilled straight from the top: material is in the way, or it is partial or tilted"
                         .to_owned(),
                 ));
             }
@@ -899,8 +899,8 @@ pub fn compute_cam_for_eval(
             group_diams.entry(key).or_insert(hole.diameter_mm);
             hole_groups.entry(key).or_default().push(DrillHole {
                 center_xy: hole.center_xy,
-                top_z_mm: hole.top_z_mm,
-                depth_mm: hole.depth_mm,
+                top_z_mm: features.z_top_mm,
+                depth_mm: features.z_top_mm - hole.top_z_mm + hole.depth_mm,
             });
         }
         for (group_idx, (key, holes)) in hole_groups.into_iter().enumerate() {

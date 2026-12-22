@@ -1,13 +1,14 @@
 //! Exact B-Rep machining feature extraction (outer contour loops, pockets, and cylindrical holes)
 //! for 2.5D and 3-axis CNC CAM toolpath generation.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
 use cadr::brep::{BrepModel, Curve, FaceId, LoopId, SolidId, Surface, TessellationLod};
 use serde::{Deserialize, Serialize};
 
 use crate::error::CamError;
+use crate::hole_features::CylinderFaces;
 use crate::pocket_clearance::is_obstructed;
 use crate::toolpath::TriangleSurface;
 
@@ -22,7 +23,7 @@ pub struct BrepHoleFeature {
     pub top_z_mm: f64,
     /// Positive axial hole depth in millimeters.
     pub depth_mm: f64,
-    /// `true` when material lies above the hole mouth, so a drill from the top would cut it.
+    /// `true` when a drill cannot run straight from the top: material in its way, partial or tilted.
     #[serde(default)]
     pub obstructed: bool,
 }
@@ -87,7 +88,7 @@ pub fn extract_brep_machining_features(
     let mut all_upward_xy: Vec<[f64; 2]> = Vec::new();
     let mut all_xy: Vec<[f64; 2]> = Vec::new();
     let mut horizontal_faces: Vec<(FaceId, f64, f64, Vec<[f64; 2]>)> = Vec::new();
-    let mut hole_accum: BTreeMap<[i64; 3], (f64, f64, f64, f64, f64)> = BTreeMap::new();
+    let mut cylinders = CylinderFaces::default();
 
     for &fid in &face_ids {
         let Some(face) = model.faces.get(fid) else {
@@ -132,32 +133,11 @@ pub fn extract_brep_machining_features(
                 ..
             } => {
                 if axis[2].abs() > 0.9 && !face.sense && *radius > 0.05 {
-                    let mut cyl_z_min = f64::INFINITY;
-                    let mut cyl_z_max = f64::NEG_INFINITY;
-                    for &p in &outer_pts_3d {
-                        cyl_z_min = cyl_z_min.min(p[2]);
-                        cyl_z_max = cyl_z_max.max(p[2]);
-                    }
+                    let mut points = outer_pts_3d.clone();
                     for &in_lid in &face.inner_loops {
-                        for &p in &sample_loop_3d(model, in_lid)? {
-                            cyl_z_min = cyl_z_min.min(p[2]);
-                            cyl_z_max = cyl_z_max.max(p[2]);
-                        }
+                        points.extend(sample_loop_3d(model, in_lid)?);
                     }
-                    if cyl_z_min.is_finite() && cyl_z_max.is_finite() {
-                        let key = [
-                            (origin[0] * 1.0e3).round() as i64,
-                            (origin[1] * 1.0e3).round() as i64,
-                            (*radius * 2.0e3).round() as i64,
-                        ];
-                        hole_accum
-                            .entry(key)
-                            .and_modify(|e| {
-                                e.3 = e.3.min(cyl_z_min);
-                                e.4 = e.4.max(cyl_z_max);
-                            })
-                            .or_insert((origin[0], origin[1], 2.0 * *radius, cyl_z_min, cyl_z_max));
-                    }
+                    cylinders.add(*origin, *axis, *radius, &points);
                 }
                 let n = face.face_normal_at(0.0, 0.0);
                 if n[2] > 0.05 {
@@ -221,16 +201,7 @@ pub fn extract_brep_machining_features(
         }
     };
 
-    let mut holes: Vec<BrepHoleFeature> = hole_accum
-        .into_values()
-        .map(|(cx, cy, diam, hz_min, hz_max)| BrepHoleFeature {
-            center_xy: [cx, cy],
-            diameter_mm: diam,
-            top_z_mm: hz_max,
-            depth_mm: (hz_max - hz_min).max(0.5),
-            obstructed: false,
-        })
-        .collect();
+    let mut holes = cylinders.into_holes();
 
     let hole_keys: BTreeSet<[i64; 2]> = holes
         .iter()
@@ -296,7 +267,7 @@ pub fn extract_brep_machining_features(
         }
         for hole in &mut holes {
             let mouth = mouth_outline(hole.center_xy, hole.diameter_mm);
-            hole.obstructed = is_obstructed(&surface, &mouth, hole.top_z_mm);
+            hole.obstructed |= is_obstructed(&surface, &mouth, hole.top_z_mm - hole.depth_mm);
         }
     }
 
@@ -311,10 +282,10 @@ pub fn extract_brep_machining_features(
 
 /// A polygon just inside the hole circle, clear of the chords of its tessellated rim.
 fn mouth_outline(center: [f64; 2], diameter: f64) -> Vec<[f64; 2]> {
-    let radius = 0.4 * diameter;
-    (0..32)
+    let radius = 0.5 * diameter - 0.05;
+    (0..48)
         .map(|i| {
-            let angle = TAU * f64::from(i) / 32.0;
+            let angle = TAU * f64::from(i) / 48.0;
             [
                 center[0] + radius * angle.cos(),
                 center[1] + radius * angle.sin(),

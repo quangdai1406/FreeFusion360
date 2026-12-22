@@ -29,3 +29,52 @@ fn a_hole_opening_downward_is_not_drilled_from_the_top() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn stacked_holes_stay_separate_and_rounded_corners_are_not_holes() -> TestResult {
+    let stacked = format!(
+        "{PLATE}{}{}",
+        hole(20.0, "-z"),
+        hole(0.0, "+z")
+            .replace("feature 2", "feature 3")
+            .replace("deps=1", "deps=2")
+    );
+    let doc = CstDocument::parse(&stacked)?;
+    let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    let body = eval.bodies.values().next().ok_or("no body")?;
+    let holes = extract_brep_machining_features(&body.solid.model, body.solid.solid)?.holes;
+    let mut found: Vec<_> = holes.iter().map(|h| (h.depth_mm, h.obstructed)).collect();
+    found.sort_by_key(|h| h.1);
+    assert_eq!(found, [(8.0, false), (8.0, true)]);
+    Ok(())
+}
+
+#[test]
+fn counterbored_and_through_holes_are_drilled_and_a_flat_sided_bore_is_not() -> TestResult {
+    let counterbored = hole(20.0, "-z").replace(
+        "    depth = 8 mm\n",
+        "    depth = 8 mm\n    cbore_diameter = 11 mm\n    cbore_depth = 4 mm\n",
+    );
+    let through = hole(20.0, "-z").replace("depth = 8 mm", "depth = 30 mm");
+    let flat = format!(
+        "{}feature 3 box \"f\" body=1 deps=2 {{\n    origin = [21 mm, 14 mm, 0 mm]\n    width = 8 mm\n    depth = 12 mm\n    height = 20 mm\n}}\n",
+        hole(20.0, "-z").replace("depth = 8 mm", "depth = 30 mm")
+    );
+    for (name, body, blocked) in [
+        ("cbore", counterbored, false),
+        ("through", through, false),
+        ("flat", flat, true),
+    ] {
+        let doc = CstDocument::parse(&format!("{PLATE}{body}"))?;
+        let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+        let part = eval.bodies.values().next().ok_or("no body")?;
+        let holes = extract_brep_machining_features(&part.solid.model, part.solid.solid)?.holes;
+        assert!(!holes.is_empty(), "{name}");
+        assert_eq!(
+            holes.iter().any(|h| h.obstructed),
+            blocked,
+            "{name}: {holes:?}"
+        );
+    }
+    Ok(())
+}

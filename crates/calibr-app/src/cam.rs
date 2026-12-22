@@ -914,8 +914,8 @@ impl StudioState {
                     }
                     if features.holes.iter().any(|h| h.obstructed) {
                         return Err(AppError::Render(
-                            "a hole has material above its mouth that a drill from the top \
-                             would cut; disable that operation"
+                            "a hole cannot be drilled straight from the top: it is covered, \
+                             partial or tilted; disable that operation"
                                 .to_owned(),
                         ));
                     }
@@ -928,12 +928,13 @@ impl StudioState {
                             .1
                             .push(DrillHole {
                                 center_xy: h.center_xy,
-                                top_z_mm: h.top_z_mm,
-                                depth_mm: h.depth_mm,
+                                top_z_mm: features.z_top_mm,
+                                depth_mm: features.z_top_mm - h.top_z_mm + h.depth_mm,
                             });
                     }
                     let count = groups.len();
-                    for (diameter, holes) in groups.into_values() {
+                    let spare_id = self.cam.tools.iter().map(|t| t.id).max().unwrap_or(0) + 1;
+                    for (index, (diameter, holes)) in (0..).zip(groups.into_values()) {
                         let drill_tool = if tool.kind == ToolKind::TwistDrill {
                             if diameter < tool.diameter_mm - 0.01 {
                                 return Err(AppError::Render(format!(
@@ -945,7 +946,7 @@ impl StudioState {
                             tool.clone()
                         } else {
                             ToolSpec::twist_drill(
-                                tool.id,
+                                spare_id + index,
                                 diameter,
                                 (features.z_top_mm - features.z_bottom_mm).max(10.0),
                                 tool.rpm,

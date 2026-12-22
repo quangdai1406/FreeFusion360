@@ -5,6 +5,7 @@ pub mod brep_features;
 pub mod collision;
 pub mod dexel;
 pub mod error;
+mod hole_features;
 pub mod indexed;
 mod path_bounds;
 mod pocket_clearance;

@@ -16,6 +16,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The app clears the old CAM program and G-code when geometry changes or Generate fails.
 - Drilling refuses a hole with material above its mouth, such as a blind hole that opens on the bottom face.
 - The app sizes one drill per hole diameter instead of using the first hole's size for all, and refuses a chosen drill that is larger than a hole.
+- Drilling no longer joins separate coaxial holes, treats rounded corners as holes, drills partial or tilted bores, or rapids below the stock top.
+- App drills sized by hole get their own tool numbers.
 - `calibr.cam.generate` no longer drops a pocket it cannot machine. CAM still machines the first body only and does not check the others.
 
 ## [0.15.0] - 2026-12-15
