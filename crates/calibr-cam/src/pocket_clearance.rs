@@ -109,9 +109,9 @@ fn interior_points(outline: &[[f64; 2]]) -> Vec<[f64; 2]> {
             .map(|(a, b)| a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]))
             .collect();
         xs.sort_by(f64::total_cmp);
-        for span in xs.chunks_exact(2) {
+        for &[from, to] in xs.as_chunks::<2>().0 {
             for f in [0.13, 0.5, 0.87] {
-                let point = [span[0] + f * (span[1] - span[0]), y];
+                let point = [from + f * (to - from), y];
                 if deep_inside(outline, point) {
                     found.push(point);
                 }

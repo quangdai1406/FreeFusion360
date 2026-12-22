@@ -201,3 +201,22 @@ fn open_stepped_pockets_are_still_machined() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn pocket_shapes_the_clearing_path_would_leave_are_refused() -> TestResult {
+    let notched = plate()
+        + "feature 2 cut \"c2\" body=1 deps=1 {\n    plane = \"xy@5 mm\"\n    points = [(5 mm, 5 mm), (35 mm, 5 mm), (35 mm, 35 mm), (21 mm, 35 mm), (20 mm, 10 mm), (19 mm, 35 mm), (5 mm, 35 mm)]\n    distance = 5 mm\n}\n";
+    let l_shape = plate()
+        + "feature 2 cut \"c2\" body=1 deps=1 {\n    plane = \"xy@5 mm\"\n    points = [(3 mm, 3 mm), (37 mm, 3 mm), (37 mm, 12 mm), (12 mm, 12 mm), (12 mm, 37 mm), (3 mm, 37 mm)]\n    distance = 5 mm\n}\n";
+    for (name, body) in [("notched", notched), ("l_shape", l_shape)] {
+        let message = cam(&body)
+            .err()
+            .map(|err| err.to_string())
+            .unwrap_or_default();
+        assert!(
+            message.contains("leave the pocket outline"),
+            "{name}: {message}"
+        );
+    }
+    Ok(())
+}

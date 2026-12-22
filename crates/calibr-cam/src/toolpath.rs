@@ -9,6 +9,7 @@ use crate::error::{
     CamError, add3, check_finite, check_non_negative, check_positive, check_vec3_finite, cross3,
     dot3, norm3, normalize3, scale3, sub3,
 };
+use crate::path_bounds::check_inside;
 use crate::tools::{StockSpec, ToolKind, ToolSpec, WorkCoordinateSystem};
 
 /// Default vertical 3-axis spindle tool vector (`+Z`).
@@ -646,6 +647,8 @@ pub fn generate_adaptive_pocket(
         target: [last_xy[0], last_xy[1], cfg.safe_z_mm],
         axis: Z_AXIS,
     });
+
+    check_inside(&moves, &poly, cfg.top_z_mm, tool.radius_mm())?;
 
     Ok(ToolpathOperation {
         name: cfg.name.clone(),

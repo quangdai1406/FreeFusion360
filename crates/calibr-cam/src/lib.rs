@@ -7,6 +7,7 @@ pub mod cutting_data;
 pub mod dexel;
 pub mod error;
 pub mod indexed;
+mod path_bounds;
 mod pocket_clearance;
 pub mod post;
 pub mod post_template;
