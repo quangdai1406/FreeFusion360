@@ -54,6 +54,9 @@ pub struct GougeReport {
     pub removed_volume_mm3: f64,
     /// Remaining stock volume in cubic millimeters.
     pub remaining_volume_mm3: f64,
+    /// Number of dexel cells that were compared with an upward-facing target surface.
+    #[serde(default)]
+    pub compared_cell_count: usize,
     /// `true` when `max_gouge_mm <= tol_mm`.
     pub passed: bool,
 }
@@ -262,6 +265,22 @@ impl DexelGrid {
             return Err(CamError::Simulation(
                 "2.5D/5-axis dexel grid simulation supports G17 XY milling operations".to_string(),
             ));
+        }
+
+        let tilted_supported = matches!(
+            op.tool.kind,
+            ToolKind::FlatEndMill | ToolKind::BullNoseEndMill | ToolKind::BallEndMill
+        );
+        if !tilted_supported
+            && op.moves.iter().any(|mv| {
+                let a = mv.axis();
+                a[0].abs() > 1.0e-9 || a[1].abs() > 1.0e-9 || (a[2] - 1.0).abs() > 1.0e-9
+            })
+        {
+            return Err(CamError::Simulation(format!(
+                "tilted-axis dexel simulation is not implemented for {:?}",
+                op.tool.kind
+            )));
         }
 
         let step = 0.45 * self.dx_mm.min(self.dy_mm);
@@ -736,6 +755,11 @@ where
 
     let gouge_vals = tensor_to_f64(&masked_gouge)?;
     let gouge_cell_count = gouge_vals.iter().filter(|&&g| g > tol_mm).count();
+    let compared_cell_count = target_mask
+        .iter()
+        .zip(&dexel.active_mask)
+        .filter(|&(&t, &a)| t > 0.0 && a > 0.0)
+        .count();
 
     // Excess stock = sum(max(0, dexel_z - target_z) * active_mask) * cell_area
     let raw_excess = client.sub(&dexel_t, &target_t)?;
@@ -757,6 +781,7 @@ where
         excess_stock_volume_mm3,
         removed_volume_mm3,
         remaining_volume_mm3,
+        compared_cell_count,
         passed: max_gouge_mm <= tol_mm,
     })
 }

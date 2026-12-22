@@ -55,9 +55,20 @@ const THEME_CSS: &str = include_str!("../../assets/theme.css");
 static LIVE_ACTION_RECEIVER: std::sync::Mutex<Option<calibr_axp::LiveActionReceiver>> =
     std::sync::Mutex::new(None);
 
+type RootSnapshotFn = Box<dyn Fn() -> StudioState>;
+
 pub(crate) struct MountedRootHandle {
     pub(crate) pending_state: Rc<std::cell::RefCell<Option<StudioState>>>,
     pub(crate) waker: Rc<std::cell::RefCell<Option<std::task::Waker>>>,
+    pub(crate) snapshot_fn: Rc<std::cell::RefCell<Option<RootSnapshotFn>>>,
+}
+
+impl MountedRootHandle {
+    pub(crate) fn read_state(&self) -> Option<StudioState> {
+        let borrow = self.snapshot_fn.borrow();
+        let snapshot = borrow.as_ref()?;
+        Some(snapshot())
+    }
 }
 
 thread_local! {
@@ -137,6 +148,10 @@ pub(crate) const LOWER_PANEL_TAB_TIMELINE: u8 = 2;
 /// Context handle controlling visibility of the TopBar Preferences popover.
 #[derive(Clone, Copy)]
 pub(crate) struct PreferencesOpenSignal(pub(crate) Signal<bool>);
+
+/// Context handle indicating headless synchronous compute execution for deterministic captures.
+#[derive(Clone, Copy)]
+pub(crate) struct HeadlessSyncCompute(pub(crate) bool);
 
 /// Opens a new document tab, flushing and resetting `viewport_live` when mounted.
 pub(crate) fn trigger_new_document_tab(
@@ -600,11 +615,14 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
         ViewportLiveSlice::new(&app)
     });
     let live_for_capture = viewport_live.clone();
+    let live_for_snapshot = viewport_live.clone();
     use_hook(|| {
         let should_capture = CAPTURE_MOUNTED_ROOT.with(std::cell::Cell::get);
         if should_capture {
             let pending_state = Rc::new(std::cell::RefCell::new(None::<StudioState>));
             let waker = Rc::new(std::cell::RefCell::new(None::<std::task::Waker>));
+            let snapshot_fn: Rc<std::cell::RefCell<Option<RootSnapshotFn>>> =
+                Rc::new(std::cell::RefCell::new(None));
             let pending_task = Rc::clone(&pending_state);
             let waker_task = Rc::clone(&waker);
             let mut state_sig = state;
@@ -626,10 +644,20 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                     live_capture.reset_from_state(&app);
                 }
             });
+            let state_for_snapshot = state;
+            let live_snap = live_for_snapshot.clone();
+            *snapshot_fn.borrow_mut() = Some(Box::new(move || {
+                let mut snap = state_for_snapshot.peek().clone();
+                if live_snap.is_dirty() {
+                    live_snap.flush_to_state(&mut snap);
+                }
+                snap
+            }));
             PENDING_MOUNT_CAPTURE.with(|slot| {
                 *slot.borrow_mut() = Some(MountedRootHandle {
                     pending_state,
                     waker,
+                    snapshot_fn,
                 });
             });
         }
@@ -643,6 +671,9 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
     let _overlay_portal = use_context_provider(|| Signal::new(OverlayPortalState::default()));
     let _vp_focus = use_context_provider(|| Signal::new(None::<ViewportInputFocus>));
     let _prefs_open = use_context_provider(|| PreferencesOpenSignal(Signal::new(false)));
+    let _headless_sync = use_context_provider(|| {
+        HeadlessSyncCompute(CAPTURE_MOUNTED_ROOT.with(std::cell::Cell::get))
+    });
     let mut lower_panel = use_context_provider(|| LowerPanelOpenSignal {
         open: Signal::new(false),
         tab: Signal::new(LOWER_PANEL_TAB_JOBS),
@@ -654,11 +685,16 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
         let prev = *prev_workspace.read();
         if ws != prev {
             prev_workspace.set(ws);
+            let job_key = active_background_job_key(&state.peek());
             if ws == WorkspaceMode::Motion {
-                let job_key = active_background_job_key(&state.peek());
                 if lower_panel.is_visible(job_key) {
                     lower_panel.tab.set(LOWER_PANEL_TAB_TIMELINE);
                 }
+            } else if prev == WorkspaceMode::Motion
+                && *lower_panel.tab.peek() == LOWER_PANEL_TAB_TIMELINE
+                && job_key.is_none()
+            {
+                lower_panel.open.set(false);
             }
         }
     });
@@ -1334,7 +1370,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                             div { class: "lower-panel-header",
                                 div { class: "lower-panel-title-group",
                                     div {
-                                        class: "segmented-control",
+                                        class: "segmented-control lower-panel-tabs",
                                         style: "display: inline-flex; flex-direction: row; align-items: center; gap: 2px;",
                                         button {
                                             id: "lower_panel.tab.jobs",
@@ -1590,7 +1626,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                                 }
                                             } else {
                                                 div { class: "lower-panel-empty",
-                                                    "No recorded Motion trajectory. Run Simulate MBD in the Motion workbench to scrub playback."
+                                                    "No recorded Motion trajectory. Click Run Motion in the Motion workbench to scrub playback."
                                                 }
                                             }
                                         } else {

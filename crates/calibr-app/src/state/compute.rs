@@ -683,10 +683,8 @@ impl StudioState {
                 if !self.is_compute_stamp_current(stamp) {
                     return self.reject_non_committed_compute(true);
                 }
-                let ops = data["operation_count"].as_u64().unwrap_or(0);
-                let moves = data["move_count"].as_u64().unwrap_or(0);
-                let summary = format!("Generated CAM toolpaths ({ops} ops, {moves} moves)");
-                self.toast = Some((false, summary.clone()));
+                let (incomplete, summary) = cam_summary(&data);
+                self.toast = Some((incomplete, summary.clone()));
                 ("cam_generate", summary, data)
             }
             ComputeJobOutcome::SimRunCfd { stamp, result } => {
@@ -799,5 +797,58 @@ impl StudioState {
                 "compute job was superseded by a newer job".to_owned(),
             ))
         }
+    }
+}
+
+/// Returns the CAM status message and whether any operation was left out.
+pub(crate) fn cam_summary(data: &serde_json::Value) -> (bool, String) {
+    let ops = data["operation_count"].as_u64().unwrap_or(0);
+    let moves = data["move_count"].as_u64().unwrap_or(0);
+    let summary = format!("Generated CAM toolpaths ({ops} ops, {moves} moves)");
+    let skipped: Vec<String> = data["skipped_operations"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|entry| {
+            let name = entry["name"].as_str().unwrap_or("operation");
+            let reason = entry["reason"].as_str().unwrap_or("unknown reason");
+            format!("{name} ({reason})")
+        })
+        .collect();
+    if skipped.is_empty() {
+        return (false, summary);
+    }
+    let list = skipped.join("; ");
+    (true, format!("{summary}. NOT generated: {list}"))
+}
+
+#[cfg(test)]
+mod cam_summary_tests {
+    use super::cam_summary;
+    use serde_json::json;
+
+    #[test]
+    fn cam_summary_names_skipped_operations() {
+        let clean = json!({ "operation_count": 3, "move_count": 40, "skipped_operations": [] });
+        assert_eq!(
+            cam_summary(&clean),
+            (
+                false,
+                "Generated CAM toolpaths (3 ops, 40 moves)".to_owned()
+            )
+        );
+        let partial = json!({
+            "operation_count": 2,
+            "move_count": 30,
+            "skipped_operations": [{ "name": "Pocket 1", "reason": "too large" }]
+        });
+        assert_eq!(
+            cam_summary(&partial),
+            (
+                true,
+                "Generated CAM toolpaths (2 ops, 30 moves). NOT generated: Pocket 1 (too large)"
+                    .to_owned()
+            )
+        );
     }
 }

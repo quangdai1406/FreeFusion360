@@ -1,14 +1,16 @@
 //! Interactive CNC CAM Workbench state, 3D toolpath backplot segments,
 //! dexel stock removal preview meshes, and G-code post-processing for Calibr Studio.
 
+use std::collections::BTreeMap;
+
 use cadr::brep::TessellationLod;
 use calibr::cam::{
     AdaptivePocketConfig, BrepMachiningFeatures, CamProgram, CollisionReport, Contour2dConfig,
-    ContourSide, DexelGrid, DrillCycleConfig, DrillHole, GcodeLintReport, GcodeSummary,
+    ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig, GcodeLintReport, GcodeSummary,
     GougeReport, MachiningPlane, ParallelFinishConfig, PostDialect, StockSpec, ToolKind, ToolMove,
     ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem, WorkOffset,
     check_toolpath_collisions, extract_brep_machining_features, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_parallel_surface_finish,
+    generate_contour_2d, generate_drill_cycles, generate_face, generate_parallel_surface_finish,
     lint_gcode_safety, post_process_gcode, validate_gcode, verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
@@ -20,6 +22,8 @@ use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 /// Supported CAM operation types configurable in `InspectorPanel::CamSetup`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum CamOpKind {
+    /// Facing passes from the stock top down to the part top.
+    Face,
     /// 2.5D cutter-compensated contour profiling.
     Contour2d,
     /// 2.5D constant-engagement adaptive pocket clearing.
@@ -35,6 +39,7 @@ impl CamOpKind {
     #[must_use]
     pub const fn label(self) -> &'static str {
         match self {
+            Self::Face => "Face",
             Self::Contour2d => "2D Contour",
             Self::AdaptivePocket => "Adaptive Pocket",
             Self::Drill => "Drill Cycle",
@@ -727,7 +732,7 @@ impl StudioState {
         let id = self.cam.next_op_id;
         self.cam.next_op_id = self.cam.next_op_id.saturating_add(1);
         let default_tool_id = match kind {
-            CamOpKind::Contour2d | CamOpKind::AdaptivePocket => self
+            CamOpKind::Face | CamOpKind::Contour2d | CamOpKind::AdaptivePocket => self
                 .cam
                 .tools
                 .iter()
@@ -754,7 +759,7 @@ impl StudioState {
             enabled: true,
             stepdown_mm: 2.0,
             stepover_mm: 2.4,
-            stock_to_leave_mm: if kind == CamOpKind::ParallelFinish {
+            stock_to_leave_mm: if matches!(kind, CamOpKind::Face | CamOpKind::ParallelFinish) {
                 0.0
             } else {
                 0.2
@@ -793,6 +798,15 @@ impl StudioState {
             }
             ToolKind::TwistDrill => ToolSpec::twist_drill(next_id, 5.0, 25.0, 6_000.0, 240.0),
             ToolKind::LatheTurningInsert => ToolSpec::lathe_insert(next_id, 0.4, 2_000.0, 200.0),
+            ToolKind::Tap
+            | ToolKind::ThreadMill
+            | ToolKind::ChamferMill
+            | ToolKind::SpotDrill
+            | ToolKind::FaceMill
+            | ToolKind::Engraver
+            | ToolKind::BoringBar
+            | ToolKind::GroovingInsert
+            | ToolKind::ThreadingInsert => return,
         };
         self.cam.tools.push(tool);
         self.cam.selected_tool_idx = self.cam.tools.len().saturating_sub(1);
@@ -806,6 +820,8 @@ impl StudioState {
     /// Returns [`AppError`] if no 3D body is evaluated, no operations are enabled, or CAM
     /// generation fails.
     pub fn generate_cam_workbench_program(&mut self) -> Result<(), AppError> {
+        self.cam.program = None;
+        self.cam.gcode_text.clear();
         self.sync_cam_from_eval(false);
         let eval = self.last_eval.as_deref().ok_or_else(|| {
             AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())
@@ -830,6 +846,7 @@ impl StudioState {
         let safe_z = self.cam.safe_z_mm.max(features.z_top_mm + 2.0);
 
         let mut built_ops: Vec<ToolpathOperation> = Vec::new();
+        let mut spare_ids = self.cam.tools.iter().map(|t| t.id).max().unwrap_or(0) + 1..;
         for entry in &self.cam.operations {
             if !entry.enabled {
                 continue;
@@ -844,7 +861,43 @@ impl StudioState {
                 .ok_or_else(|| AppError::Render("CAM tool library is empty".to_owned()))?;
 
             match entry.kind {
+                CamOpKind::Face => {
+                    let (stock_min, stock_max) = self
+                        .cam
+                        .stock
+                        .bounds_mm()
+                        .map_err(|e| AppError::Render(e.to_string()))?;
+                    let op = generate_face(
+                        &tool,
+                        &FaceConfig {
+                            name: entry.name.clone(),
+                            min_xy: [stock_min[0], stock_min[1]],
+                            max_xy: [stock_max[0], stock_max[1]],
+                            top_z_mm: stock_max[2],
+                            bottom_z_mm: features.z_top_mm,
+                            stepdown_mm: entry.stepdown_mm.max(0.1),
+                            stepover_mm: entry.stepover_mm,
+                            safe_z_mm: safe_z.max(stock_max[2] + 2.0),
+                        },
+                    )
+                    .map_err(|e| AppError::Render(e.to_string()))?;
+                    built_ops.push(op);
+                }
                 CamOpKind::Contour2d => {
+                    if entry.contour_side == ContourSide::Inner {
+                        return Err(AppError::Render(
+                            "the contour follows the part's outer outline, so the inside side \
+                             would cut into the part; set it to outside or disable that operation"
+                                .to_owned(),
+                        ));
+                    }
+                    if features.outer_obstructed {
+                        return Err(AppError::Render(
+                            "the part extends past the outline the contour follows, so it would \
+                             cut into the part; disable that operation"
+                                .to_owned(),
+                        ));
+                    }
                     let op = generate_contour_2d(
                         &tool,
                         &Contour2dConfig {
@@ -871,6 +924,13 @@ impl StudioState {
                     for (p_idx, pocket) in features.pockets.iter().enumerate() {
                         if pocket.bottom_z_mm >= pocket.top_z_mm - 1.0e-3 {
                             continue;
+                        }
+                        if pocket.obstructed {
+                            return Err(AppError::Render(
+                                "a pocket has material above its floor that Adaptive Pocket \
+                                 would cut; disable that operation"
+                                    .to_owned(),
+                            ));
                         }
                         let op = generate_adaptive_pocket(
                             &tool,
@@ -901,45 +961,70 @@ impl StudioState {
                                 .to_owned(),
                         ));
                     }
-                    let drill_tool = if tool.kind == ToolKind::TwistDrill {
-                        tool
-                    } else {
-                        ToolSpec::twist_drill(
-                            tool.id,
-                            features.holes[0].diameter_mm.max(1.0),
-                            (features.z_top_mm - features.z_bottom_mm).max(10.0),
-                            tool.rpm,
-                            tool.plunge_mm_min,
+                    if features.holes.iter().any(|h| h.obstructed) {
+                        return Err(AppError::Render(
+                            "a hole cannot be drilled straight from the top: it is covered, \
+                             partial or tilted; disable that operation"
+                                .to_owned(),
+                        ));
+                    }
+                    let mut groups: BTreeMap<i64, (f64, Vec<DrillHole>)> = BTreeMap::new();
+                    for h in &features.holes {
+                        let key = (h.diameter_mm * 100.0).round() as i64;
+                        groups
+                            .entry(key)
+                            .or_insert_with(|| (h.diameter_mm, Vec::new()))
+                            .1
+                            .push(DrillHole {
+                                center_xy: h.center_xy,
+                                top_z_mm: features.z_top_mm,
+                                depth_mm: features.z_top_mm - h.top_z_mm + h.depth_mm,
+                            });
+                    }
+                    let count = groups.len();
+                    for (diameter, holes) in groups.into_values() {
+                        let drill_tool = if tool.kind == ToolKind::TwistDrill {
+                            if diameter < tool.diameter_mm - 0.01 {
+                                return Err(AppError::Render(format!(
+                                    "drill D{:.2} mm is larger than a D{diameter:.2} mm hole; \
+                                     choose a smaller drill or a non-drill tool to size by hole",
+                                    tool.diameter_mm
+                                )));
+                            }
+                            tool.clone()
+                        } else {
+                            ToolSpec::twist_drill(
+                                spare_ids.next().unwrap_or(u32::MAX),
+                                diameter,
+                                (features.z_top_mm - features.z_bottom_mm).max(10.0),
+                                tool.rpm,
+                                tool.plunge_mm_min,
+                            )
+                        };
+                        let op = generate_drill_cycles(
+                            &drill_tool,
+                            &DrillCycleConfig {
+                                name: if count == 1 {
+                                    entry.name.clone()
+                                } else {
+                                    format!("{} D{diameter:.2}", entry.name)
+                                },
+                                holes,
+                                safe_z_mm: safe_z,
+                                retract_clearance_mm: 2.0,
+                                peck_depth_mm: entry.peck_depth_mm,
+                            },
                         )
-                    };
-                    let holes: Vec<DrillHole> = features
-                        .holes
-                        .iter()
-                        .map(|h| DrillHole {
-                            center_xy: h.center_xy,
-                            top_z_mm: h.top_z_mm,
-                            depth_mm: h.depth_mm,
-                        })
-                        .collect();
-                    let op = generate_drill_cycles(
-                        &drill_tool,
-                        &DrillCycleConfig {
-                            name: entry.name.clone(),
-                            holes,
-                            safe_z_mm: safe_z,
-                            retract_clearance_mm: 2.0,
-                            peck_depth_mm: entry.peck_depth_mm,
-                        },
-                    )
-                    .map_err(|e| AppError::Render(e.to_string()))?;
-                    built_ops.push(op);
+                        .map_err(|e| AppError::Render(e.to_string()))?;
+                        built_ops.push(op);
+                    }
                 }
                 CamOpKind::ParallelFinish => {
                     let ball_tool = if tool.kind == ToolKind::BallEndMill {
                         tool
                     } else {
                         ToolSpec::ball_endmill(
-                            tool.id,
+                            spare_ids.next().unwrap_or(u32::MAX),
                             tool.diameter_mm,
                             tool.flute_length_mm,
                             tool.rpm,
@@ -986,10 +1071,16 @@ impl StudioState {
         let gcode = post_process_gcode(&program, self.cam.dialect)
             .map_err(|e| AppError::Render(e.to_string()))?;
         let summary = validate_gcode(&gcode).map_err(|e| AppError::Render(e.to_string()))?;
-        let min_rapid_z = self.cam.stock.bounds_mm().map_or(0.0, |(_, bmax)| bmax[2]);
+        let min_rapid_z = self
+            .cam
+            .stock
+            .bounds_mm()
+            .map(|(_, bmax)| bmax[2])
+            .map_err(|e| AppError::Render(e.to_string()))?;
         let lint = lint_gcode_safety(&gcode, min_rapid_z, false)
             .map_err(|e| AppError::Render(e.to_string()))?;
 
+        let not_machined = features.not_machined.clone();
         self.cam.extracted_features = Some(features);
         self.cam.program = Some(program);
         self.cam.dexel_grid = None;
@@ -1001,14 +1092,18 @@ impl StudioState {
         self.cam.toolpath_length_mm = length_mm;
         self.cam.cycle_time_min = cycle_min;
         self.cam.error = None;
-        let msg = format!(
+        let warn = !not_machined.is_empty();
+        let mut msg = format!(
             "Generated {} CAM ops ({:.1} mm, {:.2} min)",
             self.cam.program.as_ref().map_or(0, |p| p.operations.len()),
             length_mm,
             cycle_min
         );
+        if warn {
+            msg = format!("{msg}. Not machined: {}", not_machined.join("; "));
+        }
         self.cam.status = Some(msg.clone());
-        self.toast = Some((false, msg));
+        self.toast = Some((warn, msg));
         self.refresh_cam_overlays();
         Ok(())
     }
@@ -1039,7 +1134,12 @@ impl StudioState {
         let gcode =
             post_process_gcode(prog, dialect).map_err(|e| AppError::Render(e.to_string()))?;
         let summary = validate_gcode(&gcode).map_err(|e| AppError::Render(e.to_string()))?;
-        let min_rapid_z = self.cam.stock.bounds_mm().map_or(0.0, |(_, bmax)| bmax[2]);
+        let min_rapid_z = self
+            .cam
+            .stock
+            .bounds_mm()
+            .map(|(_, bmax)| bmax[2])
+            .map_err(|e| AppError::Render(e.to_string()))?;
         let lint = lint_gcode_safety(&gcode, min_rapid_z, false)
             .map_err(|e| AppError::Render(e.to_string()))?;
         let line_count = summary.line_count;

@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 use axp_core::CapToken;
 pub use axp_proto::LocalEndpointManifest;
-use axp_transport::{BasePath, LocalEndpointGuard};
+use axp_transport::{AppState, BasePath, LocalEndpointGuard, serve_with_shutdown};
 pub use axp_transport::{default_local_run_dir, prune_stale_manifests};
 use calibr_axp::{
     CalibrAxpHost, StudioAutomationState, UiElementRect, UiTreeSnapshot, WindowGeometry,
-    build_loopback_router,
+    build_loopback_policy,
 };
 
 use crate::components::tool_strip::{active_tool_groups, is_sketch_ribbon_gated};
@@ -26,10 +26,12 @@ pub const CALIBR_LOCAL_APP_NAME: &str = "calibr";
 
 /// RAII guard for the opt-in loopback AXP HTTP/SSE server and its local discovery manifest.
 ///
-/// Dropping this guard aborts the background server task and automatically removes
-/// `<pid>.json` (and `latest.json` if it still points to this PID) via [`LocalEndpointGuard`].
+/// Dropping this guard signals graceful shutdown to the background server task and automatically
+/// removes `<pid>.json` (and `latest.json` if it still points to this PID) via
+/// [`LocalEndpointGuard`].
 #[derive(Debug)]
 pub struct AutomationServerGuard {
+    shutdown_tx: Option<tokio::sync::oneshot::Sender<()>>,
     server_task: tokio::task::JoinHandle<()>,
     endpoint_guard: LocalEndpointGuard,
 }
@@ -56,7 +58,11 @@ impl AutomationServerGuard {
 
 impl Drop for AutomationServerGuard {
     fn drop(&mut self) {
-        self.server_task.abort();
+        if let Some(tx) = self.shutdown_tx.take() {
+            let _ = tx.send(());
+        } else {
+            self.server_task.abort();
+        }
     }
 }
 
@@ -105,18 +111,27 @@ fn start_live_automation_server_inner(
         .ok()
         .filter(|p| p.is_dir())
         .unwrap_or_else(std::env::temp_dir);
-    let router = build_loopback_router(host.runtime().clone(), &token, &workspace_root)
-        .map_err(|err| AppError::Render(format!("automation router init failed: {err}")))?;
+    let policy = build_loopback_policy(&token, &workspace_root)
+        .map_err(|err| AppError::Render(format!("automation policy init failed: {err}")))?;
+    let app_state = AppState::with_runtime(host.runtime().clone())
+        .try_with_policy(policy)
+        .map_err(|err| AppError::Render(format!("automation policy validation failed: {err}")))?;
 
     let std_listener = std::net::TcpListener::bind("127.0.0.1:0")?;
     std_listener.set_nonblocking(true)?;
     let addr = std_listener.local_addr()?;
 
     let rt = shared_axp_tokio_rt()?;
+    let listener = {
+        let _guard = rt.enter();
+        tokio::net::TcpListener::from_std(std_listener)?
+    };
+    let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
     let server_task = rt.spawn(async move {
-        if let Ok(listener) = tokio::net::TcpListener::from_std(std_listener) {
-            let _ = axum::serve(listener, router).await;
-        }
+        let _ = serve_with_shutdown(listener, app_state, async move {
+            let _ = shutdown_rx.await;
+        })
+        .await;
     });
 
     let title = Some("Calibr Studio".to_owned());
@@ -127,6 +142,7 @@ fn start_live_automation_server_inner(
             format!("http://{addr}"),
             Some(token),
             title,
+            axp_proto::PROTOCOL_VERSION,
         ),
         None => LocalEndpointGuard::publish(
             CALIBR_LOCAL_APP_NAME,
@@ -134,18 +150,21 @@ fn start_live_automation_server_inner(
             &BasePath::default(),
             Some(token),
             title,
+            axp_proto::PROTOCOL_VERSION,
         ),
     };
 
     let endpoint_guard = match publish_res {
         Ok(guard) => guard,
         Err(err) => {
+            let _ = shutdown_tx.send(());
             server_task.abort();
             return Err(AppError::StdIo(err));
         }
     };
 
     Ok(AutomationServerGuard {
+        shutdown_tx: Some(shutdown_tx),
         server_task,
         endpoint_guard,
     })
@@ -758,6 +777,112 @@ pub fn compute_ui_tree(
         });
     }
 
+    // 4d-bis. ExplodedView right-inspector controls (`explode.*`)
+    if in_workspace && !state.zen_mode && state.inspector == InspectorPanel::ExplodedView {
+        let insp_w = right_w;
+        let insp_x = (win_w - insp_w).max(0.0);
+        let insp_top = row1_h;
+        let half_w = ((insp_w - 29.0) * 0.5).max(48.0);
+        let full_w = (insp_w - 24.0).max(60.0);
+        elements.push(UiElementRect {
+            id: "explode.auto".to_owned(),
+            role: "button".to_owned(),
+            enabled: !state.scene.bodies.is_empty(),
+            visible: true,
+            rect_physical: resolve_rect(
+                "explode.auto",
+                insp_x + 12.0,
+                insp_top + 66.0,
+                half_w,
+                26.0,
+            ),
+        });
+        elements.push(UiElementRect {
+            id: "explode.collapse".to_owned(),
+            role: "button".to_owned(),
+            enabled: true,
+            visible: true,
+            rect_physical: resolve_rect(
+                "explode.collapse",
+                insp_x + 17.0 + half_w,
+                insp_top + 66.0,
+                half_w,
+                26.0,
+            ),
+        });
+        elements.push(UiElementRect {
+            id: "explode.factor".to_owned(),
+            role: "slider".to_owned(),
+            enabled: true,
+            visible: true,
+            rect_physical: resolve_rect(
+                "explode.factor",
+                insp_x + 12.0,
+                insp_top + 98.0,
+                full_w,
+                42.0,
+            ),
+        });
+    }
+
+    // 4d-ter. MotionSetup right-inspector playback controls (`motion.*`)
+    if in_workspace && !state.zen_mode && state.inspector == InspectorPanel::MotionSetup {
+        let insp_w = right_w;
+        let insp_x = (win_w - insp_w).max(0.0);
+        let insp_top = row1_h;
+        let full_w = (insp_w - 24.0).max(60.0);
+        let has_result = state.motion.result.is_some();
+        let has_steps = state
+            .motion
+            .result
+            .as_ref()
+            .is_some_and(|r| r.steps.len() > 1);
+        let card_y = if state.motion.joints.is_empty() {
+            insp_top + 280.0
+        } else {
+            insp_top + 480.0
+        };
+        elements.push(UiElementRect {
+            id: "motion.timeline".to_owned(),
+            role: "slider".to_owned(),
+            enabled: has_result && has_steps,
+            visible: has_result,
+            rect_physical: resolve_rect(
+                "motion.timeline",
+                insp_x + 12.0,
+                card_y + 24.0,
+                full_w,
+                42.0,
+            ),
+        });
+        elements.push(UiElementRect {
+            id: "motion.reset".to_owned(),
+            role: "button".to_owned(),
+            enabled: has_result,
+            visible: has_result,
+            rect_physical: resolve_rect(
+                "motion.reset",
+                insp_x + 12.0 + full_w - 134.0,
+                card_y + 72.0,
+                64.0,
+                26.0,
+            ),
+        });
+        elements.push(UiElementRect {
+            id: "motion.play".to_owned(),
+            role: "button".to_owned(),
+            enabled: has_result,
+            visible: has_result,
+            rect_physical: resolve_rect(
+                "motion.play",
+                insp_x + 12.0 + full_w - 64.0,
+                card_y + 72.0,
+                64.0,
+                26.0,
+            ),
+        });
+    }
+
     // 4e. Centered 2-Pane Material Library Modal (`sim.material.*`, `sim.mat.*`)
     if in_workspace && state.material_library_modal.open {
         let modal_w = 680.0_f32.min((win_w * 0.92).max(320.0));
@@ -1239,6 +1364,40 @@ mod tests {
                 "expected Material Library modal element '{id}' in compute_ui_tree"
             );
         }
+
+        state.material_library_modal.open = false;
+        assert!(
+            state.open_sample("mounting-bracket").is_ok(),
+            "mounting-bracket sample must load in compute_ui_tree test"
+        );
+        state.set_workspace(WorkspaceMode::Assembly);
+        state.open_explode_panel();
+        let explode_tree = compute_ui_tree(&state, (0, 0), (1280, 720), 2.0);
+        for id in ["explode.auto", "explode.collapse", "explode.factor"] {
+            assert!(
+                explode_tree
+                    .elements
+                    .iter()
+                    .any(|e| e.id == id && e.visible && e.enabled),
+                "expected ExplodedView element '{id}' in compute_ui_tree"
+            );
+        }
+
+        state.set_workspace(WorkspaceMode::Motion);
+        assert!(
+            state.run_motion_simulation().is_ok(),
+            "motion simulation must succeed in compute_ui_tree test"
+        );
+        let motion_tree = compute_ui_tree(&state, (0, 0), (1280, 720), 2.0);
+        for id in ["motion.timeline", "motion.reset", "motion.play"] {
+            assert!(
+                motion_tree
+                    .elements
+                    .iter()
+                    .any(|e| e.id == id && e.visible && e.enabled),
+                "expected MotionSetup element '{id}' in compute_ui_tree"
+            );
+        }
     }
 
     #[test]
@@ -1330,16 +1489,20 @@ mod tests {
         let app_dir = dir.join(CALIBR_LOCAL_APP_NAME);
         let _ = std::fs::create_dir_all(&app_dir);
         let stale_pid_path = app_dir.join("999999999.json");
-        let stale_manifest = LocalEndpointManifest {
-            protocol: "axp".to_owned(),
-            protocol_version: axp_proto::PROTOCOL_VERSION.to_owned(),
-            app: CALIBR_LOCAL_APP_NAME.to_owned(),
-            pid: 999_999_999,
-            started_at_millis: 1,
-            url: "http://127.0.0.1:1".to_owned(),
-            bootstrap_token: Some("ct_00".to_owned()),
-            title: Some("Calibr Studio".to_owned()),
-        };
+        let stale_manifest = LocalEndpointManifest::new(
+            "axp",
+            axp_proto::PROTOCOL_VERSION,
+            CALIBR_LOCAL_APP_NAME,
+            999_999_999,
+            1,
+            "http://127.0.0.1:1",
+        )
+        .with_supported_versions(vec![
+            axp_proto::PROTOCOL_VERSION_0_2.to_owned(),
+            axp_proto::PROTOCOL_VERSION.to_owned(),
+        ])
+        .with_bootstrap_token("ct_00")
+        .with_title("Calibr Studio");
         let payload = serde_json::to_vec(&stale_manifest).unwrap_or_default();
         let _ = std::fs::write(&stale_pid_path, &payload);
         let latest_path = app_dir.join("latest.json");

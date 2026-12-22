@@ -66,6 +66,15 @@ fn tool_kind_label(kind: ToolKind) -> &'static str {
         ToolKind::BullNoseEndMill => "Bull Nose",
         ToolKind::TwistDrill => "Twist Drill",
         ToolKind::LatheTurningInsert => "Lathe Insert",
+        ToolKind::Tap => "Tap",
+        ToolKind::ThreadMill => "Thread Mill",
+        ToolKind::ChamferMill => "Chamfer Mill",
+        ToolKind::SpotDrill => "Spot Drill",
+        ToolKind::FaceMill => "Face Mill",
+        ToolKind::Engraver => "Engraver",
+        ToolKind::BoringBar => "Boring Bar",
+        ToolKind::GroovingInsert => "Grooving Insert",
+        ToolKind::ThreadingInsert => "Threading Insert",
     }
 }
 
@@ -424,7 +433,16 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                                     ToolKind::BullNoseEndMill => {
                                         t.corner_radius_mm = (0.15 * t.diameter_mm).max(0.2);
                                     }
-                                    ToolKind::LatheTurningInsert => {}
+                                    ToolKind::LatheTurningInsert
+                                    | ToolKind::Tap
+                                    | ToolKind::ThreadMill
+                                    | ToolKind::ChamferMill
+                                    | ToolKind::SpotDrill
+                                    | ToolKind::FaceMill
+                                    | ToolKind::Engraver
+                                    | ToolKind::BoringBar
+                                    | ToolKind::GroovingInsert
+                                    | ToolKind::ThreadingInsert => {}
                                 }
                             }
                         },
@@ -571,6 +589,11 @@ fn operations_tab(
             div { style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;",
                 button {
                     class: "secondary-btn",
+                    onclick: move |_| state.write().add_cam_operation(CamOpKind::Face),
+                    "+ Face"
+                }
+                button {
+                    class: "secondary-btn",
                     onclick: move |_| state.write().add_cam_operation(CamOpKind::Contour2d),
                     "+ Contour"
                 }
@@ -651,7 +674,10 @@ fn operations_tab(
                         },
                     }
                 }
-                if matches!(op.kind, CamOpKind::Contour2d | CamOpKind::AdaptivePocket) {
+                if matches!(
+                    op.kind,
+                    CamOpKind::Face | CamOpKind::Contour2d | CamOpKind::AdaptivePocket
+                ) {
                     UnitExprInput {
                         id: Some("cam.op_stepdown".to_owned()),
                         label: "Stepdown".to_owned(),
@@ -672,7 +698,10 @@ fn operations_tab(
                         },
                     }
                 }
-                if matches!(op.kind, CamOpKind::AdaptivePocket | CamOpKind::ParallelFinish) {
+                if matches!(
+                    op.kind,
+                    CamOpKind::Face | CamOpKind::AdaptivePocket | CamOpKind::ParallelFinish
+                ) {
                     UnitExprInput {
                         id: Some("cam.op_stepover".to_owned()),
                         label: "Stepover".to_owned(),

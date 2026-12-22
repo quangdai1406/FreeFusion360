@@ -1,0 +1,674 @@
+{
+  "schema_version": 1,
+  "id": "ai_closed_loop_optimize_1440p60",
+  "title": "AI Closed-Loop CAD-FEA Optimization 1440p60",
+  "description": "Sketch and extrude a 100 x 10 x 10 mm aluminum cantilever beam using live UI controls, run baseline linear static FEA, converge beam height for a 2.5 safety factor via Assistant optimization, approve the staged patch, re-check FEA, and inspect the engineering drawing.",
+  "doc_title": "cantilever-beam.calibr",
+  "resolution": [
+    2560,
+    1440
+  ],
+  "ui_scale": 2.0,
+  "motion_fps": 60,
+  "pace_wpm": 130,
+  "tempo": 1.0,
+  "theme": "light",
+  "steps": [
+    {
+      "chapter": "01 Model Cantilever Beam",
+      "title": "Start Cantilever XY Sketch",
+      "narration": "Start a 2D sketch on the XY datum plane for the cantilever profile.",
+      "action": {
+        "action": "sketch_start",
+        "plane": "xy",
+        "offset_mm": null
+      },
+      "target_semantic_id": "tool.create-sketch",
+      "camera": {
+        "eye": [
+          50.0,
+          5.0,
+          160.0
+        ],
+        "target": [
+          50.0,
+          5.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "fov_y": 40.0
+      },
+      "duration_ms": 8000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sketch",
+        "body_count": 0
+      }
+    },
+    {
+      "chapter": "01 Model Cantilever Beam",
+      "title": "Draw 100 x 10 mm Rectangle",
+      "narration": "Sketch a one hundred by ten millimeter rectangular beam cross-section.",
+      "action": {
+        "action": "sketch_draw_rect",
+        "min": [
+          0.0,
+          0.0
+        ],
+        "max": [
+          100.0,
+          10.0
+        ]
+      },
+      "target_semantic_id": "tool.rect",
+      "duration_ms": 6800,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sketch",
+        "body_count": 0
+      }
+    },
+    {
+      "chapter": "01 Model Cantilever Beam",
+      "title": "Finish Cantilever Sketch",
+      "narration": "Click Finish Sketch to complete the closed profile and return to Part modeling.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "tool.finish-sketch"
+      },
+      "target_semantic_id": "tool.finish-sketch",
+      "duration_ms": 8000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "part",
+        "body_count": 0
+      }
+    },
+    {
+      "chapter": "01 Model Cantilever Beam",
+      "title": "Open Extrude Feature Builder",
+      "narration": "Click Extrude in the Part toolbar to generate the cantilever solid.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "tool.extrude"
+      },
+      "target_semantic_id": "tool.extrude",
+      "duration_ms": 7000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "part",
+        "body_count": 0
+      }
+    },
+    {
+      "chapter": "01 Model Cantilever Beam",
+      "title": "Set Extrude Depth to 10 mm",
+      "narration": "Type 10 mm into the extrusion depth input.",
+      "action": {
+        "action": "ui_type",
+        "target_id": "feature.primary",
+        "text": "10",
+        "submit": false
+      },
+      "target_semantic_id": "feature.primary",
+      "duration_ms": 6500,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "part",
+        "body_count": 0
+      }
+    },
+    {
+      "chapter": "01 Model Cantilever Beam",
+      "title": "Apply Extrude to Create Cantilever",
+      "narration": "Click Apply to build the cantilever solid and orbit to expose the X-min support face.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "feature.apply"
+      },
+      "target_semantic_id": "feature.apply",
+      "camera": {
+        "eye": [
+          -45.0,
+          -80.0,
+          60.0
+        ],
+        "target": [
+          50.0,
+          5.0,
+          5.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov_y": 40.0
+      },
+      "duration_ms": 9800,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 900
+      },
+      "assert": {
+        "workspace": "part",
+        "body_count": 1,
+        "volume_mm3": [
+          9990.0,
+          10010.0
+        ],
+        "watertight": true
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Switch to Simulation Workbench",
+      "narration": "Click Sim in the workspace rail for linear static structural analysis.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "rail.sim"
+      },
+      "target_semantic_id": "rail.sim",
+      "duration_ms": 7000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Open Simulation Setup",
+      "narration": "Click Study Settings in the simulation browser to open FEA setup.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "sim.browser.study-settings"
+      },
+      "target_semantic_id": "sim.browser.study-settings",
+      "duration_ms": 7000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Select Body Material Node",
+      "narration": "Select the body entry under Materials in the simulation browser.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "sim.browser.material.0"
+      },
+      "target_semantic_id": "sim.browser.material.0",
+      "duration_ms": 7000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Assign Aluminum 6061-T6",
+      "narration": "Assign Aluminum 6061-T6 from the material library.",
+      "action": {
+        "action": "sim_apply_material",
+        "slug": "al_6061_t6"
+      },
+      "target_semantic_id": "sim.material",
+      "duration_ms": 9500,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Open Global Mesh Settings",
+      "narration": "Select Global Mesh in the simulation browser to inspect element formulation.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "sim.browser.global-mesh"
+      },
+      "target_semantic_id": "sim.browser.global-mesh",
+      "duration_ms": 7000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Select Tet4 Mesh Order",
+      "narration": "Select four-node linear tetrahedral elements from the Order dropdown.",
+      "action": {
+        "action": "ui_select_option",
+        "trigger_id": "sim.element_order",
+        "option_id": "sim.order.tet4"
+      },
+      "target_semantic_id": "sim.element_order",
+      "duration_ms": 6200,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Generate Tet4 Mesh",
+      "narration": "Click Generate Mesh in Global Mesh to build the conforming tetrahedral mesh.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "sim.mesh.generate"
+      },
+      "target_semantic_id": "sim.mesh.generate",
+      "duration_ms": 7500,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Add Fixed Support Entry",
+      "narration": "Click plus next to Supports and choose Fixed.",
+      "action": {
+        "action": "ui_select_option",
+        "trigger_id": "sim.browser.supports.add",
+        "option_id": "sim.browser.supports.add.fixed"
+      },
+      "target_semantic_id": "sim.browser.supports.add",
+      "duration_ms": 6000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Assign Fixed Support on X-Min",
+      "narration": "After clicking plus next to Supports and choosing Fixed, pick the X-min root face.",
+      "action": {
+        "action": "sim_set_fixed_support",
+        "face_set": "X-min"
+      },
+      "target_semantic_id": "sim.fixed_set",
+      "camera": {
+        "eye": [
+          -55.0,
+          -80.0,
+          50.0
+        ],
+        "target": [
+          45.0,
+          5.0,
+          5.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov_y": 40.0
+      },
+      "duration_ms": 9200,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 700
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Apply 2000 N Tip Load",
+      "narration": "Orbit to the X-max tip face and apply a 2000 N downward load.",
+      "action": {
+        "action": "sim_set_load",
+        "face_set": "X-max",
+        "force_n": [
+          0.0,
+          0.0,
+          -2000.0
+        ]
+      },
+      "target_semantic_id": "sim.load_set",
+      "camera": {
+        "eye": [
+          185.0,
+          -75.0,
+          55.0
+        ],
+        "target": [
+          55.0,
+          5.0,
+          5.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov_y": 40.0
+      },
+      "duration_ms": 9000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 700
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Solve Baseline Linear Static FEA",
+      "narration": "Run baseline FEA and observe safety factor below 2.0.",
+      "action": {
+        "action": "sim_run_fea"
+      },
+      "target_semantic_id": "sim.run_study",
+      "camera": {
+        "eye": [
+          132.0,
+          -185.0,
+          102.0
+        ],
+        "target": [
+          22.0,
+          5.0,
+          22.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov_y": 40.0
+      },
+      "duration_ms": 7000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1,
+        "min_fos_lt": 2.0
+      }
+    },
+    {
+      "chapter": "02 Baseline Structural FEA",
+      "title": "Set Safety Factor Limit to 2.5",
+      "narration": "Enter 2.5 for the required minimum factor of safety limit.",
+      "action": {
+        "action": "ui_type",
+        "target_id": "sim.fos_limit",
+        "text": "2.5",
+        "submit": true
+      },
+      "target_semantic_id": "sim.fos_limit",
+      "duration_ms": 7000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "03 AI Closed-Loop Optimize",
+      "title": "Open AI Design Assistant",
+      "narration": "Click Assistant in the top bar to launch closed-loop optimization.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "topbar.assistant"
+      },
+      "target_semantic_id": "topbar.assistant",
+      "duration_ms": 6800,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "03 AI Closed-Loop Optimize",
+      "title": "Optimize Extrude Depth for Safety Factor 2.5",
+      "narration": "Optimize extrude depth until minimum safety factor reaches 2.5.",
+      "action": {
+        "action": "assistant_optimize_design",
+        "min_fos": 2.5,
+        "max_iters": 10
+      },
+      "target_semantic_id": "assistant.send",
+      "duration_ms": 8000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "03 AI Closed-Loop Optimize",
+      "title": "Approve Staged Optimization Patch",
+      "narration": "Click Approve on the review card to apply the optimized extrusion depth.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "assistant.review.approve"
+      },
+      "target_semantic_id": "assistant.review.approve",
+      "duration_ms": 7500,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1,
+        "watertight": true
+      }
+    },
+    {
+      "chapter": "04 Re-Verify FEA & Drawing",
+      "title": "Close Assistant Panel",
+      "narration": "Click Assistant in the top bar to close the panel and inspect the updated cantilever.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "topbar.assistant"
+      },
+      "target_semantic_id": "topbar.assistant",
+      "camera": {
+        "eye": [
+          132.0,
+          -185.0,
+          102.0
+        ],
+        "target": [
+          22.0,
+          5.0,
+          22.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov_y": 40.0
+      },
+      "duration_ms": 9000,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1
+      }
+    },
+    {
+      "chapter": "04 Re-Verify FEA & Drawing",
+      "title": "Re-Check Linear Static FEA",
+      "narration": "Re-run FEA and check that minimum safety factor passes 2.5.",
+      "action": {
+        "action": "sim_run_fea"
+      },
+      "target_semantic_id": "sim.run_study",
+      "camera": {
+        "eye": [
+          132.0,
+          -185.0,
+          102.0
+        ],
+        "target": [
+          22.0,
+          5.0,
+          22.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov_y": 40.0
+      },
+      "duration_ms": 7500,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "sim",
+        "body_count": 1,
+        "min_fos_ge": 2.5
+      }
+    },
+    {
+      "chapter": "04 Re-Verify FEA & Drawing",
+      "title": "Project Four-View Engineering Drawing",
+      "narration": "Click Drawing in the workspace rail for the updated four-view orthographic sheet.",
+      "action": {
+        "action": "ui_click",
+        "target_id": "rail.drawing"
+      },
+      "target_semantic_id": "rail.drawing",
+      "duration_ms": 7500,
+      "motion": true,
+      "transition": {
+        "glide_ms": 450,
+        "click_ms": 650,
+        "camera_ms": 0
+      },
+      "assert": {
+        "workspace": "drawing",
+        "body_count": 1
+      }
+    }
+  ]
+}

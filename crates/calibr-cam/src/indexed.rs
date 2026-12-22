@@ -6,7 +6,9 @@ use serde::{Deserialize, Serialize};
 use crate::error::{
     CamError, add3, check_finite, check_positive, check_vec3_finite, norm3, scale3, sub3,
 };
-use crate::toolpath::{MachiningPlane, ToolMove, ToolpathOperation, Z_AXIS, arc_sweep_rad};
+use crate::toolpath::{
+    DrillCycleKind, MachiningPlane, ToolMove, ToolpathOperation, Z_AXIS, arc_sweep_rad,
+};
 
 /// Indexed 3+2 machining workplane defined by a world-space origin and Euler `A`/`B`/`C`
 /// rotary angles (in degrees) about the world `X`, `Y`, and `Z` axes.
@@ -221,7 +223,17 @@ impl IndexedOperation {
                     peck_depth_mm,
                     feed_mm_min,
                     axis,
+                    cycle,
                 } => {
+                    let peck_depth_mm = match cycle {
+                        None | Some(DrillCycleKind::Spot) => peck_depth_mm,
+                        Some(DrillCycleKind::Peck { q_mm }) => Some(q_mm),
+                        Some(other) => {
+                            return Err(CamError::Toolpath(format!(
+                                "indexed output cannot expand the {other:?} cycle"
+                            )));
+                        }
+                    };
                     let w_axis = normalize_unit(wp.local_to_world_vector(axis));
                     let retract_pt = wp.local_to_world_point([x, y, retract_z]);
                     world_moves.push(ToolMove::Rapid {

@@ -15,7 +15,7 @@ use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::root::LiveMountedNodes;
 use crate::components::widgets::{OverlayPortalState, PopoverRegistry, SelectOption};
 use crate::render_studio::RenderQualityPreset;
-use crate::state::{InspectorPanel, StudioState};
+use crate::state::{InspectorPanel, StudioState, clean_body_display_label};
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
 
 use super::{
@@ -288,6 +288,15 @@ const fn cam_tool_kind_label(kind: ToolKind) -> &'static str {
         ToolKind::BullNoseEndMill => "Bull-Nose Endmill",
         ToolKind::TwistDrill => "Twist Drill",
         ToolKind::LatheTurningInsert => "Turning Insert",
+        ToolKind::Tap => "Tap",
+        ToolKind::ThreadMill => "Thread Mill",
+        ToolKind::ChamferMill => "Chamfer Mill",
+        ToolKind::SpotDrill => "Spot Drill",
+        ToolKind::FaceMill => "Face Mill",
+        ToolKind::Engraver => "Engraver",
+        ToolKind::BoringBar => "Boring Bar",
+        ToolKind::GroovingInsert => "Grooving Insert",
+        ToolKind::ThreadingInsert => "Threading Insert",
     }
 }
 
@@ -1882,11 +1891,34 @@ pub(super) fn MotionBrowser() -> Element {
                                 let bid = *body_id;
                                 let node_id = format!("motion.node.body.{bid}");
                                 let is_fixed = fixed_bodies.contains(&BodyId(bid));
-                                let label = if is_fixed { format!("{body_label} (Ground)") } else { body_label.clone() };
-                                render_tree_row(&ctx, RowSpec::leaf(
-                                    &node_id, 2, if is_fixed { CadIcon::Support } else { CadIcon::Cube }, &label,
-                                    ctx.sel_cb(selected_item, None, None, move |app| select_scene_body_if_present(app, bid)),
-                                ).icon_size(15).selected(selected_bodies.contains(&BodyId(bid))))
+                                let clean_label = clean_body_display_label(body_label);
+                                let fixed_title = format!("{clean_label} (Fixed to ground)");
+                                let spec = RowSpec::leaf(
+                                    &node_id,
+                                    2,
+                                    if is_fixed { CadIcon::Support } else { CadIcon::Cube },
+                                    clean_label,
+                                    ctx.sel_cb(selected_item, None, None, move |app| {
+                                        select_scene_body_if_present(app, bid);
+                                    }),
+                                )
+                                .icon_size(15)
+                                .selected(selected_bodies.contains(&BodyId(bid)));
+                                let spec = if is_fixed {
+                                    spec.title(&fixed_title).actions(
+                                        false,
+                                        rsx! {
+                                            span {
+                                                class: "virtual-tree-badge",
+                                                title: "Fixed to ground",
+                                                "G"
+                                            }
+                                        },
+                                    )
+                                } else {
+                                    spec.title(clean_label)
+                                };
+                                render_tree_row(&ctx, spec)
                             }
                         }
                     }

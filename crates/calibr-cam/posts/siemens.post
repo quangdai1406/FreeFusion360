@@ -1,0 +1,28 @@
+[header]
+%
+; PROGRAM O{program_number:04} {name}
+G90 G21 G17 G40 G80
+{wcs}
+{safe_retract}
+[safe_retract]
+SUPA G00 Z0.000 D0
+[op_comment]
+; OP {op}
+[tool_change]
+T{tool} D1
+M06
+[tool_change_xy]
+[spindle_on]
+S{rpm} M03
+[coolant_on]
+M08
+[coolant_off]
+M09
+[spindle_off]
+M05
+[drill_cycle]
+{cycle} G98 X{x} Y{y} Z{z} R{r}{q_word} F{f}
+[footer]
+{safe_retract}
+M30
+%

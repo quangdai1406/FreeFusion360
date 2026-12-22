@@ -4,7 +4,7 @@ mod actions;
 mod analysis;
 mod assembly;
 mod assistant;
-mod compute;
+pub(crate) mod compute;
 mod configs;
 mod copilot;
 mod copilot_optimize;
@@ -35,7 +35,7 @@ mod tool_setup;
 mod viewport_live;
 mod workspace;
 
-pub(crate) use assembly::is_identity_se3;
+pub(crate) use assembly::{build_hardware_spec, clean_body_display_label, is_identity_se3};
 pub use compute::ComputeRevisionStamp;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use compute::{PreparedLiveAction, execute_compute_job};
@@ -53,13 +53,13 @@ pub use copilot_types::{
     CopilotPlaybookKind, CopilotState, CopilotTab, ToolTraceEntry, format_token_count,
 };
 pub(crate) use fea::collect_coplanar_extremal_faces;
-#[cfg(any(test, feature = "video-export"))]
 pub(crate) use fea_solve::face_anchor_and_normal;
 #[cfg(test)]
 pub(crate) use fea_solve::face_geometry_metrics;
 pub(crate) use fea_solve::{
     FeaSolveInput, FeaSolveOutput, SimMeshInput, SimMeshOutput, build_bcs_and_loads_for_candidate,
-    execute_fea_solve, execute_sim_mesh, extract_face_anchor_for_set, extract_face_boundary_box,
+    effective_fea_target_edge_mm, execute_fea_solve, execute_sim_mesh, extract_face_anchor_for_set,
+    extract_face_boundary_box,
 };
 pub use palette::{default_palette_items, palette_items_for_profile};
 pub use part_types::{
@@ -67,6 +67,7 @@ pub use part_types::{
     ExplodeStepEntry, FeatureBuilderDragTarget, MakerShapeKind, SketchDimEditState,
     explode_axis_from_label, explode_axis_label,
 };
+pub(crate) use picking::{pixel_pick_tolerance_for, ray_for_pixel_with};
 pub use sheet_metal::build_flat_pattern_dxf_string;
 pub(crate) use sim_types::MassPropsCache;
 pub use sim_types::{

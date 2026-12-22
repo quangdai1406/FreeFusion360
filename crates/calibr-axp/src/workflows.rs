@@ -16,7 +16,7 @@ use calibr::assembly::{
 };
 use calibr::cam::{
     AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,
-    ParallelFinishConfig, PostDialect, StockSpec, ToolMove, ToolSpec, TriangleSurface,
+    ParallelFinishConfig, PostDialect, StockSpec, ToolLibrary, ToolMove, ToolSpec, TriangleSurface,
     WorkCoordinateSystem, extract_brep_machining_features, generate_adaptive_pocket,
     generate_contour_2d, generate_drill_cycles, generate_parallel_surface_finish,
     post_process_gcode, validate_gcode,
@@ -800,9 +800,55 @@ pub fn compute_cam_for_eval(
     feed_mm_min: Option<f64>,
     output_path: Option<&Path>,
 ) -> Result<Value, CalibrAxpError> {
-    let tool_d = tool_diameter_mm.unwrap_or(6.0);
-    let stepdown = stepdown_mm.unwrap_or(2.0);
-    let feed = feed_mm_min.unwrap_or(800.0);
+    let settings = CamSettings {
+        tool_diameter_mm,
+        stepdown_mm,
+        feed_mm_min,
+        library_tool: None,
+    };
+    compute_cam(eval, &settings, output_path)
+}
+
+struct CamSettings {
+    tool_diameter_mm: Option<f64>,
+    stepdown_mm: Option<f64>,
+    feed_mm_min: Option<f64>,
+    library_tool: Option<ToolSpec>,
+}
+
+fn library_tool(path: &Path, tool_id: u32) -> Result<ToolSpec, CalibrAxpError> {
+    let text = std::fs::read_to_string(path).map_err(|err| {
+        CalibrAxpError::Filesystem(format!("failed to read `{}`: {err}", path.display()))
+    })?;
+    ToolLibrary::parse(&text)?
+        .get(tool_id)
+        .cloned()
+        .ok_or_else(|| {
+            CalibrAxpError::InvalidInput(format!("tool {tool_id} is not in {}", path.display()))
+        })
+}
+
+const OUTER_BLOCKED_REASON: &str =
+    "the part extends past the outline the contour follows, so it would cut into the part";
+const BLOCKED_HOLE_REASON: &str = "the hole cannot be drilled straight from the top: material is in the way, or it is partial or tilted";
+const OBSTRUCTED_REASON: &str =
+    "the pocket has material above its floor that adaptive clearing would cut";
+
+fn compute_cam(
+    eval: &calibr::features::PartEvaluation,
+    settings: &CamSettings,
+    output_path: Option<&Path>,
+) -> Result<Value, CalibrAxpError> {
+    let library = settings.library_tool.as_ref();
+    let tool_d = library
+        .map(|tool| tool.diameter_mm)
+        .or(settings.tool_diameter_mm)
+        .unwrap_or(6.0);
+    let stepdown = settings.stepdown_mm.unwrap_or(2.0);
+    let feed = library
+        .map(|tool| tool.feed_mm_min)
+        .or(settings.feed_mm_min)
+        .unwrap_or(800.0);
     if !tool_d.is_finite() || tool_d <= 0.0 {
         return Err(CalibrAxpError::InvalidInput(
             "tool_diameter_mm must be finite and positive".to_owned(),
@@ -834,33 +880,51 @@ pub fn compute_cam_for_eval(
     let profile_xy = features.outer_profile_xy.clone();
     let outer_profile_vertex_count = profile_xy.len();
 
-    let flat_tool = ToolSpec::flat_endmill(
-        1,
-        tool_d,
-        (z_top - z_bottom).max(tool_d * 2.0),
-        12_000.0,
-        feed,
-        (feed * 0.35).max(100.0),
-    );
-    let contour_op = generate_contour_2d(
-        &flat_tool,
-        &Contour2dConfig {
-            name: "2.5D Outer Contour Roughing".to_owned(),
-            profile_xy,
-            side: ContourSide::Outer,
-            top_z_mm: z_top,
-            bottom_z_mm: z_bottom,
-            safe_z_mm: safe_z,
-            stepdown_mm: stepdown,
-            lead_radius_mm: (tool_d * 0.5).max(1.0),
-            stock_to_leave_mm: 0.2,
-        },
-    )?;
+    let flat_tool = library.cloned().unwrap_or_else(|| {
+        ToolSpec::flat_endmill(
+            1,
+            tool_d,
+            (z_top - z_bottom).max(tool_d * 2.0),
+            12_000.0,
+            feed,
+            (feed * 0.35).max(100.0),
+        )
+    });
+    let taken = library.map(|tool| tool.id);
+    let ball_id = if taken == Some(2) { 1 } else { 2 };
+    let mut drill_ids = (3_u32..).filter(|id| Some(*id) != taken);
+    let contour_cfg = Contour2dConfig {
+        name: "2.5D Outer Contour Roughing".to_owned(),
+        profile_xy,
+        side: ContourSide::Outer,
+        top_z_mm: z_top,
+        bottom_z_mm: z_bottom,
+        safe_z_mm: safe_z,
+        stepdown_mm: stepdown,
+        lead_radius_mm: (tool_d * 0.5).max(1.0),
+        stock_to_leave_mm: 0.2,
+    };
 
-    let mut operations = vec![contour_op];
+    let mut operations = Vec::new();
+    let mut skipped = Vec::new();
+    for reason in &features.not_machined {
+        skipped.push(json!({ "name": "Not machined", "reason": reason }));
+    }
+    if features.outer_obstructed {
+        skipped.push(json!({ "name": contour_cfg.name, "reason": OUTER_BLOCKED_REASON }));
+    } else {
+        match generate_contour_2d(&flat_tool, &contour_cfg) {
+            Ok(op) => operations.push(op),
+            Err(err) => {
+                skipped.push(json!({ "name": contour_cfg.name, "reason": err.to_string() }));
+            }
+        }
+    }
 
     for (idx, pocket) in features.pockets.iter().enumerate() {
         if pocket.bottom_z_mm >= pocket.top_z_mm - 1.0e-3 {
+            let name = format!("2.5D Adaptive Pocket {}", idx + 1);
+            skipped.push(json!({ "name": name, "reason": "the pocket has no depth" }));
             continue;
         }
         let pocket_cfg = AdaptivePocketConfig {
@@ -874,8 +938,13 @@ pub fn compute_cam_for_eval(
             stock_to_leave_mm: 0.1,
             trochoidal_pitch_mm: None,
         };
-        if let Ok(op) = generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
-            operations.push(op);
+        if pocket.obstructed {
+            skipped.push(json!({ "name": pocket_cfg.name, "reason": OBSTRUCTED_REASON }));
+            continue;
+        }
+        match generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
+            Ok(op) => operations.push(op),
+            Err(err) => skipped.push(json!({ "name": pocket_cfg.name, "reason": err.to_string() })),
         }
     }
 
@@ -884,23 +953,36 @@ pub fn compute_cam_for_eval(
         let mut group_diams: BTreeMap<i64, f64> = BTreeMap::new();
         for hole in &features.holes {
             if hole.diameter_mm <= 0.2 {
+                let [x, y] = hole.center_xy;
+                skipped.push(json!({
+                    "name": format!("Drill D{:.2}mm at X{x:.1} Y{y:.1}", hole.diameter_mm),
+                    "reason": "holes of 0.2 mm or less are not drilled"
+                }));
                 continue;
             }
-            let key = (hole.diameter_mm * 10.0).round() as i64;
+            if hole.obstructed {
+                let [x, y] = hole.center_xy;
+                skipped.push(json!({
+                    "name": format!("Drill D{:.1}mm at X{x:.1} Y{y:.1}", hole.diameter_mm),
+                    "reason": BLOCKED_HOLE_REASON
+                }));
+                continue;
+            }
+            let key = (hole.diameter_mm * 100.0).round() as i64;
             group_diams.entry(key).or_insert(hole.diameter_mm);
             hole_groups.entry(key).or_default().push(DrillHole {
                 center_xy: hole.center_xy,
-                top_z_mm: hole.top_z_mm,
-                depth_mm: hole.depth_mm,
+                top_z_mm: features.z_top_mm,
+                depth_mm: features.z_top_mm - hole.top_z_mm + hole.depth_mm,
             });
         }
-        for (group_idx, (key, holes)) in hole_groups.into_iter().enumerate() {
+        for (key, holes) in hole_groups {
             let hole_d = group_diams.get(&key).copied().unwrap_or(tool_d);
             let max_depth = holes
                 .iter()
                 .fold(hole_d * 2.0, |acc, h| acc.max(h.depth_mm));
             let drill_tool = ToolSpec::twist_drill(
-                3 + group_idx as u32,
+                drill_ids.next().unwrap_or(u32::MAX),
                 hole_d,
                 max_depth.max(hole_d * 2.0),
                 6_000.0,
@@ -913,8 +995,11 @@ pub fn compute_cam_for_eval(
                 retract_clearance_mm: 2.0,
                 peck_depth_mm: Some((hole_d * 1.5).max(2.0)),
             };
-            if let Ok(op) = generate_drill_cycles(&drill_tool, &drill_cfg) {
-                operations.push(op);
+            match generate_drill_cycles(&drill_tool, &drill_cfg) {
+                Ok(op) => operations.push(op),
+                Err(err) => {
+                    skipped.push(json!({ "name": drill_cfg.name, "reason": err.to_string() }));
+                }
             }
         }
     }
@@ -925,7 +1010,7 @@ pub fn compute_cam_for_eval(
         TessellationLod::Fine,
     )?;
     let ball_tool = ToolSpec::ball_endmill(
-        2,
+        ball_id,
         tool_d,
         (z_top - z_bottom).max(tool_d * 2.0),
         14_000.0,
@@ -993,6 +1078,7 @@ pub fn compute_cam_for_eval(
 
     Ok(json!({
         "operation_count": program.operations.len(),
+        "skipped_operations": skipped,
         "move_count": move_count,
         "outer_profile_vertex_count": outer_profile_vertex_count,
         "hole_count": features.holes.len(),
@@ -1393,14 +1479,18 @@ impl CadSessionEngine {
         mode: Option<&str>,
         inlet_velocity_m_s: Option<f64>,
         fluid: Option<&str>,
+        emitter: Option<&axp_core::JobEmitter>,
     ) -> Result<Value, CalibrAxpError> {
+        if let Some(em) = emitter {
+            em.emit_progress(10.0, "Preparing CFD simulation", None);
+        }
         let mode_owned = mode.map(str::to_owned);
         let fluid_owned = fluid.map(str::to_owned);
         let eval = {
             let guard = self.read_inner();
             guard.evaluation.clone()
         };
-        tokio::task::spawn_blocking(move || {
+        let res = tokio::task::spawn_blocking(move || {
             compute_cfd_for_eval(
                 eval.as_deref(),
                 mode_owned.as_deref(),
@@ -1409,7 +1499,11 @@ impl CadSessionEngine {
             )
         })
         .await
-        .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))?
+        .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
+        if let Some(em) = emitter {
+            em.emit_progress(100.0, "CFD simulation complete", None);
+        }
+        Ok(res)
     }
 
     /// Runs `calibr-mbd` rigid-body dynamics simulation on active evaluated bodies.
@@ -1417,7 +1511,11 @@ impl CadSessionEngine {
         &self,
         duration_s: Option<f64>,
         gravity_m_s2: Option<f64>,
+        emitter: Option<&axp_core::JobEmitter>,
     ) -> Result<Value, CalibrAxpError> {
+        if let Some(em) = emitter {
+            em.emit_progress(10.0, "Preparing MBD rigid-body simulation", None);
+        }
         let (eval, mates) = {
             let guard = self.read_inner();
             let eval = guard.evaluation.clone().ok_or_else(|| {
@@ -1427,12 +1525,16 @@ impl CadSessionEngine {
             })?;
             (eval, guard.assembly_mates.clone())
         };
-        tokio::task::spawn_blocking(move || {
+        let res = tokio::task::spawn_blocking(move || {
             let joints = stored_mates_to_mbd_joints(&eval, &mates);
             compute_mbd_for_eval_with_joints(&eval, &joints, duration_s, gravity_m_s2)
         })
         .await
-        .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))?
+        .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
+        if let Some(em) = emitter {
+            em.emit_progress(100.0, "MBD simulation complete", None);
+        }
+        Ok(res)
     }
 
     /// Projects orthographic + isometric views using `calibr-draw`, attaches the
@@ -1614,7 +1716,19 @@ impl CadSessionEngine {
         stepdown_mm: Option<f64>,
         feed_mm_min: Option<f64>,
         output_path: Option<&Path>,
+        library: Option<(&Path, u32)>,
+        emitter: Option<&axp_core::JobEmitter>,
     ) -> Result<Value, CalibrAxpError> {
+        let library_tool = library
+            .map(|(path, tool_id)| library_tool(path, tool_id))
+            .transpose()?;
+        if let Some(em) = emitter {
+            em.emit_progress(
+                10.0,
+                "Generating CNC roughing and finishing toolpaths",
+                None,
+            );
+        }
         let eval = {
             let guard = self.read_inner();
             guard.evaluation.clone().ok_or_else(|| {
@@ -1624,17 +1738,21 @@ impl CadSessionEngine {
             })?
         };
         let path_opt = output_path.map(Path::to_path_buf);
-        tokio::task::spawn_blocking(move || {
-            compute_cam_for_eval(
-                &eval,
+        let res = tokio::task::spawn_blocking(move || {
+            let settings = CamSettings {
                 tool_diameter_mm,
                 stepdown_mm,
                 feed_mm_min,
-                path_opt.as_deref(),
-            )
+                library_tool,
+            };
+            compute_cam(&eval, &settings, path_opt.as_deref())
         })
         .await
-        .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))?
+        .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
+        if let Some(em) = emitter {
+            em.emit_progress(100.0, "CAM toolpath generation complete", None);
+        }
+        Ok(res)
     }
 
     /// Imports a CAD file (`.calibr`, `.step`, `.stp`, `.fcstd`, `.3dm`, `.f3d`, `.f3z`,

@@ -261,6 +261,8 @@ mod tests {
             leader_end_mm: [105.0, 62.0],
             axis: OrdinateAxis::X,
             label_override: None,
+            datum_anchor: None,
+            feature_anchor: None,
         });
 
         sheet.chain_dimensions.push(ChainDimension {
@@ -268,6 +270,7 @@ mod tests {
             offset_mm: 15.0,
             horizontal: true,
             text_height_mm: 2.5,
+            anchors: Vec::new(),
         });
 
         let mut ctb = CtbPlotStyle::monochrome_default();

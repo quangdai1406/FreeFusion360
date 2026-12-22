@@ -952,6 +952,22 @@ pub enum StudioAction {
     MotionReset,
     /// Toggles Motion simulation playback (`playing` state).
     MotionTogglePlay,
+    /// Pins or unpins a rigid body to inertial ground in the Motion workbench.
+    MotionSetBodyFixed {
+        /// Target body identifier (`>= 1`).
+        body_id: u64,
+        /// Ground lock state (`true` fixes body, `false` frees body).
+        fixed: bool,
+    },
+    /// Updates one parameter field on the open interactive `ToolSetup` inspector panel.
+    ToolSetupSetParam {
+        /// Parameter key on the active `ToolSetup` panel.
+        param: String,
+        /// String expression, identifier, option label, or boolean flag to assign.
+        value: String,
+    },
+    /// Executes and closes the open interactive `ToolSetup` inspector panel.
+    ToolSetupApply,
     /// Runs closed-loop FP64 CAD-FEA design optimization and stages a non-destructive ghost-diff review card.
     AssistantOptimizeDesign {
         /// Minimum required Factor of Safety (`min_fos >= target`, default `2.5` when no other constraint is set).
@@ -984,6 +1000,33 @@ pub enum StudioAction {
         /// Optional target tetrahedral element edge length in millimeters (`> 0`).
         #[serde(default)]
         target_edge_mm: Option<f64>,
+    },
+    /// Clicks a visible DOM element identified by its semantic `target_id` through Blitz/Dioxus pointer events.
+    UiClick {
+        /// Semantic DOM element identifier (`id`) to click.
+        target_id: String,
+    },
+    /// Focuses a visible text input by `target_id`, clears existing text, types `text`, and optionally presses `Enter`.
+    UiType {
+        /// Semantic DOM element identifier (`id`) of the target text input or textarea.
+        target_id: String,
+        /// Text content entered into the focused input.
+        text: String,
+        /// Presses `Enter` after typing when `Some(true)`.
+        #[serde(default)]
+        submit: Option<bool>,
+    },
+    /// Clicks a visible `PopoverSelect` trigger `trigger_id`, waits for `#shell.overlay_portal`, and clicks `option_id`.
+    UiSelectOption {
+        /// Semantic DOM element identifier (`id`) of the `PopoverSelect` trigger button.
+        trigger_id: String,
+        /// Semantic DOM element identifier (`id`) of the option inside `#shell.overlay_portal`.
+        option_id: String,
+    },
+    /// Sends a real keyboard `KeyDown` event (for example `"Enter"`, `"Escape"`, `"Tab"`, `"Backspace"`).
+    UiKeyPress {
+        /// Key identifier (for example `"Enter"`, `"Escape"`, `"Tab"`, `"Backspace"`, or single character).
+        key: String,
     },
 }
 
@@ -1133,7 +1176,14 @@ impl StudioAction {
             Self::MotionScrub { .. } => "motion_scrub",
             Self::MotionReset => "motion_reset",
             Self::MotionTogglePlay => "motion_toggle_play",
+            Self::MotionSetBodyFixed { .. } => "motion_set_body_fixed",
+            Self::ToolSetupSetParam { .. } => "tool_setup_set_param",
+            Self::ToolSetupApply => "tool_setup_apply",
             Self::AssistantOptimizeDesign { .. } => "assistant_optimize_design",
+            Self::UiClick { .. } => "ui_click",
+            Self::UiType { .. } => "ui_type",
+            Self::UiSelectOption { .. } => "ui_select_option",
+            Self::UiKeyPress { .. } => "ui_key_press",
         }
     }
 }

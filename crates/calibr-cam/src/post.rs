@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{CamError, check_finite};
 use crate::indexed::IndexedOperation;
-use crate::toolpath::{CamProgram, MachiningPlane, ToolMove, ToolpathOperation};
+use crate::post_template::{Field, PostTemplate};
+use crate::toolpath::{CamProgram, DrillCycleKind, MachiningPlane, ToolMove, ToolpathOperation};
 use crate::tools::WorkCoordinateSystem;
 
 /// Supported CNC controller G-code post-processor dialects.
@@ -100,7 +101,16 @@ impl ModalMotion {
 /// Post-processes a validated [`CamProgram`] into modal G-code text for the selected controller
 /// [`PostDialect`].
 pub fn post_process_gcode(program: &CamProgram, dialect: PostDialect) -> Result<String, CamError> {
+    post_process_with_template(program, &PostTemplate::builtin(dialect))
+}
+
+/// Post-processes a validated [`CamProgram`] with the given [`PostTemplate`].
+pub fn post_process_with_template(
+    program: &CamProgram,
+    template: &PostTemplate,
+) -> Result<String, CamError> {
     program.validate()?;
+    let dialect = template.base;
 
     let mut out = String::with_capacity(4096);
     emit_program_header(
@@ -108,7 +118,7 @@ pub fn post_process_gcode(program: &CamProgram, dialect: PostDialect) -> Result<
         program.program_number,
         &program.name,
         &program.wcs,
-        dialect,
+        template,
     )?;
 
     let mut active_plane = MachiningPlane::Xy;
@@ -125,11 +135,11 @@ pub fn post_process_gcode(program: &CamProgram, dialect: PostDialect) -> Result<
             active_plane = op.plane;
         }
 
-        emit_tool_change(&mut out, op, dialect)?;
-        emit_operation_body(&mut out, op, dialect)?;
+        emit_tool_change(&mut out, op, template)?;
+        emit_operation_body(&mut out, op, template)?;
     }
 
-    emit_program_footer(&mut out, dialect)?;
+    emit_program_footer(&mut out, template)?;
 
     Ok(out)
 }
@@ -154,8 +164,9 @@ pub fn post_process_indexed_gcode(
         op.validate()?;
     }
 
+    let template = &PostTemplate::builtin(dialect);
     let mut out = String::with_capacity(4096);
-    emit_program_header(&mut out, program_number, name, wcs, dialect)?;
+    emit_program_header(&mut out, program_number, name, wcs, template)?;
 
     for indexed_op in operations {
         let wp = &indexed_op.workplane;
@@ -171,8 +182,8 @@ pub fn post_process_indexed_gcode(
             }
         }
 
-        emit_safe_retract(&mut out, dialect)?;
-        emit_tool_change(&mut out, op, dialect)?;
+        emit_safe_retract(&mut out, template)?;
+        emit_tool_change(&mut out, op, template)?;
 
         // Indexed 3+2 tilted working plane activation and rotary positioning.
         let tilted = wp.is_tilted();
@@ -266,7 +277,7 @@ pub fn post_process_indexed_gcode(
             }
         }
 
-        emit_operation_body(&mut out, op, dialect)?;
+        emit_operation_body(&mut out, op, template)?;
 
         if tilted {
             match dialect {
@@ -285,7 +296,7 @@ pub fn post_process_indexed_gcode(
         }
     }
 
-    emit_program_footer(&mut out, dialect)?;
+    emit_program_footer(&mut out, template)?;
 
     Ok(out)
 }
@@ -489,7 +500,10 @@ pub fn lint_gcode_safety(
                         modal_motion = Some(LintMotion::ArcCw);
                     } else if (val - 3.0).abs() < 1.0e-6 {
                         modal_motion = Some(LintMotion::ArcCcw);
-                    } else if (val - 81.0).abs() < 1.0e-6 || (val - 83.0).abs() < 1.0e-6 {
+                    } else if [73.0, 76.0, 81.0, 83.0, 84.0, 85.0, 86.0]
+                        .iter()
+                        .any(|code| (val - code).abs() < 1.0e-6)
+                    {
                         modal_motion = Some(LintMotion::Drill);
                     } else if (val - 80.0).abs() < 1.0e-6 {
                         modal_motion = None;
@@ -587,27 +601,34 @@ pub fn lint_gcode_safety(
                             "line {line_no}: rotary G00 index without preceding safe machine retract (G28/G53/SUPA)"
                         ));
                     }
-                    if has_xyz && !incremental_mode {
+                    if has_xyz {
+                        let armed_before = safe_retract_armed;
                         safe_retract_armed = false;
-                        if let Some(z) = z_val {
-                            min_observed_rapid_z_mm =
-                                Some(min_observed_rapid_z_mm.map_or(z, |m| m.min(z)));
-                            if z < min_rapid_z_mm - 1.0e-9 {
+                        let observed_z = match (incremental_mode, z_val, current_z) {
+                            (false, Some(z), _) => Some(z),
+                            (true, Some(dz), Some(cur_z)) => Some(cur_z + dz),
+                            (_, None, Some(cur_z)) => Some(cur_z),
+                            _ => None,
+                        };
+                        match observed_z {
+                            Some(z) => {
+                                min_observed_rapid_z_mm =
+                                    Some(min_observed_rapid_z_mm.map_or(z, |m| m.min(z)));
+                                if z < min_rapid_z_mm - 1.0e-9 {
+                                    low_rapid_count += 1;
+                                    warnings.push(format!(
+                                        "line {line_no}: rapid G00 at Z{z:.3} below min_rapid_z_mm ({min_rapid_z_mm:.3})"
+                                    ));
+                                }
+                                current_z = Some(z);
+                            }
+                            None if z_val.is_some() || !armed_before => {
                                 low_rapid_count += 1;
                                 warnings.push(format!(
-                                    "line {line_no}: rapid G00 Z{z:.3} below min_rapid_z_mm ({min_rapid_z_mm:.3})"
+                                    "line {line_no}: rapid G00 with unknown Z (no earlier Z word or machine retract), cannot prove it is above min_rapid_z_mm ({min_rapid_z_mm:.3})"
                                 ));
                             }
-                            current_z = Some(z);
-                        } else if let Some(cur_z) = current_z {
-                            min_observed_rapid_z_mm =
-                                Some(min_observed_rapid_z_mm.map_or(cur_z, |m| m.min(cur_z)));
-                            if cur_z < min_rapid_z_mm - 1.0e-9 {
-                                low_rapid_count += 1;
-                                warnings.push(format!(
-                                    "line {line_no}: lateral G00 XY rapid at modal Z{cur_z:.3} below min_rapid_z_mm ({min_rapid_z_mm:.3})"
-                                ));
-                            }
+                            None => {}
                         }
                     }
                 }
@@ -619,8 +640,12 @@ pub fn lint_gcode_safety(
                             "line {line_no}: cutting move executed with spindle off"
                         ));
                     }
-                    if !incremental_mode && let Some(z) = z_val {
-                        current_z = Some(z);
+                    if let Some(z) = z_val {
+                        current_z = if incremental_mode {
+                            current_z.map(|cur_z| cur_z + z)
+                        } else {
+                            Some(z)
+                        };
                     }
                 }
                 Some(LintMotion::Drill) => {
@@ -708,20 +733,18 @@ pub fn lint_gcode_safety(
     })
 }
 
-fn emit_safe_retract(out: &mut String, dialect: PostDialect) -> Result<(), CamError> {
-    match dialect {
-        PostDialect::Fanuc => {
-            writeln!(out, "G28 G91 Z0.000").map_err(fmt_err)?;
-            writeln!(out, "G90").map_err(fmt_err)?;
-        }
-        PostDialect::Haas | PostDialect::Grbl | PostDialect::LinuxCnc => {
-            writeln!(out, "G53 G00 Z0.000").map_err(fmt_err)?;
-        }
-        PostDialect::Siemens => {
-            writeln!(out, "SUPA G00 Z0.000 D0").map_err(fmt_err)?;
-        }
-    }
+fn emit_block(
+    out: &mut String,
+    template: &PostTemplate,
+    block: &str,
+    fields: &[(&str, Field)],
+) -> Result<(), CamError> {
+    out.push_str(&template.render(block, fields)?);
     Ok(())
+}
+
+fn emit_safe_retract(out: &mut String, template: &PostTemplate) -> Result<(), CamError> {
+    emit_block(out, template, "safe_retract", &[])
 }
 
 fn emit_program_header(
@@ -729,65 +752,29 @@ fn emit_program_header(
     program_number: u32,
     name: &str,
     wcs: &WorkCoordinateSystem,
-    dialect: PostDialect,
+    template: &PostTemplate,
 ) -> Result<(), CamError> {
-    let safe_name = sanitize_comment(name);
-    writeln!(out, "%").map_err(fmt_err)?;
-    match dialect {
-        PostDialect::Fanuc => {
-            writeln!(out, "O{:04} ({safe_name})", program_number % 10_000).map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G49 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::Haas => {
-            writeln!(out, "O{:05} ({safe_name})", program_number % 100_000).map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G49 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::Siemens => {
-            writeln!(out, "; PROGRAM O{program_number:04} {safe_name}").map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::Grbl => {
-            writeln!(out, "({safe_name})").map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 {}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-        PostDialect::LinuxCnc => {
-            writeln!(out, "({safe_name})").map_err(fmt_err)?;
-            writeln!(out, "G90 G21 G17 G40 G49 G80").map_err(fmt_err)?;
-            writeln!(out, "{}", wcs.offset.gcode()).map_err(fmt_err)?;
-        }
-    }
-    emit_safe_retract(out, dialect)
+    let fields = [
+        ("program_number", Field::Int(i64::from(program_number))),
+        ("name", Field::Text(sanitize_comment(name))),
+        ("wcs", Field::Text(wcs.offset.gcode().to_string())),
+    ];
+    emit_block(out, template, "header", &fields)
 }
 
-fn emit_program_footer(out: &mut String, dialect: PostDialect) -> Result<(), CamError> {
-    emit_safe_retract(out, dialect)?;
-    writeln!(out, "M30").map_err(fmt_err)?;
-    writeln!(out, "%").map_err(fmt_err)?;
-    Ok(())
+fn emit_program_footer(out: &mut String, template: &PostTemplate) -> Result<(), CamError> {
+    emit_block(out, template, "footer", &[])
 }
 
 fn emit_tool_change(
     out: &mut String,
     op: &ToolpathOperation,
-    dialect: PostDialect,
+    template: &PostTemplate,
 ) -> Result<(), CamError> {
-    match dialect {
-        PostDialect::Fanuc | PostDialect::Haas | PostDialect::LinuxCnc => {
-            writeln!(out, "T{:02} M06", op.tool.id).map_err(fmt_err)?;
-            if op.plane == MachiningPlane::Xy {
-                writeln!(out, "G43 H{:02}", op.tool.id).map_err(fmt_err)?;
-            }
-        }
-        PostDialect::Siemens => {
-            writeln!(out, "T{} D1", op.tool.id).map_err(fmt_err)?;
-            writeln!(out, "M06").map_err(fmt_err)?;
-        }
-        PostDialect::Grbl => {
-            writeln!(out, "T{} M06", op.tool.id).map_err(fmt_err)?;
-        }
+    let fields = [("tool", Field::Int(i64::from(op.tool.id)))];
+    emit_block(out, template, "tool_change", &fields)?;
+    if op.plane == MachiningPlane::Xy {
+        emit_block(out, template, "tool_change_xy", &fields)?;
     }
     Ok(())
 }
@@ -795,11 +782,15 @@ fn emit_tool_change(
 fn emit_operation_body(
     out: &mut String,
     op: &ToolpathOperation,
-    dialect: PostDialect,
+    template: &PostTemplate,
 ) -> Result<(), CamError> {
-    writeln!(out, "S{} M03", fmt_finite(op.tool.rpm.round(), 0)?).map_err(fmt_err)?;
+    let spindle_fields = [
+        ("rpm", Field::Text(fmt_finite(op.tool.rpm.round(), 0)?)),
+        ("tool", Field::Int(i64::from(op.tool.id))),
+    ];
+    emit_block(out, template, "spindle_on", &spindle_fields)?;
     if op.coolant {
-        writeln!(out, "M08").map_err(fmt_err)?;
+        emit_block(out, template, "coolant_on", &[])?;
     }
 
     let mut in_drill_cycle = false;
@@ -888,10 +879,36 @@ fn emit_operation_body(
                 retract_z,
                 peck_depth_mm,
                 feed_mm_min,
+                cycle,
                 ..
             } => {
-                if dialect == PostDialect::Grbl {
-                    // Grbl does not implement G81/G83 canned cycles: expand to G00/G01.
+                let special = match cycle {
+                    None | Some(DrillCycleKind::Spot | DrillCycleKind::Peck { .. }) => None,
+                    Some(kind) => Some(special_cycle(op, template, kind, feed_mm_min)?),
+                };
+                let peck_depth_mm = match cycle {
+                    Some(DrillCycleKind::Peck { q_mm }) => Some(q_mm),
+                    _ => peck_depth_mm,
+                };
+                if let Some((block, code, q_mm)) = special {
+                    let q_word = match q_mm {
+                        Some(q) => format!(" Q{}", fmt_finite(q, 3)?),
+                        None => String::new(),
+                    };
+                    let fields = [
+                        ("cycle", Field::Text(code.to_string())),
+                        ("x", Field::Text(fmt_finite(x, 3)?)),
+                        ("y", Field::Text(fmt_finite(y, 3)?)),
+                        ("z", Field::Text(fmt_finite(z_bottom, 3)?)),
+                        ("r", Field::Text(fmt_finite(retract_z, 3)?)),
+                        ("q_word", Field::Text(q_word)),
+                        ("f", Field::Text(fmt_finite(feed_mm_min, 1)?)),
+                    ];
+                    emit_block(out, template, block, &fields)?;
+                    in_drill_cycle = true;
+                    active_motion = None;
+                    active_feed = Some(feed_mm_min);
+                } else if !template.has_block("drill_cycle") {
                     emit_expanded_drill(
                         out,
                         x,
@@ -909,19 +926,20 @@ fn emit_operation_body(
                     } else {
                         "G81"
                     };
-                    write!(
-                        out,
-                        "{cycle_code} G98 X{} Y{} Z{} R{}",
-                        fmt_finite(x, 3)?,
-                        fmt_finite(y, 3)?,
-                        fmt_finite(z_bottom, 3)?,
-                        fmt_finite(retract_z, 3)?
-                    )
-                    .map_err(fmt_err)?;
-                    if let Some(q) = peck_depth_mm {
-                        write!(out, " Q{}", fmt_finite(q, 3)?).map_err(fmt_err)?;
-                    }
-                    writeln!(out, " F{}", fmt_finite(feed_mm_min, 1)?).map_err(fmt_err)?;
+                    let q_word = match peck_depth_mm {
+                        Some(q) => format!(" Q{}", fmt_finite(q, 3)?),
+                        None => String::new(),
+                    };
+                    let fields = [
+                        ("cycle", Field::Text(cycle_code.to_string())),
+                        ("x", Field::Text(fmt_finite(x, 3)?)),
+                        ("y", Field::Text(fmt_finite(y, 3)?)),
+                        ("z", Field::Text(fmt_finite(z_bottom, 3)?)),
+                        ("r", Field::Text(fmt_finite(retract_z, 3)?)),
+                        ("q_word", Field::Text(q_word)),
+                        ("f", Field::Text(fmt_finite(feed_mm_min, 1)?)),
+                    ];
+                    emit_block(out, template, "drill_cycle", &fields)?;
                     in_drill_cycle = true;
                     active_motion = None;
                     active_feed = Some(feed_mm_min);
@@ -934,10 +952,60 @@ fn emit_operation_body(
         writeln!(out, "G80").map_err(fmt_err)?;
     }
     if op.coolant {
-        writeln!(out, "M09").map_err(fmt_err)?;
+        emit_block(out, template, "coolant_off", &[])?;
     }
-    writeln!(out, "M05").map_err(fmt_err)?;
+    emit_block(out, template, "spindle_off", &[])?;
     Ok(())
+}
+
+fn special_cycle(
+    op: &ToolpathOperation,
+    template: &PostTemplate,
+    kind: DrillCycleKind,
+    feed_mm_min: f64,
+) -> Result<(&'static str, &'static str, Option<f64>), CamError> {
+    let (name, block, code, q_mm) = match kind {
+        DrillCycleKind::ChipBreak { q_mm } => ("chip break", "chip_break_cycle", "G73", Some(q_mm)),
+        DrillCycleKind::Tap { pitch_mm, rigid } => {
+            if rigid {
+                return Err(CamError::InvalidParameter(
+                    "rigid tap is controller specific and is not supported by the post".to_string(),
+                ));
+            }
+            let expected = op.tool.rpm.round() * pitch_mm;
+            if (feed_mm_min - expected).abs() > 0.05 {
+                return Err(CamError::InvalidParameter(format!(
+                    "tap feed {feed_mm_min} must equal spindle speed times pitch ({expected})"
+                )));
+            }
+            ("tap", "tap_cycle", "G84", None)
+        }
+        DrillCycleKind::Bore {
+            dwell_s: Some(_), ..
+        } => {
+            return Err(CamError::InvalidParameter(
+                "bore dwell is controller specific and is not supported by the post".to_string(),
+            ));
+        }
+        DrillCycleKind::Bore {
+            spindle_stop: true, ..
+        } => ("bore", "bore_stop_cycle", "G86", None),
+        DrillCycleKind::Bore { .. } => ("bore", "bore_cycle", "G85", None),
+        DrillCycleKind::FineBore { shift_mm } => {
+            ("fine bore", "fine_bore_cycle", "G76", Some(shift_mm))
+        }
+        DrillCycleKind::Spot | DrillCycleKind::Peck { .. } => {
+            return Err(CamError::InvalidParameter(
+                "spot and peck cycles use the drill_cycle block".to_string(),
+            ));
+        }
+    };
+    if !template.has_block(block) {
+        return Err(CamError::InvalidParameter(format!(
+            "post template has no [{block}] block, so it cannot output a {name} cycle"
+        )));
+    }
+    Ok((block, code, q_mm))
 }
 
 #[allow(clippy::too_many_arguments)]

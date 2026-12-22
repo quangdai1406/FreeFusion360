@@ -1505,3 +1505,359 @@ fn overlapping_colored_callouts_separate_and_clamp_within_viewport_edges() -> Re
     }
     Ok(())
 }
+
+#[test]
+fn corner_triad_raster_pixels_match_camera_world_axis_projections()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::camera::OrbitCamera;
+
+    let width = 320_u32;
+    let height = 240_u32;
+    let origin = [46.0_f64, (height as f64) - 46.0_f64];
+    let eps = 0.05_f64;
+
+    let mut iso = OrbitCamera::default();
+    iso.snap_view(
+        StandardView::Isometric,
+        Some(([-10.0, -10.0, -10.0], [10.0, 10.0, 10.0])),
+    );
+    let mut top = OrbitCamera::default();
+    top.snap_view(
+        StandardView::Top,
+        Some(([-10.0, -10.0, -10.0], [10.0, 10.0, 10.0])),
+    );
+    let demo2_tip = OrbitCamera {
+        eye: [120.0, -95.0, 58.0],
+        target: [35.0, 5.0, 5.0],
+        up: [0.0, 0.0, 1.0],
+        ..OrbitCamera::default()
+    };
+
+    for (name, cam, expect_z) in [
+        ("iso", iso, true),
+        ("top", top, false),
+        ("demo2_step13", demo2_tip, true),
+    ] {
+        let mut scene = CadScene::new();
+        scene.camera = cam;
+        scene.theme = ThemeMode::Dark;
+        scene.show_grid = false;
+        scene.show_viewcube = false;
+        scene.show_triad = true;
+        let cfg = RenderConfig {
+            width,
+            height,
+            supersample: 1,
+            dpi_scale: 1.0,
+        };
+        let frame = render_scene(&scene, None, &cfg)?;
+
+        let p_target = cam
+            .project_point(cam.target, width, height)
+            .ok_or("target projection failed")?;
+        let axes = [
+            ([1.0, 0.0, 0.0], "X", true),
+            ([0.0, 1.0, 0.0], "Y", true),
+            ([0.0, 0.0, 1.0], "Z", expect_z),
+        ];
+
+        for (axis_vec, axis_lbl, should_exist) in axes {
+            if !should_exist {
+                continue;
+            }
+            let p_tip = cam
+                .project_point(
+                    [
+                        cam.target[0] + axis_vec[0] * eps,
+                        cam.target[1] + axis_vec[1] * eps,
+                        cam.target[2] + axis_vec[2] * eps,
+                    ],
+                    width,
+                    height,
+                )
+                .ok_or("axis projection failed")?;
+            let px_dx = f64::from(p_tip[0] - p_target[0]);
+            let px_dy = f64::from(p_tip[1] - p_target[1]);
+            let px_len = px_dx.hypot(px_dy);
+            assert!(
+                px_len > 1e-3,
+                "{name} axis {axis_lbl} collapsed unexpectedly"
+            );
+            let ux = px_dx / px_len;
+            let uy = px_dy / px_len;
+
+            // Accumulate centroid of matching colored arm pixels between r = 5..27 px around triad hub.
+            let mut sum_x = 0.0_f64;
+            let mut sum_y = 0.0_f64;
+            let mut count = 0_usize;
+            for y in (origin[1] as usize - 28)..=(origin[1] as usize + 28) {
+                for x in (origin[0] as usize - 28)..=(origin[0] as usize + 28) {
+                    let rx = (x as f64 + 0.5) - origin[0];
+                    let ry = (y as f64 + 0.5) - origin[1];
+                    let r = rx.hypot(ry);
+                    if !(5.0..=27.0).contains(&r) {
+                        continue;
+                    }
+                    let idx = (y * (width as usize) + x) * 4;
+                    let cr = frame.rgba[idx];
+                    let cg = frame.rgba[idx + 1];
+                    let cb = frame.rgba[idx + 2];
+                    let matches = match axis_lbl {
+                        "X" => cr > 160 && cg < 120 && cb < 120,
+                        "Y" => cg > 150 && cr < 120 && cb < 130,
+                        _ => cb > 160 && cr < 120,
+                    };
+                    if matches {
+                        sum_x += rx;
+                        sum_y += ry;
+                        count += 1;
+                    }
+                }
+            }
+            assert!(
+                count >= 5,
+                "{name} axis {axis_lbl} expected arm pixels near origin, found {count}"
+            );
+            let cx = sum_x / (count as f64);
+            let cy = sum_y / (count as f64);
+            let clen = cx.hypot(cy);
+            let align = (cx / clen) * ux + (cy / clen) * uy;
+            assert!(
+                align > 0.94,
+                "{name} axis {axis_lbl} raster arm dir [{:.3}, {:.3}] disagrees with project_point dir [{ux:.3}, {uy:.3}] (dot={align:.4})",
+                cx / clen,
+                cy / clen
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn linear_to_srgb_lut_matches_exact_curve_within_half_ulp() {
+    use super::framebuffer::{
+        FrameBuffer, linear_to_srgb_lut, linear_to_srgb_u8, linear_to_srgb_u8_with_lut,
+    };
+    use crate::theme::linear_to_srgb_chan;
+
+    let lut = linear_to_srgb_lut();
+    assert_eq!(lut.len(), 4097);
+    assert_eq!(linear_to_srgb_u8(-0.5), 0);
+    assert_eq!(linear_to_srgb_u8_with_lut(lut, -0.5), 0);
+    assert_eq!(linear_to_srgb_u8_with_lut(lut, 0.0), 0);
+    assert_eq!(linear_to_srgb_u8_with_lut(lut, f32::NAN), 0);
+    assert_eq!(linear_to_srgb_u8_with_lut(lut, 1.0), 255);
+    assert_eq!(linear_to_srgb_u8_with_lut(lut, 1.5), 255);
+
+    let fb = FrameBuffer::new(4, 3, 1, &ThemePalette::dark());
+    let down = fb.downsample(4, 3);
+    assert_eq!(down.rgba.len(), 4 * 3 * 4);
+
+    for step in 0..=10_000 {
+        let lin = (step as f32) / 10_000.0;
+        let got = linear_to_srgb_u8_with_lut(lut, lin);
+        let exact_cont = linear_to_srgb_chan(lin) * 255.0;
+        let exact_u8 = (exact_cont + 0.5) as u8;
+        assert!(
+            got.abs_diff(exact_u8) <= 1,
+            "LUT diverged at lin={lin}: got={got}, exact={exact_u8}"
+        );
+        assert!(
+            (f32::from(got) - exact_cont).abs() < 0.95,
+            "continuous LUT error too high at lin={lin}: got={got}, exact_cont={exact_cont}"
+        );
+    }
+}
+
+#[test]
+fn render_scene_rgba8_into_matches_render_scene_and_reuses_buffers() -> Result<(), ViewError> {
+    let (model, solid) = build_filleted_plate_with_hole()?;
+    let mut scene = CadScene::new();
+    scene.add_solid(
+        BodyId(1),
+        "Plate",
+        &model,
+        solid,
+        TessellationLod::Fine,
+        DisplayMaterial::aluminum(),
+    )?;
+    scene
+        .camera
+        .snap_view(StandardView::Isometric, scene.bounding_box());
+
+    let cfg = RenderConfig {
+        width: 240,
+        height: 180,
+        supersample: 2,
+        dpi_scale: 1.0,
+    };
+    let expected = render_scene(&scene, None, &cfg)?;
+
+    let mut scratch = CpuRasterScratch::new();
+    let mut out = Vec::new();
+    render_scene_rgba8_into(&scene, None, &cfg, &mut scratch, &mut out)?;
+    assert_eq!(out, expected.rgba);
+
+    let out_cap = out.capacity();
+    let out_ptr = out.as_ptr();
+    let fb_cap = scratch.fb.color.capacity();
+    let fb_ptr = scratch.fb.color.as_ptr();
+
+    // Second render at the same dimensions must reuse allocations with zero reallocation.
+    scene.camera.orbit(0.2, 0.1);
+    let expected_orbited = render_scene(&scene, None, &cfg)?;
+    render_scene_rgba8_into(&scene, None, &cfg, &mut scratch, &mut out)?;
+    assert_eq!(out, expected_orbited.rgba);
+    assert_eq!(out.capacity(), out_cap);
+    assert_eq!(out.as_ptr(), out_ptr);
+    assert_eq!(scratch.fb.color.capacity(), fb_cap);
+    assert_eq!(scratch.fb.color.as_ptr(), fb_ptr);
+
+    // FrameBuffer::reset_for also reuses capacity across resets.
+    scratch.fb.reset_for(240, 180, 2, [0.1, 0.2, 0.3, 1.0]);
+    assert_eq!(scratch.fb.color.capacity(), fb_cap);
+    assert_eq!(scratch.fb.color.as_ptr(), fb_ptr);
+    Ok(())
+}
+
+#[test]
+fn backface_culling_preserves_open_shells_and_section_interiors() -> Result<(), ViewError> {
+    use cadr::brep::boundary_surface;
+    use cadr::nurbs::NurbsCurve;
+
+    let line_nurbs = |a: [f64; 3], b: [f64; 3]| -> Result<NurbsCurve, ViewError> {
+        Ok(NurbsCurve::new(
+            1,
+            vec![0.0, 0.0, 1.0, 1.0],
+            vec![[a[0], a[1], a[2], 1.0], [b[0], b[1], b[2], 1.0]],
+        )
+        .map_err(cadr::brep::BrepError::from)?)
+    };
+    let c0 = line_nurbs([0.0, 0.0, 0.0], [20.0, 0.0, 0.0])?;
+    let c1 = line_nurbs([20.0, 0.0, 0.0], [20.0, 20.0, 0.0])?;
+    let c2 = line_nurbs([20.0, 20.0, 0.0], [0.0, 20.0, 0.0])?;
+    let c3 = line_nurbs([0.0, 20.0, 0.0], [0.0, 0.0, 0.0])?;
+
+    let mut shell_model = BrepModel::new();
+    let face_id = boundary_surface(&mut shell_model, &[c0, c1, c2, c3])?;
+    let shell_id = shell_model
+        .faces
+        .get(face_id)
+        .ok_or(ViewError::EmptyScene)?
+        .shell;
+
+    let mut scene = CadScene::new();
+    scene.show_grid = false;
+    scene.show_viewcube = false;
+    scene.show_triad = false;
+    scene.add_shell(
+        BodyId(1),
+        "OpenPatch",
+        &shell_model,
+        shell_id,
+        TessellationLod::Drag,
+        DisplayMaterial::anodized_blue(),
+    )?;
+
+    let cfg = RenderConfig {
+        width: 120,
+        height: 90,
+        supersample: 1,
+        dpi_scale: 1.0,
+    };
+
+    // View open shell from both +Z (front) and -Z (back): neither side may be culled.
+    for view in [StandardView::Top, StandardView::Bottom] {
+        scene.camera.snap_view(view, scene.bounding_box());
+        let bg_only = {
+            let mut empty = scene.clone();
+            empty.bodies.clear();
+            render_scene(&empty, None, &cfg)?
+        };
+        let frame = render_scene(&scene, None, &cfg)?;
+        let center_idx = ((45 * 120) + 60) * 4;
+        assert_ne!(
+            &frame.rgba[center_idx..center_idx + 3],
+            &bg_only.rgba[center_idx..center_idx + 3],
+            "open shell must remain visible from {view:?}"
+        );
+    }
+
+    // Sectioned solid with caps disabled exposes interior backfaces without culling them.
+    let mut box_model = BrepModel::new();
+    let box_s = box_model.make_box([0.0, 0.0, 0.0], [20.0, 20.0, 20.0])?;
+    let mut sec_scene = CadScene::new();
+    sec_scene.show_grid = false;
+    sec_scene.show_viewcube = false;
+    sec_scene.show_triad = false;
+    sec_scene.section.show_caps = false;
+    sec_scene
+        .section
+        .planes
+        .push(SectionPlane::new([10.0, 10.0, 10.0], [0.0, 0.0, 1.0])?);
+    sec_scene.add_solid(
+        BodyId(2),
+        "CutBox",
+        &box_model,
+        box_s,
+        TessellationLod::Drag,
+        DisplayMaterial::aluminum(),
+    )?;
+    sec_scene
+        .camera
+        .snap_view(StandardView::Top, sec_scene.bounding_box());
+    let cut_frame = render_scene(&sec_scene, None, &cfg)?;
+    let empty_cut = {
+        let mut empty = sec_scene.clone();
+        empty.bodies.clear();
+        render_scene(&empty, None, &cfg)?
+    };
+    let center_idx = ((45 * 120) + 60) * 4;
+    assert_ne!(
+        &cut_frame.rgba[center_idx..center_idx + 3],
+        &empty_cut.rgba[center_idx..center_idx + 3],
+        "interior bottom face of uncapped sectioned solid must remain visible"
+    );
+    Ok(())
+}
+
+#[test]
+fn ground_grid_renders_below_ground_and_orthographic() -> Result<(), ViewError> {
+    let mut scene = CadScene::new();
+    scene.theme = ThemeMode::Light;
+    scene.show_grid = true;
+    scene.show_viewcube = false;
+    scene.show_triad = false;
+    scene.camera.eye = [80.0, -80.0, -35.0];
+    scene.camera.target = [0.0, 0.0, 0.0];
+    scene.camera.up = [0.0, 0.0, 1.0];
+
+    let mut no_grid = scene.clone();
+    no_grid.show_grid = false;
+
+    let cfg = RenderConfig {
+        width: 160,
+        height: 120,
+        supersample: 1,
+        dpi_scale: 1.0,
+    };
+
+    let below = render_scene(&scene, None, &cfg)?;
+    let below_bg = render_scene(&no_grid, None, &cfg)?;
+    assert_ne!(
+        below.rgba, below_bg.rgba,
+        "ground grid must render when viewed from below ground (eye.z < 0)"
+    );
+
+    scene.camera.projection = ProjectionMode::Orthographic;
+    scene.camera.eye = [80.0, -80.0, 45.0];
+    scene.camera.ortho_half_height = 50.0;
+    no_grid.camera = scene.camera;
+    let ortho = render_scene(&scene, None, &cfg)?;
+    let ortho_bg = render_scene(&no_grid, None, &cfg)?;
+    assert_ne!(
+        ortho.rgba, ortho_bg.rgba,
+        "ground grid must render in orthographic projection"
+    );
+    Ok(())
+}

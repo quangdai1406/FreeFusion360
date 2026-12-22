@@ -9,6 +9,7 @@ use crate::error::{
     CamError, add3, check_finite, check_non_negative, check_positive, check_vec3_finite, cross3,
     dot3, norm3, normalize3, scale3, sub3,
 };
+use crate::path_bounds::{check_inside, check_outside};
 use crate::tools::{StockSpec, ToolKind, ToolSpec, WorkCoordinateSystem};
 
 /// Default vertical 3-axis spindle tool vector (`+Z`).
@@ -46,6 +47,77 @@ pub enum OperationKind {
     ParallelSurfaceFinish,
     /// Lathe roughing and profile finishing in `G18` XZ coordinates.
     LatheTurning,
+    /// Facing passes over the stock top.
+    Face,
+    /// Slot cut along an open curve, one tool diameter wide.
+    Slot,
+    /// Tool tip following an open curve in depth steps.
+    Trace,
+    /// Single shallow pass along an open curve.
+    Engrave,
+    /// Helical interpolation of a round hole.
+    Bore,
+    /// Circular interpolation of a round hole in depth steps.
+    Circular,
+    /// Single-point thread milling of a right-hand internal thread.
+    ThreadMill,
+    /// Edge chamfer around a closed profile.
+    Chamfer2d,
+    /// Offset pocket clearing around optional islands.
+    Pocket2d,
+}
+
+/// Canned hole cycle carried by [`ToolMove::DrillCycle`].
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum DrillCycleKind {
+    /// Single feed to depth (`G81`).
+    Spot,
+    /// Full retract pecking (`G83`).
+    Peck {
+        /// Peck increment.
+        q_mm: f64,
+    },
+    /// Short retract chip breaking (`G73`).
+    ChipBreak {
+        /// Peck increment.
+        q_mm: f64,
+    },
+    /// Right-hand tapping (`G84`); the feed is spindle speed times pitch.
+    Tap {
+        /// Thread pitch.
+        pitch_mm: f64,
+        /// Rigid (synchronised) tapping.
+        rigid: bool,
+    },
+    /// Boring, feeding out (`G85`) or rapid out with the spindle stopped (`G86`).
+    Bore {
+        /// Dwell at depth.
+        dwell_s: Option<f64>,
+        /// Stop the spindle at depth.
+        spindle_stop: bool,
+    },
+    /// Fine boring with a side shift before retract (`G76`).
+    FineBore {
+        /// Side shift.
+        shift_mm: f64,
+    },
+}
+
+impl DrillCycleKind {
+    /// Checks that every dimension is finite and positive.
+    pub fn validate(&self) -> Result<(), CamError> {
+        match *self {
+            Self::Spot => Ok(()),
+            Self::Peck { q_mm } | Self::ChipBreak { q_mm } => {
+                check_positive(q_mm, "cycle.q_mm").map(|_| ())
+            }
+            Self::Tap { pitch_mm, .. } => check_positive(pitch_mm, "cycle.pitch_mm").map(|_| ()),
+            Self::Bore { dwell_s, .. } => {
+                dwell_s.map_or(Ok(()), |s| check_positive(s, "cycle.dwell_s").map(|_| ()))
+            }
+            Self::FineBore { shift_mm } => check_positive(shift_mm, "cycle.shift_mm").map(|_| ()),
+        }
+    }
 }
 
 /// Single elementary CNC motion or canned cycle with 3-axis or 5-axis tool-axis orientation.
@@ -105,6 +177,9 @@ pub enum ToolMove {
         feed_mm_min: f64,
         /// Unit tool-axis orientation vector pointing from tip toward spindle.
         axis: [f64; 3],
+        /// Cycle other than the spot or peck cycle implied by `peck_depth_mm`.
+        #[serde(default)]
+        cycle: Option<DrillCycleKind>,
     },
 }
 
@@ -183,8 +258,12 @@ impl ToolMove {
                 retract_z,
                 peck_depth_mm,
                 feed_mm_min,
+                cycle,
                 ..
             } => {
+                if let Some(cycle) = cycle {
+                    cycle.validate()?;
+                }
                 check_finite(x, "drill.x")?;
                 check_finite(y, "drill.y")?;
                 check_finite(z_bottom, "drill.z_bottom")?;
@@ -227,6 +306,16 @@ impl ToolpathOperation {
     /// Checks tool, clearance height, and every move in the operation.
     pub fn validate(&self) -> Result<(), CamError> {
         self.tool.validate()?;
+        if matches!(
+            self.tool.kind,
+            ToolKind::GroovingInsert | ToolKind::ThreadingInsert
+        ) && self.plane != MachiningPlane::Xz
+        {
+            return Err(CamError::InvalidParameter(format!(
+                "{:?} requires the G18 XZ plane",
+                self.tool.kind
+            )));
+        }
         check_finite(self.safe_z_mm, "operation.safe_z_mm")?;
         if self.moves.is_empty() {
             return Err(CamError::Toolpath(format!(
@@ -239,6 +328,18 @@ impl ToolpathOperation {
         }
         Ok(())
     }
+}
+
+/// One NC program cut from a larger [`CamProgram`]: a program number, a name and the indices of
+/// the operations it holds, in run order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NcProgramGroup {
+    /// Numeric program identifier (`Oxxxx`) of the new program.
+    pub program_number: u32,
+    /// Descriptive title of the new program.
+    pub name: String,
+    /// Indices into the source program's operation list, in run order.
+    pub operation_indices: Vec<usize>,
 }
 
 /// Complete multi-operation CNC CAM program ready for simulation and G-code post-processing.
@@ -547,6 +648,8 @@ pub fn generate_adaptive_pocket(
         axis: Z_AXIS,
     });
 
+    check_inside(&moves, &poly, cfg.top_z_mm, tool.radius_mm())?;
+
     Ok(ToolpathOperation {
         name: cfg.name.clone(),
         kind: OperationKind::AdaptivePocket,
@@ -653,6 +756,26 @@ pub fn generate_contour_2d(
                 let p0 = [a[0] + offset_dist * out_n[0], a[1] + offset_dist * out_n[1]];
                 let p1 = [b[0] + offset_dist * out_n[0], b[1] + offset_dist * out_n[1]];
                 segs.push((p0, p1, b));
+            }
+
+            for i in 0..n {
+                let next = (i + 1) % n;
+                let (start, end, corner) = segs[i];
+                let (next_start, next_end, far) = segs[next];
+                let turn = (corner[0] - poly[i][0]) * (far[1] - corner[1])
+                    - (corner[1] - poly[i][1]) * (far[0] - corner[0]);
+                if turn >= 0.0 {
+                    continue;
+                }
+                let joined = join_offset_lines(
+                    (start, unit_vec2([end[0] - start[0], end[1] - start[1]])?),
+                    (
+                        next_start,
+                        unit_vec2([next_end[0] - next_start[0], next_end[1] - next_start[1]])?,
+                    ),
+                );
+                segs[i].1 = joined;
+                segs[next].0 = joined;
             }
 
             // Entry point at midpoint of first offset segment; tangent along segment 0.
@@ -814,6 +937,12 @@ pub fn generate_contour_2d(
         }
     }
 
+    let check = match cfg.side {
+        ContourSide::Outer => check_outside,
+        ContourSide::Inner => check_inside,
+    };
+    check(&moves, &poly, cfg.top_z_mm, tool.radius_mm())?;
+
     Ok(ToolpathOperation {
         name: cfg.name.clone(),
         kind: OperationKind::Contour2d,
@@ -851,6 +980,52 @@ pub struct DrillCycleConfig {
     pub peck_depth_mm: Option<f64>,
 }
 
+/// Generates one cycle per hole for tapping, chip breaking or boring; `cfg.peck_depth_mm` must be
+/// `None` because the cycle carries its own values.
+pub fn generate_hole_cycle(
+    tool: &ToolSpec,
+    cfg: &DrillCycleConfig,
+    cycle: DrillCycleKind,
+) -> Result<ToolpathOperation, CamError> {
+    tool.validate()?;
+    cycle.validate()?;
+    if cfg.peck_depth_mm.is_some() {
+        return Err(CamError::InvalidParameter(
+            "hole cycle takes its peck value from the cycle, not peck_depth_mm".to_string(),
+        ));
+    }
+    let kinds: &[ToolKind] = match cycle {
+        DrillCycleKind::Spot => &[ToolKind::TwistDrill, ToolKind::SpotDrill],
+        DrillCycleKind::Peck { .. } | DrillCycleKind::ChipBreak { .. } => &[ToolKind::TwistDrill],
+        DrillCycleKind::Tap { .. } => &[ToolKind::Tap],
+        DrillCycleKind::Bore { .. } | DrillCycleKind::FineBore { .. } => {
+            &[ToolKind::BoringBar, ToolKind::FlatEndMill]
+        }
+    };
+    if !kinds.contains(&tool.kind) {
+        return Err(CamError::InvalidParameter(format!(
+            "{cycle:?} requires one of {kinds:?}, got {:?}",
+            tool.kind
+        )));
+    }
+    let feed_mm_min = match cycle {
+        DrillCycleKind::Tap { pitch_mm, .. } => {
+            if tool
+                .thread_pitch_mm
+                .is_none_or(|p| (p - pitch_mm).abs() > 1.0e-9)
+            {
+                return Err(CamError::InvalidParameter(format!(
+                    "tap pitch {:?} does not match the cycle pitch {pitch_mm}",
+                    tool.thread_pitch_mm
+                )));
+            }
+            tool.rpm.round() * pitch_mm
+        }
+        _ => tool.plunge_mm_min,
+    };
+    hole_operation(tool, cfg, feed_mm_min, Some(cycle))
+}
+
 /// Generates spot (`G81`) or peck (`G83`) drilling cycle moves from hole centers and depths.
 pub fn generate_drill_cycles(
     tool: &ToolSpec,
@@ -863,6 +1038,15 @@ pub fn generate_drill_cycles(
             tool.kind
         )));
     }
+    hole_operation(tool, cfg, tool.plunge_mm_min, None)
+}
+
+fn hole_operation(
+    tool: &ToolSpec,
+    cfg: &DrillCycleConfig,
+    feed_mm_min: f64,
+    cycle: Option<DrillCycleKind>,
+) -> Result<ToolpathOperation, CamError> {
     if cfg.holes.is_empty() {
         return Err(CamError::InvalidParameter(
             "drill cycle requires at least one hole".to_string(),
@@ -897,8 +1081,9 @@ pub fn generate_drill_cycles(
             z_bottom: hole.top_z_mm - hole.depth_mm,
             retract_z,
             peck_depth_mm: cfg.peck_depth_mm,
-            feed_mm_min: tool.plunge_mm_min,
+            feed_mm_min,
             axis: Z_AXIS,
+            cycle,
         });
     }
 
@@ -1384,7 +1569,7 @@ fn find_lathe_z_stop(
     z_stop
 }
 
-fn compute_z_levels(top_z: f64, bottom_z: f64, stepdown: f64) -> Vec<f64> {
+pub(crate) fn compute_z_levels(top_z: f64, bottom_z: f64, stepdown: f64) -> Vec<f64> {
     let depth = top_z - bottom_z;
     let count = (depth / stepdown).ceil().max(1.0) as usize;
     let dz = depth / count as f64;
@@ -1400,7 +1585,7 @@ fn compute_z_levels(top_z: f64, bottom_z: f64, stepdown: f64) -> Vec<f64> {
     levels
 }
 
-fn normalize_polygon_ccw(pts: &[[f64; 2]]) -> Result<Vec<[f64; 2]>, CamError> {
+pub(crate) fn normalize_polygon_ccw(pts: &[[f64; 2]]) -> Result<Vec<[f64; 2]>, CamError> {
     if pts.len() < 3 {
         return Err(CamError::InvalidGeometry(
             "2D polygon must contain at least 3 vertices".to_string(),
@@ -1464,7 +1649,7 @@ fn min_distance_to_polygon(pt: [f64; 2], poly: &[[f64; 2]]) -> f64 {
     best
 }
 
-fn unit_vec2(v: [f64; 2]) -> Result<[f64; 2], CamError> {
+pub(crate) fn unit_vec2(v: [f64; 2]) -> Result<[f64; 2], CamError> {
     let len = v[0].hypot(v[1]);
     if len <= 1.0e-12 {
         return Err(CamError::InvalidGeometry(
@@ -1475,14 +1660,23 @@ fn unit_vec2(v: [f64; 2]) -> Result<[f64; 2], CamError> {
 }
 
 /// Offsets a CCW polygon inward by `dist > 0`. Returns `None` if the offset collapses or inverts.
+/// Intersection of two offset edge lines, each a point and a unit direction.
+fn join_offset_lines((p0, d0): ([f64; 2], [f64; 2]), (p1, d1): ([f64; 2], [f64; 2])) -> [f64; 2] {
+    let denom = d0[0] * d1[1] - d0[1] * d1[0];
+    if denom.abs() <= 1.0e-9 {
+        return p1;
+    }
+    let t = ((p1[0] - p0[0]) * d1[1] - (p1[1] - p0[1]) * d1[0]) / denom;
+    [p0[0] + t * d0[0], p0[1] + t * d0[1]]
+}
+
 fn offset_polygon_inward(poly: &[[f64; 2]], dist: f64) -> Option<Vec<[f64; 2]>> {
     let n = poly.len();
     if n < 3 {
         return None;
     }
 
-    let mut line_pts = Vec::with_capacity(n);
-    let mut line_dirs = Vec::with_capacity(n);
+    let mut lines = Vec::with_capacity(n);
     for i in 0..n {
         let a = poly[i];
         let b = poly[(i + 1) % n];
@@ -1494,38 +1688,30 @@ fn offset_polygon_inward(poly: &[[f64; 2]], dist: f64) -> Option<Vec<[f64; 2]>> 
         }
         let dir = [dx / len, dy / len];
         let in_n = [-dir[1], dir[0]];
-        line_pts.push([a[0] + dist * in_n[0], a[1] + dist * in_n[1]]);
-        line_dirs.push(dir);
+        lines.push(([a[0] + dist * in_n[0], a[1] + dist * in_n[1]], dir));
     }
 
-    let mut out = Vec::with_capacity(n);
-    for i in 0..n {
-        let prev = (i + n - 1) % n;
-        let p0 = line_pts[prev];
-        let d0 = line_dirs[prev];
-        let p1 = line_pts[i];
-        let d1 = line_dirs[i];
-        let denom = d0[0] * d1[1] - d0[1] * d1[0];
-        if denom.abs() <= 1.0e-9 {
-            out.push(p1);
-        } else {
-            let rx = p1[0] - p0[0];
-            let ry = p1[1] - p0[1];
-            let t = (rx * d1[1] - ry * d1[0]) / denom;
-            out.push([p0[0] + t * d0[0], p0[1] + t * d0[1]]);
-        }
-    }
-
-    // Verify no edge inverted and area remains positive.
-    for i in 0..n {
-        let a = out[i];
-        let b = out[(i + 1) % n];
-        let seg = [b[0] - a[0], b[1] - a[1]];
-        let proj = seg[0] * line_dirs[i][0] + seg[1] * line_dirs[i][1];
-        if proj <= 1.0e-5 {
+    let out = loop {
+        let count = lines.len();
+        if count < 3 {
             return None;
         }
-    }
+        let corners: Vec<[f64; 2]> = (0..count)
+            .map(|i| join_offset_lines(lines[(i + count - 1) % count], lines[i]))
+            .collect();
+        let shortest = (0..count)
+            .map(|i| {
+                let a = corners[i];
+                let b = corners[(i + 1) % count];
+                let dir = lines[i].1;
+                (i, (b[0] - a[0]) * dir[0] + (b[1] - a[1]) * dir[1])
+            })
+            .min_by(|x, y| x.1.total_cmp(&y.1))?;
+        if shortest.1 > 1.0e-5 {
+            break corners;
+        }
+        lines.remove(shortest.0);
+    };
 
     if signed_area_2d(&out) <= 1.0e-6 {
         return None;

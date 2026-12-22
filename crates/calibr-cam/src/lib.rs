@@ -3,10 +3,19 @@
 
 pub mod brep_features;
 pub mod collision;
+pub mod cutting_data;
 pub mod dexel;
 pub mod error;
+mod hole_features;
 pub mod indexed;
+mod path_bounds;
+mod pocket_clearance;
 pub mod post;
+pub mod post_template;
+pub mod safety;
+pub mod setup_sheet;
+mod strategies;
+pub mod tool_library;
 pub mod toolpath;
 pub mod tools;
 
@@ -16,6 +25,7 @@ pub use brep_features::{
 pub use collision::{
     CollisionReport, DEFAULT_HOLDER_LENGTH_MM, check_indexed_collisions, check_toolpath_collisions,
 };
+pub use cutting_data::{CuttingAdvice, CuttingDataRow, CuttingDataTable, advise};
 pub use dexel::{
     DexelGrid, GougeReport, verify_indexed_operation_gouges,
     verify_indexed_operation_gouges_with_runtime, verify_toolpath_gouges,
@@ -27,13 +37,27 @@ pub use indexed::{
 };
 pub use post::{
     GcodeLintReport, GcodeSummary, PostDialect, lint_gcode_safety, post_process_gcode,
-    post_process_indexed_gcode, validate_gcode,
+    post_process_indexed_gcode, post_process_with_template, validate_gcode,
 };
+pub use post_template::PostTemplate;
+pub use safety::{
+    GateResult, SafetyGateConfig, SafetyGateReport, run_safety_gates,
+    run_safety_gates_with_runtime, run_safety_gates_with_template,
+};
+pub use setup_sheet::{
+    MANUAL_GATE_LINES, SetupSheet, SetupSheetOp, build_setup_sheet, split_into_nc_programs,
+};
+pub use strategies::{
+    Chamfer2dConfig, FaceConfig, FollowCurveConfig, HelicalConfig, Pocket2dConfig, generate_bore,
+    generate_chamfer_2d, generate_circular, generate_engrave, generate_face, generate_pocket_2d,
+    generate_slot, generate_thread_mill, generate_trace,
+};
+pub use tool_library::{TOOL_LIBRARY_FORMAT_VERSION, ToolLibrary};
 pub use toolpath::{
-    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,
-    LatheProfilePoint, LatheTurningConfig, MachiningPlane, OperationKind, ParallelFinishConfig,
-    ToolMove, ToolpathOperation, TriangleSurface, Z_AXIS, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
-    generate_parallel_surface_finish,
+    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig,
+    DrillCycleKind, DrillHole, LatheProfilePoint, LatheTurningConfig, MachiningPlane,
+    NcProgramGroup, OperationKind, ParallelFinishConfig, ToolMove, ToolpathOperation,
+    TriangleSurface, Z_AXIS, generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles,
+    generate_hole_cycle, generate_lathe_turning, generate_parallel_surface_finish,
 };
-pub use tools::{StockSpec, ToolKind, ToolSpec, WorkCoordinateSystem, WorkOffset};
+pub use tools::{StockSpec, ToolKind, ToolSpec, ToolSpecBuilder, WorkCoordinateSystem, WorkOffset};

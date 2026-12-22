@@ -4087,7 +4087,7 @@
 }
 
 .shell-overlay-popover {
-  position: fixed;
+  position: absolute;
   display: flex;
   flex-direction: column;
   padding: 4px;
@@ -4373,8 +4373,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 5px;
-  padding-right: 6px;
+  gap: 4px;
+  padding-right: 4px;
   border-radius: var(--radius-xs);
   border: 1px solid transparent;
   color: var(--text-primary);
@@ -4415,7 +4415,7 @@
 }
 
 .virtual-tree-disclosure-spacer {
-  width: 16px;
+  width: 6px;
   height: 16px;
   flex-shrink: 0;
 }
@@ -4571,6 +4571,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.virtual-grid-th:last-child,
+.virtual-grid-cell:last-child {
+  flex: 1 0 auto;
+  border-right: none;
 }
 
 .virtual-grid-cell-btn {
@@ -4735,13 +4741,14 @@
   gap: 2px;
   height: 2.6rem;
   min-width: 0;
-  max-width: 18rem;
+  max-width: 22rem;
   padding: 0 4px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-input);
   color: var(--text-secondary);
   flex-shrink: 1;
+  overflow: hidden;
 }
 
 .doc-tab:hover {
@@ -4758,12 +4765,13 @@
 }
 
 .doc-tab-select {
-  display: inline-flex;
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 3px;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
   height: 100%;
   padding: 0 4px;
   border: none;
@@ -4772,6 +4780,7 @@
   font-size: 1.15rem;
   font-weight: 500;
   cursor: pointer;
+  overflow: hidden;
 }
 
 .doc-tab.active .doc-tab-select {
@@ -4779,8 +4788,10 @@
 }
 
 .doc-tab-title {
-  flex: 1;
+  display: block;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5678,6 +5689,7 @@
   background-color: transparent;
   color: var(--text-secondary);
   box-shadow: none;
+  overflow: hidden;
 }
 
 .doc-tab:hover {
@@ -5902,6 +5914,8 @@
   height: 28px;
   min-height: 28px;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding-right: 6px;
   border: none;
   border-radius: var(--radius-xs);
@@ -6155,6 +6169,72 @@
   width: 100%;
   border: none;
   background: transparent;
+}
+
+.motion-inspector-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.motion-inspector-stack .inspector-flat-section {
+  padding: 4px 12px;
+  gap: 1.5px;
+}
+
+.motion-inspector-stack .inspector-flat-section-head {
+  margin-bottom: 1px;
+  min-height: 14px;
+  line-height: 14px;
+  font-size: 1.15rem;
+}
+
+.motion-inspector-stack .inspector-flat-row {
+  min-height: 18px;
+}
+
+.motion-inspector-stack .secondary-btn,
+.motion-inspector-stack .primary-btn {
+  height: 1.9rem;
+  padding: 0 7px;
+  font-size: 1.1rem;
+}
+
+.motion-inspector-stack .popover-select-trigger.compact {
+  height: 1.8rem;
+}
+
+.motion-inspector-stack .unit-expr-wrap {
+  height: 1.8rem;
+}
+
+.motion-inspector-stack .readout-row {
+  min-height: 14px;
+  padding: 0 2px;
+}
+
+.motion-fixed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 0;
+}
+
+.motion-fixed-grid .checkbox-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  min-height: 1.55rem;
+  padding: 0 2px;
+}
+
+.motion-fixed-grid .checkbox-label {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Studio UI v0.2: 64px Vertical Icon-Over-Label ToolStrip & Model/Sketch Browser */
@@ -6832,6 +6912,16 @@
   min-width: 0;
 }
 
+.segmented-control.lower-panel-tabs {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.lower-panel-tabs .seg-btn {
+  flex: 0 0 auto;
+  padding: 2px 10px;
+}
+
 .lower-panel-title {
   font-size: 1.15rem;
   font-weight: 600;
@@ -6906,6 +6996,192 @@
   font-size: 1.15rem;
   color: var(--text-muted);
   padding: 4px 2px;
+}
+
+/* Fastener Catalog 2D & 3D Schematic Preview (Insert Assembly Component) */
+.hardware-preview-section {
+  padding: 5px 14px 6px 14px;
+  gap: 4px;
+}
+
+.hardware-preview-section .inspector-flat-section-head {
+  margin-bottom: 0;
+  min-height: 16px;
+  line-height: 16px;
+}
+
+.hardware-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  min-width: 0;
+}
+
+.hardware-preview-top-row {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hardware-preview-subcard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.hardware-preview-3d {
+  width: 112px;
+  flex: 0 0 112px;
+  height: 56px;
+}
+
+.hardware-preview-2d {
+  width: 100%;
+  height: 84px;
+}
+
+.hardware-preview-badge {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.hardware-preview-unit-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.hardware-preview-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+}
+
+.hardware-preview-meta-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hardware-preview-std {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hardware-preview-desig {
+  font-size: 1.0rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hardware-preview-pn {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hardware-preview-mat {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hardware-preview-hole {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hardware-preview-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+
+.hardware-spec-pill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 18px;
+  padding: 2px 5px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+  min-width: 0;
+}
+
+.hardware-spec-lbl {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hardware-spec-val {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Accessibility: Universal Keyboard Focus Rings (WCAG 2.1 AA) */

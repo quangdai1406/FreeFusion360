@@ -1,10 +1,12 @@
 //! Feature-tree, assembly, drawing, surface, sheet-metal, CAM, and Motion workbench state tests.
 
+use calibr::cam::ToolMove;
 use calibr::model::{BodyId, FeatureId};
 use calibr::sketch::{IconCullConfig, Sketch2d, SketchSegmentKind};
 use calibr::view::{ProjectionMode, StandardView};
 use calibr_axp::StudioAction;
 
+use crate::cam::CamOpKind;
 use crate::components::icons::CadIcon;
 use crate::components::tool_strip::execute_toolbar_action;
 use crate::error::AppError;
@@ -1859,5 +1861,228 @@ fn g3_2_motion_workbench_exact_inertia_joints_scrub_and_baseline_restore() -> Re
         after_exit_pos, &baseline_pos,
         "exiting Motion workspace must restore baseline transforms cleanly"
     );
+    Ok(())
+}
+
+#[test]
+fn motion_set_body_fixed_grounds_base_while_driven_revolute_child_rotates() -> Result<(), AppError>
+{
+    let mut state = StudioState::blank();
+    let src = concat!(
+        "calibr 1\n",
+        "units mm\n",
+        "lifecycle in_work\n",
+        "body 1 \"Base Frame\"\n",
+        "body 2 \"Rotor Arm\"\n",
+        "feature 1 box \"Base\" body=1 {\n",
+        "    origin = [0 mm, 0 mm, 0 mm]\n",
+        "    width = 40 mm\n",
+        "    depth = 20 mm\n",
+        "    height = 10 mm\n",
+        "}\n",
+        "feature 2 box \"Arm\" body=2 {\n",
+        "    origin = [40 mm, 0 mm, 0 mm]\n",
+        "    width = 30 mm\n",
+        "    depth = 10 mm\n",
+        "    height = 10 mm\n",
+        "}\n",
+    );
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: src.to_owned(),
+    })?;
+
+    let base_bid = BodyId(1);
+    let child_bid = BodyId(2);
+    let base_baseline = state
+        .scene
+        .bodies
+        .get(&base_bid)
+        .ok_or_else(|| AppError::Cli("missing base body 1".to_owned()))?
+        .mesh
+        .welded_positions
+        .clone();
+    let child_baseline = state
+        .scene
+        .bodies
+        .get(&child_bid)
+        .ok_or_else(|| AppError::Cli("missing child body 2".to_owned()))?
+        .mesh
+        .welded_positions
+        .clone();
+
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "motion".to_owned(),
+    })?;
+    assert!(
+        state.motion.fixed_bodies.contains(&base_bid),
+        "entering Motion must auto-ground Body 1 when fixed_bodies is empty"
+    );
+
+    // Explicitly unpin then re-pin via MotionSetBodyFixed.
+    state.dispatch_action(&StudioAction::MotionSetBodyFixed {
+        body_id: base_bid.0,
+        fixed: false,
+    })?;
+    assert!(!state.motion.fixed_bodies.contains(&base_bid));
+    state.dispatch_action(&StudioAction::MotionSetBodyFixed {
+        body_id: base_bid.0,
+        fixed: true,
+    })?;
+    assert!(state.motion.fixed_bodies.contains(&base_bid));
+
+    state.dispatch_action(&StudioAction::MotionAddJoint {
+        name: Some("ArmHinge".to_owned()),
+        kind: "revolute".to_owned(),
+        parent_body: Some(base_bid.0),
+        child_body: child_bid.0,
+        axis: Some([0.0, 0.0, 1.0]),
+        torque_nm: Some(4.0),
+        force_n: None,
+        stiffness_n_per_m: None,
+    })?;
+
+    state.dispatch_action(&StudioAction::MotionSimulate {
+        duration_s: Some(0.4),
+        time_step_s: Some(0.02),
+        gravity_m_s2: Some(9.806_65),
+    })?;
+    let res = state
+        .motion
+        .result
+        .as_ref()
+        .ok_or_else(|| AppError::Cli("missing MBD simulation result".to_owned()))?
+        .clone();
+    assert!(res.steps.len() > 10);
+    assert!(
+        res.max_constraint_violation < 1e-4,
+        "expected tight initial/runtime joint alignment, got constraint err {}",
+        res.max_constraint_violation
+    );
+
+    let last_step = res
+        .steps
+        .last()
+        .ok_or_else(|| AppError::Cli("empty MBD step trajectory".to_owned()))?;
+    let base_idx = state
+        .motion
+        .simulated_body_ids
+        .iter()
+        .position(|&b| b == base_bid)
+        .ok_or_else(|| AppError::Cli("base body missing from simulated_body_ids".to_owned()))?;
+    let base_pos_0 = res.steps[0].poses[base_idx].trans;
+    let base_pos_n = last_step.poses[base_idx].trans;
+    let base_disp = ((base_pos_n[0] - base_pos_0[0]).powi(2)
+        + (base_pos_n[1] - base_pos_0[1]).powi(2)
+        + (base_pos_n[2] - base_pos_0[2]).powi(2))
+    .sqrt();
+    assert!(
+        base_disp == 0.0 || base_disp < 1e-12,
+        "grounded base body must stay stationary under gravity, moved {base_disp} m"
+    );
+
+    state.dispatch_action(&StudioAction::MotionScrub {
+        step: res.steps.len() - 1,
+    })?;
+    let base_after = &state
+        .scene
+        .bodies
+        .get(&base_bid)
+        .ok_or_else(|| AppError::Cli("missing base body after scrub".to_owned()))?
+        .mesh
+        .welded_positions;
+    let child_after = &state
+        .scene
+        .bodies
+        .get(&child_bid)
+        .ok_or_else(|| AppError::Cli("missing child body after scrub".to_owned()))?
+        .mesh
+        .welded_positions;
+    assert_eq!(base_after, &base_baseline);
+    assert_ne!(
+        child_after, &child_baseline,
+        "driven revolute child body must rotate away from baseline"
+    );
+    Ok(())
+}
+
+#[test]
+fn face_operation_cuts_from_stock_top_to_part_top() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "body 1 \"Plate\"\n",
+            "feature 1 box \"Base\" body=1 {\n",
+            "    width = 40 mm\n",
+            "    depth = 30 mm\n",
+            "    height = 10 mm\n",
+            "}\n",
+        )
+        .to_owned(),
+    })?;
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "cam".to_owned(),
+    })?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Face);
+    state.generate_cam_workbench_program()?;
+    let program = state
+        .cam
+        .program
+        .as_ref()
+        .ok_or_else(|| AppError::Cli("expected a CAM program".to_owned()))?;
+    assert_eq!(program.operations.len(), 1);
+    let cut_z: Vec<f64> = program.operations[0]
+        .moves
+        .iter()
+        .filter_map(|mv| match mv {
+            ToolMove::Linear { target, .. } => Some(target[2]),
+            _ => None,
+        })
+        .collect();
+    assert!(!cut_z.is_empty());
+    assert!(cut_z.iter().all(|z| (z - 10.0).abs() < 1.0e-9), "{cut_z:?}");
+    Ok(())
+}
+
+#[test]
+fn made_up_cam_tools_never_share_a_tool_number() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "body 1 \"Plate\"\n",
+            "feature 1 box \"Base\" body=1 {\n",
+            "    width = 40 mm\n",
+            "    depth = 30 mm\n",
+            "    height = 10 mm\n",
+            "}\n",
+        )
+        .to_owned(),
+    })?;
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "cam".to_owned(),
+    })?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Face);
+    state.add_cam_operation(CamOpKind::ParallelFinish);
+    for entry in &mut state.cam.operations {
+        entry.tool_id = 1;
+    }
+    state.generate_cam_workbench_program()?;
+    let program = state
+        .cam
+        .program
+        .as_ref()
+        .ok_or_else(|| AppError::Cli("expected a CAM program".to_owned()))?;
+    let [face, finish] = program.operations.as_slice() else {
+        return Err(AppError::Cli("expected two operations".to_owned()));
+    };
+    assert_ne!(face.tool.kind, finish.tool.kind);
+    assert_ne!(face.tool.id, finish.tool.id);
     Ok(())
 }

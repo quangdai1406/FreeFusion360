@@ -992,10 +992,8 @@ impl StudioState {
                 confined.as_deref(),
             )
             .map_err(|err| AppError::Render(err.to_string()))?;
-            let ops = data["operation_count"].as_u64().unwrap_or(0);
-            let moves = data["move_count"].as_u64().unwrap_or(0);
-            let summary = format!("Generated CAM toolpaths ({ops} ops, {moves} moves)");
-            self.toast = Some((false, summary.clone()));
+            let (incomplete, summary) = crate::state::compute::cam_summary(&data);
+            self.toast = Some((incomplete, summary.clone()));
             (summary, data)
         };
         Ok(out)

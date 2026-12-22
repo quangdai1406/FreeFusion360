@@ -16,11 +16,12 @@ pub mod xref;
 
 pub use anchor::{DrawingAnchor, ResolvedAnchor2d, resolve_anchor};
 pub use annotations::{
-    AssociativeDimension, BomBalloon, BomTable, BomTableRow, ChainDimension, CosmeticThread,
-    DimensionKind, DrawingSheet, EcoTriangle, GdtAnnotation, HoleTable, HoleTableEntry,
-    LayDirection, MultiLeader, OrdinateAxis, OrdinateDimension, PartMetadata, ResolvedDimGraphic,
-    ResolvedSheetCache, RevisionCloud, RevisionRow, SheetSize, SurfaceFinishCallout, TextAlignment,
-    TextNote, ThreadSide, WeldKind, WeldSide, WeldSymbol, build_hole_table,
+    AssociativeDimension, BaselineDimension, BaselineSegment, BomBalloon, BomTable, BomTableRow,
+    ChainDimension, CosmeticThread, DimensionKind, DrawingSheet, EcoTriangle, GdtAnnotation,
+    HoleTable, HoleTableEntry, LayDirection, MultiLeader, OrdinateAxis, OrdinateDimension,
+    PartMetadata, ResolvedDimGraphic, ResolvedSheetCache, RevisionCloud, RevisionRow, SheetSize,
+    SurfaceFinishCallout, TextAlignment, TextNote, ThreadSide, WeldKind, WeldSide, WeldSymbol,
+    build_hole_table,
 };
 pub use error::DrawError;
 pub use export_dxf::export_sheet_dxf;

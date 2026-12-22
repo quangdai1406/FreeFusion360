@@ -11,11 +11,15 @@ use calibr::accel::{
     compute_gear_geometry, compute_gear_stress,
 };
 use calibr::cam::{
-    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GcodeSummary,
-    GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, StockSpec, ToolSpec,
-    TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
-    generate_adaptive_pocket, generate_contour_2d, post_process_gcode, post_process_indexed_gcode,
-    validate_gcode, verify_toolpath_gouges_with_runtime,
+    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GcodeLintReport,
+    GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateConfig,
+    SetupSheet, StockSpec, ToolLibrary, ToolSpec, TriangleSurface, WorkCoordinateSystem,
+    build_indexed_world_operations, build_setup_sheet, generate_adaptive_pocket,
+    generate_contour_2d, lint_gcode_safety, post_process_gcode, post_process_indexed_gcode,
+    run_safety_gates, validate_gcode, verify_toolpath_gouges_with_runtime,
+};
+use calibr::draw::{
+    DrawingSheet, PartMetadata, ProjectionStandard, SheetSize, TextAlignment, TextNote,
 };
 use calibr::features::{EvaluatorConfig, evaluate_document};
 use clap::ValueEnum;
@@ -117,6 +121,8 @@ pub struct CamReport {
     pub gouge: GougeReport,
     /// Validated G-code summary.
     pub gcode: GcodeSummary,
+    /// G-code safety lint report; the command fails when it does not pass.
+    pub lint: GcodeLintReport,
     /// Total bytes written to `output`.
     pub bytes_written: usize,
 }
@@ -195,13 +201,19 @@ pub fn cmd_cam(
     dialect: CliPostDialect,
     tool_dia: f64,
     indexed: bool,
-    tilt_a: f64,
-    tilt_b: f64,
-    tilt_c: f64,
+    tilt_deg: [f64; 3],
     backend: CliBackend,
+    tool_library: Option<(&Path, u32)>,
+    setup_sheet: Option<&Path>,
     json: bool,
 ) -> Result<String, CliError> {
+    let [tilt_a, tilt_b, tilt_c] = tilt_deg;
     backend.validate_available()?;
+    if setup_sheet.is_some() && indexed {
+        return Err(CliError::InvalidArgs(
+            "--setup-sheet is not available with --indexed".to_string(),
+        ));
+    }
     if !tool_dia.is_finite() || tool_dia <= 0.0 {
         return Err(CliError::InvalidArgs(format!(
             "tool-dia must be finite and positive, got {tool_dia}"
@@ -214,6 +226,24 @@ pub fn cmd_cam(
             )));
         }
     }
+
+    let library_tool = match tool_library {
+        Some((path, tool_id)) => {
+            let text = std::fs::read_to_string(path).map_err(|source| CliError::Io {
+                path: path.display().to_string(),
+                source,
+            })?;
+            let library = ToolLibrary::parse(&text)?;
+            let tool = library.get(tool_id).cloned().ok_or_else(|| {
+                CliError::InvalidArgs(format!("tool {tool_id} is not in {}", path.display()))
+            })?;
+            Some(tool)
+        }
+        None => None,
+    };
+    let tool_dia = library_tool
+        .as_ref()
+        .map_or(tool_dia, |tool| tool.diameter_mm);
 
     let doc = read_and_parse(input)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
@@ -253,7 +283,10 @@ pub fn cmd_cam(
         max_mm: stock_max,
     };
     let flute_len = (part_height + top_allowance + 6.0).max(2.0 * tool_dia);
-    let tool = ToolSpec::flat_endmill(1, tool_dia, flute_len, 8000.0, 600.0, 200.0);
+    let tool = match library_tool {
+        Some(tool) => tool,
+        None => ToolSpec::flat_endmill(1, tool_dia, flute_len, 8000.0, 600.0, 200.0),
+    };
 
     let stock_boundary_xy = vec![
         [stock_min[0], stock_min[1]],
@@ -359,6 +392,42 @@ pub fn cmd_cam(
 
     let gouge = verify_gouges_on_backend(backend, &dexel, &target_surface, 0.05)?;
     let gcode = validate_gcode(&gcode_text)?;
+    if !gouge.passed {
+        return Err(CliError::CheckFailed(format!(
+            "gouge check failed (max {:.4} mm), nothing written",
+            gouge.max_gouge_mm
+        )));
+    }
+    if gouge.compared_cell_count == 0 {
+        return Err(CliError::CheckFailed(
+            "gouge check compared no cells, nothing written".to_string(),
+        ));
+    }
+    let lint = lint_gcode_safety(&gcode_text, stock_max[2], indexed)?;
+    if !lint.passed {
+        return Err(CliError::CheckFailed(format!(
+            "G-code safety lint failed, nothing written: {}",
+            lint.warnings.join("; ")
+        )));
+    }
+    if let Some(sheet_path) = setup_sheet {
+        let gate_cfg = SafetyGateConfig {
+            dialect: dialect.to_post_dialect(),
+            min_rapid_z_mm: stock_max[2],
+            gouge_tol_mm: 0.05,
+            collision_tol_mm: 0.0,
+            dexel_resolution_mm: dexel_res,
+            expect_indexed_planes: false,
+        };
+        let safety = run_safety_gates(&program, &target_surface, &gate_cfg)?;
+        let sheet = build_setup_sheet(&program, &safety)?;
+        if is_pdf_path(sheet_path) {
+            let pdf = calibr::draw::export_sheet_pdfa2b(&setup_sheet_drawing(&sheet)?)?;
+            write_output_bytes(sheet_path, &pdf)?;
+        } else {
+            write_output_bytes(sheet_path, sheet.to_text().as_bytes())?;
+        }
+    }
     let bytes_written = write_output_bytes(output, gcode_text.as_bytes())?;
 
     let report = CamReport {
@@ -375,6 +444,7 @@ pub fn cmd_cam(
         total_moves: program.total_move_count(),
         gouge,
         gcode,
+        lint,
         bytes_written,
     };
 
@@ -404,6 +474,62 @@ pub fn cmd_cam(
         report.gouge.max_gouge_mm,
         report.gouge.gouge_cell_count,
     ))
+}
+
+fn is_pdf_path(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
+}
+
+/// Lays the plain-text setup sheet on a blank drawing sheet. The title block carries only the
+/// program name; no part number, material or other value is invented.
+fn setup_sheet_drawing(sheet: &SetupSheet) -> Result<DrawingSheet, CliError> {
+    let lines: Vec<String> = sheet.to_text().lines().map(str::to_string).collect();
+    let text_height_mm = 2.2;
+    let step_mm = 1.4 * text_height_mm;
+    let widest = lines
+        .iter()
+        .map(|line| line.chars().count())
+        .max()
+        .unwrap_or(0);
+    let needed_height = 60.0 + lines.len() as f64 * step_mm;
+    let needed_width = 30.0 + widest as f64 * 0.62 * text_height_mm;
+    let size = [
+        SheetSize::A4,
+        SheetSize::A3,
+        SheetSize::A2,
+        SheetSize::A1,
+        SheetSize::A0,
+    ]
+    .into_iter()
+    .find(|size| {
+        let [w, h] = size.dimensions_mm();
+        w >= needed_width && h >= needed_height
+    })
+    .ok_or_else(|| CliError::CheckFailed("setup sheet is too large for one A0 page".to_string()))?;
+    let [_, height_mm] = size.dimensions_mm();
+    let mut drawing = DrawingSheet::new(
+        size,
+        ProjectionStandard::AsmeThirdAngle,
+        PartMetadata {
+            part_number: String::new(),
+            title: format!("SETUP SHEET {}", sheet.program),
+            material: String::new(),
+            finish: String::new(),
+            drawn_by: String::new(),
+            checked_by: String::new(),
+            scale_label: String::new(),
+            units_label: "MM".to_string(),
+        },
+    );
+    drawing.text_notes.push(TextNote {
+        position_mm: [15.0, height_mm - 20.0],
+        lines,
+        height_mm: text_height_mm,
+        rotation_deg: 0.0,
+        alignment: TextAlignment::Left,
+    });
+    Ok(drawing)
 }
 
 fn verify_gouges_on_backend(
@@ -663,6 +789,8 @@ mod tests {
 
     use clap::Parser;
 
+    use calibr::cam::{ToolLibrary, ToolSpec};
+
     use crate::commands::{Cli, CliUnit, cmd_new, dispatch};
 
     static TEMP_COUNTER: AtomicU64 = AtomicU64::new(1);
@@ -750,6 +878,189 @@ mod tests {
     }
 
     #[test]
+    fn cli_cam_writes_plain_text_setup_sheet() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_sheet")?;
+        let part_path = guard.0.join("block.calibr");
+        let nc_path = guard.0.join("block.nc");
+        let sheet_path = guard.0.join("block_setup.txt");
+        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        let cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &nc_path.display().to_string(),
+            "--setup-sheet",
+            &sheet_path.display().to_string(),
+        ])?;
+        dispatch(cli)?;
+        let sheet = fs::read_to_string(&sheet_path)?;
+        assert!(sheet.starts_with("SETUP SHEET:"));
+        assert_eq!(sheet.matches("  T01 ").count(), 1);
+        assert!(
+            sheet.contains("Gate 4:") && sheet.contains("Gate 5:") && sheet.contains("Gate 6:")
+        );
+        assert!(sheet.contains("Signed: ____"));
+        assert!(sheet.contains("G-code lint: PASSED"));
+
+        let indexed_cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &guard.0.join("x.nc").display().to_string(),
+            "--indexed",
+            "--setup-sheet",
+            &guard.0.join("x.txt").display().to_string(),
+        ])?;
+        assert!(dispatch(indexed_cli).is_err());
+        assert!(!guard.0.join("x.nc").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_writes_pdfa_setup_sheet_for_pdf_path() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_sheet_pdf")?;
+        let part_path = guard.0.join("block.calibr");
+        let nc_path = guard.0.join("block.nc");
+        let pdf_path = guard.0.join("block_setup.PDF");
+        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        let cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &nc_path.display().to_string(),
+            "--setup-sheet",
+            &pdf_path.display().to_string(),
+        ])?;
+        dispatch(cli)?;
+        let pdf = fs::read(&pdf_path)?;
+        assert!(pdf.starts_with(b"%PDF-"));
+        assert!(pdf.windows(5).any(|w| w == b"%%EOF"));
+        Ok(())
+    }
+
+    #[test]
+    fn setup_sheet_drawing_carries_the_text_and_no_invented_values()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use calibr::cam::{
+            CamProgram, Contour2dConfig, ContourSide, GateResult, PostDialect, StockSpec,
+            TriangleSurface, WorkCoordinateSystem, build_setup_sheet, generate_contour_2d,
+            run_safety_gates,
+        };
+        let tool = ToolSpec::flat_endmill(3, 6.0, 20.0, 10_000.0, 1_200.0, 300.0);
+        let op = generate_contour_2d(
+            &tool,
+            &Contour2dConfig {
+                name: "SAFE_CONTOUR".to_string(),
+                profile_xy: vec![[0.0, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]],
+                side: ContourSide::Outer,
+                top_z_mm: 5.0,
+                bottom_z_mm: 0.0,
+                safe_z_mm: 15.0,
+                stepdown_mm: 5.0,
+                lead_radius_mm: 2.0,
+                stock_to_leave_mm: 0.0,
+            },
+        )?;
+        let program = CamProgram {
+            program_number: 1001,
+            name: "SHEET_TEST".to_string(),
+            wcs: WorkCoordinateSystem::default(),
+            stock: StockSpec::BoxStock {
+                min_mm: [0.0, 0.0, 0.0],
+                max_mm: [20.0, 20.0, 5.0],
+            },
+            operations: vec![op],
+        };
+        let positions = vec![
+            [0.0, 0.0, 0.0],
+            [20.0, 0.0, 0.0],
+            [20.0, 20.0, 0.0],
+            [0.0, 20.0, 0.0],
+            [0.0, 0.0, 5.0],
+            [20.0, 0.0, 5.0],
+            [20.0, 20.0, 5.0],
+            [0.0, 20.0, 5.0],
+        ];
+        let triangles = vec![
+            [0, 2, 1],
+            [0, 3, 2],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 1, 5],
+            [0, 5, 4],
+            [1, 2, 6],
+            [1, 6, 5],
+            [2, 3, 7],
+            [2, 7, 6],
+            [3, 0, 4],
+            [3, 4, 7],
+        ];
+        let target = TriangleSurface::new(positions, triangles)?;
+        let cfg = calibr::cam::SafetyGateConfig {
+            dialect: PostDialect::Fanuc,
+            min_rapid_z_mm: 10.0,
+            gouge_tol_mm: 0.05,
+            collision_tol_mm: 0.0,
+            dexel_resolution_mm: 1.0,
+            expect_indexed_planes: false,
+        };
+        let safety = run_safety_gates(&program, &target, &cfg)?;
+        assert_eq!(safety.lint_result, GateResult::Passed);
+        let sheet = build_setup_sheet(&program, &safety)?;
+        let drawing = super::setup_sheet_drawing(&sheet)?;
+        let svg = calibr::draw::export_sheet_svg(&drawing)?;
+        assert!(svg.contains("SETUP SHEET: SHEET_TEST"));
+        assert!(svg.contains("Gate 6:"));
+        assert!(svg.contains("T03"));
+        assert_eq!(drawing.metadata.part_number, "");
+        assert_eq!(drawing.metadata.material, "");
+        assert!(!svg.contains("6061"));
+        assert!(!svg.contains("CAL-0001"));
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_uses_tool_from_library() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_tools")?;
+        let part_path = guard.0.join("block.calibr");
+        let nc_path = guard.0.join("block.nc");
+        let tools_path = guard.0.join("shop.calibr-tools");
+        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        let tool = ToolSpec::flat_endmill(4, 8.0, 24.0, 9000.0, 700.0, 250.0);
+        fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
+        let run = |extra: &[&str]| {
+            let mut args = vec![
+                "calibr".to_string(),
+                "cam".to_string(),
+                part_path.display().to_string(),
+                "--output".to_string(),
+                nc_path.display().to_string(),
+                "--tools".to_string(),
+                tools_path.display().to_string(),
+            ];
+            args.extend(extra.iter().map(|s| s.to_string()));
+            Cli::try_parse_from(args).map(dispatch)
+        };
+        let json = run(&["--tool-id", "4", "--json"])??;
+        let parsed: serde_json::Value = serde_json::from_str(&json)?;
+        assert_eq!(parsed["tool_diameter_mm"], serde_json::json!(8.0));
+        let gcode = fs::read_to_string(&nc_path)?;
+        assert!(gcode.contains("T04 M06"));
+        assert!(gcode.contains("S9000 M03"));
+
+        fs::remove_file(&nc_path)?;
+        assert!(run(&[])?.is_err());
+        assert!(run(&["--tool-id", "9"])?.is_err());
+        fs::write(&tools_path, "format_version = 2\n")?;
+        assert!(run(&["--tool-id", "4"])?.is_err());
+        assert!(!nc_path.exists());
+        Ok(())
+    }
+
+    #[test]
     fn cli_cam_indexed_and_backend_flags_work() -> Result<(), Box<dyn std::error::Error>> {
         let guard = make_temp_dir("cam_indexed")?;
         let part_path = guard.0.join("indexed_block.calibr");
@@ -766,20 +1077,37 @@ mod tests {
             "--dialect",
             "fanuc",
             "--indexed",
+            "--tilt-b",
+            "-10.0",
+            "--backend",
+            "cpu",
+            "--json",
+        ])?;
+        let gouging_cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &guard.0.join("gouging.nc").display().to_string(),
+            "--indexed",
             "--tilt-a",
             "15.0",
             "--tilt-b",
             "-10.0",
             "--tilt-c",
             "5.0",
-            "--backend",
-            "cpu",
-            "--json",
         ])?;
+        let gouging_err = dispatch(gouging_cli).err().map(|e| e.to_string());
+        assert!(
+            gouging_err
+                .as_deref()
+                .is_some_and(|m| m.contains("gouge check failed"))
+        );
+        assert!(!guard.0.join("gouging.nc").exists());
         let fanuc_val: serde_json::Value = serde_json::from_str(&dispatch(fanuc_cli)?)?;
         assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
         assert_eq!(fanuc_val["backend"], serde_json::json!("cpu"));
-        assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([15.0, -10.0, 5.0]));
+        assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([0.0, -10.0, 0.0]));
         let fanuc_gcode = fs::read_to_string(&fanuc_nc)?;
         assert!(fanuc_gcode.contains("G68.2"));
         assert!(fanuc_gcode.contains("G53.1"));
@@ -795,7 +1123,7 @@ mod tests {
             "siemens",
             "--indexed",
             "--tilt-b",
-            "20.0",
+            "-10.0",
         ])?;
         let _ = dispatch(siemens_cli)?;
         let siemens_gcode = fs::read_to_string(&siemens_nc)?;

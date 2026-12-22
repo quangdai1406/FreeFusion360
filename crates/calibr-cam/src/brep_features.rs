@@ -1,13 +1,21 @@
 //! Exact B-Rep machining feature extraction (outer contour loops, pockets, and cylindrical holes)
 //! for 2.5D and 3-axis CNC CAM toolpath generation.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
-use cadr::brep::{BrepModel, Curve, FaceId, LoopId, SolidId, Surface};
+use cadr::brep::{
+    BrepModel, Curve, FaceId, LoopId, SolidId, Surface, TessellationLod, tessellate_solid,
+};
 use serde::{Deserialize, Serialize};
 
 use crate::error::CamError;
+use crate::hole_features::CylinderFaces;
+use crate::pocket_clearance::{is_obstructed, sticks_out};
+use crate::toolpath::TriangleSurface;
+
+/// How far the part may pass the outer profile: the stock a contour leaves on it.
+const PROFILE_ALLOWANCE_MM: f64 = 0.2;
 
 /// Cylindrical hole feature extracted directly from B-Rep geometry.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -20,6 +28,9 @@ pub struct BrepHoleFeature {
     pub top_z_mm: f64,
     /// Positive axial hole depth in millimeters.
     pub depth_mm: f64,
+    /// `true` when a drill cannot run straight from the top: material in its way, partial or tilted.
+    #[serde(default)]
+    pub obstructed: bool,
 }
 
 /// Closed 2D pocket feature extracted from an inner loop or recessed planar floor.
@@ -31,6 +42,9 @@ pub struct BrepPocketFeature {
     pub top_z_mm: f64,
     /// Pocket floor Z height in millimeters.
     pub bottom_z_mm: f64,
+    /// `true` when material above the floor stands inside the boundary, so it must not be cleared.
+    #[serde(default)]
+    pub obstructed: bool,
 }
 
 /// Complete set of 2.5D/3-axis machining features extracted from a B-Rep solid.
@@ -38,6 +52,12 @@ pub struct BrepPocketFeature {
 pub struct BrepMachiningFeatures {
     /// Closed CCW outer part boundary `[x, y]` in millimeters.
     pub outer_profile_xy: Vec<[f64; 2]>,
+    /// `true` when the part extends past the outer profile, so a contour along it would cut in.
+    #[serde(default)]
+    pub outer_obstructed: bool,
+    /// What was found in the part but is not turned into a machining feature.
+    #[serde(default)]
+    pub not_machined: Vec<String>,
     /// Detected closed non-circular pockets or recessed floor regions.
     pub pockets: Vec<BrepPocketFeature>,
     /// Detected vertical internal cylindrical holes.
@@ -79,8 +99,9 @@ pub fn extract_brep_machining_features(
     let mut all_upward_xy: Vec<[f64; 2]> = Vec::new();
     let mut all_xy: Vec<[f64; 2]> = Vec::new();
     let mut horizontal_faces: Vec<(FaceId, f64, f64, Vec<[f64; 2]>)> = Vec::new();
-    let mut hole_accum: BTreeMap<[i64; 3], (f64, f64, f64, f64, f64)> = BTreeMap::new();
+    let mut cylinders = CylinderFaces::default();
 
+    let mut side_walls = 0_usize;
     for &fid in &face_ids {
         let Some(face) = model.faces.get(fid) else {
             continue;
@@ -123,33 +144,13 @@ pub fn extract_brep_machining_features(
                 radius,
                 ..
             } => {
+                side_walls += usize::from(axis[2].abs() <= 0.9 && !face.sense);
                 if axis[2].abs() > 0.9 && !face.sense && *radius > 0.05 {
-                    let mut cyl_z_min = f64::INFINITY;
-                    let mut cyl_z_max = f64::NEG_INFINITY;
-                    for &p in &outer_pts_3d {
-                        cyl_z_min = cyl_z_min.min(p[2]);
-                        cyl_z_max = cyl_z_max.max(p[2]);
-                    }
+                    let mut points = outer_pts_3d.clone();
                     for &in_lid in &face.inner_loops {
-                        for &p in &sample_loop_3d(model, in_lid)? {
-                            cyl_z_min = cyl_z_min.min(p[2]);
-                            cyl_z_max = cyl_z_max.max(p[2]);
-                        }
+                        points.extend(sample_loop_3d(model, in_lid)?);
                     }
-                    if cyl_z_min.is_finite() && cyl_z_max.is_finite() {
-                        let key = [
-                            (origin[0] * 1.0e3).round() as i64,
-                            (origin[1] * 1.0e3).round() as i64,
-                            (*radius * 2.0e3).round() as i64,
-                        ];
-                        hole_accum
-                            .entry(key)
-                            .and_modify(|e| {
-                                e.3 = e.3.min(cyl_z_min);
-                                e.4 = e.4.max(cyl_z_max);
-                            })
-                            .or_insert((origin[0], origin[1], 2.0 * *radius, cyl_z_min, cyl_z_max));
-                    }
+                    cylinders.add(fid, *origin, *axis, *radius, &points);
                 }
                 let n = face.face_normal_at(0.0, 0.0);
                 if n[2] > 0.05 {
@@ -213,15 +214,21 @@ pub fn extract_brep_machining_features(
         }
     };
 
-    let holes: Vec<BrepHoleFeature> = hole_accum
-        .into_values()
-        .map(|(cx, cy, diam, hz_min, hz_max)| BrepHoleFeature {
-            center_xy: [cx, cy],
-            diameter_mm: diam,
-            top_z_mm: hz_max,
-            depth_mm: (hz_max - hz_min).max(0.5),
-        })
-        .collect();
+    let mut not_machined = Vec::new();
+    if side_walls > 0 {
+        not_machined.push(format!(
+            "{side_walls} concave round faces that are not near vertical (side holes or fillets)"
+        ));
+    }
+    if primary_face_id.is_none() {
+        not_machined.push(
+            "inside corners: with no horizontal flat face, the contour follows the convex hull"
+                .to_owned(),
+        );
+    }
+    let mut half_round = Vec::new();
+    let found = cylinders.into_holes(&mut half_round);
+    let mut holes: Vec<BrepHoleFeature> = found.iter().map(|h| h.feature).collect();
 
     let hole_keys: BTreeSet<[i64; 2]> = holes
         .iter()
@@ -247,11 +254,14 @@ pub fn extract_brep_machining_features(
                         inner_xy.reverse();
                     }
                     let is_known_hole = is_loop_circular_hole(model, in_lid, &hole_keys);
-                    if !is_known_hole {
+                    let (low, high) = neighbour_z_range(model, fid, in_lid)?;
+                    let is_through = high <= z_face + 1.0e-3 && low <= z_bottom_mm + 1.0e-3;
+                    if !is_known_hole && is_through {
                         pockets.push(BrepPocketFeature {
                             boundary_xy: inner_xy,
                             top_z_mm: z_face,
                             bottom_z_mm: z_bottom_mm,
+                            obstructed: false,
                         });
                     }
                 }
@@ -272,17 +282,108 @@ pub fn extract_brep_machining_features(
                 boundary_xy: pocket_poly,
                 top_z_mm: z_top_mm,
                 bottom_z_mm: z_face,
+                obstructed: false,
             });
         }
     }
 
+    for (center, diameter, low, high) in half_round {
+        let followed = pockets
+            .iter()
+            .filter(|p| p.bottom_z_mm <= low + 0.05 && p.top_z_mm >= high - 0.05)
+            .map(|p| &p.boundary_xy)
+            .chain([&outer_profile_xy])
+            .any(|outline| follows(outline, center, diameter / 2.0));
+        if !followed {
+            let [x, y] = center;
+            not_machined.push(format!(
+                "half-round wall D{diameter:.2} mm at X{x:.1} Y{y:.1} is not treated as a hole"
+            ));
+        }
+    }
+
+    let mesh = tessellate_solid(model, solid_id, TessellationLod::Fine)?;
+    let surface = TriangleSurface::from_cadr_mesh(&mesh)?;
+    for pocket in &mut pockets {
+        pocket.obstructed = is_obstructed(&surface, &pocket.boundary_xy, pocket.bottom_z_mm);
+    }
+    for (hole, wall) in holes.iter_mut().zip(&found) {
+        let mouth = mouth_outline(hole.center_xy, hole.diameter_mm);
+        let others = TriangleSurface {
+            positions: mesh.welded_positions.clone(),
+            triangles: mesh
+                .welded_triangles
+                .iter()
+                .zip(&mesh.triangle_faces)
+                .filter(|(_, face)| !wall.faces.contains(face))
+                .map(|(triangle, _)| *triangle)
+                .collect(),
+        };
+        hole.obstructed |= is_obstructed(&surface, &mouth, hole.top_z_mm)
+            || is_obstructed(&others, &mouth, wall.bottom_z);
+    }
+
+    let outer_obstructed = sticks_out(&surface, &outer_profile_xy, PROFILE_ALLOWANCE_MM);
+
     Ok(BrepMachiningFeatures {
         outer_profile_xy,
+        outer_obstructed,
+        not_machined,
         pockets,
         holes,
         z_top_mm,
         z_bottom_mm,
     })
+}
+
+/// A polygon just inside the hole circle, clear of the chords of its tessellated rim.
+fn mouth_outline(center: [f64; 2], diameter: f64) -> Vec<[f64; 2]> {
+    let radius = 0.5 * diameter - 0.05;
+    (0..48)
+        .map(|i| {
+            let angle = TAU * f64::from(i) / 48.0;
+            [
+                center[0] + radius * angle.cos(),
+                center[1] + radius * angle.sin(),
+            ]
+        })
+        .collect()
+}
+
+/// Lowest and highest Z of the faces that share an edge with `loop_id` of face `fid`.
+fn neighbour_z_range(
+    model: &BrepModel,
+    fid: FaceId,
+    loop_id: LoopId,
+) -> Result<(f64, f64), CamError> {
+    let mut range = (f64::INFINITY, f64::NEG_INFINITY);
+    for ce_id in model.loop_coedges(loop_id)? {
+        let Some(start) = model.coedges.get(ce_id) else {
+            continue;
+        };
+        let mut next = start.radial_next;
+        while next != ce_id {
+            let Some(other) = model.coedges.get(next) else {
+                break;
+            };
+            next = other.radial_next;
+            let Some(owner) = model.loops.get(other.face_loop) else {
+                continue;
+            };
+            if owner.face == fid {
+                continue;
+            }
+            let Some(face) = model.faces.get(owner.face) else {
+                continue;
+            };
+            for lid in std::iter::once(&face.outer_loop).chain(&face.inner_loops) {
+                for point in sample_loop_3d(model, *lid)? {
+                    range = (range.0.min(point[2]), range.1.max(point[2]));
+                }
+            }
+        }
+    }
+    Ok(range)
 }
 
 fn is_loop_circular_hole(
@@ -381,6 +482,13 @@ fn clean_polygon_xy(pts: &[[f64; 3]]) -> Vec<[f64; 2]> {
         }
     }
     out
+}
+
+/// `true` when `outline` runs along the circle, so a contour or pocket pass machines that wall.
+fn follows(outline: &[[f64; 2]], center: [f64; 2], radius: f64) -> bool {
+    let on_circle =
+        |p: &&[f64; 2]| ((p[0] - center[0]).hypot(p[1] - center[1]) - radius).abs() < 0.05;
+    outline.iter().filter(on_circle).count() >= 3
 }
 
 fn signed_area_xy(pts: &[[f64; 2]]) -> f64 {

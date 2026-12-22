@@ -12,9 +12,13 @@ publish.workspace = true
 
 [dependencies]
 cadr = { workspace = true, default-features = false }
+cavalier_contours = { workspace = true }
 numr = { workspace = true, default-features = false }
 serde = { workspace = true }
 thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
 
 [features]
 default = ["rayon"]

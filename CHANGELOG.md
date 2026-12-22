@@ -7,6 +7,87 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A Face operation in the app's CAM panel. It faces the stock from its top down to the part top.
+- `calibr.cam.generate` takes `tool_library_path` and `tool_id`. The library tool replaces the built-in endmill; its diameter and feed cannot be overridden in the same call.
+- Offset pocketing with islands, `generate_pocket_2d`, using the `cavalier_contours` crate. Library only. Corners sharper than the tool radius keep stock and are not reported.
+- `calibr_py.advise` (feeds and speeds from caller-supplied table rows) and `calibr_py.setup_sheet` (safety gates plus setup sheet).
+- Chip break, tap, bore and fine bore hole cycles (`generate_hole_cycle`, `DrillCycleKind`). Only the Fanuc and Haas posts output them; the other posts return an error. The codes are not checked against any controller manual. The safety lint now counts `G73`, `G76`, `G84`, `G85` and `G86` as cutting moves.
+- 2D milling strategies in `calibr-cam`: `generate_face`, `generate_slot`, `generate_trace`, `generate_engrave`, `generate_bore`, `generate_circular`, `generate_thread_mill` (right-hand internal) and `generate_chamfer_2d` (outer edge). They are library functions only; the app has no buttons for them yet.
+- `calibr-py`, a Python module built with maturin, with `regen(path)` returning the same fields as `calibr regen --json`, and `post(template, dialect, program, min_rapid_z_mm)`, returning G-code and its safety lint report, and `tool_library(text)`, returning the tools and canonical text of a `*.calibr-tools` file, and `face_points`, `anchor_at` and `resolve_anchors` for drawing anchors picked by 3D point.
+
+### Changed
+
+- CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part.
+- The app and `calibr.cam.generate` refuse a pocket with any surface above its floor and inside its outline, such as a ledge, rib, boss, sloped wall or overhang.
+- Adaptive clearing fails when its path would leave the pocket outline, which happened on L, U and other concave shapes.
+- Adaptive clearing reaches the middle of filleted and chamfered pockets; it stopped after the outer pass and left them largely uncut.
+- The app clears the old CAM program and G-code when geometry changes or Generate fails.
+- Drilling refuses a hole with material in the drill's way, such as a blind hole that opens on the bottom face, or a partial or tilted bore.
+- Drilling no longer joins separate coaxial holes, treats rounded corners as holes, or rapids below the stock top.
+- The app sizes one drill per hole diameter, gives each its own tool number, and refuses a chosen drill that is larger than a hole.
+- The outer contour is skipped, and listed in `skipped_operations` or refused by the app, when the part extends past the outline it follows.
+- The outer contour is now skipped over a thin web inside an edge notch, which it cut through before.
+- The outer contour no longer cuts into inside corners, as on L and U shaped parts. It is refused where the tool does not fit, and the app refuses the inside side on the outer outline.
+- The app no longer gives two different tools the same tool number (auto drills in several operations, and the ball tool made for Parallel Finish).
+- `calibr.cam.generate` lists pockets with no depth and holes of 0.2 mm or less in `skipped_operations`.
+- CAM now says when it leaves something out: side or tilted round faces, half-round walls, and inside corners lost when no flat face gives the outline.
+- CAM still machines the first body only and does not check the others.
+- The app's CAM message names any operation that was not generated, and is shown as an error when there is one.
+- `calibr.cam.generate` lists each pocket or drill operation it could not generate in `skipped_operations`. Before, they were dropped without a word.
+- Dexel simulation now returns an error for a tilted tool axis unless the tool is a flat, bull-nose or ball end mill. This includes drills, which before gave a wrong result without an error.
+
+## [0.17.0] - 2026-12-17
+
+### Added
+
+- Support for AXP protocol 1.0.0 across the desktop automation server, headless server, and CLI client, with automatic fallback to protocol 0.2.0 for older endpoints and structured error reporting.
+- Workspace read and write capability checks on CAD import, export, drawing export, CAM toolpath export, and file listing, plus artifact downloads and live progress updates for fluid, rigid-body motion, and CAM jobs.
+- New `calibr axp` server flags: `--min-protocol-version`, `--state-dir` for persistent sessions and on-disk artifacts, `--reattach-window-secs` for job reattachment, and `--socket` for Unix domain socket hosting.
+- Streaming progress waiting for long-running jobs and direct-to-disk artifact downloads in the desktop automation CLI client.
+- Tetrahedral mesh quality optimization and medial seeding for improved volume mesh element quality in structural simulation.
+- WebGPU viewport rendering, background worker synchronization, a light theme default, and SIMD-accelerated WebAssembly builds in the browser sandbox.
+
+### Changed
+
+- Updated capability input validation to use shared JSON Schema checking, capped loopback HTTP request bodies at 8 MiB, and set protocol 1.0.0 as the minimum default for loopback and desktop automation servers.
+- Desktop automation and assistant servers now bind their local ports before publishing discovery manifests and shut down cleanly on close.
+- Improved 3D viewport rendering performance through environment panel caching, raster buffer reuse, and backface culling.
+- Refined simulation mesh target edge sizing for thin-wall geometry.
+
+### Fixed
+
+- Marked CAD file export as a mutating operation and rejected absolute or parent-directory traversal paths when listing workspace files.
+- Fixed viewport grid line rendering artifacts and null clip-range handling in saved view settings.
+
+## [0.16.0] - 2026-12-16
+
+### Added
+
+- `calibr-studio-core` and `calibr-web` provide an interactive browser CAD sandbox with five parametric samples, ViewCube navigation, analytical section planes, FP64 linear static FEA contours, four-view ISO A3 drawings, and STEP or STL export.
+- `scripts/ci/build_web_wasm.sh` and the Pages workflow build and deploy the `calibr-web` WebAssembly bundle to GitHub Pages.
+- `calibr-assembly` exposes `HardwareDimensions` and `resolve_hardware_dimensions` for exact ISO and ASME fastener dimensions from the catalog tables.
+- The Insert Assembly Component inspector renders an isometric 3D preview, a dimensioned 2D orthographic drawing, specification badges, and inch length expression evaluation for all fastener families.
+- Motion setup adds per-body ground-pin toggles, auto-grounds base bodies, aligns rigid-body joints with assembly transforms, and preserves world-space joint anchors when changing parent or child bodies.
+- `calibr-axp` adds `UiClick`, `UiType`, `UiSelectOption`, `UiKeyPress`, `MotionSetBodyFixed`, `ToolSetupSetParam`, and `ToolSetupApply` actions alongside `min_fos_lt`, `min_fos_ge`, `explode_factor`, `tempo`, and `doc_title` trajectory controls.
+- Trajectory compilation supports `--tempo` playback scaling, strict interactive validation, 3D viewport mate picking, live UI replay, and animated exploded views and motion playback across the new optimization and assembly tutorials.
+
+### Changed
+
+- Concentric assembly mates probe host bore endpoints to seat coaxial fasteners flush, and exploded views separate horizontal sleeves and fasteners along world X while vertical bolts lift along Z.
+- The Motion workspace renames Run MBD to Run Motion, compacts the Motion panel and timeline controls, and closes the docked timeline when leaving Motion without an active job.
+- Browser lists and virtual trees remove duplicate standard codes and suffixes and tighten row spacing.
+
+### Fixed
+
+- `calibr-sim` guards mesher timing and trace environment reads for `wasm32` targets so volume meshing runs in browser builds.
+- Simulation meshing, live FEA, parametric design studies, and Assistant optimization share unified target edge sizing while `calibr-study` computes peak von Mises stress from nodal tensors.
+- FEA scalar colorbars compare safety factors against `fos_threshold`, geometry edits and empty-document undo or redo clear stale legends, and headless simulation meshing runs synchronously.
+- Assistant review cards pin above the chat composer, hide duplicate safety-factor rows, format arrows consistently, restrict the Back to properties button on narrow drawers, and fall back to `sketch_json` in document diffs.
+- Document tabs preserve width when clipping long titles, focused unit inputs keep active user edits across re-renders, viewport toasts hide while the Assistant drawer is open, and model snapshots retain inserted assembly components.
+- Assembly mate resolution breaks face alignment ties toward the target direction and applies distance mate flips directly.
+
 ## [0.15.0] - 2026-12-15
 
 ### Added
@@ -339,7 +420,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - First release: parametric modeling, sketching, assemblies, 2D drawings, STEP and mesh import and export, and simulation.
 
-[Unreleased]: https://github.com/ml-rust/calibr/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/ml-rust/calibr/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/ml-rust/calibr/compare/v0.15.0...v0.16.0
+[0.15.0]: https://github.com/ml-rust/calibr/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/ml-rust/calibr/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/ml-rust/calibr/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/ml-rust/calibr/compare/v0.11.0...v0.12.0

@@ -43,6 +43,13 @@ pub struct Trajectory {
     /// Optional workbench and 3D viewport theme (`"light"` or `"dark"`).
     #[serde(default)]
     pub theme: Option<String>,
+    /// Optional playback tempo multiplier (`>= 0.0`, defaults to `1.0`).
+    /// `0.0` skips waits and animations for instant audit replay; `< 1.0` slows down; `> 1.0` speeds up.
+    #[serde(default)]
+    pub tempo: Option<f64>,
+    /// Optional initial document title and active tab label (for example `"cantilever-beam.calibr"`).
+    #[serde(default)]
+    pub doc_title: Option<String>,
     /// Optional initial `.calibr` CST document applied before step 1.
     #[serde(default)]
     pub initial_cst: Option<String>,
@@ -130,6 +137,15 @@ pub struct StepAssertion {
     /// Minimum required SSIM score (`0.0..=1.0`) when comparing against a reference PNG.
     #[serde(default)]
     pub ssim_min: Option<f64>,
+    /// Exclusive upper bound (`<`) on solved FEA minimum Factor of Safety (`sim_setup.min_fos`).
+    #[serde(default)]
+    pub min_fos_lt: Option<f64>,
+    /// Inclusive lower bound (`>=`) on solved FEA minimum Factor of Safety (`sim_setup.min_fos`).
+    #[serde(default)]
+    pub min_fos_ge: Option<f64>,
+    /// Expected exploded-view separation factor (`0.0..=1.0`, checked within `±0.05`).
+    #[serde(default)]
+    pub explode_factor: Option<f64>,
 }
 
 /// State predicate enabling automatic progression in interactive onboarding tutorials.
@@ -306,6 +322,13 @@ impl Trajectory {
                 "trajectory theme `{theme}` must be \"light\" or \"dark\""
             ));
         }
+        if let Some(tempo) = self.tempo
+            && (!tempo.is_finite() || tempo < 0.0)
+        {
+            return Err(format!(
+                "trajectory tempo ({tempo}) must be finite and >= 0.0"
+            ));
+        }
         let scale = self.ui_scale.unwrap_or(1.0);
         if let Some([w, h]) = self.resolution {
             if !(MIN_RESOLUTION_PX..=MAX_RESOLUTION_PX).contains(&w)
@@ -459,6 +482,34 @@ fn validate_assertion(step_num: usize, assertion: &StepAssertion) -> Result<(), 
             "step {step_num} assert.ssim_min ({ssim}) must lie in [0.0, 1.0]"
         ));
     }
+    if let Some(lt) = assertion.min_fos_lt
+        && (!lt.is_finite() || lt <= 0.0)
+    {
+        return Err(format!(
+            "step {step_num} assert.min_fos_lt ({lt}) must be finite and positive"
+        ));
+    }
+    if let Some(ge) = assertion.min_fos_ge
+        && (!ge.is_finite() || ge <= 0.0)
+    {
+        return Err(format!(
+            "step {step_num} assert.min_fos_ge ({ge}) must be finite and positive"
+        ));
+    }
+    if let (Some(ge), Some(lt)) = (assertion.min_fos_ge, assertion.min_fos_lt)
+        && ge >= lt
+    {
+        return Err(format!(
+            "step {step_num} assert.min_fos_ge ({ge}) must be < assert.min_fos_lt ({lt})"
+        ));
+    }
+    if let Some(factor) = assertion.explode_factor
+        && (!factor.is_finite() || !(0.0..=1.0).contains(&factor))
+    {
+        return Err(format!(
+            "step {step_num} assert.explode_factor ({factor}) must lie in [0.0, 1.0]"
+        ));
+    }
     Ok(())
 }
 
@@ -493,6 +544,8 @@ mod tests {
             motion_fps: None,
             pace_wpm: None,
             theme: None,
+            tempo: None,
+            doc_title: None,
             initial_cst: None,
             steps: vec![
                 TrajectoryStep {
@@ -607,12 +660,27 @@ mod tests {
         zero_dur.steps[0].duration_ms = 0;
         assert!(zero_dur.validate().is_err());
 
-        let mut bad_ssim = traj;
+        let mut bad_ssim = traj.clone();
         bad_ssim.steps[0].assert = Some(StepAssertion {
             ssim_min: Some(1.5),
             ..StepAssertion::default()
         });
         assert!(bad_ssim.validate().is_err());
+
+        let mut bad_fos_order = traj.clone();
+        bad_fos_order.steps[0].assert = Some(StepAssertion {
+            min_fos_ge: Some(2.5),
+            min_fos_lt: Some(2.0),
+            ..StepAssertion::default()
+        });
+        assert!(bad_fos_order.validate().is_err());
+
+        let mut bad_explode = traj;
+        bad_explode.steps[0].assert = Some(StepAssertion {
+            explode_factor: Some(1.2),
+            ..StepAssertion::default()
+        });
+        assert!(bad_explode.validate().is_err());
         Ok(())
     }
 
@@ -713,6 +781,33 @@ mod tests {
             assert!(
                 themed.validate().is_err(),
                 "expected theme `{invalid_theme}` to fail validation"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn trajectory_validates_tempo_and_doc_title_roundtrip() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let mut traj = sample_trajectory();
+        traj.doc_title = Some("cantilever-beam.calibr".to_owned());
+
+        for valid_tempo in [0.0, 0.5, 1.0, 2.0] {
+            traj.tempo = Some(valid_tempo);
+            traj.validate()?;
+            let raw = serde_json::to_string(&traj)?;
+            let decoded = Trajectory::from_json_str(&raw)?;
+            assert_eq!(decoded, traj);
+            assert_eq!(decoded.tempo, Some(valid_tempo));
+            assert_eq!(decoded.doc_title.as_deref(), Some("cantilever-beam.calibr"));
+        }
+
+        for invalid_tempo in [-0.01, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut bad = traj.clone();
+            bad.tempo = Some(invalid_tempo);
+            assert!(
+                bad.validate().is_err(),
+                "expected invalid tempo `{invalid_tempo}` to fail validation"
             );
         }
         Ok(())

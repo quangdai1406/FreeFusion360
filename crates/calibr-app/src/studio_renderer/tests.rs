@@ -2527,3 +2527,426 @@ fn g1d2_virtual_feature_tree_rollback_cascade_and_part_collectors_dom() -> Resul
     );
     Ok(())
 }
+
+#[test]
+fn ui_click_id_switches_workspace_via_real_dioxus_onclick() -> Result<(), String> {
+    let mut state = StudioState::blank();
+    assert_eq!(state.workspace, WorkspaceMode::Part);
+    let mut renderer = PersistentStudioRenderer::new(&state, 1280, 720, 1.0)?;
+    let frame_before = renderer.render_frame(&state, false, None)?.to_vec();
+
+    let clicked = renderer.ui_click_id("rail.assembly", &mut state)?;
+    assert!(clicked[0] > 0.0 && clicked[1] > 0.0);
+    assert_eq!(state.workspace, WorkspaceMode::Assembly);
+
+    let frame_after = renderer.render_frame(&state, false, None)?;
+    assert_ne!(
+        frame_before.as_slice(),
+        frame_after,
+        "clicking rail.assembly must re-render the Assembly workbench"
+    );
+    assert!(
+        renderer.ui_click_id("does.not.exist", &mut state).is_err(),
+        "missing DOM element must return a descriptive error"
+    );
+    Ok(())
+}
+
+#[test]
+fn ui_click_and_type_drive_motion_slider_joint_through_dom_events() -> Result<(), String> {
+    use calibr::model::CstDocument;
+
+    use crate::motion::MotionJointKind;
+
+    let cst_src = concat!(
+        "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Plate\"\n",
+        "feature 1 sketch \"Sk1\" {\n    plane = xy\n    width = 20 mm\n    height = 20 mm\n}\n",
+        "feature 2 extrude \"Boss\" body=1 deps=1 {\n",
+        "    plane = xy\n    width = 20 mm\n    height = 20 mm\n    distance = 10 mm\n",
+        "}\n",
+    );
+    let mut state = StudioState::default();
+    state.history.doc = CstDocument::parse(cst_src).map_err(|e| e.to_string())?;
+    state.active_config_id = None;
+    let _ = state.evaluate_and_sync_scene().map_err(|e| e.to_string())?;
+    let metrics = compute_layout(&state, 1280, 720);
+    state.set_viewport_size(metrics.viewport_rect[2], metrics.viewport_rect[3]);
+
+    let mut renderer = PersistentStudioRenderer::new(&state, 1280, 720, 1.0)?;
+    let _ = renderer.ui_click_id("rail.motion", &mut state)?;
+    assert_eq!(state.workspace, WorkspaceMode::Motion);
+
+    let _ = renderer.ui_click_id("motion.add_slider", &mut state)?;
+    assert_eq!(state.motion.joints.len(), 1);
+    assert_eq!(state.motion.joints[0].kind, MotionJointKind::SliderForce);
+
+    let _ = renderer.ui_type_into_id("motion.joint_force", "0.015", true, &mut state)?;
+    assert!(
+        (state.motion.joints[0].force_n - 0.015).abs() < 1e-6,
+        "expected Slider force 0.015 after real DOM type+Enter, got {}",
+        state.motion.joints[0].force_n
+    );
+    let _ = renderer.render_frame(&state, false, None)?;
+    Ok(())
+}
+
+#[test]
+fn ui_select_popover_option_opens_portal_selects_option_and_escape_dismisses() -> Result<(), String>
+{
+    use calibr::sim::ElementOrder;
+
+    use crate::state::{InspectorPanel, SimBrowserSelection};
+
+    let mut state = StudioState::blank();
+    state.set_workspace(WorkspaceMode::Sim);
+    state.sim_setup.selected_node = SimBrowserSelection::GlobalMesh;
+    state.inspector = InspectorPanel::SimSetup;
+    let metrics = compute_layout(&state, 1280, 720);
+    state.set_viewport_size(metrics.viewport_rect[2], metrics.viewport_rect[3]);
+
+    let mut renderer = PersistentStudioRenderer::new(&state, 1280, 720, 1.0)?;
+    assert_eq!(state.sim_setup.element_order, ElementOrder::Tet4);
+
+    let _ = renderer.ui_click_id("sim.element_order", &mut state)?;
+    assert!(
+        renderer
+            .element_rect_physical("shell.overlay_portal")
+            .is_some(),
+        "clicking sim.element_order must open #shell.overlay_portal"
+    );
+    renderer.ui_key_press("Escape", &mut state)?;
+    assert!(
+        renderer
+            .element_rect_physical("shell.overlay_portal")
+            .is_none(),
+        "Escape key_press must close #shell.overlay_portal"
+    );
+
+    let opt_pos =
+        renderer.ui_select_popover_option("sim.element_order", "sim.order.tet10", &mut state)?;
+    assert!(opt_pos[0] > 0.0 && opt_pos[1] > 0.0);
+    assert_eq!(state.sim_setup.element_order, ElementOrder::Tet10Straight);
+    assert!(
+        renderer
+            .element_rect_physical("shell.overlay_portal")
+            .is_none(),
+        "selecting option must close #shell.overlay_portal"
+    );
+    let _ = renderer.render_frame(&state, false, None)?;
+    Ok(())
+}
+
+#[test]
+fn ui_motion_panel_and_lower_panel_tabs_fit_without_clipping_at_1440p()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut state = StudioState::blank();
+    state
+        .open_sample("mounting-bracket")
+        .map_err(|e| e.to_string())?;
+    let shcs_bid = state
+        .insert_hardware_fastener("ISO 4762 SHCS", "M10", 25.0)
+        .map_err(|e| e.to_string())?;
+    let comp = state
+        .assembly_components
+        .get(&shcs_bid)
+        .ok_or("missing inserted ISO 4762 SHCS component")?;
+    assert_eq!(comp.name, "ISO4762-M10-25");
+    assert!(
+        !comp.name.contains("(ISO 4762)"),
+        "fastener label must not duplicate ISO 4762: {}",
+        comp.name
+    );
+
+    let metrics = compute_layout(&state, 1280, 720);
+    state.set_viewport_size(metrics.viewport_rect[2], metrics.viewport_rect[3]);
+    let mut renderer = PersistentStudioRenderer::new(&state, 1280, 720, 2.0)?;
+    let _ = renderer.ui_click_id("rail.motion", &mut state)?;
+    let _ = renderer.ui_click_id("motion.add_slider", &mut state)?;
+    let _ = renderer.ui_click_id("motion.open_timeline", &mut state)?;
+    let _ = renderer.ui_click_id("motion.run", &mut state)?;
+
+    assert!(
+        renderer.element_rect_physical("motion.timeline").is_none(),
+        "duplicated right-dock Step slider must collapse while Lower Panel Timeline is open"
+    );
+    assert!(
+        renderer
+            .element_rect_physical("lower_panel.timeline.slider")
+            .is_some(),
+        "Lower Panel timeline slider must remain mounted"
+    );
+
+    let jobs_tab = renderer
+        .element_rect_physical("lower_panel.tab.jobs")
+        .ok_or("missing lower_panel.tab.jobs")?;
+    let conv_tab = renderer
+        .element_rect_physical("lower_panel.tab.convergence")
+        .ok_or("missing lower_panel.tab.convergence")?;
+    let timeline_tab = renderer
+        .element_rect_physical("lower_panel.tab.timeline")
+        .ok_or("missing lower_panel.tab.timeline")?;
+    assert!(
+        jobs_tab[2] >= 140.0,
+        "Jobs / Output tab clipped too narrow: {jobs_tab:?}"
+    );
+    assert!(
+        jobs_tab[0] + jobs_tab[2] <= conv_tab[0] + 1.0
+            && conv_tab[0] + conv_tab[2] <= timeline_tab[0] + 1.0,
+        "Lower panel tabs must lay out without overlap: jobs={jobs_tab:?}, conv={conv_tab:?}, timeline={timeline_tab:?}"
+    );
+
+    let (_, phys_h) = renderer.physical_dimensions();
+    let max_bottom = (phys_h as f32) - 56.0;
+    for id in [
+        "motion.fixed.1",
+        "motion.fixed.5",
+        "motion.open_timeline",
+        "motion.status",
+    ] {
+        let rect = renderer
+            .element_rect_physical(id)
+            .ok_or_else(|| format!("missing `{id}` in Motion panel"))?;
+        assert!(
+            rect[1] >= 0.0 && rect[1] + rect[3] <= max_bottom,
+            "`{id}` clipped vertically at 1440p (max_bottom={max_bottom}): {rect:?}"
+        );
+        assert!(
+            rect[0] + rect[2] <= 2560.0,
+            "`{id}` clipped horizontally at 1440p: {rect:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn ui_sim_mesh_generate_and_fos_limit_update_live_state() -> Result<(), Box<dyn std::error::Error>>
+{
+    use calibr::model::CstDocument;
+
+    use crate::state::{InspectorPanel, SimBrowserSelection, SimSetupTab};
+
+    let cst_src = concat!(
+        "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Plate\"\n",
+        "feature 1 sketch \"Sk1\" {\n    plane = xy\n    width = 40 mm\n    height = 10 mm\n}\n",
+        "feature 2 extrude \"Boss\" body=1 deps=1 {\n",
+        "    plane = xy\n    width = 40 mm\n    height = 10 mm\n    distance = 10 mm\n}\n",
+    );
+    let mut state = StudioState::default();
+    state.history.doc = CstDocument::parse(cst_src).map_err(|e| e.to_string())?;
+    state.active_config_id = None;
+    let _ = state.evaluate_and_sync_scene().map_err(|e| e.to_string())?;
+    state.set_workspace(WorkspaceMode::Sim);
+    state.sim_setup.selected_node = SimBrowserSelection::GlobalMesh;
+    state.inspector = InspectorPanel::SimSetup;
+    let metrics = compute_layout(&state, 1280, 720);
+    state.set_viewport_size(metrics.viewport_rect[2], metrics.viewport_rect[3]);
+
+    let mut renderer = PersistentStudioRenderer::new(&state, 1280, 720, 1.0)?;
+    let _ = renderer.ui_click_id("sim.mesh.generate", &mut state)?;
+    assert!(!state.sim_setup.is_solving);
+    assert!(
+        state.sim_setup.last_fea_mesh.is_some(),
+        "clicking sim.mesh.generate must populate sim_setup.last_fea_mesh"
+    );
+    assert!(
+        !state.sim_mesh_wireframe_lines.is_empty(),
+        "clicking sim.mesh.generate must populate sim_mesh_wireframe_lines"
+    );
+
+    state.sim_setup.selected_node = SimBrowserSelection::Results;
+    state.sim_setup.active_tab = SimSetupTab::Results;
+    let _ = renderer.render_frame(&state, false, None)?;
+    let _ = renderer.ui_type_into_id("sim.fos_limit", "2.5", true, &mut state)?;
+    assert!(
+        (state.sim_setup.fos_threshold - 2.5).abs() < 1e-6,
+        "typing 2.5 into sim.fos_limit must update fos_threshold, got {}",
+        state.sim_setup.fos_threshold
+    );
+    Ok(())
+}
+
+fn encode_rgba_png_file(
+    path: &std::path::Path,
+    w: u32,
+    h: u32,
+    rgba: &[u8],
+) -> Result<(), Box<dyn std::error::Error>> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut out = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut out, w, h);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header()?;
+        writer.write_image_data(rgba)?;
+    }
+    std::fs::write(path, out)?;
+    Ok(())
+}
+
+#[test]
+fn ui_insert_part_renders_fastener_2d_3d_catalog_preview() -> Result<(), Box<dyn std::error::Error>>
+{
+    use crate::state::{InspectorPanel, ToolSetupKind};
+
+    let mut state = StudioState::blank();
+    state
+        .open_sample("mounting-bracket")
+        .map_err(|e| e.to_string())?;
+    let metrics = compute_layout(&state, 1280, 720);
+    state.set_viewport_size(metrics.viewport_rect[2], metrics.viewport_rect[3]);
+
+    let mut renderer = PersistentStudioRenderer::new(&state, 1280, 720, 2.0)?;
+    let _ = renderer.ui_click_id("rail.assembly", &mut state)?;
+    assert_eq!(state.workspace, WorkspaceMode::Assembly);
+
+    let _ = renderer.ui_click_id("tool.insert-part", &mut state)?;
+    assert!(matches!(
+        &state.inspector,
+        InspectorPanel::ToolSetup(ts) if ts.kind == ToolSetupKind::AssemblyInsert
+    ));
+
+    let (phys_w, phys_h) = renderer.physical_dimensions();
+    let max_bottom = (phys_h as f32) - 56.0;
+    let inspector_left_phys =
+        (phys_w as f32) - (compute_layout(&state, 1280, 720).right_inspector_px as f32) * 2.0;
+
+    let assert_preview_and_footer_fit = |r: &PersistentStudioRenderer,
+                                         label: &str|
+     -> Result<(), Box<dyn std::error::Error>> {
+        for id in [
+            "tool_setup.hw_preview",
+            "tool_setup.hw_preview_3d",
+            "tool_setup.hw_preview_2d",
+            "tool_setup.cancel",
+            "tool_setup.apply",
+        ] {
+            let rect = r
+                .element_rect_physical(id)
+                .ok_or_else(|| format!("[{label}] missing `{id}` in Insert Part inspector"))?;
+            assert!(
+                rect[2] > 10.0 && rect[3] > 10.0,
+                "[{label}] `{id}` has degenerate rect: {rect:?}"
+            );
+            assert!(
+                rect[0] >= inspector_left_phys - 2.0 && rect[0] + rect[2] <= (phys_w as f32) + 2.0,
+                "[{label}] `{id}` overflowed inspector width ({inspector_left_phys}..{phys_w}): {rect:?}"
+            );
+            assert!(
+                rect[1] >= 0.0 && rect[1] + rect[3] <= max_bottom + 2.0,
+                "[{label}] `{id}` clipped vertically (max_bottom={max_bottom}): {rect:?}"
+            );
+        }
+        Ok(())
+    };
+
+    assert_preview_and_footer_fit(&renderer, "ISO 4762 SHCS M8x20")?;
+
+    let frame_m8_20 = renderer.render_frame(&state, false, None)?.to_vec();
+    if let Some(out_path) = std::env::var_os("CALIBR_PREVIEW_CHECK_PNG") {
+        encode_rgba_png_file(
+            std::path::Path::new(&out_path),
+            phys_w,
+            phys_h,
+            &frame_m8_20,
+        )?;
+    }
+
+    // Also verify 1280x720@1.0 layout fits without clipping Cancel / Apply.
+    let renderer_1x = PersistentStudioRenderer::new(&state, 1280, 720, 1.0)?;
+    for id in [
+        "tool_setup.hw_preview",
+        "tool_setup.hw_preview_3d",
+        "tool_setup.hw_preview_2d",
+        "tool_setup.cancel",
+        "tool_setup.apply",
+    ] {
+        let rect = renderer_1x
+            .element_rect_physical(id)
+            .ok_or_else(|| format!("missing `{id}` at 1280x720@1.0"))?;
+        assert!(
+            rect[1] >= 0.0 && rect[1] + rect[3] <= 720.0 - 28.0 + 1.0,
+            "`{id}` clipped at 1280x720@1.0: {rect:?}"
+        );
+    }
+
+    // Switch Size M8 -> M12 and verify rendered pixels update.
+    let _ = renderer.ui_select_popover_option(
+        "tool_setup.assembly_hw_size",
+        "tool_setup.assembly_hw_size.m12",
+        &mut state,
+    )?;
+    let frame_m12_20 = renderer.render_frame(&state, false, None)?.to_vec();
+    assert_ne!(
+        frame_m8_20, frame_m12_20,
+        "changing fastener Size M8 -> M12 must update preview pixels"
+    );
+
+    // Edit Length 20 -> 45 and verify rendered pixels update.
+    let _ = renderer.ui_type_into_id("tool_setup.assembly_hw_len", "45", false, &mut state)?;
+    let frame_m12_45 = renderer.render_frame(&state, false, None)?.to_vec();
+    assert_ne!(
+        frame_m12_20, frame_m12_45,
+        "changing fastener Length 20 -> 45 must update preview pixels"
+    );
+
+    // Switch through all remaining catalog families and confirm rendered updates & unclipped layout.
+    let mut prev_frame = frame_m12_45;
+    for (opt_id, label) in [
+        (
+            "tool_setup.assembly_hw_kind.asme_b18_3_shcs",
+            "ASME B18.3 SHCS",
+        ),
+        (
+            "tool_setup.assembly_hw_kind.asme_b18_2_1_hex_bolt",
+            "ASME B18.2.1 Hex Bolt",
+        ),
+        (
+            "tool_setup.assembly_hw_kind.asme_b18_2_2_hex_nut",
+            "ASME B18.2.2 Hex Nut",
+        ),
+        (
+            "tool_setup.assembly_hw_kind.asme_b18_21_1_washer",
+            "ASME B18.21.1 Washer",
+        ),
+        (
+            "tool_setup.assembly_hw_kind.din_7991_countersunk",
+            "DIN 7991 Countersunk",
+        ),
+    ] {
+        let _ =
+            renderer.ui_select_popover_option("tool_setup.assembly_hw_kind", opt_id, &mut state)?;
+        assert_preview_and_footer_fit(&renderer, label)?;
+        let next_frame = renderer.render_frame(&state, false, None)?.to_vec();
+        assert_ne!(
+            prev_frame, next_frame,
+            "switching Catalog to {label} must update rendered pixels"
+        );
+        prev_frame = next_frame;
+    }
+
+    state.theme = ThemeMode::Light;
+    let light_frame = renderer.render_frame(&state, false, None)?.to_vec();
+    assert_ne!(
+        prev_frame, light_frame,
+        "switching Light theme must update preview pixels"
+    );
+
+    // Switching Source to Part File hides the fastener catalog preview.
+    let _ = renderer.ui_select_popover_option(
+        "tool_setup.assembly_source",
+        "tool_setup.assembly_source.part_file",
+        &mut state,
+    )?;
+    let _ = renderer.render_frame(&state, false, None)?;
+    assert!(
+        renderer
+            .element_rect_physical("tool_setup.hw_preview")
+            .is_none(),
+        "fastener preview must hide when Source == Part File"
+    );
+
+    Ok(())
+}

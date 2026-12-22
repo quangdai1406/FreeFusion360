@@ -15,6 +15,7 @@ use calibr::io::{
     import_obj, import_stl,
 };
 use calibr::model::{ConfigId, CstDocument, FamilyTable, FeatureId, Unit};
+use calibr::regen::{RegenBodySummary, build_regen_report};
 use calibr::step::{
     StepBody, StepBodyKind, StepError, StepExportConfig, StepImportConfig, StepImportReport,
     StepLengthUnit, StepPlacement, StepProtocol, StepRgb, export_step, import_step,
@@ -23,9 +24,10 @@ use clap::{Parser, Subcommand, ValueEnum};
 use serde::Serialize;
 use thiserror::Error;
 
+use crate::axp_cmd::{AxpArgs, cmd_axp};
 use crate::engineering::{
     CliBackend, CliBoundaryAxis, CliBuildAxis, CliDrawingStandard, CliFeaStudy, CliLoadDir,
-    CliPreconditioner, cmd_axp, cmd_dfm, cmd_draw, cmd_fea, cmd_mcp,
+    CliPreconditioner, cmd_dfm, cmd_draw, cmd_fea, cmd_mcp,
 };
 use crate::manufacturing::{CliAccelKind, CliPostDialect, cmd_accel, cmd_cam};
 use crate::physics::{CliCfdMode, CliMbdPreset, CliMbdSolver, cmd_cfd, cmd_mbd};
@@ -230,17 +232,7 @@ pub enum Command {
         json: bool,
     },
     /// Run the loopback AXP HTTP JSON-RPC + SSE host server backed by `calibr-axp`.
-    Axp {
-        /// Optional `.calibr` document path loaded into the AXP host session.
-        #[arg(long)]
-        file: Option<PathBuf>,
-        /// Loopback bind address (e.g. `127.0.0.1:7777`).
-        #[arg(long, default_value = "127.0.0.1:7777")]
-        bind: String,
-        /// Bearer bootstrap token for authenticating AXP HTTP requests.
-        #[arg(long)]
-        token: String,
-    },
+    Axp(AxpArgs),
     /// Run the local MCP JSON-RPC 2.0 server over stdio or execute a single request.
     Mcp {
         /// Optional `.calibr` document path loaded into the MCP server.
@@ -302,6 +294,15 @@ pub enum Command {
         /// Compute runtime backend (`cpu`, `wgpu`, or `cuda`).
         #[arg(long, value_enum, default_value_t = CliBackend::Cpu)]
         backend: CliBackend,
+        /// Tool library file (`*.calibr-tools`); the tool named by `--tool-id` replaces the default endmill.
+        #[arg(long, conflicts_with = "tool_dia")]
+        tools: Option<PathBuf>,
+        /// Tool id to take from the `--tools` library (defaults to `1`).
+        #[arg(long, default_value_t = 1, requires = "tools")]
+        tool_id: u32,
+        /// Write the setup sheet to this path: a PDF/A page when the path ends in `.pdf`, else plain text (not available with `--indexed`).
+        #[arg(long)]
+        setup_sheet: Option<PathBuf>,
         /// Emit machine-readable JSON output.
         #[arg(long)]
         json: bool,
@@ -419,40 +420,6 @@ pub enum CliError {
     /// Continuum fluid dynamics solver failure.
     #[error("CFD error: {0}")]
     Cfd(#[from] cfdr::CfdError),
-}
-
-/// Per-body summary emitted by `calibr regen`.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct RegenBodySummary {
-    /// Body identifier.
-    pub id: u64,
-    /// Human-readable body name.
-    pub name: String,
-    /// Distinct vertex count.
-    pub vertices: usize,
-    /// Distinct edge count.
-    pub edges: usize,
-    /// Distinct face count.
-    pub faces: usize,
-    /// Enclosed volume in mm^3.
-    pub volume_mm3: f64,
-}
-
-/// JSON report emitted by `calibr regen`.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct RegenReport {
-    /// Path evaluated.
-    pub path: String,
-    /// Canonical CST document hash.
-    pub doc_hash: String,
-    /// Active configuration identifier used, if any.
-    pub active_config: Option<u64>,
-    /// BLAKE3 evaluation digest.
-    pub digest: String,
-    /// Inactive (suppressed or rolled-back) feature IDs.
-    pub skipped_features: Vec<u64>,
-    /// Evaluated solid body summaries.
-    pub bodies: Vec<RegenBodySummary>,
 }
 
 /// Mass property projection used by `calibr mass`.
@@ -697,7 +664,7 @@ pub fn dispatch(cli: Cli) -> Result<String, CliError> {
             export_inp.as_deref(),
             json,
         ),
-        Command::Axp { file, bind, token } => cmd_axp(file.as_deref(), &bind, &token),
+        Command::Axp(args) => cmd_axp(args),
         Command::Mcp { doc, stdio, call } => cmd_mcp(doc.as_deref(), stdio, call.as_deref()),
         Command::Mbd {
             preset,
@@ -716,9 +683,21 @@ pub fn dispatch(cli: Cli) -> Result<String, CliError> {
             tilt_b,
             tilt_c,
             backend,
+            tools,
+            tool_id,
+            setup_sheet,
             json,
         } => cmd_cam(
-            &input, &output, dialect, tool_dia, indexed, tilt_a, tilt_b, tilt_c, backend, json,
+            &input,
+            &output,
+            dialect,
+            tool_dia,
+            indexed,
+            [tilt_a, tilt_b, tilt_c],
+            backend,
+            tools.as_deref().map(|path| (path, tool_id)),
+            setup_sheet.as_deref(),
+            json,
         ),
         Command::Accel { kind, json } => cmd_accel(kind, json),
     }
@@ -2262,33 +2241,6 @@ fn evaluate_with_threads(
             Ok(pool.install(|| evaluate_document(doc, config_id, &empty_sketches, cfg))?)
         }
         None => Ok(evaluate_document(doc, config_id, &BTreeMap::new(), cfg)?),
-    }
-}
-
-fn build_regen_report(path: &Path, eval: &PartEvaluation) -> RegenReport {
-    let bodies = eval
-        .bodies
-        .values()
-        .map(|b| {
-            let (v, e, f) = b.solid.topology_counts();
-            RegenBodySummary {
-                id: b.id.0,
-                name: b.name.clone(),
-                vertices: v,
-                edges: e,
-                faces: f,
-                volume_mm3: b.mass.volume,
-            }
-        })
-        .collect();
-
-    RegenReport {
-        path: path.display().to_string(),
-        doc_hash: eval.doc_hash.to_hex(),
-        active_config: eval.active_config.map(|c| c.0),
-        digest: eval.digest.to_hex(),
-        skipped_features: eval.skipped_features.iter().map(|f| f.0).collect(),
-        bodies,
     }
 }
 
