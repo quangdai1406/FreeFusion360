@@ -78,3 +78,27 @@ fn counterbored_and_through_holes_are_drilled_and_a_flat_sided_bore_is_not() -> 
     }
     Ok(())
 }
+
+#[test]
+fn cross_drilled_and_shallow_holes_are_still_drilled() -> TestResult {
+    let through = hole(20.0, "-z").replace("depth = 8 mm", "depth = 30 mm");
+    let cross = |diameter: f64| {
+        format!(
+            "{through}feature 3 hole \"x\" body=1 deps=2 {{\n    entry_point = [0 mm, 20 mm, 10 mm]\n    direction = +x\n    diameter = {diameter} mm\n    depth = 50 mm\n}}\n"
+        )
+    };
+    let shallow = hole(20.0, "-z").replace("depth = 8 mm", "depth = 0.3 mm");
+    for (name, body) in [
+        ("cross3", cross(3.0)),
+        ("cross6", cross(6.0)),
+        ("shallow", shallow),
+    ] {
+        let doc = CstDocument::parse(&format!("{PLATE}{body}"))?;
+        let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+        let part = eval.bodies.values().next().ok_or("no body")?;
+        let holes = extract_brep_machining_features(&part.solid.model, part.solid.solid)?.holes;
+        assert!(!holes.is_empty(), "{name}");
+        assert!(holes.iter().all(|h| !h.obstructed), "{name}: {holes:?}");
+    }
+    Ok(())
+}

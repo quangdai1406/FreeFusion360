@@ -4,7 +4,9 @@
 use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
-use cadr::brep::{BrepModel, Curve, FaceId, LoopId, SolidId, Surface, TessellationLod};
+use cadr::brep::{
+    BrepModel, Curve, FaceId, LoopId, SolidId, Surface, TessellationLod, tessellate_solid,
+};
 use serde::{Deserialize, Serialize};
 
 use crate::error::CamError;
@@ -137,7 +139,7 @@ pub fn extract_brep_machining_features(
                     for &in_lid in &face.inner_loops {
                         points.extend(sample_loop_3d(model, in_lid)?);
                     }
-                    cylinders.add(*origin, *axis, *radius, &points);
+                    cylinders.add(fid, *origin, *axis, *radius, &points);
                 }
                 let n = face.face_normal_at(0.0, 0.0);
                 if n[2] > 0.05 {
@@ -201,7 +203,8 @@ pub fn extract_brep_machining_features(
         }
     };
 
-    let mut holes = cylinders.into_holes();
+    let found = cylinders.into_holes();
+    let mut holes: Vec<BrepHoleFeature> = found.iter().map(|h| h.feature).collect();
 
     let hole_keys: BTreeSet<[i64; 2]> = holes
         .iter()
@@ -261,13 +264,25 @@ pub fn extract_brep_machining_features(
     }
 
     if !pockets.is_empty() || !holes.is_empty() {
-        let surface = TriangleSurface::from_brep_solid(model, solid_id, TessellationLod::Fine)?;
+        let mesh = tessellate_solid(model, solid_id, TessellationLod::Fine)?;
+        let surface = TriangleSurface::from_cadr_mesh(&mesh)?;
         for pocket in &mut pockets {
             pocket.obstructed = is_obstructed(&surface, &pocket.boundary_xy, pocket.bottom_z_mm);
         }
-        for hole in &mut holes {
+        for (hole, wall) in holes.iter_mut().zip(&found) {
             let mouth = mouth_outline(hole.center_xy, hole.diameter_mm);
-            hole.obstructed |= is_obstructed(&surface, &mouth, hole.top_z_mm - hole.depth_mm);
+            let others = TriangleSurface {
+                positions: mesh.welded_positions.clone(),
+                triangles: mesh
+                    .welded_triangles
+                    .iter()
+                    .zip(&mesh.triangle_faces)
+                    .filter(|(_, face)| !wall.faces.contains(face))
+                    .map(|(triangle, _)| *triangle)
+                    .collect(),
+            };
+            hole.obstructed |= is_obstructed(&surface, &mouth, hole.top_z_mm)
+                || is_obstructed(&others, &mouth, wall.bottom_z);
         }
     }
 

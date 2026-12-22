@@ -3,6 +3,8 @@
 use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
+use cadr::brep::FaceId;
+
 use crate::brep_features::BrepHoleFeature;
 
 const TOUCH_MM: f64 = 1.0e-3;
@@ -10,12 +12,20 @@ const FULL_GAP: f64 = TAU / 18.0;
 const CORNER_GAP: f64 = 179.0 * TAU / 360.0;
 
 struct Patch {
+    faces: Vec<FaceId>,
     center: [f64; 2],
     diameter: f64,
     vertical: bool,
     z_min: f64,
     z_max: f64,
     angles: Vec<f64>,
+}
+
+/// A hole, the lowest point of its wall, and the faces that form the wall.
+pub(crate) struct FoundHole {
+    pub(crate) feature: BrepHoleFeature,
+    pub(crate) bottom_z: f64,
+    pub(crate) faces: Vec<FaceId>,
 }
 
 /// Concave cylinder faces collected by axis position and radius.
@@ -28,6 +38,7 @@ impl CylinderFaces {
     /// Adds one face from its axis, radius and boundary points.
     pub(crate) fn add(
         &mut self,
+        face: FaceId,
         origin: [f64; 3],
         axis: [f64; 3],
         radius: f64,
@@ -40,6 +51,7 @@ impl CylinderFaces {
             (radius * 2.0e3).round() as i64,
         ];
         let patch = Patch {
+            faces: vec![face],
             center,
             diameter: 2.0 * radius,
             vertical: axis[2].abs() > 0.9999,
@@ -56,7 +68,7 @@ impl CylinderFaces {
     }
 
     /// Joins faces that meet in Z. Rounded corners are left out; partial or tilted bores are marked.
-    pub(crate) fn into_holes(self) -> Vec<BrepHoleFeature> {
+    pub(crate) fn into_holes(self) -> Vec<FoundHole> {
         let mut holes = Vec::new();
         for mut patches in self.patches.into_values() {
             patches.sort_by(|a, b| a.z_min.total_cmp(&b.z_min));
@@ -67,6 +79,7 @@ impl CylinderFaces {
                         last.z_max = last.z_max.max(patch.z_max);
                         last.vertical &= patch.vertical;
                         last.angles.extend(patch.angles);
+                        last.faces.extend(patch.faces);
                     }
                     _ => joined.push(patch),
                 }
@@ -74,12 +87,16 @@ impl CylinderFaces {
             for mut hole in joined {
                 let gap = widest_gap(&mut hole.angles);
                 if gap < CORNER_GAP {
-                    holes.push(BrepHoleFeature {
-                        center_xy: hole.center,
-                        diameter_mm: hole.diameter,
-                        top_z_mm: hole.z_max,
-                        depth_mm: (hole.z_max - hole.z_min).max(0.5),
-                        obstructed: !hole.vertical || gap > FULL_GAP,
+                    holes.push(FoundHole {
+                        feature: BrepHoleFeature {
+                            center_xy: hole.center,
+                            diameter_mm: hole.diameter,
+                            top_z_mm: hole.z_max,
+                            depth_mm: (hole.z_max - hole.z_min).max(0.5),
+                            obstructed: !hole.vertical || gap > FULL_GAP,
+                        },
+                        bottom_z: hole.z_min,
+                        faces: hole.faces,
                     });
                 }
             }
