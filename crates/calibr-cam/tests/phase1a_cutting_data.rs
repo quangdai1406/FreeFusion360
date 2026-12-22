@@ -104,3 +104,13 @@ fn two_matching_rows_and_bad_inputs_are_errors() -> Result<(), CamError> {
     assert!(advise(&bad, &endmill(10.0), 4, "TEST").is_err());
     Ok(())
 }
+
+#[test]
+#[ignore = "needs catalog data"]
+fn calculator_agrees_with_five_toolmaker_cases() -> Result<(), CamError> {
+    let cases = include_str!("fixtures/toolmaker_cases.txt");
+    Err(CamError::PostProcess(format!(
+        "compare the calculator with each case before removing `ignore`; fixture lines: {}",
+        cases.lines().count()
+    )))
+}
