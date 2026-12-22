@@ -6,6 +6,7 @@ pub mod collision;
 pub mod dexel;
 pub mod error;
 pub mod indexed;
+mod path_bounds;
 mod pocket_clearance;
 pub mod post;
 pub mod toolpath;

@@ -879,9 +879,7 @@ pub fn compute_cam_for_eval(
                 "a pocket has material above its floor that adaptive clearing would cut".to_owned(),
             ));
         }
-        if let Ok(op) = generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
-            operations.push(op);
-        }
+        operations.push(generate_adaptive_pocket(&flat_tool, &pocket_cfg)?);
     }
 
     if !features.holes.is_empty() {

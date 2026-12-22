@@ -11,6 +11,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part.
 - The app and `calibr.cam.generate` refuse a pocket with any surface above its floor and inside its outline, such as a ledge, rib, boss, sloped wall or overhang.
+- Adaptive clearing fails when its path would leave the pocket outline, which happened on L, U and other concave shapes.
+- `calibr.cam.generate` no longer drops a pocket it cannot machine. CAM still machines the first body only and does not check the others.
 
 ## [0.15.0] - 2026-12-15
 
