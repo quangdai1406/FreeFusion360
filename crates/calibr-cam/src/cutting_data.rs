@@ -92,3 +92,24 @@ pub fn advise(
         source: row.source.clone(),
     })
 }
+
+/// Lowers advice to `max_rpm`, keeping the feed per tooth, so the feed drops with the speed.
+pub fn limit_spindle(advice: CuttingAdvice, max_rpm: f64) -> Result<CuttingAdvice, CamError> {
+    if !max_rpm.is_finite() || max_rpm <= 0.0 {
+        return Err(CamError::InvalidParameter(
+            "maximum spindle speed must be a positive number".to_string(),
+        ));
+    }
+    Ok(match advice {
+        CuttingAdvice::Advice {
+            rpm,
+            feed_mm_min,
+            source,
+        } if rpm > max_rpm => CuttingAdvice::Advice {
+            rpm: max_rpm,
+            feed_mm_min: feed_mm_min * max_rpm / rpm,
+            source,
+        },
+        unchanged => unchanged,
+    })
+}

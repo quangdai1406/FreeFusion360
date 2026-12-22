@@ -3,6 +3,7 @@
 
 use calibr_cam::{
     CamError, CuttingAdvice, CuttingDataRow, CuttingDataTable, ToolKind, ToolSpec, advise,
+    limit_spindle,
 };
 
 fn row(source: &str, material: &str, range: (f64, f64)) -> CuttingDataRow {
@@ -106,11 +107,65 @@ fn two_matching_rows_and_bad_inputs_are_errors() -> Result<(), CamError> {
 }
 
 #[test]
-#[ignore = "needs catalog data"]
 fn calculator_agrees_with_five_toolmaker_cases() -> Result<(), CamError> {
     let cases = include_str!("fixtures/toolmaker_cases.txt");
-    Err(CamError::PostProcess(format!(
-        "compare the calculator with each case before removing `ignore`; fixture lines: {}",
-        cases.lines().count()
-    )))
+    assert_eq!(cases.lines().count(), 5);
+    for line in cases.lines() {
+        let mut fields = line.split_whitespace();
+        let part = fields.next().unwrap_or_default();
+        let numbers: Vec<f64> = fields.map_while(|field| field.parse().ok()).collect();
+        let &[
+            diameter_in,
+            sfm,
+            fz_in,
+            flutes,
+            maker_rpm,
+            maker_feed,
+            limit_rpm,
+            limit_feed,
+        ] = numbers.as_slice()
+        else {
+            return Err(CamError::PostProcess(format!("bad case line: {line}")));
+        };
+        let table = CuttingDataTable {
+            rows: vec![CuttingDataRow {
+                source: part.to_string(),
+                tool_kind: ToolKind::FlatEndMill,
+                material: "6061".to_string(),
+                diameter_range_mm: (0.0, 25.4),
+                vc_m_min: sfm * 0.3048,
+                fz_mm: fz_in * 25.4,
+            }],
+        };
+        let advice = advise(&table, &endmill(diameter_in * 25.4), flutes as u32, "6061")?;
+        for (max_rpm, feed_in_min) in [(maker_rpm, maker_feed), (limit_rpm, limit_feed)] {
+            let CuttingAdvice::Advice {
+                rpm, feed_mm_min, ..
+            } = limit_spindle(advice.clone(), max_rpm)?
+            else {
+                return Err(CamError::PostProcess(format!("no advice for {part}")));
+            };
+            assert!((rpm - max_rpm).abs() < 1.0e-6, "{part}: {rpm} rpm");
+            let found = feed_mm_min / 25.4;
+            assert!(
+                (found - feed_in_min).abs() < 0.05,
+                "{part}: feed {found}, expected {feed_in_min}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_spindle_limit_leaves_slower_advice_alone_and_rejects_bad_limits() -> Result<(), CamError> {
+    let advice = advise(&one_row_table(), &endmill(10.0), 4, "TEST")?;
+    assert_eq!(limit_spindle(advice.clone(), 1.0e6)?, advice);
+    for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(limit_spindle(advice.clone(), bad).is_err(), "{bad}");
+    }
+    assert_eq!(
+        limit_spindle(CuttingAdvice::NoData, 10_000.0)?,
+        CuttingAdvice::NoData
+    );
+    Ok(())
 }
