@@ -84,3 +84,32 @@ fn a_slot_narrower_than_the_tool_is_refused() {
     ];
     assert!(closest_straight_move(&slot).is_err());
 }
+
+#[test]
+fn a_filleted_inside_corner_gets_a_contour_from_any_start_vertex() -> Result<(), CamError> {
+    let mut outline = vec![[0.0, 0.0], [40.0, 0.0], [40.0, 15.0]];
+    for i in 0..=12 {
+        let angle = (270.0 - 7.5 * f64::from(i)).to_radians();
+        outline.push([20.0 + 5.0 * angle.cos(), 20.0 + 5.0 * angle.sin()]);
+    }
+    outline.extend([[15.0, 40.0], [0.0, 40.0]]);
+    for start in 0..outline.len() {
+        let mut turned = outline.clone();
+        turned.rotate_left(start);
+        let closest = closest_straight_move(&turned)?;
+        assert!(closest > 3.19, "start {start}: {closest}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_large_outline_that_does_not_fit_is_refused() {
+    let mut outline: Vec<[f64; 2]> = (0..496)
+        .map(|i| {
+            let angle = 0.05 + f64::from(i) / 496.0 * (std::f64::consts::TAU - 0.1);
+            [100.0 * angle.cos(), 100.0 * angle.sin()]
+        })
+        .collect();
+    outline.extend([[100.0, -2.0], [60.0, -2.0], [60.0, 2.0], [100.0, 2.0]]);
+    assert!(closest_straight_move(&outline).is_err());
+}

@@ -33,6 +33,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The app no longer gives two different tools the same tool number (auto drills in several operations, and the ball tool made for Parallel Finish).
 - `calibr.cam.generate` lists pockets with no depth and holes of 0.2 mm or less in `skipped_operations`.
 - CAM now says when it leaves something out: side or tilted round faces, half-round walls, and inside corners lost when no flat face gives the outline.
+- A refused inside contour now says it is a contour, not a pocket.
+- The outer contour tries other entry edges before refusing an outline, so filleted parts are no longer refused only because of where the tool would enter.
 - CAM still machines the first body only and does not check the others.
 - The app's CAM message names any operation that was not generated, and is shown as an error when there is one.
 - `calibr.cam.generate` lists each pocket or drill operation it could not generate in `skipped_operations`. Before, they were dropped without a word.
