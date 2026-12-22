@@ -889,7 +889,13 @@ pub fn compute_cam_for_eval(
             if hole.diameter_mm <= 0.2 {
                 continue;
             }
-            let key = (hole.diameter_mm * 10.0).round() as i64;
+            if hole.obstructed {
+                return Err(CalibrAxpError::InvalidInput(
+                    "a hole has material above its mouth that a drill from the top would cut"
+                        .to_owned(),
+                ));
+            }
+            let key = (hole.diameter_mm * 100.0).round() as i64;
             group_diams.entry(key).or_insert(hole.diameter_mm);
             hole_groups.entry(key).or_default().push(DrillHole {
                 center_xy: hole.center_xy,
@@ -916,9 +922,7 @@ pub fn compute_cam_for_eval(
                 retract_clearance_mm: 2.0,
                 peck_depth_mm: Some((hole_d * 1.5).max(2.0)),
             };
-            if let Ok(op) = generate_drill_cycles(&drill_tool, &drill_cfg) {
-                operations.push(op);
-            }
+            operations.push(generate_drill_cycles(&drill_tool, &drill_cfg)?);
         }
     }
 
