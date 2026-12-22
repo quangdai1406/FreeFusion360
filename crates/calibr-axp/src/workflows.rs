@@ -828,6 +828,8 @@ fn library_tool(path: &Path, tool_id: u32) -> Result<ToolSpec, CalibrAxpError> {
         })
 }
 
+const BLOCKED_HOLE_REASON: &str =
+    "the hole cannot be drilled straight from the top: material is in the way, or it is partial or tilted";
 const OBSTRUCTED_REASON: &str =
     "the pocket has material above its floor that adaptive clearing would cut";
 
@@ -940,7 +942,15 @@ fn compute_cam(
             if hole.diameter_mm <= 0.2 {
                 continue;
             }
-            let key = (hole.diameter_mm * 10.0).round() as i64;
+            if hole.obstructed {
+                let [x, y] = hole.center_xy;
+                skipped.push(json!({
+                    "name": format!("Drill D{:.1}mm at X{x:.1} Y{y:.1}", hole.diameter_mm),
+                    "reason": BLOCKED_HOLE_REASON
+                }));
+                continue;
+            }
+            let key = (hole.diameter_mm * 100.0).round() as i64;
             group_diams.entry(key).or_insert(hole.diameter_mm);
             hole_groups.entry(key).or_default().push(DrillHole {
                 center_xy: hole.center_xy,

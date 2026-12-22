@@ -1,6 +1,8 @@
 //! Interactive CNC CAM Workbench state, 3D toolpath backplot segments,
 //! dexel stock removal preview meshes, and G-code post-processing for Calibr Studio.
 
+use std::collections::BTreeMap;
+
 use cadr::brep::TessellationLod;
 use calibr::cam::{
     AdaptivePocketConfig, BrepMachiningFeatures, CamProgram, CollisionReport, Contour2dConfig,
@@ -944,38 +946,63 @@ impl StudioState {
                                 .to_owned(),
                         ));
                     }
-                    let drill_tool = if tool.kind == ToolKind::TwistDrill {
-                        tool
-                    } else {
-                        ToolSpec::twist_drill(
-                            tool.id,
-                            features.holes[0].diameter_mm.max(1.0),
-                            (features.z_top_mm - features.z_bottom_mm).max(10.0),
-                            tool.rpm,
-                            tool.plunge_mm_min,
+                    if features.holes.iter().any(|h| h.obstructed) {
+                        return Err(AppError::Render(
+                            "a hole has material above its mouth that a drill from the top \
+                             would cut; disable that operation"
+                                .to_owned(),
+                        ));
+                    }
+                    let mut groups: BTreeMap<i64, (f64, Vec<DrillHole>)> = BTreeMap::new();
+                    for h in &features.holes {
+                        let key = (h.diameter_mm * 100.0).round() as i64;
+                        groups
+                            .entry(key)
+                            .or_insert_with(|| (h.diameter_mm, Vec::new()))
+                            .1
+                            .push(DrillHole {
+                                center_xy: h.center_xy,
+                                top_z_mm: h.top_z_mm,
+                                depth_mm: h.depth_mm,
+                            });
+                    }
+                    let count = groups.len();
+                    for (diameter, holes) in groups.into_values() {
+                        let drill_tool = if tool.kind == ToolKind::TwistDrill {
+                            if diameter < tool.diameter_mm - 0.01 {
+                                return Err(AppError::Render(format!(
+                                    "drill D{:.2} mm is larger than a D{diameter:.2} mm hole; \
+                                     choose a smaller drill or a non-drill tool to size by hole",
+                                    tool.diameter_mm
+                                )));
+                            }
+                            tool.clone()
+                        } else {
+                            ToolSpec::twist_drill(
+                                tool.id,
+                                diameter,
+                                (features.z_top_mm - features.z_bottom_mm).max(10.0),
+                                tool.rpm,
+                                tool.plunge_mm_min,
+                            )
+                        };
+                        let op = generate_drill_cycles(
+                            &drill_tool,
+                            &DrillCycleConfig {
+                                name: if count == 1 {
+                                    entry.name.clone()
+                                } else {
+                                    format!("{} D{diameter:.2}", entry.name)
+                                },
+                                holes,
+                                safe_z_mm: safe_z,
+                                retract_clearance_mm: 2.0,
+                                peck_depth_mm: entry.peck_depth_mm,
+                            },
                         )
-                    };
-                    let holes: Vec<DrillHole> = features
-                        .holes
-                        .iter()
-                        .map(|h| DrillHole {
-                            center_xy: h.center_xy,
-                            top_z_mm: h.top_z_mm,
-                            depth_mm: h.depth_mm,
-                        })
-                        .collect();
-                    let op = generate_drill_cycles(
-                        &drill_tool,
-                        &DrillCycleConfig {
-                            name: entry.name.clone(),
-                            holes,
-                            safe_z_mm: safe_z,
-                            retract_clearance_mm: 2.0,
-                            peck_depth_mm: entry.peck_depth_mm,
-                        },
-                    )
-                    .map_err(|e| AppError::Render(e.to_string()))?;
-                    built_ops.push(op);
+                        .map_err(|e| AppError::Render(e.to_string()))?;
+                        built_ops.push(op);
+                    }
                 }
                 CamOpKind::ParallelFinish => {
                     let ball_tool = if tool.kind == ToolKind::BallEndMill {

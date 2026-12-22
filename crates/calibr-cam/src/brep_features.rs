@@ -22,6 +22,9 @@ pub struct BrepHoleFeature {
     pub top_z_mm: f64,
     /// Positive axial hole depth in millimeters.
     pub depth_mm: f64,
+    /// `true` when material lies above the hole mouth, so a drill from the top would cut it.
+    #[serde(default)]
+    pub obstructed: bool,
 }
 
 /// Closed 2D pocket feature extracted from an inner loop or recessed planar floor.
@@ -218,13 +221,14 @@ pub fn extract_brep_machining_features(
         }
     };
 
-    let holes: Vec<BrepHoleFeature> = hole_accum
+    let mut holes: Vec<BrepHoleFeature> = hole_accum
         .into_values()
         .map(|(cx, cy, diam, hz_min, hz_max)| BrepHoleFeature {
             center_xy: [cx, cy],
             diameter_mm: diam,
             top_z_mm: hz_max,
             depth_mm: (hz_max - hz_min).max(0.5),
+            obstructed: false,
         })
         .collect();
 
@@ -285,10 +289,14 @@ pub fn extract_brep_machining_features(
         }
     }
 
-    if !pockets.is_empty() {
+    if !pockets.is_empty() || !holes.is_empty() {
         let surface = TriangleSurface::from_brep_solid(model, solid_id, TessellationLod::Fine)?;
         for pocket in &mut pockets {
             pocket.obstructed = is_obstructed(&surface, &pocket.boundary_xy, pocket.bottom_z_mm);
+        }
+        for hole in &mut holes {
+            let mouth = mouth_outline(hole.center_xy, hole.diameter_mm);
+            hole.obstructed = is_obstructed(&surface, &mouth, hole.top_z_mm);
         }
     }
 
@@ -299,6 +307,20 @@ pub fn extract_brep_machining_features(
         z_top_mm,
         z_bottom_mm,
     })
+}
+
+/// A polygon just inside the hole circle, clear of the chords of its tessellated rim.
+fn mouth_outline(center: [f64; 2], diameter: f64) -> Vec<[f64; 2]> {
+    let radius = 0.4 * diameter;
+    (0..32)
+        .map(|i| {
+            let angle = TAU * f64::from(i) / 32.0;
+            [
+                center[0] + radius * angle.cos(),
+                center[1] + radius * angle.sin(),
+            ]
+        })
+        .collect()
 }
 
 /// Lowest and highest Z of the faces that share an edge with `loop_id` of face `fid`.
