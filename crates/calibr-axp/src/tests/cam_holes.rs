@@ -117,3 +117,24 @@ fn a_contour_that_would_cut_a_side_block_is_refused() -> TestResult {
     assert!(reason.contains("extends past the outline"), "{reason}");
     Ok(())
 }
+
+#[test]
+fn a_side_hole_is_listed_as_not_machined() -> TestResult {
+    let header = PLATE;
+    let side = "feature 2 hole \"s\" body=1 deps=1 {\n    entry_point = [0 mm, 20 mm, 10 mm]\n    direction = +x\n    diameter = 6 mm\n    depth = 10 mm\n}\n";
+    for (body, expected) in [
+        (format!("{header}{side}"), true),
+        (header.to_owned(), false),
+    ] {
+        let doc = CstDocument::parse(&body)?;
+        let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+        let data = crate::compute_cam_for_eval(&eval, Some(3.0), Some(2.0), Some(500.0), None)?;
+        let listed = data["skipped_operations"].as_array().is_some_and(|list| {
+            list.iter()
+                .filter_map(|entry| entry["reason"].as_str())
+                .any(|reason| reason.contains("not near vertical"))
+        });
+        assert_eq!(listed, expected, "{}", data["skipped_operations"]);
+    }
+    Ok(())
+}

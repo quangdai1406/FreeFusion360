@@ -907,6 +907,9 @@ fn compute_cam(
 
     let mut operations = Vec::new();
     let mut skipped = Vec::new();
+    for reason in &features.not_machined {
+        skipped.push(json!({ "name": "Not machined", "reason": reason }));
+    }
     if features.outer_obstructed {
         skipped.push(json!({ "name": contour_cfg.name, "reason": OUTER_BLOCKED_REASON }));
     } else {

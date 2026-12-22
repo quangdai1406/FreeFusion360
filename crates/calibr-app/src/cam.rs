@@ -1080,6 +1080,7 @@ impl StudioState {
         let lint = lint_gcode_safety(&gcode, min_rapid_z, false)
             .map_err(|e| AppError::Render(e.to_string()))?;
 
+        let not_machined = features.not_machined.clone();
         self.cam.extracted_features = Some(features);
         self.cam.program = Some(program);
         self.cam.dexel_grid = None;
@@ -1091,14 +1092,18 @@ impl StudioState {
         self.cam.toolpath_length_mm = length_mm;
         self.cam.cycle_time_min = cycle_min;
         self.cam.error = None;
-        let msg = format!(
+        let warn = !not_machined.is_empty();
+        let mut msg = format!(
             "Generated {} CAM ops ({:.1} mm, {:.2} min)",
             self.cam.program.as_ref().map_or(0, |p| p.operations.len()),
             length_mm,
             cycle_min
         );
+        if warn {
+            msg = format!("{msg}. Not machined: {}", not_machined.join("; "));
+        }
         self.cam.status = Some(msg.clone());
-        self.toast = Some((false, msg));
+        self.toast = Some((warn, msg));
         self.refresh_cam_overlays();
         Ok(())
     }

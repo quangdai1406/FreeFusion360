@@ -55,6 +55,9 @@ pub struct BrepMachiningFeatures {
     /// `true` when the part extends past the outer profile, so a contour along it would cut in.
     #[serde(default)]
     pub outer_obstructed: bool,
+    /// What was found in the part but is not turned into a machining feature.
+    #[serde(default)]
+    pub not_machined: Vec<String>,
     /// Detected closed non-circular pockets or recessed floor regions.
     pub pockets: Vec<BrepPocketFeature>,
     /// Detected vertical internal cylindrical holes.
@@ -98,6 +101,7 @@ pub fn extract_brep_machining_features(
     let mut horizontal_faces: Vec<(FaceId, f64, f64, Vec<[f64; 2]>)> = Vec::new();
     let mut cylinders = CylinderFaces::default();
 
+    let mut side_walls = 0_usize;
     for &fid in &face_ids {
         let Some(face) = model.faces.get(fid) else {
             continue;
@@ -140,6 +144,7 @@ pub fn extract_brep_machining_features(
                 radius,
                 ..
             } => {
+                side_walls += usize::from(axis[2].abs() <= 0.9 && !face.sense);
                 if axis[2].abs() > 0.9 && !face.sense && *radius > 0.05 {
                     let mut points = outer_pts_3d.clone();
                     for &in_lid in &face.inner_loops {
@@ -209,7 +214,19 @@ pub fn extract_brep_machining_features(
         }
     };
 
-    let found = cylinders.into_holes();
+    let mut not_machined = Vec::new();
+    if side_walls > 0 {
+        not_machined.push(format!(
+            "{side_walls} concave round faces that are not near vertical (side holes or fillets)"
+        ));
+    }
+    if primary_face_id.is_none() {
+        not_machined.push(
+            "inside corners of the outline: there is no flat face, so the convex hull is used"
+                .to_owned(),
+        );
+    }
+    let found = cylinders.into_holes(&mut not_machined);
     let mut holes: Vec<BrepHoleFeature> = found.iter().map(|h| h.feature).collect();
 
     let hole_keys: BTreeSet<[i64; 2]> = holes
@@ -295,6 +312,7 @@ pub fn extract_brep_machining_features(
     Ok(BrepMachiningFeatures {
         outer_profile_xy,
         outer_obstructed,
+        not_machined,
         pockets,
         holes,
         z_top_mm,
