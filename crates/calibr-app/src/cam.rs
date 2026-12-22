@@ -883,6 +883,13 @@ impl StudioState {
                     built_ops.push(op);
                 }
                 CamOpKind::Contour2d => {
+                    if features.outer_obstructed && entry.contour_side == ContourSide::Outer {
+                        return Err(AppError::Render(
+                            "the part extends past the outline the contour follows, so it would \
+                             cut into the part; disable that operation"
+                                .to_owned(),
+                        ));
+                    }
                     let op = generate_contour_2d(
                         &tool,
                         &Contour2dConfig {

@@ -27,6 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Drilling refuses a hole with material in the drill's way, such as a blind hole that opens on the bottom face, or a partial or tilted bore.
 - Drilling no longer joins separate coaxial holes, treats rounded corners as holes, or rapids below the stock top.
 - The app sizes one drill per hole diameter, gives each its own tool number, and refuses a chosen drill that is larger than a hole.
+- The outer contour is skipped, and listed in `skipped_operations` or refused by the app, when the part extends past the outline it follows.
 - CAM still machines the first body only and does not check the others.
 - The app's CAM message names any operation that was not generated, and is shown as an error when there is one.
 - `calibr.cam.generate` lists each pocket or drill operation it could not generate in `skipped_operations`. Before, they were dropped without a word.

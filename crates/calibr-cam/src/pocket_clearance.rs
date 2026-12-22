@@ -19,6 +19,30 @@ pub(crate) fn is_obstructed(surface: &TriangleSurface, outline: &[[f64; 2]], flo
     })
 }
 
+/// Returns `true` when any surface point lies outside `outline` by more than `allowance`.
+pub(crate) fn sticks_out(surface: &TriangleSurface, outline: &[[f64; 2]], allowance: f64) -> bool {
+    surface.positions.iter().any(|p| {
+        let point = [p[0], p[1]];
+        !contains(outline, point) && distance_to(outline, point) > allowance
+    })
+}
+
+fn distance_to(outline: &[[f64; 2]], point: [f64; 2]) -> f64 {
+    edges(outline)
+        .map(|(a, b)| {
+            let e = [b[0] - a[0], b[1] - a[1]];
+            let length = e[0] * e[0] + e[1] * e[1];
+            let t = if length > 0.0 {
+                (((point[0] - a[0]) * e[0] + (point[1] - a[1]) * e[1]) / length).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let near = lerp(a, b, t);
+            (point[0] - near[0]).hypot(point[1] - near[1])
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
 fn above(triangle: [[f64; 3]; 3], z: f64) -> Vec<[f64; 2]> {
     let mut kept = Vec::with_capacity(4);
     for i in 0..3 {
@@ -81,18 +105,7 @@ fn contains(polygon: &[[f64; 2]], point: [f64; 2]) -> bool {
 }
 
 fn deep_inside(outline: &[[f64; 2]], point: [f64; 2]) -> bool {
-    contains(outline, point)
-        && edges(outline).all(|(a, b)| {
-            let e = [b[0] - a[0], b[1] - a[1]];
-            let length = e[0] * e[0] + e[1] * e[1];
-            let t = if length > 0.0 {
-                (((point[0] - a[0]) * e[0] + (point[1] - a[1]) * e[1]) / length).clamp(0.0, 1.0)
-            } else {
-                0.0
-            };
-            let near = lerp(a, b, t);
-            (point[0] - near[0]).hypot(point[1] - near[1]) > TOLERANCE_MM
-        })
+    contains(outline, point) && distance_to(outline, point) > TOLERANCE_MM
 }
 
 fn interior_points(outline: &[[f64; 2]]) -> Vec<[f64; 2]> {

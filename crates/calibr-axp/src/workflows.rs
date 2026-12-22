@@ -828,6 +828,8 @@ fn library_tool(path: &Path, tool_id: u32) -> Result<ToolSpec, CalibrAxpError> {
         })
 }
 
+const OUTER_BLOCKED_REASON: &str =
+    "the part extends past the outline the contour follows, so it would cut into the part";
 const BLOCKED_HOLE_REASON: &str = "the hole cannot be drilled straight from the top: material is in the way, or it is partial or tilted";
 const OBSTRUCTED_REASON: &str =
     "the pocket has material above its floor that adaptive clearing would cut";
@@ -891,23 +893,25 @@ fn compute_cam(
     let taken = library.map(|tool| tool.id);
     let ball_id = if taken == Some(2) { 1 } else { 2 };
     let mut drill_ids = (3_u32..).filter(|id| Some(*id) != taken);
-    let contour_op = generate_contour_2d(
-        &flat_tool,
-        &Contour2dConfig {
-            name: "2.5D Outer Contour Roughing".to_owned(),
-            profile_xy,
-            side: ContourSide::Outer,
-            top_z_mm: z_top,
-            bottom_z_mm: z_bottom,
-            safe_z_mm: safe_z,
-            stepdown_mm: stepdown,
-            lead_radius_mm: (tool_d * 0.5).max(1.0),
-            stock_to_leave_mm: 0.2,
-        },
-    )?;
+    let contour_cfg = Contour2dConfig {
+        name: "2.5D Outer Contour Roughing".to_owned(),
+        profile_xy,
+        side: ContourSide::Outer,
+        top_z_mm: z_top,
+        bottom_z_mm: z_bottom,
+        safe_z_mm: safe_z,
+        stepdown_mm: stepdown,
+        lead_radius_mm: (tool_d * 0.5).max(1.0),
+        stock_to_leave_mm: 0.2,
+    };
 
-    let mut operations = vec![contour_op];
+    let mut operations = Vec::new();
     let mut skipped = Vec::new();
+    if features.outer_obstructed {
+        skipped.push(json!({ "name": contour_cfg.name, "reason": OUTER_BLOCKED_REASON }));
+    } else {
+        operations.push(generate_contour_2d(&flat_tool, &contour_cfg)?);
+    }
 
     for (idx, pocket) in features.pockets.iter().enumerate() {
         if pocket.bottom_z_mm >= pocket.top_z_mm - 1.0e-3 {
