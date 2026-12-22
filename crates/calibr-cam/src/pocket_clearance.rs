@@ -3,6 +3,7 @@
 use crate::toolpath::TriangleSurface;
 
 const TOLERANCE_MM: f64 = 0.05;
+const SLACK_MM: f64 = 0.02;
 
 /// Returns `true` when any surface lies above `floor_z` and inside `outline` by more than the tolerance.
 pub(crate) fn is_obstructed(surface: &TriangleSurface, outline: &[[f64; 2]], floor_z: f64) -> bool {
@@ -19,12 +20,49 @@ pub(crate) fn is_obstructed(surface: &TriangleSurface, outline: &[[f64; 2]], flo
     })
 }
 
-/// Returns `true` when any surface point lies outside `outline` by more than `allowance`.
+/// Returns `true` when any surface lies outside `outline` by more than `allowance`.
 pub(crate) fn sticks_out(surface: &TriangleSurface, outline: &[[f64; 2]], allowance: f64) -> bool {
-    surface.positions.iter().any(|p| {
-        let point = [p[0], p[1]];
-        !contains(outline, point) && distance_to(outline, point) > allowance
+    surface.triangles.iter().any(|triangle| {
+        let corners = triangle.map(|index| surface.positions.get(index).copied());
+        let [Some(a), Some(b), Some(c)] = corners else {
+            return true;
+        };
+        reaches_out([a, b, c].map(|p| [p[0], p[1]]), outline, allowance)
     })
+}
+
+/// Halves the triangle until each part is known to stay within `allowance` or to pass it.
+fn reaches_out(triangle: [[f64; 2]; 3], outline: &[[f64; 2]], allowance: f64) -> bool {
+    let mut parts = vec![triangle];
+    while let Some([a, b, c]) = parts.pop() {
+        let middle = [(a[0] + b[0] + c[0]) / 3.0, (a[1] + b[1] + c[1]) / 3.0];
+        let apart = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).hypot(p[1] - q[1]);
+        let reach = apart(middle, a).max(apart(middle, b)).max(apart(middle, c));
+        let distance = distance_to(outline, middle);
+        let outward = if contains(outline, middle) {
+            -distance
+        } else {
+            distance
+        };
+        if outward > allowance {
+            return true;
+        }
+        if outward + reach <= allowance + SLACK_MM {
+            continue;
+        }
+        let (ab, bc, ca) = (apart(a, b), apart(b, c), apart(c, a));
+        let (from, to, other) = if ab >= bc && ab >= ca {
+            (a, b, c)
+        } else if bc >= ca {
+            (b, c, a)
+        } else {
+            (c, a, b)
+        };
+        let half = lerp(from, to, 0.5);
+        parts.push([from, half, other]);
+        parts.push([half, to, other]);
+    }
+    false
 }
 
 fn distance_to(outline: &[[f64; 2]], point: [f64; 2]) -> f64 {
