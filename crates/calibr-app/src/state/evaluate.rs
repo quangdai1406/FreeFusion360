@@ -116,6 +116,7 @@ impl StudioState {
         self.motion.result = None;
         self.motion.base_meshes.clear();
         self.cam.program = None;
+        self.cam.gcode_text.clear();
         self.cam.dexel_grid = None;
         self.cam.gouge_report = None;
         self.cam.collision_report = None;
