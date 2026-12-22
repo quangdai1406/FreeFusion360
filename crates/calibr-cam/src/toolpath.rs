@@ -1478,14 +1478,23 @@ fn unit_vec2(v: [f64; 2]) -> Result<[f64; 2], CamError> {
 }
 
 /// Offsets a CCW polygon inward by `dist > 0`. Returns `None` if the offset collapses or inverts.
+/// Intersection of two offset edge lines, each a point and a unit direction.
+fn join_offset_lines((p0, d0): ([f64; 2], [f64; 2]), (p1, d1): ([f64; 2], [f64; 2])) -> [f64; 2] {
+    let denom = d0[0] * d1[1] - d0[1] * d1[0];
+    if denom.abs() <= 1.0e-9 {
+        return p1;
+    }
+    let t = ((p1[0] - p0[0]) * d1[1] - (p1[1] - p0[1]) * d1[0]) / denom;
+    [p0[0] + t * d0[0], p0[1] + t * d0[1]]
+}
+
 fn offset_polygon_inward(poly: &[[f64; 2]], dist: f64) -> Option<Vec<[f64; 2]>> {
     let n = poly.len();
     if n < 3 {
         return None;
     }
 
-    let mut line_pts = Vec::with_capacity(n);
-    let mut line_dirs = Vec::with_capacity(n);
+    let mut lines = Vec::with_capacity(n);
     for i in 0..n {
         let a = poly[i];
         let b = poly[(i + 1) % n];
@@ -1497,38 +1506,30 @@ fn offset_polygon_inward(poly: &[[f64; 2]], dist: f64) -> Option<Vec<[f64; 2]>> 
         }
         let dir = [dx / len, dy / len];
         let in_n = [-dir[1], dir[0]];
-        line_pts.push([a[0] + dist * in_n[0], a[1] + dist * in_n[1]]);
-        line_dirs.push(dir);
+        lines.push(([a[0] + dist * in_n[0], a[1] + dist * in_n[1]], dir));
     }
 
-    let mut out = Vec::with_capacity(n);
-    for i in 0..n {
-        let prev = (i + n - 1) % n;
-        let p0 = line_pts[prev];
-        let d0 = line_dirs[prev];
-        let p1 = line_pts[i];
-        let d1 = line_dirs[i];
-        let denom = d0[0] * d1[1] - d0[1] * d1[0];
-        if denom.abs() <= 1.0e-9 {
-            out.push(p1);
-        } else {
-            let rx = p1[0] - p0[0];
-            let ry = p1[1] - p0[1];
-            let t = (rx * d1[1] - ry * d1[0]) / denom;
-            out.push([p0[0] + t * d0[0], p0[1] + t * d0[1]]);
-        }
-    }
-
-    // Verify no edge inverted and area remains positive.
-    for i in 0..n {
-        let a = out[i];
-        let b = out[(i + 1) % n];
-        let seg = [b[0] - a[0], b[1] - a[1]];
-        let proj = seg[0] * line_dirs[i][0] + seg[1] * line_dirs[i][1];
-        if proj <= 1.0e-5 {
+    let out = loop {
+        let count = lines.len();
+        if count < 3 {
             return None;
         }
-    }
+        let corners: Vec<[f64; 2]> = (0..count)
+            .map(|i| join_offset_lines(lines[(i + count - 1) % count], lines[i]))
+            .collect();
+        let shortest = (0..count)
+            .map(|i| {
+                let a = corners[i];
+                let b = corners[(i + 1) % count];
+                let dir = lines[i].1;
+                (i, (b[0] - a[0]) * dir[0] + (b[1] - a[1]) * dir[1])
+            })
+            .min_by(|x, y| x.1.total_cmp(&y.1))?;
+        if shortest.1 > 1.0e-5 {
+            break corners;
+        }
+        lines.remove(shortest.0);
+    };
 
     if signed_area_2d(&out) <= 1.0e-6 {
         return None;
