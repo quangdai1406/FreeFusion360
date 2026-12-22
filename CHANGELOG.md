@@ -60,6 +60,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `calibr fea --study modal --backend cuda` runs on the CPU at every model size, because femr's CUDA modal solve is much slower than CPU. The report's `backend` field shows `cpu` in that case.
 - Marked CAD file export as a mutating operation and rejected absolute or parent-directory traversal paths when listing workspace files.
 - Fixed viewport grid line rendering artifacts and null clip-range handling in saved view settings.
 
