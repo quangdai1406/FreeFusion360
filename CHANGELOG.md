@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The app sizes one drill per hole diameter instead of using the first hole's size for all, and refuses a chosen drill that is larger than a hole.
 - Drilling no longer joins separate coaxial holes, treats rounded corners as holes, drills partial or tilted bores, or rapids below the stock top.
 - App drills sized by hole get their own tool numbers.
+- The outer contour no longer cuts into inside corners, as on L and U shaped parts. It is refused where the tool does not fit, and the app refuses the inside side on the outer outline.
 - The outer contour is refused when the part extends past the outline it follows, where it would cut into the part.
 - `calibr.cam.generate` no longer drops a pocket it cannot machine. CAM still machines the first body only and does not check the others.
 
