@@ -69,7 +69,7 @@ impl CylinderFaces {
     }
 
     /// Joins faces that meet in Z. Rounded corners are left out; partial or tilted bores are marked.
-    pub(crate) fn into_holes(self, half_round: &mut Vec<String>) -> Vec<FoundHole> {
+    pub(crate) fn into_holes(self, half_round: &mut Vec<([f64; 2], f64)>) -> Vec<FoundHole> {
         let mut holes = Vec::new();
         for mut patches in self.patches.into_values() {
             patches.sort_by(|a, b| a.z_min.total_cmp(&b.z_min));
@@ -88,11 +88,7 @@ impl CylinderFaces {
             for mut hole in joined {
                 let gap = widest_gap(&mut hole.angles);
                 if (CORNER_GAP..=HALF_GAP).contains(&gap) {
-                    let [x, y] = hole.center;
-                    half_round.push(format!(
-                        "half-round wall D{:.2} mm at X{x:.1} Y{y:.1} is not treated as a hole",
-                        hole.diameter
-                    ));
+                    half_round.push((hole.center, hole.diameter));
                 }
                 if gap < CORNER_GAP {
                     holes.push(FoundHole {

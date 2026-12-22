@@ -222,11 +222,12 @@ pub fn extract_brep_machining_features(
     }
     if primary_face_id.is_none() {
         not_machined.push(
-            "inside corners of the outline: there is no flat face, so the convex hull is used"
+            "inside corners: with no horizontal flat face, the contour follows the convex hull"
                 .to_owned(),
         );
     }
-    let found = cylinders.into_holes(&mut not_machined);
+    let mut half_round = Vec::new();
+    let found = cylinders.into_holes(&mut half_round);
     let mut holes: Vec<BrepHoleFeature> = found.iter().map(|h| h.feature).collect();
 
     let hole_keys: BTreeSet<[i64; 2]> = holes
@@ -283,6 +284,20 @@ pub fn extract_brep_machining_features(
                 bottom_z_mm: z_face,
                 obstructed: false,
             });
+        }
+    }
+
+    for (center, diameter) in half_round {
+        let followed = pockets
+            .iter()
+            .map(|p| &p.boundary_xy)
+            .chain([&outer_profile_xy])
+            .any(|outline| follows(outline, center, diameter / 2.0));
+        if !followed {
+            let [x, y] = center;
+            not_machined.push(format!(
+                "half-round wall D{diameter:.2} mm at X{x:.1} Y{y:.1} is not treated as a hole"
+            ));
         }
     }
 
@@ -466,6 +481,13 @@ fn clean_polygon_xy(pts: &[[f64; 3]]) -> Vec<[f64; 2]> {
         }
     }
     out
+}
+
+/// `true` when `outline` runs along the circle, so a contour or pocket pass machines that wall.
+fn follows(outline: &[[f64; 2]], center: [f64; 2], radius: f64) -> bool {
+    let on_circle =
+        |p: &&[f64; 2]| ((p[0] - center[0]).hypot(p[1] - center[1]) - radius).abs() < 0.05;
+    outline.iter().filter(on_circle).count() >= 3
 }
 
 fn signed_area_xy(pts: &[[f64; 2]]) -> f64 {

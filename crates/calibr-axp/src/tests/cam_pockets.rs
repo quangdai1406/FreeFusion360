@@ -220,3 +220,17 @@ fn pocket_shapes_the_clearing_path_would_leave_are_refused() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn machined_slot_ends_and_edge_notches_are_not_listed() -> TestResult {
+    let slot = plate()
+        + "feature 2 cut \"c2\" body=1 deps=1 {\n    plane = \"xy@10 mm\"\n    points = [(10 mm, 17 mm), (30 mm, 17 mm), (30 mm, 23 mm), (10 mm, 23 mm)]\n    distance = 10 mm\n}\nfeature 3 hole \"a\" body=1 deps=2 {\n    entry_point = [10 mm, 20 mm, 10 mm]\n    direction = -z\n    diameter = 6 mm\n    depth = 30 mm\n}\nfeature 4 hole \"b\" body=1 deps=3 {\n    entry_point = [30 mm, 20 mm, 10 mm]\n    direction = -z\n    diameter = 6 mm\n    depth = 30 mm\n}\n";
+    let notch = plate()
+        + "feature 2 hole \"n\" body=1 deps=1 {\n    entry_point = [20 mm, 40 mm, 10 mm]\n    direction = -z\n    diameter = 8 mm\n    depth = 30 mm\n}\n";
+    for (name, body) in [("slot", slot), ("notch", notch)] {
+        let data = cam(&body)?;
+        let listed = data["skipped_operations"].to_string();
+        assert!(!listed.contains("Not machined"), "{name}: {listed}");
+    }
+    Ok(())
+}
