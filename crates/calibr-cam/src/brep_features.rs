@@ -11,8 +11,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::CamError;
 use crate::hole_features::CylinderFaces;
-use crate::pocket_clearance::is_obstructed;
+use crate::pocket_clearance::{is_obstructed, sticks_out};
 use crate::toolpath::TriangleSurface;
+
+/// How far the part may pass the outer profile: the stock a contour leaves on it.
+const PROFILE_ALLOWANCE_MM: f64 = 0.2;
 
 /// Cylindrical hole feature extracted directly from B-Rep geometry.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -49,6 +52,9 @@ pub struct BrepPocketFeature {
 pub struct BrepMachiningFeatures {
     /// Closed CCW outer part boundary `[x, y]` in millimeters.
     pub outer_profile_xy: Vec<[f64; 2]>,
+    /// `true` when the part extends past the outer profile, so a contour along it would cut in.
+    #[serde(default)]
+    pub outer_obstructed: bool,
     /// Detected closed non-circular pockets or recessed floor regions.
     pub pockets: Vec<BrepPocketFeature>,
     /// Detected vertical internal cylindrical holes.
@@ -263,31 +269,32 @@ pub fn extract_brep_machining_features(
         }
     }
 
-    if !pockets.is_empty() || !holes.is_empty() {
-        let mesh = tessellate_solid(model, solid_id, TessellationLod::Fine)?;
-        let surface = TriangleSurface::from_cadr_mesh(&mesh)?;
-        for pocket in &mut pockets {
-            pocket.obstructed = is_obstructed(&surface, &pocket.boundary_xy, pocket.bottom_z_mm);
-        }
-        for (hole, wall) in holes.iter_mut().zip(&found) {
-            let mouth = mouth_outline(hole.center_xy, hole.diameter_mm);
-            let others = TriangleSurface {
-                positions: mesh.welded_positions.clone(),
-                triangles: mesh
-                    .welded_triangles
-                    .iter()
-                    .zip(&mesh.triangle_faces)
-                    .filter(|(_, face)| !wall.faces.contains(face))
-                    .map(|(triangle, _)| *triangle)
-                    .collect(),
-            };
-            hole.obstructed |= is_obstructed(&surface, &mouth, hole.top_z_mm)
-                || is_obstructed(&others, &mouth, wall.bottom_z);
-        }
+    let mesh = tessellate_solid(model, solid_id, TessellationLod::Fine)?;
+    let surface = TriangleSurface::from_cadr_mesh(&mesh)?;
+    for pocket in &mut pockets {
+        pocket.obstructed = is_obstructed(&surface, &pocket.boundary_xy, pocket.bottom_z_mm);
     }
+    for (hole, wall) in holes.iter_mut().zip(&found) {
+        let mouth = mouth_outline(hole.center_xy, hole.diameter_mm);
+        let others = TriangleSurface {
+            positions: mesh.welded_positions.clone(),
+            triangles: mesh
+                .welded_triangles
+                .iter()
+                .zip(&mesh.triangle_faces)
+                .filter(|(_, face)| !wall.faces.contains(face))
+                .map(|(triangle, _)| *triangle)
+                .collect(),
+        };
+        hole.obstructed |= is_obstructed(&surface, &mouth, hole.top_z_mm)
+            || is_obstructed(&others, &mouth, wall.bottom_z);
+    }
+
+    let outer_obstructed = sticks_out(&surface, &outer_profile_xy, PROFILE_ALLOWANCE_MM);
 
     Ok(BrepMachiningFeatures {
         outer_profile_xy,
+        outer_obstructed,
         pockets,
         holes,
         z_top_mm,

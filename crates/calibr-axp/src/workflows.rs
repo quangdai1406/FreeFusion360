@@ -857,6 +857,13 @@ pub fn compute_cam_for_eval(
         },
     )?;
 
+    if features.outer_obstructed {
+        return Err(CalibrAxpError::InvalidInput(
+            "the part extends past the outline the contour follows, so it would cut into the part"
+                .to_owned(),
+        ));
+    }
+
     let mut operations = vec![contour_op];
 
     for (idx, pocket) in features.pockets.iter().enumerate() {

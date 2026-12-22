@@ -102,3 +102,14 @@ fn cross_drilled_and_shallow_holes_are_still_drilled() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn a_contour_that_would_cut_a_side_block_is_refused() -> TestResult {
+    let body = "calibr 1\nunits mm\nlifecycle in_work\n\nbody 1 \"P\"\n\nfeature 1 box \"bar\" body=1 {\n    origin = [0 mm, 0 mm, 0 mm]\n    width = 4 mm\n    depth = 50 mm\n    height = 5 mm\n}\n\nfeature 2 box \"block\" body=1 deps=1 {\n    origin = [-5 mm, 20 mm, 3 mm]\n    width = 9 mm\n    depth = 9 mm\n    height = 17 mm\n}\n";
+    let doc = CstDocument::parse(body)?;
+    let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    let cam = crate::compute_cam_for_eval(&eval, Some(3.0), Some(2.0), Some(500.0), None);
+    let message = cam.err().map(|err| err.to_string()).unwrap_or_default();
+    assert!(message.contains("extends past the outline"), "{message}");
+    Ok(())
+}
