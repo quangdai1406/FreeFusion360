@@ -699,8 +699,13 @@ pub fn generate_contour_2d(
     tool: &ToolSpec,
     cfg: &Contour2dConfig,
 ) -> Result<ToolpathOperation, CamError> {
-    let first = contour_from_first_edge(tool, cfg);
+    let first = contour_from_first_edge(tool, cfg, PathCheck::Whole);
     if cfg.side != ContourSide::Outer || !matches!(first, Err(CamError::Toolpath(_))) {
+        return first;
+    }
+    let mut probe = cfg.clone();
+    probe.stepdown_mm = cfg.top_z_mm - cfg.bottom_z_mm;
+    if contour_from_first_edge(tool, &probe, PathCheck::Ring).is_err() {
         return first;
     }
     let count = cfg.profile_xy.len();
@@ -712,18 +717,33 @@ pub fn generate_contour_2d(
     let mut starts: Vec<usize> = (0..count).collect();
     starts.sort_by(|&i, &j| length(j).total_cmp(&length(i)));
     for start in starts {
-        let mut turned = cfg.clone();
-        turned.profile_xy.rotate_left(start);
-        if let Ok(op) = contour_from_first_edge(tool, &turned) {
-            return Ok(op);
+        probe.profile_xy.clone_from(&cfg.profile_xy);
+        probe.profile_xy.rotate_left(start);
+        if contour_from_first_edge(tool, &probe, PathCheck::Leads).is_ok() {
+            let mut turned = cfg.clone();
+            turned.profile_xy.clone_from(&probe.profile_xy);
+            if let Ok(op) = contour_from_first_edge(tool, &turned, PathCheck::Whole) {
+                return Ok(op);
+            }
         }
     }
     first
 }
 
+/// Which moves of an outer contour are checked against the outline.
+#[derive(Clone, Copy)]
+enum PathCheck {
+    Whole,
+    /// The path around the outline, which is the same for every entry edge.
+    Ring,
+    /// The plunge, lead-in and lead-out of a single level.
+    Leads,
+}
+
 fn contour_from_first_edge(
     tool: &ToolSpec,
     cfg: &Contour2dConfig,
+    check: PathCheck,
 ) -> Result<ToolpathOperation, CamError> {
     tool.validate()?;
     if !matches!(
@@ -964,7 +984,16 @@ fn contour_from_first_edge(
     }
 
     match cfg.side {
-        ContourSide::Outer => check_outside(&moves, &poly, cfg.top_z_mm, tool.radius_mm())?,
+        ContourSide::Outer => {
+            let parts: [&[ToolMove]; 2] = match check {
+                PathCheck::Whole => [&moves, &[]],
+                PathCheck::Ring => [&moves[2..moves.len() - 2], &[]],
+                PathCheck::Leads => [&moves[..4], &moves[moves.len() - 4..]],
+            };
+            for part in parts {
+                check_outside(part, &poly, cfg.top_z_mm, tool.radius_mm())?;
+            }
+        }
         ContourSide::Inner => {
             check_inside(&moves, &poly, cfg.top_z_mm, tool.radius_mm()).map_err(|_| {
                 CamError::Toolpath(

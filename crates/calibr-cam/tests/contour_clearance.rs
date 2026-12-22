@@ -101,3 +101,15 @@ fn a_filleted_inside_corner_gets_a_contour_from_any_start_vertex() -> Result<(),
     }
     Ok(())
 }
+
+#[test]
+fn a_large_outline_that_does_not_fit_is_refused() {
+    let mut outline: Vec<[f64; 2]> = (0..496)
+        .map(|i| {
+            let angle = 0.05 + f64::from(i) / 496.0 * (std::f64::consts::TAU - 0.1);
+            [100.0 * angle.cos(), 100.0 * angle.sin()]
+        })
+        .collect();
+    outline.extend([[100.0, -2.0], [60.0, -2.0], [60.0, 2.0], [100.0, 2.0]]);
+    assert!(closest_straight_move(&outline).is_err());
+}
