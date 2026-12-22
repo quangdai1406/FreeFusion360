@@ -113,3 +113,20 @@ fn a_contour_that_would_cut_a_side_block_is_refused() -> TestResult {
     assert!(message.contains("extends past the outline"), "{message}");
     Ok(())
 }
+
+#[test]
+fn a_contour_that_would_cut_a_web_inside_an_edge_notch_is_refused() -> TestResult {
+    let notch = |id: u32, z: u32, direction: &str| {
+        format!(
+            "feature {id} hole \"n{id}\" body=1 deps={} {{\n    entry_point = [20 mm, 40 mm, {z} mm]\n    direction = {direction}\n    diameter = 8 mm\n    depth = 6 mm\n}}\n",
+            id - 1
+        )
+    };
+    let body = format!("{PLATE}{}{}", notch(2, 20, "-z"), notch(3, 0, "+z"));
+    let doc = CstDocument::parse(&body)?;
+    let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    let part = eval.bodies.values().next().ok_or("no body")?;
+    let features = extract_brep_machining_features(&part.solid.model, part.solid.solid)?;
+    assert!(features.outer_obstructed);
+    Ok(())
+}
