@@ -846,6 +846,7 @@ impl StudioState {
         let safe_z = self.cam.safe_z_mm.max(features.z_top_mm + 2.0);
 
         let mut built_ops: Vec<ToolpathOperation> = Vec::new();
+        let mut spare_ids = self.cam.tools.iter().map(|t| t.id).max().unwrap_or(0) + 1..;
         for entry in &self.cam.operations {
             if !entry.enabled {
                 continue;
@@ -981,8 +982,7 @@ impl StudioState {
                             });
                     }
                     let count = groups.len();
-                    let spare_id = self.cam.tools.iter().map(|t| t.id).max().unwrap_or(0) + 1;
-                    for (index, (diameter, holes)) in (0..).zip(groups.into_values()) {
+                    for (diameter, holes) in groups.into_values() {
                         let drill_tool = if tool.kind == ToolKind::TwistDrill {
                             if diameter < tool.diameter_mm - 0.01 {
                                 return Err(AppError::Render(format!(
@@ -994,7 +994,7 @@ impl StudioState {
                             tool.clone()
                         } else {
                             ToolSpec::twist_drill(
-                                spare_id + index,
+                                spare_ids.next().unwrap_or(u32::MAX),
                                 diameter,
                                 (features.z_top_mm - features.z_bottom_mm).max(10.0),
                                 tool.rpm,
@@ -1024,7 +1024,7 @@ impl StudioState {
                         tool
                     } else {
                         ToolSpec::ball_endmill(
-                            tool.id,
+                            spare_ids.next().unwrap_or(u32::MAX),
                             tool.diameter_mm,
                             tool.flute_length_mm,
                             tool.rpm,

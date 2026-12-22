@@ -2046,3 +2046,43 @@ fn face_operation_cuts_from_stock_top_to_part_top() -> Result<(), AppError> {
     assert!(cut_z.iter().all(|z| (z - 10.0).abs() < 1.0e-9), "{cut_z:?}");
     Ok(())
 }
+
+#[test]
+fn made_up_cam_tools_never_share_a_tool_number() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "body 1 \"Plate\"\n",
+            "feature 1 box \"Base\" body=1 {\n",
+            "    width = 40 mm\n",
+            "    depth = 30 mm\n",
+            "    height = 10 mm\n",
+            "}\n",
+        )
+        .to_owned(),
+    })?;
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "cam".to_owned(),
+    })?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Face);
+    state.add_cam_operation(CamOpKind::ParallelFinish);
+    for entry in &mut state.cam.operations {
+        entry.tool_id = 1;
+    }
+    state.generate_cam_workbench_program()?;
+    let program = state
+        .cam
+        .program
+        .as_ref()
+        .ok_or_else(|| AppError::Cli("expected a CAM program".to_owned()))?;
+    let [face, finish] = program.operations.as_slice() else {
+        return Err(AppError::Cli("expected two operations".to_owned()));
+    };
+    assert_ne!(face.tool.kind, finish.tool.kind);
+    assert_ne!(face.tool.id, finish.tool.id);
+    Ok(())
+}

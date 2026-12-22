@@ -920,6 +920,8 @@ fn compute_cam(
 
     for (idx, pocket) in features.pockets.iter().enumerate() {
         if pocket.bottom_z_mm >= pocket.top_z_mm - 1.0e-3 {
+            let name = format!("2.5D Adaptive Pocket {}", idx + 1);
+            skipped.push(json!({ "name": name, "reason": "the pocket has no depth" }));
             continue;
         }
         let pocket_cfg = AdaptivePocketConfig {
@@ -948,6 +950,11 @@ fn compute_cam(
         let mut group_diams: BTreeMap<i64, f64> = BTreeMap::new();
         for hole in &features.holes {
             if hole.diameter_mm <= 0.2 {
+                let [x, y] = hole.center_xy;
+                skipped.push(json!({
+                    "name": format!("Drill D{:.2}mm at X{x:.1} Y{y:.1}", hole.diameter_mm),
+                    "reason": "holes of 0.2 mm or less are not drilled"
+                }));
                 continue;
             }
             if hole.obstructed {
