@@ -287,9 +287,10 @@ pub fn extract_brep_machining_features(
         }
     }
 
-    for (center, diameter) in half_round {
+    for (center, diameter, low, high) in half_round {
         let followed = pockets
             .iter()
+            .filter(|p| p.bottom_z_mm <= low + 0.05 && p.top_z_mm >= high - 0.05)
             .map(|p| &p.boundary_xy)
             .chain([&outer_profile_xy])
             .any(|outline| follows(outline, center, diameter / 2.0));
