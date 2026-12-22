@@ -879,6 +879,11 @@ pub fn compute_cam_for_eval(
                 "a pocket has a boss, and adaptive clearing would cut it".to_owned(),
             ));
         }
+        if pocket.sloped_walls {
+            return Err(CalibrAxpError::InvalidInput(
+                "a pocket has sloped walls, and adaptive clearing would cut them".to_owned(),
+            ));
+        }
         if let Ok(op) = generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
             operations.push(op);
         }

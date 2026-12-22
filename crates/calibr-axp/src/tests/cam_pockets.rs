@@ -92,3 +92,25 @@ fn boss_in_a_pocket_is_an_island_and_adaptive_clearing_refuses_it() -> TestResul
     assert!(result.is_err_and(|err| err.to_string().contains("boss")));
     Ok(())
 }
+
+fn side_cut(points: &str) -> String {
+    format!(
+        "feature 2 cut \"c\" body=1 deps=1 {{\n    plane = \"xz@30 mm\"\n    points = [{points}]\n    distance = 20 mm\n}}\n"
+    )
+}
+
+#[test]
+fn walls_that_a_straight_tool_would_cut_are_refused() -> TestResult {
+    let tapered = "(14 mm, -1 mm), (26 mm, -1 mm), (30 mm, 11 mm), (10 mm, 11 mm)";
+    let dovetail = "(10 mm, 5 mm), (30 mm, 5 mm), (26 mm, 11 mm), (14 mm, 11 mm)";
+    for points in [tapered, dovetail] {
+        let body = block(1, [0.0, 0.0, 0.0], [40.0, 40.0, 10.0]) + &side_cut(points);
+        let result =
+            crate::compute_cam_for_eval(&evaluate(&body)?, Some(3.0), Some(2.0), Some(500.0), None);
+        assert!(
+            result.is_err_and(|err| err.to_string().contains("sloped")),
+            "{points}"
+        );
+    }
+    Ok(())
+}
