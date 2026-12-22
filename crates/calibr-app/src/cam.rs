@@ -808,6 +808,8 @@ impl StudioState {
     /// Returns [`AppError`] if no 3D body is evaluated, no operations are enabled, or CAM
     /// generation fails.
     pub fn generate_cam_workbench_program(&mut self) -> Result<(), AppError> {
+        self.cam.program = None;
+        self.cam.gcode_text.clear();
         self.sync_cam_from_eval(false);
         let eval = self.last_eval.as_deref().ok_or_else(|| {
             AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())
