@@ -1255,7 +1255,11 @@ pub fn cmd_fea(
         None
     };
 
-    let solve_backend = effective_fea_backend(backend, study);
+    let solve_backend = if cfg!(feature = "cuda") {
+        effective_fea_backend(backend, study)
+    } else {
+        backend
+    };
     let outcome = solve_fea_study_on_backend(
         solve_backend,
         study,
@@ -2128,6 +2132,8 @@ mod tests {
 
     use super::*;
 
+    use crate::commands::{Cli, CliUnit, cmd_new, dispatch};
+
     #[test]
     fn cuda_modal_runs_on_cpu_at_every_size() {
         assert_eq!(
@@ -2147,8 +2153,6 @@ mod tests {
             CliBackend::Cpu
         );
     }
-    use crate::commands::{Cli, CliUnit, cmd_new, dispatch};
-
     struct TempDirGuard(PathBuf);
 
     impl Drop for TempDirGuard {
