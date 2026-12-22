@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part. A boss inside a pocket is now recorded, and both the app and `calibr.cam.generate` refuse to generate toolpaths for that pocket with an error.
+
 ## [0.15.0] - 2026-12-15
 
 ### Added

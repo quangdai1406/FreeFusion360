@@ -31,6 +31,9 @@ pub struct BrepPocketFeature {
     pub top_z_mm: f64,
     /// Pocket floor Z height in millimeters.
     pub bottom_z_mm: f64,
+    /// Closed CCW outlines of bosses that stand on the floor and must not be cut.
+    #[serde(default)]
+    pub islands_xy: Vec<Vec<[f64; 2]>>,
 }
 
 /// Complete set of 2.5D/3-axis machining features extracted from a B-Rep solid.
@@ -247,11 +250,14 @@ pub fn extract_brep_machining_features(
                         inner_xy.reverse();
                     }
                     let is_known_hole = is_loop_circular_hole(model, in_lid, &hole_keys);
-                    if !is_known_hole {
+                    let (low, high) = neighbour_z_range(model, fid, in_lid)?;
+                    let is_through = high <= z_face + 1.0e-3 && low <= z_bottom_mm + 1.0e-3;
+                    if !is_known_hole && is_through {
                         pockets.push(BrepPocketFeature {
                             boundary_xy: inner_xy,
                             top_z_mm: z_face,
                             bottom_z_mm: z_bottom_mm,
+                            islands_xy: Vec::new(),
                         });
                     }
                 }
@@ -272,6 +278,7 @@ pub fn extract_brep_machining_features(
                 boundary_xy: pocket_poly,
                 top_z_mm: z_top_mm,
                 bottom_z_mm: z_face,
+                islands_xy: raised_loops(model, fid, z_face)?,
             });
         }
     }
@@ -283,6 +290,64 @@ pub fn extract_brep_machining_features(
         z_top_mm,
         z_bottom_mm,
     })
+}
+
+/// Lowest and highest Z of the faces that share an edge with `loop_id` of face `fid`.
+fn neighbour_z_range(
+    model: &BrepModel,
+    fid: FaceId,
+    loop_id: LoopId,
+) -> Result<(f64, f64), CamError> {
+    let mut range = (f64::INFINITY, f64::NEG_INFINITY);
+    for ce_id in model.loop_coedges(loop_id)? {
+        let Some(start) = model.coedges.get(ce_id) else {
+            continue;
+        };
+        let mut next = start.radial_next;
+        while next != ce_id {
+            let Some(other) = model.coedges.get(next) else {
+                break;
+            };
+            next = other.radial_next;
+            let Some(owner) = model.loops.get(other.face_loop) else {
+                continue;
+            };
+            if owner.face == fid {
+                continue;
+            }
+            let Some(face) = model.faces.get(owner.face) else {
+                continue;
+            };
+            for lid in std::iter::once(&face.outer_loop).chain(&face.inner_loops) {
+                for point in sample_loop_3d(model, *lid)? {
+                    range = (range.0.min(point[2]), range.1.max(point[2]));
+                }
+            }
+        }
+    }
+    Ok(range)
+}
+
+/// Outlines of the inner loops of floor face `fid` that bound material above the floor.
+fn raised_loops(
+    model: &BrepModel,
+    fid: FaceId,
+    z_face: f64,
+) -> Result<Vec<Vec<[f64; 2]>>, CamError> {
+    let mut islands = Vec::new();
+    let Some(face) = model.faces.get(fid) else {
+        return Ok(islands);
+    };
+    for &lid in &face.inner_loops {
+        if neighbour_z_range(model, fid, lid)?.1 > z_face + 1.0e-3 {
+            let mut outline = clean_polygon_xy(&sample_loop_3d(model, lid)?);
+            if signed_area_xy(&outline) < 0.0 {
+                outline.reverse();
+            }
+            islands.push(outline);
+        }
+    }
+    Ok(islands)
 }
 
 fn is_loop_circular_hole(

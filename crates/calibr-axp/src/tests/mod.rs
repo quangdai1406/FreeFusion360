@@ -1,5 +1,6 @@
 //! End-to-end integration tests for `calibr-axp`.
 
+mod cam_pockets;
 mod core;
 mod harness_and_live;
 mod optimize;

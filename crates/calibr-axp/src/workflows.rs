@@ -874,6 +874,11 @@ pub fn compute_cam_for_eval(
             stock_to_leave_mm: 0.1,
             trochoidal_pitch_mm: None,
         };
+        if !pocket.islands_xy.is_empty() {
+            return Err(CalibrAxpError::InvalidInput(
+                "a pocket has a boss, and adaptive clearing would cut it".to_owned(),
+            ));
+        }
         if let Ok(op) = generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
             operations.push(op);
         }
