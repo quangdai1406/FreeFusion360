@@ -28,6 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Drilling no longer joins separate coaxial holes, treats rounded corners as holes, or rapids below the stock top.
 - The app sizes one drill per hole diameter, gives each its own tool number, and refuses a chosen drill that is larger than a hole.
 - The outer contour is skipped, and listed in `skipped_operations` or refused by the app, when the part extends past the outline it follows.
+- The outer contour is now skipped over a thin web inside an edge notch, which it cut through before.
 - The outer contour no longer cuts into inside corners, as on L and U shaped parts. It is refused where the tool does not fit, and the app refuses the inside side on the outer outline.
 - A refused inside contour now says it is a contour, not a pocket.
 - The outer contour tries other entry edges before refusing an outline, so filleted parts are no longer refused only because of where the tool would enter.
