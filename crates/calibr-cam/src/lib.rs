@@ -6,6 +6,7 @@ pub mod collision;
 pub mod cutting_data;
 pub mod dexel;
 pub mod error;
+mod hole_features;
 pub mod indexed;
 mod path_bounds;
 mod pocket_clearance;

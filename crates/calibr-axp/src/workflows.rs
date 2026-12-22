@@ -828,8 +828,7 @@ fn library_tool(path: &Path, tool_id: u32) -> Result<ToolSpec, CalibrAxpError> {
         })
 }
 
-const BLOCKED_HOLE_REASON: &str =
-    "the hole cannot be drilled straight from the top: material is in the way, or it is partial or tilted";
+const BLOCKED_HOLE_REASON: &str = "the hole cannot be drilled straight from the top: material is in the way, or it is partial or tilted";
 const OBSTRUCTED_REASON: &str =
     "the pocket has material above its floor that adaptive clearing would cut";
 
@@ -954,8 +953,8 @@ fn compute_cam(
             group_diams.entry(key).or_insert(hole.diameter_mm);
             hole_groups.entry(key).or_default().push(DrillHole {
                 center_xy: hole.center_xy,
-                top_z_mm: hole.top_z_mm,
-                depth_mm: hole.depth_mm,
+                top_z_mm: features.z_top_mm,
+                depth_mm: features.z_top_mm - hole.top_z_mm + hole.depth_mm,
             });
         }
         for (key, holes) in hole_groups {
