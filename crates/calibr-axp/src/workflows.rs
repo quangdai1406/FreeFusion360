@@ -874,14 +874,9 @@ pub fn compute_cam_for_eval(
             stock_to_leave_mm: 0.1,
             trochoidal_pitch_mm: None,
         };
-        if !pocket.islands_xy.is_empty() {
+        if pocket.obstructed {
             return Err(CalibrAxpError::InvalidInput(
-                "a pocket has a boss, and adaptive clearing would cut it".to_owned(),
-            ));
-        }
-        if pocket.sloped_walls {
-            return Err(CalibrAxpError::InvalidInput(
-                "a pocket has sloped walls, and adaptive clearing would cut them".to_owned(),
+                "a pocket has material above its floor that adaptive clearing would cut".to_owned(),
             ));
         }
         if let Ok(op) = generate_adaptive_pocket(&flat_tool, &pocket_cfg) {

@@ -4,10 +4,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
 
-use cadr::brep::{BrepModel, Curve, FaceId, LoopId, SolidId, Surface};
+use cadr::brep::{BrepModel, Curve, FaceId, LoopId, SolidId, Surface, TessellationLod};
 use serde::{Deserialize, Serialize};
 
 use crate::error::CamError;
+use crate::pocket_clearance::is_obstructed;
+use crate::toolpath::TriangleSurface;
 
 /// Cylindrical hole feature extracted directly from B-Rep geometry.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -31,12 +33,9 @@ pub struct BrepPocketFeature {
     pub top_z_mm: f64,
     /// Pocket floor Z height in millimeters.
     pub bottom_z_mm: f64,
-    /// Closed CCW outlines of bosses that stand on the floor and must not be cut.
+    /// `true` when material above the floor stands inside the boundary, so it must not be cleared.
     #[serde(default)]
-    pub islands_xy: Vec<Vec<[f64; 2]>>,
-    /// `true` when cutting straight down along the boundary would cut into a sloped wall.
-    #[serde(default)]
-    pub sloped_walls: bool,
+    pub obstructed: bool,
 }
 
 /// Complete set of 2.5D/3-axis machining features extracted from a B-Rep solid.
@@ -253,16 +252,14 @@ pub fn extract_brep_machining_features(
                         inner_xy.reverse();
                     }
                     let is_known_hole = is_loop_circular_hole(model, in_lid, &hole_keys);
-                    let walls = neighbours(model, fid, in_lid)?;
-                    let is_through =
-                        walls.high_z <= z_face + 1.0e-3 && walls.low_z <= z_bottom_mm + 1.0e-3;
+                    let (low, high) = neighbour_z_range(model, fid, in_lid)?;
+                    let is_through = high <= z_face + 1.0e-3 && low <= z_bottom_mm + 1.0e-3;
                     if !is_known_hole && is_through {
                         pockets.push(BrepPocketFeature {
                             boundary_xy: inner_xy,
                             top_z_mm: z_face,
                             bottom_z_mm: z_bottom_mm,
-                            islands_xy: Vec::new(),
-                            sloped_walls: walls.max_normal_z > SLOPE_LIMIT,
+                            obstructed: false,
                         });
                     }
                 }
@@ -283,10 +280,15 @@ pub fn extract_brep_machining_features(
                 boundary_xy: pocket_poly,
                 top_z_mm: z_top_mm,
                 bottom_z_mm: z_face,
-                islands_xy: raised_loops(model, fid, z_face)?,
-                sloped_walls: neighbours(model, fid, face_outer_loop(model, fid)?)?.min_normal_z
-                    < -SLOPE_LIMIT,
+                obstructed: false,
             });
+        }
+    }
+
+    if !pockets.is_empty() {
+        let surface = TriangleSurface::from_brep_solid(model, solid_id, TessellationLod::Fine)?;
+        for pocket in &mut pockets {
+            pocket.obstructed = is_obstructed(&surface, &pocket.boundary_xy, pocket.bottom_z_mm);
         }
     }
 
@@ -299,31 +301,13 @@ pub fn extract_brep_machining_features(
     })
 }
 
-const SLOPE_LIMIT: f64 = 0.01;
-
-struct Neighbours {
-    low_z: f64,
-    high_z: f64,
-    min_normal_z: f64,
-    max_normal_z: f64,
-}
-
-fn face_outer_loop(model: &BrepModel, fid: FaceId) -> Result<LoopId, CamError> {
-    model
-        .faces
-        .get(fid)
-        .map(|face| face.outer_loop)
-        .ok_or_else(|| CamError::InvalidGeometry("pocket floor face is missing".to_owned()))
-}
-
-/// Extent and wall normals of the faces that share an edge with `loop_id` of face `fid`.
-fn neighbours(model: &BrepModel, fid: FaceId, loop_id: LoopId) -> Result<Neighbours, CamError> {
-    let mut found = Neighbours {
-        low_z: f64::INFINITY,
-        high_z: f64::NEG_INFINITY,
-        min_normal_z: 0.0,
-        max_normal_z: 0.0,
-    };
+/// Lowest and highest Z of the faces that share an edge with `loop_id` of face `fid`.
+fn neighbour_z_range(
+    model: &BrepModel,
+    fid: FaceId,
+    loop_id: LoopId,
+) -> Result<(f64, f64), CamError> {
+    let mut range = (f64::INFINITY, f64::NEG_INFINITY);
     for ce_id in model.loop_coedges(loop_id)? {
         let Some(start) = model.coedges.get(ce_id) else {
             continue;
@@ -343,40 +327,14 @@ fn neighbours(model: &BrepModel, fid: FaceId, loop_id: LoopId) -> Result<Neighbo
             let Some(face) = model.faces.get(owner.face) else {
                 continue;
             };
-            let normal_z = face.face_normal_at(0.0, 0.0)[2];
-            found.min_normal_z = found.min_normal_z.min(normal_z);
-            found.max_normal_z = found.max_normal_z.max(normal_z);
             for lid in std::iter::once(&face.outer_loop).chain(&face.inner_loops) {
                 for point in sample_loop_3d(model, *lid)? {
-                    found.low_z = found.low_z.min(point[2]);
-                    found.high_z = found.high_z.max(point[2]);
+                    range = (range.0.min(point[2]), range.1.max(point[2]));
                 }
             }
         }
     }
-    Ok(found)
-}
-
-/// Outlines of the inner loops of floor face `fid` that bound material above the floor.
-fn raised_loops(
-    model: &BrepModel,
-    fid: FaceId,
-    z_face: f64,
-) -> Result<Vec<Vec<[f64; 2]>>, CamError> {
-    let mut islands = Vec::new();
-    let Some(face) = model.faces.get(fid) else {
-        return Ok(islands);
-    };
-    for &lid in &face.inner_loops {
-        if neighbours(model, fid, lid)?.high_z > z_face + 1.0e-3 {
-            let mut outline = clean_polygon_xy(&sample_loop_3d(model, lid)?);
-            if signed_area_xy(&outline) < 0.0 {
-                outline.reverse();
-            }
-            islands.push(outline);
-        }
-    }
-    Ok(islands)
+    Ok(range)
 }
 
 fn is_loop_circular_hole(

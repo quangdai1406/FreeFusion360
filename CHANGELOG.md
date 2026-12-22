@@ -9,8 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Adaptive clearing refuses a pocket whose sloped walls it would cut.
-- CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part. A boss inside a pocket is now recorded, and both the app and `calibr.cam.generate` refuse to generate toolpaths for that pocket with an error.
+- CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part.
+- The app and `calibr.cam.generate` refuse a pocket with any surface above its floor and inside its outline, such as a ledge, rib, boss, sloped wall or overhang.
 
 ## [0.15.0] - 2026-12-15
 
