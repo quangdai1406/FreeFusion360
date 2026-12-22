@@ -467,10 +467,10 @@
       "what": "Sanitises the layer name, adds it to the layer set when there are profiles, then flattens each profile's outer loop and holes into SketchImportEntity values.",
       "why": "Converts SVG profile output into the same entity list the DXF importer produces.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-io/src/dxf_import.rs:128.",
       "if_broken": "Profiles would be missing from the sketch if the loop flattening were wrong.",
       "gotchas": "calls.csv resolves no callers, but from_svg calls this through Self:: and the call is not in the index. Caller count is not reliable for this path.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "485214bcde51f70d"
     },
     "calibr-io::dxf_import::ImportedSketch2d::to_calibr_sketch_cst": {
@@ -663,10 +663,10 @@
       "what": "Writes the calibr header with units mm, one param line per finite parameter (names made unique), a body line named after the design (or 'Imported'), and one feature line per timeline entry with its source name, suppressed flag and scaled parameters. Hole, fillet and chamfer entries get a dependency on the last active feature.",
       "why": "Lets an imported F3D file become an editable calibr document.",
       "ux": "Not visible here; the CST text is stored as the imported document.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong parameter units would scale every imported dimension incorrectly.",
       "gotchas": "Top-level parameters are always written with 'mm', and dimensionless names such as angle are not special-cased at the top level (extract_xml_parameter and parse_design_json_value pass dimensionless=false). Non-finite values are skipped without a message. The last 17 lines of the function were not reviewed (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f571c70a4e77cae6"
     },
     "calibr-io::f3d::build_box_solid": {
@@ -957,10 +957,10 @@
       "what": "True for true, 1 or yes after trimming and lowercasing. Everything else is false.",
       "why": "Reads the suppressed flag on features.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-io/src/f3d.rs:891.",
       "if_broken": "A suppressed feature might be imported as active.",
       "gotchas": "calls.csv shows no callers, but extract_xml_feature uses this as a function value with is_some_and. The graph misses that use.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "f571c70a4e77cae6"
     },
     "calibr-io::f3d::parse_design_json_value": {
@@ -1237,10 +1237,10 @@
       "what": "Writes the calibr header with units mm, one param line per finite parameter (names made unique), a fixed body named Imported, then one feature line per object with its kind keyword, its source name, its numeric fields in mm and its dependency ids. Objects are numbered in document order.",
       "why": "Lets an imported FreeCAD file become an editable calibr document.",
       "ux": "Not visible here; the CST text is stored as the imported document.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong numeric fields or dependency ids would make the rebuilt feature tree differ from the source.",
       "gotchas": "The body name is always 'Imported', unlike the F3D writer. Every parameter is written with 'mm', and VarSet values are never unit converted. Non-finite values are skipped silently. The last 76 lines were not reviewed (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "92fa3edb7d3c7f19"
     },
     "calibr-io::fcstd::FcstdPlacement::axes": {
@@ -1713,10 +1713,10 @@
       "what": "Replaces the format field of IoError::Parse with 'FCStd' and passes other errors through.",
       "why": "Makes zip and XML errors name the FCStd format.",
       "ux": "Surfaces as an error message naming FCStd.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-io/src/fcstd.rs:396, crates/calibr-io/src/fcstd.rs:418.",
       "if_broken": "A parse error would name the wrong format.",
       "gotchas": "calls.csv resolves no callers, but import_fcstd_bytes uses it in two map_err calls (zip read and XML parse). The graph misses those uses.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "92fa3edb7d3c7f19"
     },
     "calibr-io::fcstd::run_multi_boolean": {
@@ -2679,10 +2679,10 @@
       "what": "Writes the S section with a fixed start line, then a G section from the unit, product, author, organisation, tolerance and largest coordinate, then the D and P sections, and a T line with the counts.",
       "why": "Produces the final IGES file text.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong count in the terminate line would make the file fail to parse.",
       "gotchas": "calls.csv resolves no callers, but export_iges and export_solid_iges both call it. The file date is fixed at 20260101.000000 and the system name and version (Calibr, 0.4.1) are constants, so every export carries the same timestamp. The last 25 lines of the function were not reviewed (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2880fd39494e4bd9"
     },
     "calibr-io::iges::writer::IgesWriter::new": {
@@ -2945,10 +2945,10 @@
       "what": "Pads the binary buffer, builds the root JSON (asset version 2.0, scene 0, nodes, meshes, accessors, buffer views and extras), pads the JSON to 4 bytes with spaces, and writes the GLB header and both chunks. Sizes that overflow u32 are errors.",
       "why": "Produces the final GLB bytes.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A bad header or chunk length would make the file unreadable.",
       "gotchas": "calls.csv resolves no callers, but export_glb and export_glb_scene both call it. Caller count is not reliable for this method.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "ae46db01fc25765c"
     },
     "calibr-io::gltf::GlbBuilder::new": {
@@ -3323,10 +3323,10 @@
       "what": "Adds a warning when triangles were skipped, builds the mesh with no normals and no colour, validates it, and returns the mesh with the skipped count and warnings.",
       "why": "Final step of every STL import.",
       "ux": "Surfaces as an import warning or error message.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missing validation would let a bad mesh through the import.",
       "gotchas": "calls.csv shows no callers, but parse_binary_stl and parse_ascii_stl return this result (the method call is not resolved in the graph).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "bd711008a942c853"
     },
     "calibr-io::stl::WeldedMeshBuilder::intern": {
@@ -3743,10 +3743,10 @@
       "what": "Checks the new position does not overflow and is inside the slice, then returns the bytes and advances. Reading past the end is an error with the count.",
       "why": "Single bounds check for every field read.",
       "ux": "Surfaces as an import error message.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/profile.rs:996, crates/calibr-sketch/src/scribble.rs:89, crates/calibr-sketch/src/scribble.rs:199.",
       "if_broken": "A missing bounds check would read past the payload.",
       "gotchas": "calls.csv shows no callers, but the typed read methods call this (the graph misses those edges).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "8ef5371b4f590ba7"
     },
     "calibr-io::three_dm::check_3dm_alloc": {
@@ -4275,10 +4275,10 @@
       "what": "Computes the 256-entry table for the standard reflected CRC-32 polynomial 0xEDB88320.",
       "why": "Makes the ZIP checksum fast to compute.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed the caller. It is used in the const initialiser CRC32_TABLE at crates/calibr-io/src/threemf.rs:30.",
       "if_broken": "A wrong table would make every ZIP checksum wrong and the archive would fail to open.",
       "gotchas": "calls.csv shows no callers because the table is built in a constant initialiser, not in a call.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "66dac89f9ad22859"
     },
     "calibr-io::threemf::normalize_zip_path": {
@@ -4541,10 +4541,10 @@
       "what": "Stores the label and sets the modifier to RFS.",
       "why": "Shortcut for the common case of a plain datum reference.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 90 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong default modifier would change every datum reference that uses it.",
       "gotchas": "calls.csv shows no callers, so the call sites are not known from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a05edeb2d09fc934"
     },
     "calibr-io::step::pmi::PmiDatumRef::with_modifier": {
@@ -4555,10 +4555,10 @@
       "what": "Replaces the modifier with the given one and returns the reference.",
       "why": "Chains with new to set a non-default modifier.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "A lost modifier would change the datum's material condition.",
       "gotchas": "calls.csv shows no callers, so the call sites are not known from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a05edeb2d09fc934"
     },
     "calibr-io::step::pmi::PmiFaceTarget::anchor": {
@@ -4569,10 +4569,10 @@
       "what": "Boxes the anchor and wraps it in the Anchor variant.",
       "why": "Lets callers point PMI at a face by a persistent anchor rather than an index.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/snap.rs:132, crates/calibr-sketch/src/snap.rs:162, crates/calibr-sketch/src/snap.rs:199.",
       "if_broken": "A bad anchor would fail to resolve to a face at export time.",
       "gotchas": "Resolution is deferred to export, so a bad anchor is reported late.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a05edeb2d09fc934"
     },
     "calibr-io::step::pmi::PmiFaceTarget::face_index": {
@@ -4583,10 +4583,10 @@
       "what": "Wraps the index in the FaceIndex variant.",
       "why": "Lets callers point PMI at a face by position.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/picking.rs:295, crates/calibr-app/src/state/picking.rs:304, crates/calibr-app/src/state/picking.rs:309.",
       "if_broken": "A wrong index would attach the annotation to the wrong face.",
       "gotchas": "The index is not checked here, so validation happens later in validate_pmi_set and resolve_target_indices.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a05edeb2d09fc934"
     },
     "calibr-io::step::pmi::PmiFaceTarget::from": {
@@ -4597,10 +4597,10 @@
       "what": "Two From impls share this name in functions.csv (lines 148 and 155). One wraps a zero-based index in the FaceIndex variant. The other boxes an EntityAnchor in the Anchor variant. Same results as face_index and anchor.",
       "why": "Lets a plain index or an anchor be passed wherever a face target is expected.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong index would attach the annotation to the wrong face. A bad anchor would fail to resolve at export time.",
       "gotchas": "The index is not range checked here, so resolve_target_indices does that later. Anchor resolution is deferred to export, so a bad anchor is reported late. Two nodes would share this key, so one node covers both impls.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a05edeb2d09fc934"
     },
     "calibr-io::step::pmi::PmiMaterialModifier::step_modifier_enum": {
@@ -4793,10 +4793,10 @@
       "what": "Returns the minimum and maximum corners when all four values are finite and ordered. Otherwise an InvalidInput error.",
       "why": "Stops an empty or broken profile from producing a viewBox.",
       "ux": "Surfaces as an export error message.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A bad box would write a broken viewBox without an error.",
       "gotchas": "calls.csv shows no callers, but export_svg_profiles calls it (the method call is not resolved in the graph).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d0c2ade85d0600fc"
     },
     "calibr-io::svg::Bbox2d::new": {
@@ -5885,10 +5885,10 @@
       "what": "Returns r, g and b of 0.8 with alpha 1.0.",
       "why": "Gives meshes without a colour a neutral default.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A different default would change how colourless meshes look in every export.",
       "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "899f7ab176ebbf1e"
     },
     "calibr-io::model::IoColorRgba::new": {
@@ -5983,10 +5983,10 @@
       "what": "Sums half the cross-product length of each triangle. Triangles with an out-of-range index are skipped.",
       "why": "Surface area check for mesh comparisons.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong area would give a wrong surface check.",
       "gotchas": "calls.csv shows no callers, so the call sites are not known from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "899f7ab176ebbf1e"
     },
     "calibr-io::model::IoMesh::validate": {
@@ -5997,10 +5997,10 @@
       "what": "Checks positions are finite, normals match the vertex count and are non-zero and finite, triangle indices are in range and not repeated, the face list is empty or matches the triangle count, and colour channels are in range. The first failure returns an InvalidInput error naming the mesh.",
       "why": "Single gatekeeper for mesh data before any writer runs.",
       "ux": "Surfaces as a validation error message.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Bad mesh data would reach the writers and produce broken files.",
       "gotchas": "calls.csv shows no callers. The parts of the function after the colour check were not read in full (not verified).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "899f7ab176ebbf1e"
     },
     "calibr-io::model::IoUnit::conversion_factor": {
@@ -6011,10 +6011,10 @@
       "what": "Returns 1.0 when the units are the same. Otherwise divides this unit's millimetre scale by the target's.",
       "why": "Single conversion rule for scaling imported meshes.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong factor would scale every converted model by the wrong amount.",
       "gotchas": "calls.csv shows no callers, so the call sites are not known from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "899f7ab176ebbf1e"
     },
     "calibr-io::model::IoUnit::scale_to_m": {
@@ -6067,10 +6067,10 @@
       "what": "Checks the base colour channels are finite and within 0.0 to 1.0, metallic and roughness are finite and within 0.0 to 1.0, and emissive channels are finite and at least 0.0. The first failure returns an InvalidInput error naming the material.",
       "why": "Rejects bad material values before export.",
       "ux": "Surfaces as a validation error message.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Bad factors would be written to glTF and rejected by viewers.",
       "gotchas": "calls.csv shows no callers, so the call sites are not known from the graph.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "899f7ab176ebbf1e"
     },
     "calibr-io::model::sanitize_unit_f32": {

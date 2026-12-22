@@ -21,9 +21,9 @@
       "what": "Adds the variables of the center x, the center y and the radius.",
       "why": "Feeds the structural variable list for constraints that use a circle.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missing radius or center variable hides a dependence in the Jacobian structure.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0508f9c8ca99d1c3"
     },
     "calibr-sketch::constraints::LengthSqExpr::collect_vars": {
@@ -34,9 +34,9 @@
       "what": "Line adds both endpoints. Arc adds radius and sweep. Circle adds radius. Nurbs adds every control-point x and y variable.",
       "why": "Feeds the structural variable list for EqualLength constraints.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Missing variables make EqualLength drop dependencies from the Jacobian structure.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0508f9c8ca99d1c3"
     },
     "calibr-sketch::constraints::LengthSqExpr::eval_and_grad": {
@@ -47,10 +47,10 @@
       "what": "Returns scale times the squared length and adds its derivative to the row. Line: squared distance between its endpoints. Arc: (radius times sweep) squared. Circle: (2 pi radius) squared. Nurbs: integrates the speed over the precomputed Gauss-Legendre samples to get the arc length, then returns scale times that length squared.",
       "why": "EqualLength compares two of these values, so a line, arc, circle or curve can be matched by length.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong length gives a wrong EqualLength result or a wrong gradient for the solver.",
       "gotchas": "The Nurbs branch skips the gradient for a sample whose speed is 1e-15 or less, so a degenerate sample contributes no derivative. Covered by the finite-difference tests, not re-verified here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0508f9c8ca99d1c3"
     },
     "calibr-sketch::constraints::PointExpr::collect_vars": {
@@ -61,10 +61,10 @@
       "what": "Adds the variables of each component. Cartesian adds x and y. Midpoint adds all four endpoint terms. ArcPoint adds center, radius and start_angle, and adds sweep only when frac is non-zero.",
       "why": "Feeds the structural variable list so the sparsity pattern is correct.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A dropped variable hides a real dependence, so the Jacobian structure misses an entry.",
       "gotchas": "sweep is skipped when frac is zero. That matches eval, where sweep is multiplied by frac and so does not affect the point.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0508f9c8ca99d1c3"
     },
     "calibr-sketch::constraints::PointExpr::eval": {
@@ -75,10 +75,10 @@
       "what": "Cartesian returns (x, y). Midpoint returns the average of two endpoints. ArcPoint returns center plus radius times (cos, sin) of start_angle plus frac times sweep.",
       "why": "Each geometric constraint reads point positions through this method.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong point position gives wrong residuals for every constraint that uses that point.",
       "gotchas": "calls.csv records no callers. Not verified how often the solver calls it in practice.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0508f9c8ca99d1c3"
     },
     "calibr-sketch::constraints::PointExpr::eval_and_grad": {
@@ -89,10 +89,10 @@
       "what": "Returns the point and adds the derivative of the residual weights gx and gy to the row. Cartesian passes gx and gy to x and y. Midpoint passes half of each to its endpoints. ArcPoint sends the derivative through center, radius, start_angle and, when frac is non-zero, sweep.",
       "why": "The analytic Jacobian is built from these per-term derivatives.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong derivative makes the Newton step poor or the solve fail to converge.",
       "gotchas": "The sweep derivative is skipped when frac is zero, matching collect_vars. Covered by the finite-difference tests in constraints.rs, not re-verified here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0508f9c8ca99d1c3"
     },
     "calibr-sketch::constraints::ScalarExpr::add_grad": {
@@ -117,10 +117,10 @@
       "what": "Returns vars[idx] for a Var term and the stored value for a Const term.",
       "why": "The base of every residual: each term reads its value through this one method.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 6 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong value here shifts every residual that uses the term.",
       "gotchas": "The index is used without a bounds check, so an index outside vars panics. Indices are produced by CompiledSketchSystem::compile; not verified that every index stays in range. calls.csv records no callers even though the other evaluators call this method in the source.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0508f9c8ca99d1c3"
     },
     "calibr-sketch::constraints::ScalarExpr::push_var": {
@@ -623,10 +623,10 @@
       "what": "Returns sample points and a flag that says whether the polyline is closed. Line gives its two endpoints (open). Arc gives between 8 and 64 steps depending on the sweep (open). Circle gives at least 32 points (closed). NURBS gives at least 32 steps plus one (open). Ellipse gives at least 48 points (closed). Slot gives line starts and sampled arcs (closed). Polygon gives its vertices (closed).",
       "why": "Snapping and projection use these polylines when they need points on a curve.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/overlay.rs:288, crates/calibr-app/src/state/sketch.rs:1665.",
       "if_broken": "Sparse or wrong samples make snaps land off the curve.",
       "gotchas": "min_curve_steps is raised to at least 8 first, but each branch then takes its own floor, so the caller's value matters only above 32 (circle, NURBS), 48 (ellipse) or 12 to 32 (slot). Arc ignores min_curve_steps. A closed flag is returned, but the duplicate last point is not added for circles and ellipses.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::SketchSegmentKind::start_point": {
@@ -1074,10 +1074,10 @@
       "what": "Sets the dirty flag first, then returns a mutable reference to the point, or UnknownEntity when the id is missing.",
       "why": "Lets a caller edit a point in place and be sure the sketch is marked for a re-solve.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A missing dirty mark means a changed point is not re-solved.",
       "gotchas": "The dirty flag is set before the lookup, so a missing id still marks the sketch dirty.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::get_segment": {
@@ -1101,10 +1101,10 @@
       "what": "Sets the dirty flag first, then returns a mutable reference to the segment, or UnknownEntity when the id is missing.",
       "why": "Lets a caller change a segment in place and be sure the sketch is marked for a re-solve.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A missing dirty mark means a changed segment is not re-solved.",
       "gotchas": "The dirty flag is set before the lookup, so a missing id still marks the sketch dirty.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::is_dirty": {
@@ -1115,9 +1115,9 @@
       "what": "Returns the dirty flag.",
       "why": "Lets callers skip a solve when nothing has changed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong answer skips a needed solve or repeats one for nothing.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::mark_dirty": {
@@ -1195,10 +1195,10 @@
       "what": "Removes the point, then drops every constraint for which references_entity is true for that point, and marks the sketch dirty. Returns the removed point, or UnknownEntity when the id is missing.",
       "why": "Prevents constraints from referring to a point that no longer exists.",
       "ux": "Deleting a point also removes the constraints on it.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A constraint left behind would fail the next solve.",
       "gotchas": "The constraints are removed without telling the user which ones. Not verified whether any caller reports them.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::remove_segment": {
@@ -1250,9 +1250,9 @@
       "what": "Sets the entry's enabled flag and marks the sketch dirty. Returns UnknownEntity when the id is missing.",
       "why": "Lets the user turn a constraint off without deleting it. CompiledSketchSystem::compile skips disabled entries.",
       "ux": "Toggles a constraint on or off.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A disabled constraint that still drives the solver, or an enabled one that is skipped.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::set_constraint_expr": {
@@ -1263,10 +1263,10 @@
       "what": "Replaces the entry's expression text with the given value and marks the sketch dirty. The text is stored only and is not parsed here.",
       "why": "Keeps the user's parametric formula attached to the constraint.",
       "ux": "Shows the formula that drives the dimension.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/sketch.rs:1246.",
       "if_broken": "A wrong text would show a formula that does not match the value.",
       "gotchas": "The text is not checked against the numeric value.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::set_constraint_value": {
@@ -1291,9 +1291,9 @@
       "what": "Sets the point's fixed flag and marks the sketch dirty. Returns UnknownEntity when the id is missing.",
       "why": "Lets the user lock or free a point, which changes whether the solver moves it.",
       "ux": "Locks or frees the point for solving.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong flag lets the solver move a point the user locked, or freezes one the user wants solved.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::set_point_xy": {
@@ -1304,10 +1304,10 @@
       "what": "Checks the coordinates are finite, sets the point's xy, and marks the sketch dirty. Returns UnknownEntity when the id is missing.",
       "why": "The direct way to set a point position, used by editing and drag code.",
       "ux": "Moves the point on the canvas.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A non-finite or wrong position goes straight into the sketch.",
       "gotchas": "The fixed flag is not checked, so a fixed point can still be moved by this call.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::set_recompute_mode": {
@@ -1331,9 +1331,9 @@
       "what": "Sets the segment's is_construction flag and marks the sketch dirty. Returns UnknownEntity when the id is missing.",
       "why": "Construction geometry helps the user but is excluded from profiles.",
       "ux": "Toggles whether the segment is construction geometry.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/sketch.rs:1110.",
       "if_broken": "A wrong flag puts construction lines into the profile, or hides a real edge.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::Sketch2d::set_segment_fixed": {
@@ -1425,10 +1425,10 @@
       "what": "Returns origin plus u times the u axis plus v times the v axis, componentwise.",
       "why": "The inverse of project_point, for putting sketch geometry back in 3D.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/overlay.rs:292, crates/calibr-view/src/overlay.rs:347, crates/calibr-view/src/overlay.rs:374.",
       "if_broken": "A wrong lift puts 3D results in the wrong place on the plane.",
       "gotchas": "calls.csv records no callers for this method. Not verified whether any caller exists outside the crate.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::SketchPlane::normal": {
@@ -1439,10 +1439,10 @@
       "what": "Returns the normalized cross product of u and v. A zero-length cross product falls back to (0, 0, 1) without an error.",
       "why": "Used to test which side of the plane geometry lies on.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-assembly/src/mate.rs:76, crates/calibr-cam/src/toolpath.rs:1019, crates/calibr-cam/src/toolpath.rs:1672.",
       "if_broken": "A wrong normal gives the wrong side for profile or projection work.",
       "gotchas": "The zero-length fallback to (0, 0, 1) is silent. A degenerate plane would report Z as its normal without an error. In practice from_origin_axes rejects such planes first.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::geometry::SketchPlane::project_point": {
@@ -2915,10 +2915,10 @@
       "what": "Returns the Point variant holding the given SketchPointId.",
       "why": "Lets a point id be passed where a PointHandle is expected.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A point is addressed as a different handle kind, and the wrong coordinates are read or written.",
       "gotchas": "Conversion is by type only, with no check that the id exists.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "74d38261d93099c5"
     },
     "calibr-sketch::ids::ProfileRegionId::fmt": {
@@ -2957,10 +2957,10 @@
       "what": "Delegates to the Display of the inner SketchPointId or SketchSegmentId, so a point prints as pt#N and a segment as seg#N.",
       "why": "Lets one label format cover both entity kinds.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 36 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A reference prints the wrong label in a message.",
       "gotchas": "Constraint ids are not covered by this impl.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "74d38261d93099c5"
     },
     "calibr-sketch::ids::SketchEntityRef::from": {
@@ -2971,10 +2971,10 @@
       "what": "From<SketchPointId> returns the Point variant holding the id. From<SketchSegmentId> returns the Segment variant holding the id. The two impls share one qualified name in functions.csv, so this entry covers both.",
       "why": "Lets a point id or segment id be passed where a SketchEntityRef is expected.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 56 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A point is treated as a segment or the reverse, and lookups fail or hit the wrong entity.",
       "gotchas": "Conversion is by type only, with no check that the id exists in a sketch. The two impls cannot be told apart by qualified name, so a caller looking up one of them by name gets this entry.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "74d38261d93099c5"
     },
     "calibr-sketch::ids::SketchPointId::fmt": {
@@ -3055,10 +3055,10 @@
       "what": "Returns visible && !frozen && !locked.",
       "why": "Lets the editor skip entities on hidden, frozen or locked layers.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A user edits entities on a locked or hidden layer, or cannot edit an editable one.",
       "gotchas": "This check is only on the layer. Whether an entity is also excluded from edits is not verified here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LayerDef::new": {
@@ -3111,10 +3111,10 @@
       "what": "Trims the query, then returns the first layer in id order whose stored name matches it case-insensitively, with its id and definition. Returns None if there is no match.",
       "why": "Lets a user or a file refer to a layer by name.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A layer is not found by its name, or the wrong layer is found when two names differ only in case.",
       "gotchas": "Stored names are compared untrimmed, so a layer whose stored name has surrounding spaces is never found (see insert). Only the first match is returned.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LayerTable::get": {
@@ -3125,10 +3125,10 @@
       "what": "Returns the stored definition for the id, or None.",
       "why": "Gives read access to one layer.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 4 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A lookup of a valid layer returns None, and the caller treats the entity as having no layer.",
       "gotchas": "None beyond the plain map lookup.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LayerTable::get_mut": {
@@ -3139,10 +3139,10 @@
       "what": "Returns a mutable reference to the stored definition, or None.",
       "why": "Lets callers change one layer's flags or colour in place.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/constraints.rs:1524, crates/calibr-sketch/src/constraints.rs:1530, crates/calibr-sketch/src/projection.rs:72.",
       "if_broken": "A layer is edited to the wrong state.",
       "gotchas": "Changing the name through this reference bypasses the duplicate and empty-name checks in insert.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LayerTable::insert": {
@@ -3153,10 +3153,10 @@
       "what": "Trims the name for checking. An empty name is an error. A name that matches an existing layer's name case-insensitively is an error, and the stored names are not trimmed before this comparison. Otherwise it assigns LayerId(next_id), advances next_id with a checked add (an overflow is an error), stores the definition as given (untrimmed) and returns the id.",
       "why": "Adds layers with unique names so that find_by_name can give one answer.",
       "ux": "Adding a layer whose name is already used, or an empty name, is refused with an error. The UI callers were not read.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A duplicate or empty layer name is accepted, or a layer is created with a name that cannot be found later.",
       "gotchas": "The name is stored with its surrounding spaces, but find_by_name trims only the query, so a layer added as \" WALLS\" cannot be found by \"WALLS\". A name with spaces is also not caught as a duplicate of its trimmed form. Ids are never reused after remove.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LayerTable::is_empty": {
@@ -3167,10 +3167,10 @@
       "what": "Returns true when the layer map is empty.",
       "why": "Clippy-style companion to len.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A table with no layers is treated as having some.",
       "gotchas": "Tables built by new or default always have layer 0, and remove refuses to delete it, so this is only true for a table that was deserialized empty.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LayerTable::len": {
@@ -3181,10 +3181,10 @@
       "what": "Returns the number of entries in the layer map.",
       "why": "Gives the count for display and checks.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/layers.rs:293, crates/calibr-sketch/src/layers.rs:347, crates/calibr-sketch/src/constraints.rs:572.",
       "if_broken": "A count is wrong in a display or check.",
       "gotchas": "Counts every entry, including the default layer.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LayerTable::new": {
@@ -3209,10 +3209,10 @@
       "what": "Refuses LayerId(0) with an InvalidOperation error. Otherwise removes the id and returns its definition, or an UnknownEntity error naming the id if it is not in the table.",
       "why": "Lets users delete layers they no longer need, while keeping the default layer that every entity falls back to.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/layers.rs:195, crates/calibr-sketch/src/profile.rs:534, crates/calibr-sketch/src/profile.rs:937.",
       "if_broken": "A layer is removed while entities still use it, or the default layer is deleted.",
       "gotchas": "The function does not check whether any entity or block insert still refers to the layer, so those references can point at a missing layer. It is not verified whether the caller does that check.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LineType::dxf_name": {
@@ -3223,10 +3223,10 @@
       "what": "Maps Continuous to CONTINUOUS, Dashed to DASHED, Center to CENTER, Hidden to HIDDEN and Phantom to PHANTOM.",
       "why": "Gives the DXF writer the linetype names it needs.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A DXF file names a linetype that the viewer does not know, so it falls back to a solid line.",
       "gotchas": "Only the canonical names are returned. The variants with a numeric suffix are read back by from_dxf_name but never written.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::layers::LineType::from_dxf_name": {
@@ -3237,10 +3237,10 @@
       "what": "Trims the name and uppercases it. DASHED, DASHED2 and DASHEDX2 map to Dashed, and the same pattern gives Center, Hidden and Phantom. Any other name, including an empty one, gives Continuous.",
       "why": "Lets DXF files with the common linetype names load without an error.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A linetype is silently drawn as Continuous.",
       "gotchas": "An unknown or misspelled linetype name is not reported. It is silently changed to Continuous, and the function has no error path.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "949a6236ffbd36a2"
     },
     "calibr-sketch::scribble::eval_bspline_basis": {

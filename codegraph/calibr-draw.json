@@ -131,10 +131,10 @@
       "what": "Returns the first view whose id equals the argument, or None.",
       "why": "Gives read access to one view on the sheet by its stable id.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-bench/src/projects/impeller/drawing.rs:383, crates/calibr-axp/src/review.rs:199.",
       "if_broken": "A view is not found, so an anchor or annotation cannot be resolved against it.",
       "gotchas": "Resolved callers: 0 in calls.csv. Returns the first match only, so duplicate ids are not detected.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7e362642913073c9"
     },
     "calibr-draw::annotations::DrawingSheet::view_by_id_mut": {
@@ -187,10 +187,10 @@
       "what": "Returns the text label (A4 to A0, ANSI A to D).",
       "why": "Gives the size name text. Callers not verified (no in-crate callers in calls.csv).",
       "ux": "not verified",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong size name in the title block.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7e362642913073c9"
     },
     "calibr-draw::annotations::AssociativeDimension::resolve_with_graphic": {
@@ -229,10 +229,10 @@
       "what": "Calls to_drawing_curves_with_resolved and returns only the curve list.",
       "why": "Gives callers the curves alone.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Thread curves are missing from callers that use this path.",
       "gotchas": "Resolved callers: 0 in calls.csv, so no in-crate use is recorded here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7e362642913073c9"
     },
     "calibr-draw::annotations::CosmeticThread::to_drawing_curves_with_resolved": {
@@ -285,10 +285,10 @@
       "what": "Maps each LayDirection variant to a one-character symbol (=, perpendicular, X, M, C, R, P).",
       "why": "Gives the lay symbol text for a surface finish. Callers not verified (no in-crate callers in calls.csv).",
       "ux": "not verified",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong lay symbol on the surface finish callout.",
       "gotchas": "Resolved callers: 0 in calls.csv. The perpendicular symbol is a Unicode perpendicular sign, not ASCII.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7e362642913073c9"
     },
     "calibr-draw::annotations::append_bom_balloon": {
@@ -1195,10 +1195,10 @@
       "what": "Builds the group tag with id, fill or stroke colour and stroke width, a round cap for Visible, and a dasharray when the layer has a dash. Text layers get a fill-only group with no stroke width.",
       "why": "Each layer is one SVG group so viewers can show or hide layers by id.",
       "ux": "Not visible: the group id is the layer name in the SVG.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-draw/src/export_svg.rs:57.",
       "if_broken": "Layer styles are missing from the SVG.",
       "gotchas": "Resolved callers: 0 in calls.csv, so no in-crate caller is recorded here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "e5f3f361e938b37d"
     },
     "calibr-draw::export_svg::resolve_svg_layer_style": {
@@ -1279,10 +1279,10 @@
       "what": "Stores the label as given, with modifier set to None.",
       "why": "Builds a datum reference for a frame.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 90 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A datum reference is created with the wrong label.",
       "gotchas": "Resolved callers: 0 in calls.csv. The label is not trimmed or validated here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6277dc897e74090c"
     },
     "calibr-draw::gdt::DatumRef::with_modifier": {
@@ -1293,10 +1293,10 @@
       "what": "Sets the modifier to Some(modifier) and returns the updated reference.",
       "why": "Lets a datum reference carry a modifier such as MMC.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "A datum reference shows no modifier when one was set.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6277dc897e74090c"
     },
     "calibr-draw::gdt::DatumTargetCallout::validate": {
@@ -1349,10 +1349,10 @@
       "what": "Returns the compartments joined by ' | ' and wrapped in square brackets.",
       "why": "Gives a plain-text form of a frame, for logs and messages.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Frame text in messages is wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6277dc897e74090c"
     },
     "calibr-draw::gdt::FeatureControlFrame::from_symbol": {
@@ -1503,10 +1503,10 @@
       "what": "Returns one Unicode symbol for each of the 14 characteristics, for example the parallel symbol for Parallelism and a double circle for Concentricity.",
       "why": "Gives each frame its characteristic symbol.",
       "ux": "Shows the characteristic symbol in the first compartment of the frame.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong or unrenderable symbol in the frame.",
       "gotchas": "Resolved callers: 0 in calls.csv. Symbols are Unicode, so the display depends on the font. Not verified whether the default fonts render every symbol.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6277dc897e74090c"
     },
     "calibr-draw::gdt::GdtSymbol::fmt": {
@@ -1559,10 +1559,10 @@
       "what": "Returns an empty string for RFS, the M-in-circle symbol for MMC, and the L-in-circle symbol for LMC.",
       "why": "Gives the modifier symbol for a frame's tolerance compartment.",
       "ux": "Shows the modifier circle next to the tolerance.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 5 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong or missing material modifier in a frame.",
       "gotchas": "Resolved callers: 0 in calls.csv. RFS is an empty string, so the frame shows nothing for RFS.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6277dc897e74090c"
     },
     "calibr-draw::gdt::MaterialCondition::to_tolerance_modifier": {
@@ -1615,10 +1615,10 @@
       "what": "Canonicalizes the value, prints 6 decimals, strips trailing zeros and the point, and returns 0 for empty or negative-zero text.",
       "why": "Keeps GD&T fragment coordinates short.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-draw/src/gdt.rs:647, crates/calibr-draw/src/gdt.rs:648, crates/calibr-draw/src/gdt.rs:649.",
       "if_broken": "Coordinates in GD&T fragments are rounded or malformed.",
       "gotchas": "Resolved callers: 0 in calls.csv, but the render_fcf_svg, render_fcf_dxf and datum renderers call it in their format arguments. The index likely misses calls inside macro arguments (not verified). Rounds to 6 decimals, unlike fmt_f64 in other modules (9 decimals).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "6277dc897e74090c"
     },
     "calibr-draw::gdt::format_tol": {
@@ -1965,10 +1965,10 @@
       "what": "Adds the view origin on the sheet to the local point. No scale is applied.",
       "why": "Used where a point is already in view-local units with no scale.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Points are placed at the wrong sheet position.",
       "gotchas": "Resolved callers: 0 in calls.csv. Does not apply the view scale, unlike projected_to_sheet. Easy to mix up with it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a08a0d8232b7dc67"
     },
     "calibr-draw::view::ProjectedView::projected_to_sheet": {
@@ -1993,10 +1993,10 @@
       "what": "Subtracts the view origin on the sheet and canonicalizes each coordinate. No scale is removed.",
       "why": "Converts a sheet point back to view-local units.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-bench/src/draw_render.rs:202, crates/calibr-bench/src/draw_render.rs:216, crates/calibr-bench/src/draw_render.rs:219.",
       "if_broken": "Hit tests and local coordinates are off.",
       "gotchas": "Resolved callers: 0 in calls.csv. Does not remove the scale, which projected_to_sheet applies.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a08a0d8232b7dc67"
     },
     "calibr-draw::view::append_profile_loop_curves": {
@@ -2623,10 +2623,10 @@
       "what": "Returns a style named Standard-Color, not monochrome, with empty layer and colour maps.",
       "why": "Default colour plot style with no overrides.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-draw/src/sheet.rs:48.",
       "if_broken": "Plot style has unexpected overrides.",
       "gotchas": "Resolved callers: 0 in calls.csv (only reached through Default in the source).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "1d3c14e4374f78fe"
     },
     "calibr-draw::sheet::CtbPlotStyle::default": {
@@ -2833,10 +2833,10 @@
       "what": "Lines, circles, arcs and polylines map to one drawing curve each on the default layer. A polyline yields one line per segment plus a closing line when closed with at least 3 points. Text returns no curves.",
       "why": "Gives callers a direct conversion for xref entities without clipping or layer mapping.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Entities are missing or on the wrong layer when this path is used.",
       "gotchas": "Resolved callers: 0 in calls.csv. Unlike append_xref_sheet, it does no clipping and no layer mapping, and it does not apply the xref transform.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "09085ad1cbd57c86"
     },
     "calibr-draw::xref::XrefAttachment::from_xref_sheet": {

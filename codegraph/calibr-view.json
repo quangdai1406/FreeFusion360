@@ -104,10 +104,10 @@
       "what": "Returns true if any triangle lies in the valid ray interval. Uses the same validity check and interval clamping as closest_hit, without computing the hit record.",
       "why": "Shadow rays only need yes or no, so this avoids the cost of a full hit.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Shadows are wrong if the answer is false when it should be true.",
       "gotchas": "Resolved callers: 0 in calls.csv. Not verified whether other crates call it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "4ebb8c4739eaf083"
     },
     "calibr-view::bvh::SceneBvh::build": {
@@ -146,10 +146,10 @@
       "what": "Finds the closest triangle point and returns its body id, the point and the distance.",
       "why": "Supports snapping and distance queries against the scene surface.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-ergo/src/clearance.rs:35.",
       "if_broken": "Snapping or distance readouts are wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv. Returns None when no triangle exists.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "4ebb8c4739eaf083"
     },
     "calibr-view::bvh::SceneBvh::face_pick_hit": {
@@ -230,10 +230,10 @@
       "what": "Returns the number of triangles plus the number of edge and vertex features.",
       "why": "Gives a quick size figure for the acceleration structure.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A wrong count would only affect diagnostics.",
       "gotchas": "Resolved callers: 0 in calls.csv. Not verified whether other crates call it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "4ebb8c4739eaf083"
     },
     "calibr-view::bvh::best_sah_split": {
@@ -538,10 +538,10 @@
       "what": "Returns a modifier record with shift and ctrl set.",
       "why": "Intended for chorded bindings; no preset uses it.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Nothing is affected; no caller exists.",
       "gotchas": "Dead in this crate: no caller in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "144c690aa67b4fae"
     },
     "calibr-view::camera::NavPreset::all": {
@@ -580,10 +580,10 @@
       "what": "Returns the English display label for each preset, for example Calibr Default or Classic CAD.",
       "why": "Gives the user-facing name in a menu.",
       "ux": "Shows as the preset name in the UI.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 22 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Wrong or blank menu text.",
       "gotchas": "Resolved callers: 0 in calls.csv. Not verified whether a UI reads labels another way.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "144c690aa67b4fae"
     },
     "calibr-view::camera::NavPreset::resolve_drag": {
@@ -594,10 +594,10 @@
       "what": "Checks the orbit chord first, then the pan chord and the alternate pan chord, then the zoom-drag chord. Returns orbit, pan or zoom, or None when nothing matches.",
       "why": "Gives the viewport one place to turn raw drags into camera actions per preset.",
       "ux": "Not visible. Decides whether a drag orbits, pans or zooms.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/components/viewport.rs:585.",
       "if_broken": "Drags do the wrong camera move.",
       "gotchas": "Resolved callers: 0 in calls.csv although it calls bindings. Not verified whether the viewport handles a None result.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "144c690aa67b4fae"
     },
     "calibr-view::camera::OrbitCamera::apply_spacemouse": {
@@ -832,10 +832,10 @@
       "what": "Returns an InvalidCamera error when vectors are not finite, when eye and target coincide, when the view direction is parallel to up, when fov is outside 0 to pi, when the orthographic half height is not positive, or when the clip planes are invalid.",
       "why": "Guards the renderer from camera states that would give NaN or blank frames.",
       "ux": "Not visible. The error text is shown if the check is wired to a message.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A bad camera reaches the renderer and produces blank or broken frames.",
       "gotchas": "Resolved callers: 0 in calls.csv, so nothing in the index runs this check. Not verified whether the deserialization path calls it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "144c690aa67b4fae"
     },
     "calibr-view::camera::OrbitCamera::view_matrix_f64": {
@@ -1280,10 +1280,10 @@
       "what": "Returns Millimetre with 3 decimal places.",
       "why": "Gives measurement readouts a default precision.",
       "ux": "Shows as the default number of decimals in measurement text.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Readouts show the wrong precision.",
       "gotchas": "Resolved callers: 0 in calls.csv. Not verified whether derive or another path calls it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "48432e37b9e6f892"
     },
     "calibr-view::measure::MeasurePrecision::micron": {
@@ -1308,10 +1308,10 @@
       "what": "Returns Inch with 4 decimal places.",
       "why": "Gives a shop-floor inch preset.",
       "ux": "Shows as the precision option for inches.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Inch readouts show the wrong precision.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "48432e37b9e6f892"
     },
     "calibr-view::measure::closest_between_prims": {
@@ -1784,10 +1784,10 @@
       "what": "Sets the optional cap colour to the given RGB value and returns the plane.",
       "why": "Lets a plane use its own colour for the solid cut face.",
       "ux": "Shows as the cut face colour on a section.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Cut faces use the default colour instead of the chosen one.",
       "gotchas": "Resolved callers: 0 in calls.csv. No range check is made on the colour values.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "dbd75834de97e764"
     },
     "calibr-view::section::SectionSet::active_planes": {
@@ -1980,10 +1980,10 @@
       "what": "Empties the primitive list and keeps its capacity.",
       "why": "Lets a scene reuse the same overlay object each frame.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-sketch/src/constraints.rs:1139, crates/calibr-sketch/src/constraints.rs:1511, crates/calibr-sketch/src/constraints.rs:1512.",
       "if_broken": "Old primitives stay on screen.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "fe44be4cbfe0aaae"
     },
     "calibr-view::overlay::OverlayScene::from_sketch": {
@@ -2022,10 +2022,10 @@
       "what": "Appends the primitive to the list.",
       "why": "Adds callouts, lines and other 2D overlay items.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A primitive is missing from the overlay.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "fe44be4cbfe0aaae"
     },
     "calibr-view::overlay::OverlayScene::push_measure_callout": {
@@ -2050,10 +2050,10 @@
       "what": "Projects the three world axes through the camera basis, scaled by the given length and placed at the given origin, and pushes one triad primitive.",
       "why": "Gives the overlay a triad at a chosen screen position.",
       "ux": "Shows as the axis triad drawn at the origin position.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/viewport_bridge.rs:837.",
       "if_broken": "The triad is wrong or missing.",
       "gotchas": "Resolved callers: 0 in calls.csv. Screen y is flipped, so the up component is subtracted.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "fe44be4cbfe0aaae"
     },
     "calibr-view::overlay::build_curvature_comb_lines": {
@@ -2246,10 +2246,10 @@
       "what": "Takes the scene bounds and asks the camera to fit them at the given aspect ratio. Returns an empty-scene error when there are no bounds.",
       "why": "The fit-to-view action.",
       "ux": "Shows as the view zooming to show the whole model.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "The view does not fit the model, or the action fails with an empty-scene error.",
       "gotchas": "Resolved callers: 0 in calls.csv. Whether the fit uses stale bounds after mutation was not verified.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::CadScene::mark_overlays_dirty": {
@@ -2260,10 +2260,10 @@
       "what": "Adds one to the overlay revision with wrapping arithmetic.",
       "why": "Lets overlay caches notice a change.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Overlay caches do not refresh.",
       "gotchas": "Resolved callers: 0 in calls.csv. The wrapping add means a very long-lived scene could repeat a revision number, which is not expected in practice.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::CadScene::new": {
@@ -2288,10 +2288,10 @@
       "what": "For each body, it converts the stored mesh to render buffers using the origin shift and then marks the geometry dirty.",
       "why": "Used when the camera origin moves far enough that the render coordinates must be re-centred.",
       "ux": "Not visible directly; keeps large models from jittering.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/scenes/maker_mold.rs:225, crates/calibr-app/src/scenes/maker_mold.rs:382, crates/calibr-app/src/scenes/maker_mold.rs:484.",
       "if_broken": "Large models show jitter or float precision artefacts.",
       "gotchas": "Resolved callers: 0 in calls.csv. Every body is rebuilt even when only one changed.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::CadScene::remove_body": {
@@ -2302,10 +2302,10 @@
       "what": "Removes the body id from the body, selection and hover lists, resets hover if it points at this body, and returns the removed body if it existed.",
       "why": "Keeps the selection state from pointing at a body that no longer exists.",
       "ux": "Shows as the body disappearing and its selection clearing.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-studio-core/src/session.rs:340.",
       "if_broken": "A removed body leaves stale selection or hover highlights.",
       "gotchas": "Resolved callers: 0 in calls.csv. Cleanup covers selection and hover only; other per-body caches are not verified.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::DisplayMaterial::aluminum": {
@@ -2414,10 +2414,10 @@
       "what": "A near-white base colour with no metallic, very low roughness (0.02), an index of refraction of 1.52 and transmission of 0.92. Opacity is set to one, so the transmission value is what makes it look like glass.",
       "why": "A glass look for bodies that should appear clear.",
       "ux": "Shows as a clear glass body.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Glass looks opaque or too dark.",
       "gotchas": "Resolved callers: 0 in calls.csv. Opacity is one, so the body is only treated as translucent by the transmission check in the renderer.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::DisplayMaterial::default": {
@@ -2526,10 +2526,10 @@
       "what": "Replaces the render buffers and takes a new geometry revision. It does not touch the stored mesh or the bounds.",
       "why": "Used when the view-side buffers change but the model mesh does not.",
       "ux": "Shows as the updated geometry on screen.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/print_preflight.rs:386.",
       "if_broken": "The screen shows old geometry after a change.",
       "gotchas": "Resolved callers: 0 in calls.csv. The stored mesh and the render mesh can disagree after this call.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::SceneBody::set_vertex_scalars": {
@@ -2554,10 +2554,10 @@
       "what": "A non-finite value maps by its sign bit to a blue or red endpoint. A threshold that is not finite or is tiny falls back to one. Below the threshold it blends from red toward yellow, and at or above it blends toward the safe colour. The blend above the threshold was only partly read.",
       "why": "Shows which regions are below the safety threshold.",
       "ux": "Shows as red for failing regions and cooler colours for safe ones.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/scene.rs:493, crates/calibr-view/src/lib.rs:68, crates/calibr-view/src/raster/overlays.rs:15.",
       "if_broken": "Unsafe regions do not look red or the safe colours are wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv. A NaN value takes whichever endpoint its sign bit selects, which is not guarded.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::compute_mesh_aabb": {
@@ -2778,10 +2778,10 @@
       "what": "Returns the dark palette.",
       "why": "A palette exists even when no theme is picked.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Unset palette falls back to dark when the view is light.",
       "gotchas": "Resolved callers: 0 in calls.csv. The default is dark, not light, which may surprise callers.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d678091c54e27ec6"
     },
     "calibr-view::theme::ThemePalette::for_mode": {
@@ -2848,10 +2848,10 @@
       "what": "Clamps each channel to 0 to 1, scales to 255 and rounds by adding a half before truncating.",
       "why": "Used when a colour has to be stored as bytes.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Colours are slightly off when stored as bytes.",
       "gotchas": "Resolved callers: 0 in calls.csv. Non-finite channels are clamped to zero without a flag.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "d678091c54e27ec6"
     },
     "calibr-view::theme::linear_to_srgb": {
@@ -3352,10 +3352,10 @@
       "what": "Returns a 640 by 480 render with no supersampling and a DPI scale of 1.0.",
       "why": "Gives a usable default render config.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 84 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Renders with no explicit settings come out at the wrong size.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a38ba6fb52344cce"
     },
     "calibr-view::raster::framebuffer::RenderConfig::effective_dpi_scale": {
@@ -3380,10 +3380,10 @@
       "what": "Rejects a zero width or height, a zero supersample, or a supersample above 4 with an invalid viewport error. Otherwise it returns success.",
       "why": "Stops a bad size or supersample from reaching the rasteriser.",
       "ux": "Shows as an error message when the requested size is wrong.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 35 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Invalid sizes reach the rasteriser, or valid ones are rejected.",
       "gotchas": "Resolved callers: 0 in calls.csv. The DPI scale is not checked here.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a38ba6fb52344cce"
     },
     "calibr-view::raster::framebuffer::RenderedFrame::encode_png": {
@@ -3408,10 +3408,10 @@
       "what": "Returns 0 when sizes differ or either frame is empty, and 1 for identical pixels. Otherwise it converts both frames to luminance and slides an eight-pixel window over them, computing the usual SSIM terms with fixed constants. The final average is in the code after the window loop and is not verified here.",
       "why": "Gives a single similarity number for comparing a render to a reference.",
       "ux": "Not visible directly; used in comparisons.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/raster/tests.rs:106, crates/calibr-view/src/raster/tests.rs:117, crates/calibr-view/src/raster/tests.rs:124.",
       "if_broken": "Comparisons report the wrong similarity.",
       "gotchas": "Resolved callers: 0 in calls.csv. Frames smaller than the eight-pixel window use a smaller window.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a38ba6fb52344cce"
     },
     "calibr-view::raster::framebuffer::clamp_inclusive_pixel_bounds": {
@@ -3436,10 +3436,10 @@
       "what": "Returns 1.0.",
       "why": "Gives the render config a DPI scale of one when the field is missing.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Not applicable; it only supplies a default value.",
       "gotchas": "Resolved callers: 0 in calls.csv. Possibly used only through a serde attribute, which is not verified.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "a38ba6fb52344cce"
     },
     "calibr-view::raster::framebuffer::rgba_to_luminance": {
@@ -4024,10 +4024,10 @@
       "what": "Calls the face hit test and keeps only the standard view, dropping the detailed hit.",
       "why": "Public entry for callers that only need which standard view was clicked.",
       "ux": "Shows as clicks on viewcube faces snapping to a view.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/lib.rs:60, crates/calibr-view/src/raster/mod.rs:10.",
       "if_broken": "Viewcube clicks snap to the wrong view.",
       "gotchas": "Resolved callers: 0 in calls.csv. It may be called from outside the crate, which is not verified.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "7a3a95257c75c941"
     },
     "calibr-view::raster::overlays::hit_test_viewcube_region": {
@@ -4192,10 +4192,10 @@
       "what": "Returns the capacity in bytes.",
       "why": "Lets callers see how big the buffer has grown.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "A diagnostic would be wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2f35abb104f70f4d"
     },
     "calibr-view::gpu::pipeline::DynamicVertexBuffer::new": {
@@ -4332,10 +4332,10 @@
       "what": "Clears the body buffers, the section cap and overlay mesh cache keys and their counts.",
       "why": "Forces a full re-upload after a major change.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Stale geometry stays on screen after a reset.",
       "gotchas": "Resolved callers: 0 in calls.csv. Does not clear the frame uniforms or the dynamic HUD buffers.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2f35abb104f70f4d"
     },
     "calibr-view::gpu::pipeline::WgpuViewportPipeline::create_bind_group": {
@@ -4444,10 +4444,10 @@
       "what": "Returns the overlay mesh vertex stride and attribute list.",
       "why": "Would describe overlay mesh vertices for the render pipeline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Nothing in this crate draws with it.",
       "gotchas": "Resolved callers: 0 in calls.csv, so this layout is unused in the index. Not verified whether another crate uses it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2f35abb104f70f4d"
     },
     "calibr-view::gpu::pipeline::WgpuViewportPipeline::render_to_texture_view": {
@@ -4458,10 +4458,10 @@
       "what": "Calls the overlay version with no overlay and no 3D lines.",
       "why": "Simplest render entry for a scene alone.",
       "ux": "Shows as the 3D scene in the target.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "The scene does not appear in the target.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2f35abb104f70f4d"
     },
     "calibr-view::gpu::pipeline::WgpuViewportPipeline::render_to_texture_view_with_overlay": {
@@ -4500,10 +4500,10 @@
       "what": "Returns the sample count the pipeline was built with, after normalization.",
       "why": "Lets callers match their render target to the pipeline.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/study.rs:100, crates/calibr-app/src/study.rs:431, crates/calibr-app/src/study.rs:435.",
       "if_broken": "A render target mismatch would fail on the GPU.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2f35abb104f70f4d"
     },
     "calibr-view::gpu::pipeline::WgpuViewportPipeline::section_cap_vertex_layout": {
@@ -4528,10 +4528,10 @@
       "what": "Stores the scale after passing it through the DPI sanitizer.",
       "why": "Keeps the ViewCube, triad, colour bar and labels the right size on HiDPI screens.",
       "ux": "Shows as the 2D overlays scaling with the display.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/viewport_capture.rs:121.",
       "if_broken": "2D overlays are the wrong size on scaled displays.",
       "gotchas": "Resolved callers: 0 in calls.csv, so no caller in the index sets it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2f35abb104f70f4d"
     },
     "calibr-view::gpu::pipeline::WgpuViewportPipeline::sync_scene_buffers": {
@@ -4556,10 +4556,10 @@
       "what": "Returns the flag chosen when the pipeline was built.",
       "why": "Lets callers see which shader and binding variant is active.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A diagnostic would be wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "2f35abb104f70f4d"
     },
     "calibr-view::gpu::pipeline::WgpuViewportPipeline::vertex_layout": {
@@ -5368,10 +5368,10 @@
       "what": "Returns tiles across times tiles down, using saturating multiplication.",
       "why": "Gives the caller the number of dispatches needed for a full frame.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no call in non-test code. It is used only from tests.",
       "if_broken": "Progress estimates or loop bounds would be wrong if a caller used it.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::GpuPtCameraUniform::from_scene_state": {
@@ -5424,10 +5424,10 @@
       "what": "Validates the camera and checks the viewport matches the one the tracer was built for. Returns early when samples per pass is zero. For each sample and each non-empty tile it writes the camera uniform, records one compute pass, and submits it. The accumulated sample count rises by one per sample.",
       "why": "This is the GPU render loop that accumulates the image.",
       "ux": "Shows as the image refining over time in the viewport.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/render_studio.rs:499.",
       "if_broken": "The image stops refining or shows stale tiles.",
       "gotchas": "One command encoder and one submit per tile is a lot of submits per sample. A viewport size mismatch is an error, not a resize. Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::height": {
@@ -5438,10 +5438,10 @@
       "what": "Returns the stored height.",
       "why": "Lets callers check the size the tracer was built for.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Size checks would be wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::rebuild_scene": {
@@ -5452,10 +5452,10 @@
       "what": "Validates the camera, rebuilds the GPU BVH and materials relative to the scene bounds, replaces the node, triangle and material buffers, rebuilds the bind group and updates the stored origin and counts.",
       "why": "Lets an open render pick up scene edits without a new tracer.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "The render keeps showing the old geometry after an edit.",
       "gotchas": "Resolved callers: 0 in calls.csv, so nothing inside the index calls it. Accumulated samples are not reset here (not verified whether the caller resets them).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::reset": {
@@ -5466,10 +5466,10 @@
       "what": "Sets the accumulated sample count back to zero.",
       "why": "Needed after the camera or the scene changes so the image restarts.",
       "ux": "Not visible. The image restarts from noise.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A changed view keeps the old averaged samples.",
       "gotchas": "Only the counter is reset here; the accumulation buffer is not cleared by this function (not verified whether the shader ignores old values when the count is zero).",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::resolve_rgba8": {
@@ -5480,10 +5480,10 @@
       "what": "On wasm32 it returns an error and points to the async version. On other targets it copies the accumulation buffer to a staging buffer, maps it, waits up to 60 seconds, converts the HDR samples to 8-bit sRGB with exposure, and unmaps.",
       "why": "Gives the caller a finished image for display or export.",
       "ux": "Shows as the rendered image on export or snapshot.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Export fails with a readback error, or the image is blank.",
       "gotchas": "If the mapped range or the cast fails, the function returns early with the buffer still mapped, so the next readback can fail. Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::resolve_rgba8_async": {
@@ -5494,10 +5494,10 @@
       "what": "Like the blocking version, but waits on a future that the mapping callback wakes. It still polls the device with a 60 second wait on non-wasm targets.",
       "why": "Lets the web build read back the image without blocking the page.",
       "ux": "Shows as the rendered image on export or snapshot.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no direct call found. The name appears only as a string or attribute value (for example a serde default). 0 does not mean unused.",
       "if_broken": "Export hangs or fails on the web build.",
       "gotchas": "The same early-return path as the blocking version leaves the staging buffer mapped on a cast error. Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::samples_accumulated": {
@@ -5508,10 +5508,10 @@
       "what": "Returns the accumulated sample count.",
       "why": "Lets callers show progress or decide when to stop.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Progress display or stop condition is wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::set_tile_size": {
@@ -5522,10 +5522,10 @@
       "what": "Recomputes the tile plan from the current width, height and the requested tile size.",
       "why": "Lets the caller trade GPU safety against dispatch count.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "Tiles are the wrong size and dispatches may run too long.",
       "gotchas": "Resolved callers: 0 in calls.csv. Does not reset accumulation.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::tile_plan": {
@@ -5536,10 +5536,10 @@
       "what": "Returns a copy of the stored tile plan.",
       "why": "Lets callers read the tile grid without changing it.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/gpu/pathtrace_compute.rs:859, crates/calibr-view/src/gpu/pathtrace_compute.rs:947, crates/calibr-view/src/gpu/pathtrace_compute.rs:998.",
       "if_broken": "Progress or tile counts would be wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::WgpuPathTracer::try_new": {
@@ -5564,10 +5564,10 @@
       "what": "Returns the stored width.",
       "why": "Lets callers check the size the tracer was built for.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Size checks would be wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "aa6f7513102bb070"
     },
     "calibr-view::gpu::pathtrace_compute::aabb_surface_area": {
@@ -5774,10 +5774,10 @@
       "what": "Returns the height the buffer was built for.",
       "why": "Lets callers check the size.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Size checks are wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93041d3b7c1e1660"
     },
     "calibr-view::pathtrace::ProgressivePathTracer::new": {
@@ -5802,10 +5802,10 @@
       "what": "Zeroes the accumulation buffer and the sample count.",
       "why": "Starts a fresh image after the camera or scene changes.",
       "ux": "Shows as the image restarting from noise.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Old samples keep showing after a change.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93041d3b7c1e1660"
     },
     "calibr-view::pathtrace::ProgressivePathTracer::resolve_rgba8": {
@@ -5816,10 +5816,10 @@
       "what": "Averages the samples, applies exposure (non-finite or non-positive uses 1.0), tone maps with ACES, converts to sRGB bytes and sets alpha to 255.",
       "why": "Produces the displayable image from the CPU path tracer.",
       "ux": "Shows as the rendered image on export or snapshot.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Exported images are too dark, too bright, or have wrong colours.",
       "gotchas": "Resolved callers: 0 in calls.csv. Non-finite radiance is not replaced here, unlike the GPU version.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93041d3b7c1e1660"
     },
     "calibr-view::pathtrace::ProgressivePathTracer::resolved_linear_rgb": {
@@ -5844,10 +5844,10 @@
       "what": "Returns the sample count.",
       "why": "Lets callers show progress.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Progress is wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93041d3b7c1e1660"
     },
     "calibr-view::pathtrace::ProgressivePathTracer::trace_pass": {
@@ -5872,10 +5872,10 @@
       "what": "Returns the width the buffer was built for.",
       "why": "Lets callers check the size.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Size checks are wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "93041d3b7c1e1660"
     },
     "calibr-view::pathtrace::Rng::from_pixel_sample": {
@@ -6306,10 +6306,10 @@
       "what": "Builds default extended parameters with the given metallic and roughness, and calls the extended PBR function with the environment and occlusion values.",
       "why": "Short entry point for the common case.",
       "ux": "Not visible. Shows as the lit surface colour.",
-      "when": "Resolved callers: 0 in calls.csv.",
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-view/src/lib.rs:54.",
       "if_broken": "Nothing in the index calls it.",
       "gotchas": "Resolved callers: 0 in calls.csv, so this entry point is unused in the index. Not verified whether another crate uses it.",
-      "cases": "Resolved callers: 0 in calls.csv.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
       "file_sha16": "c83a5a4e22e34ef6"
     },
     "calibr-view::pbr::eval_cook_torrance_pbr_ext": {
