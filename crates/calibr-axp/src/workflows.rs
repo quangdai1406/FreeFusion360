@@ -828,6 +828,8 @@ fn library_tool(path: &Path, tool_id: u32) -> Result<ToolSpec, CalibrAxpError> {
         })
 }
 
+const ISLAND_REASON: &str = "the pocket has a boss, and adaptive clearing would cut it";
+
 fn compute_cam(
     eval: &calibr::features::PartEvaluation,
     settings: &CamSettings,
@@ -920,6 +922,10 @@ fn compute_cam(
             stock_to_leave_mm: 0.1,
             trochoidal_pitch_mm: None,
         };
+        if !pocket.islands_xy.is_empty() {
+            skipped.push(json!({ "name": pocket_cfg.name, "reason": ISLAND_REASON }));
+            continue;
+        }
         match generate_adaptive_pocket(&flat_tool, &pocket_cfg) {
             Ok(op) => operations.push(op),
             Err(err) => skipped.push(json!({ "name": pocket_cfg.name, "reason": err.to_string() })),
