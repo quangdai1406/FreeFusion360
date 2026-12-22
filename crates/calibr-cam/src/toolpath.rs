@@ -699,6 +699,32 @@ pub fn generate_contour_2d(
     tool: &ToolSpec,
     cfg: &Contour2dConfig,
 ) -> Result<ToolpathOperation, CamError> {
+    let first = contour_from_first_edge(tool, cfg);
+    if cfg.side != ContourSide::Outer || !matches!(first, Err(CamError::Toolpath(_))) {
+        return first;
+    }
+    let count = cfg.profile_xy.len();
+    let length = |i: usize| {
+        let a = cfg.profile_xy[i];
+        let b = cfg.profile_xy[(i + 1) % count];
+        (b[0] - a[0]).hypot(b[1] - a[1])
+    };
+    let mut starts: Vec<usize> = (0..count).collect();
+    starts.sort_by(|&i, &j| length(j).total_cmp(&length(i)));
+    for start in starts {
+        let mut turned = cfg.clone();
+        turned.profile_xy.rotate_left(start);
+        if let Ok(op) = contour_from_first_edge(tool, &turned) {
+            return Ok(op);
+        }
+    }
+    first
+}
+
+fn contour_from_first_edge(
+    tool: &ToolSpec,
+    cfg: &Contour2dConfig,
+) -> Result<ToolpathOperation, CamError> {
     tool.validate()?;
     if !matches!(
         tool.kind,
@@ -937,11 +963,18 @@ pub fn generate_contour_2d(
         }
     }
 
-    let check = match cfg.side {
-        ContourSide::Outer => check_outside,
-        ContourSide::Inner => check_inside,
-    };
-    check(&moves, &poly, cfg.top_z_mm, tool.radius_mm())?;
+    match cfg.side {
+        ContourSide::Outer => check_outside(&moves, &poly, cfg.top_z_mm, tool.radius_mm())?,
+        ContourSide::Inner => {
+            check_inside(&moves, &poly, cfg.top_z_mm, tool.radius_mm()).map_err(|_| {
+                CamError::Toolpath(
+                    "the contour path would leave its outline; this outline is not supported \
+                     with this tool"
+                        .to_owned(),
+                )
+            })?
+        }
+    }
 
     Ok(ToolpathOperation {
         name: cfg.name.clone(),
