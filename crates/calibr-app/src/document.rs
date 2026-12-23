@@ -635,6 +635,23 @@ pub fn export_scene_with_eval_and_meshes(
     unit_str: &str,
     path: &Path,
 ) -> Result<usize, AppError> {
+    let writes_step = !matches!(
+        format,
+        "STL"
+            | "3MF"
+            | "OBJ"
+            | "GLB"
+            | "GLTF"
+            | "DXF"
+            | "SVG"
+            | "PDF/A-2B"
+            | "PDF"
+            | "PDFA"
+            | "PDFA2B"
+            | "IGES"
+            | "IGES 5.3"
+            | "IGS"
+    );
     let unit = match unit_str {
         "m" => IoUnit::Metre,
         "in" => IoUnit::Inch,
@@ -736,8 +753,25 @@ pub fn export_scene_with_eval_and_meshes(
         }
     };
 
-    std::fs::write(path, &bytes)?;
+    if writes_step {
+        write_step_bytes(path, &bytes)?;
+    } else {
+        std::fs::write(path, &bytes)?;
+    }
     Ok(bytes.len())
+}
+
+/// Writes STEP bytes to `path`, keeping a copy of the file already there when its bytes differ.
+#[cfg(not(target_arch = "wasm32"))]
+fn write_step_bytes(path: &Path, bytes: &[u8]) -> Result<(), AppError> {
+    calibr::features::write_keeping_copy(path, bytes)?;
+    Ok(())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn write_step_bytes(path: &Path, bytes: &[u8]) -> Result<(), AppError> {
+    std::fs::write(path, bytes)?;
+    Ok(())
 }
 
 fn build_combined_brep_for_export(

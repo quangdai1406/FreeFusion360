@@ -1104,6 +1104,7 @@ impl StudioState {
             StudioAction::ExportExecute { format, path } => {
                 let fmt = canonical_export_format(format)?;
                 let out_path = self.confine_external_output_path(path, actor)?;
+                self.refuse_view_only_write(&out_path)?;
                 let out_display = out_path.display().to_string();
                 self.export_path = out_display.clone();
                 let bytes = if fmt == "PDF/A-2b" {

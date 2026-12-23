@@ -14,12 +14,29 @@ use crate::document::{
 };
 use crate::error::AppError;
 
-/// Whether `a` and `b` name the same file, resolving symlinks and `..` where the file exists.
+/// Whether `a` and `b` name the same file: the same device and inode, or the same canonical path.
 fn same_file(a: &Path, b: &Path) -> bool {
+    if same_inode(a, b) {
+        return true;
+    }
     match (canonical_target(a), canonical_target(b)) {
         (Some(x), Some(y)) => x == y,
         _ => false,
     }
+}
+
+#[cfg(unix)]
+fn same_inode(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (std::fs::metadata(a), std::fs::metadata(b)) {
+        (Ok(x), Ok(y)) => x.dev() == y.dev() && x.ino() == y.ino(),
+        _ => false,
+    }
+}
+
+#[cfg(not(unix))]
+fn same_inode(_a: &Path, _b: &Path) -> bool {
+    false
 }
 
 fn canonical_target(path: &Path) -> Option<PathBuf> {
@@ -61,6 +78,7 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if serialization or filesystem write fails.
     pub fn export_to_disk(&mut self, path: &Path) -> Result<usize, AppError> {
+        self.refuse_view_only_write(path)?;
         let (fmt, unit) = match &self.inspector {
             InspectorPanel::ExportModal {
                 active_format,
@@ -385,16 +403,7 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if serialization or writing to disk fails.
     pub fn save_document(&mut self, path: &Path) -> Result<usize, AppError> {
-        if let Some(source) = self.view_only_source.as_deref()
-            && same_file(source, path)
-        {
-            let message = format!(
-                "{} is the STEP file shown as geometry only and is not overwritten; choose a different file name",
-                path.display()
-            );
-            self.toast = Some((true, format!("Save refused: {message}")));
-            return Err(AppError::Cli(message));
-        }
+        self.refuse_view_only_write(path)?;
         self.ensure_history_seeded();
         let is_step = path
             .extension()
@@ -432,10 +441,27 @@ impl StudioState {
         Ok(bytes)
     }
 
+    /// Refuses a write to the STEP file shown as geometry only, which must never be replaced.
+    pub(crate) fn refuse_view_only_write(&mut self, path: &Path) -> Result<(), AppError> {
+        let Some(source) = self.view_only_source.as_deref() else {
+            return Ok(());
+        };
+        if !same_file(source, path) {
+            return Ok(());
+        }
+        let message = format!(
+            "{} is the STEP file shown as geometry only and is not overwritten; choose a different file name",
+            path.display()
+        );
+        self.toast = Some((true, format!("Write refused: {message}")));
+        Err(AppError::Cli(message))
+    }
+
     /// Writes the document as STEP through `save_step`, returning the bytes and any save warning.
     #[cfg(not(target_arch = "wasm32"))]
     fn write_step_document(&self, path: &Path) -> Result<(usize, Option<String>), AppError> {
-        let warning = calibr::features::step_file::save_step_file(path, &self.history.doc)?;
+        let warning =
+            calibr::features::step_file::save_step_file_with_copy(path, &self.history.doc)?;
         let bytes = std::fs::metadata(path)
             .map_or(0, |meta| usize::try_from(meta.len()).unwrap_or(usize::MAX));
         Ok((bytes, warning))
@@ -542,6 +568,7 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if bed drop or 3MF export fails.
     pub fn send_to_slicer_3mf(&mut self, path: &Path) -> Result<usize, AppError> {
+        self.refuse_view_only_write(path)?;
         if !self.history.doc.features().is_empty() {
             let _ = self.drop_to_workplane()?;
         }

@@ -555,6 +555,7 @@ impl StudioState {
         let flat = self.sheet_unfold_flat_pattern_with(None, true)?;
         let dxf_text = build_flat_pattern_dxf_string(&flat, &self.doc_title)?;
         let bytes = dxf_text.into_bytes();
+        self.refuse_view_only_write(path)?;
         std::fs::write(path, &bytes)?;
         self.toast = Some((
             false,

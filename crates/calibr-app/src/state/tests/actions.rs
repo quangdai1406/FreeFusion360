@@ -1696,14 +1696,19 @@ fn doc_save_and_doc_open_confinement_rejects_traversal_and_escapes()
         );
     }
 
-    // 4. Non-.calibr extension rejected for doc_save.
+    // 4. Extensions other than .calibr, .step and .stp are rejected for doc_save.
     let err_ext = state.dispatch_action(&StudioAction::DocSave {
-        path: "model.step".to_owned(),
+        path: "model.txt".to_owned(),
     });
     assert!(
         err_ext.is_err(),
-        "doc_save must reject non-.calibr extension"
+        "doc_save must reject an extension other than .calibr, .step or .stp"
     );
+    let step_res = state.dispatch_action(&StudioAction::DocSave {
+        path: "model.step".to_owned(),
+    });
+    assert!(step_res.is_ok(), "doc_save must write .step: {step_res:?}");
+    assert!(ws_root.join("model.step").is_file());
 
     // 5. Valid workspace-relative .calibr roundtrip succeeds.
     let save_res = state.dispatch_action(&StudioAction::DocSave {

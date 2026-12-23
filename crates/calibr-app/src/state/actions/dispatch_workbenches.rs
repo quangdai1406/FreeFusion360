@@ -358,13 +358,17 @@ impl StudioState {
     ) -> Result<(String, Value), AppError> {
         let out = {
             let resolved = self.confine_workspace_write_path(path, actor)?;
-            let is_calibr = resolved
+            let is_document = resolved
                 .extension()
                 .and_then(|e| e.to_str())
-                .is_some_and(|e| e.eq_ignore_ascii_case("calibr"));
-            if !is_calibr {
+                .is_some_and(|e| {
+                    ["calibr", "step", "stp"]
+                        .iter()
+                        .any(|ext| e.eq_ignore_ascii_case(ext))
+                });
+            if !is_document {
                 return Err(AppError::Cli(format!(
-                    "doc_save requires a .calibr file extension, got '{}'",
+                    "doc_save requires a .calibr, .step or .stp file extension, got '{}'",
                     resolved.display()
                 )));
             }
@@ -892,6 +896,7 @@ impl StudioState {
             });
             if let Some(raw_path) = export_path {
                 let out_path = self.confine_external_output_path(raw_path, actor)?;
+                self.refuse_view_only_write(&out_path)?;
                 let fmt = export_format
                     .unwrap_or_else(|| {
                         out_path

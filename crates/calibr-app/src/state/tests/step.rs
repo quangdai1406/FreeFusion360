@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use calibr::features::step_file::{Opened, open_step, save_step};
 use calibr::model::CstDocument;
+use calibr_axp::StudioAction;
 
 use crate::document::strip_document_suffix;
 use crate::error::AppError;
@@ -201,6 +202,99 @@ fn new_blank_part_saves_as_step_and_reopens() -> Result<(), AppError> {
     let mut reopened = StudioState::default();
     reopened.open_file(&path)?;
     assert!(!toast_text(&reopened).contains("not editable"));
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn every_export_route_refuses_the_view_only_source() -> Result<(), AppError> {
+    let dir = scratch_dir("export_guard")?;
+    let source = dir.join("pair.step");
+    std::fs::write(&source, two_solid_step_text()?)?;
+    let original = std::fs::read(&source)?;
+
+    let mut state = StudioState::default();
+    state.open_file(&source)?;
+    assert!(
+        state.export_to_disk(&source).is_err(),
+        "export_to_disk overwrote the source"
+    );
+    let action = StudioAction::ExportExecute {
+        format: "STEP AP242".to_owned(),
+        path: source.display().to_string(),
+    };
+    assert!(
+        state.dispatch_human_action(&action).is_err(),
+        "ExportExecute overwrote the source"
+    );
+    assert_eq!(std::fs::read(&source)?, original, "source bytes changed");
+    assert!(!dir.join("pair.step.bak").exists(), "a backup was written");
+
+    #[cfg(unix)]
+    {
+        let hard = dir.join("hard.step");
+        std::fs::hard_link(&source, &hard)?;
+        assert!(
+            state.export_to_disk(&hard).is_err(),
+            "a hard link to the source was overwritten"
+        );
+        assert_eq!(
+            std::fs::read(&source)?,
+            original,
+            "source bytes changed through a hard link"
+        );
+    }
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn doc_save_writes_step_and_refuses_the_view_only_source() -> Result<(), AppError> {
+    let dir = scratch_dir("doc_save")?;
+    let source = dir.join("pair.step");
+    std::fs::write(&source, two_solid_step_text()?)?;
+    let original = std::fs::read(&source)?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    let target = dir.join("saved.step");
+    state.dispatch_human_action(&StudioAction::DocSave {
+        path: target.display().to_string(),
+    })?;
+    assert!(std::fs::read_to_string(&target)?.starts_with("ISO-10303-21;"));
+
+    let mut viewed = StudioState::default();
+    viewed.open_file(&source)?;
+    let refused = viewed.dispatch_human_action(&StudioAction::DocSave {
+        path: source.display().to_string(),
+    });
+    assert!(refused.is_err(), "doc_save overwrote the view-only source");
+    assert_eq!(std::fs::read(&source)?, original);
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn step_export_keeps_a_copy_of_the_file_it_replaces() -> Result<(), AppError> {
+    let dir = scratch_dir("export_copy")?;
+    let path = dir.join("part.step");
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&path)?;
+    let before = std::fs::read(&path)?;
+
+    state.export_to_disk(&path)?;
+    assert_ne!(
+        std::fs::read(&path)?,
+        before,
+        "export should replace the file"
+    );
+    assert_eq!(
+        std::fs::read(dir.join("part.step.bak"))?,
+        before,
+        "copy was not kept"
+    );
     std::fs::remove_dir_all(&dir)?;
     Ok(())
 }
