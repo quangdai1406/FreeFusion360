@@ -620,7 +620,7 @@ pub fn export_scene_with_eval(
 }
 
 /// Whether `path` ends in `.calibr`, `.step` or `.stp` in any case.
-fn is_document_suffix(path: &Path) -> bool {
+pub(crate) fn is_document_suffix(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
         .is_some_and(|ext| {
@@ -697,12 +697,36 @@ pub fn write_output_file(
     view_only: Option<&Path>,
 ) -> Result<(), AppError> {
     refuse_view_only_target(path, view_only)?;
-    if is_document_suffix(path) {
-        write_keeping_copy_bytes(path, bytes)
+    let target = resolved_output_path(path);
+    if is_document_output(path) {
+        write_keeping_copy_bytes(&target, bytes)
     } else {
-        std::fs::write(path, bytes)?;
+        std::fs::write(&target, bytes)?;
         Ok(())
     }
+}
+
+/// Whether `path` or the file it resolves to is a `.calibr`, `.step` or `.stp` document.
+#[must_use]
+pub(crate) fn is_document_output(path: &Path) -> bool {
+    is_document_suffix(path) || is_document_suffix(&resolved_output_path(path))
+}
+
+/// Whether `path` or the file it resolves to has a `.step` or `.stp` suffix.
+#[must_use]
+pub(crate) fn is_step_output(path: &Path) -> bool {
+    let step = |p: &Path| {
+        p.extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("step") || ext.eq_ignore_ascii_case("stp"))
+    };
+    step(path) || step(&resolved_output_path(path))
+}
+
+/// The file a write to `path` lands in: the symlink target when `path` is a link to an existing file.
+#[must_use]
+pub(crate) fn resolved_output_path(path: &Path) -> PathBuf {
+    std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
 }
 
 /// Copies an existing document file to a numbered `.bak` before another writer replaces it.
@@ -711,7 +735,11 @@ pub fn write_output_file(
 ///
 /// Returns [`AppError`] if the copy fails.
 pub fn keep_copy_before_replace(path: &Path) -> Result<(), AppError> {
-    if !is_document_suffix(path) || !path.is_file() {
+    if !is_document_output(path) {
+        return Ok(());
+    }
+    let path = resolved_output_path(path);
+    if !path.is_file() {
         return Ok(());
     }
     let mut backup = path.as_os_str().to_owned();
