@@ -176,7 +176,7 @@ impl PartialEq for StaticSolverConfig {
 impl Default for StaticSolverConfig {
     fn default() -> Self {
         Self {
-            preconditioner: SparsePreconditioner::Jacobi,
+            preconditioner: SparsePreconditioner::Chebyshev,
             tolerance: 1e-10,
             max_iterations: 4_000,
             cancel: None,
