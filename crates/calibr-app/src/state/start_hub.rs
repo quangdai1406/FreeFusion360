@@ -635,6 +635,7 @@ impl StudioState {
         };
 
         self.doc_title = title.to_string();
+        self.view_only_source = None;
         self.set_cst_document(crate::document::blank_cst_document());
         self.sync_active_tab_metadata();
         self.scene.camera = OrbitCamera::default();
@@ -675,6 +676,7 @@ impl StudioState {
         self.baseline_doc = doc.clone();
         self.history = CommandHistory::new(doc, 128);
         self.doc_title = format!("{}.calibr", sample.id);
+        self.view_only_source = None;
         self.workspace = match sample.category {
             "Sheet Metal" => WorkspaceMode::SheetMetal,
             "Simulation" => WorkspaceMode::Sim,

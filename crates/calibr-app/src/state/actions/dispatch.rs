@@ -412,7 +412,7 @@ impl StudioState {
             }
             StudioAction::DocReset => {
                 self.create_new_document_for_mode(WorkspaceMode::Part);
-                self.doc_title = "untitled.calibr".to_owned();
+                self.doc_title = "untitled.step".to_owned();
                 self.toast = Some((false, "Reset document to blank state".to_owned()));
                 let rev = self.geometry_revision;
                 let rev_tag = format!("rev-{rev}");

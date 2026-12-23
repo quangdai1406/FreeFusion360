@@ -42,6 +42,8 @@ pub(crate) type SketchDofCache = Arc<std::sync::Mutex<Option<(u64, Option<usize>
 pub struct StudioState {
     /// Document filename or title displayed in Row 1.
     pub doc_title: String,
+    /// STEP file shown as geometry only; saving over it is refused.
+    pub(crate) view_only_source: Option<PathBuf>,
     /// Engineering release lifecycle state (`InWork`, `InReview`, `Released`, `Obsolete`).
     pub lifecycle: LifecycleState,
     /// Available `FamilyTable` configuration names.
@@ -392,7 +394,8 @@ pub struct StudioState {
 impl Default for StudioState {
     fn default() -> Self {
         Self {
-            doc_title: "untitled.calibr".to_string(),
+            doc_title: "untitled.step".to_string(),
+            view_only_source: None,
             lifecycle: LifecycleState::InWork,
             configs: vec![
                 "Standard".to_string(),
@@ -590,12 +593,13 @@ impl Default for StudioState {
 
 impl StudioState {
     /// Creates a clean blank [`StudioState`] with no features, no bodies, no parameters,
-    /// an empty `.calibr` document, `"untitled.calibr"` title, and a default isometric camera.
+    /// an empty document, `"untitled.step"` title, and a default isometric camera.
     #[must_use]
     pub fn blank() -> Self {
         let blank_doc = crate::document::blank_cst_document();
         Self {
-            doc_title: "untitled.calibr".to_string(),
+            doc_title: "untitled.step".to_string(),
+            view_only_source: None,
             configs: vec!["Default".to_string()],
             active_config: "Default".to_string(),
             active_config_id: None,

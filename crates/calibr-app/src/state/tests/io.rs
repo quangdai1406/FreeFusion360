@@ -372,7 +372,7 @@ fn open_file_async_imports_stl_in_background_and_guards_reentrancy() -> Result<(
 fn with_start_hub_starts_with_true_blank_document() {
     let state = StudioState::with_start_hub();
     assert!(state.show_start_hub);
-    assert_eq!(state.doc_title, "untitled.calibr");
+    assert_eq!(state.doc_title, "untitled.step");
     assert!(state.bodies.is_empty());
     assert!(state.scene.bodies.is_empty());
     assert!(state.features.is_empty());

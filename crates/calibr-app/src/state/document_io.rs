@@ -14,6 +14,26 @@ use crate::document::{
 };
 use crate::error::AppError;
 
+/// Whether `a` and `b` name the same file, resolving symlinks and `..` where the file exists.
+fn same_file(a: &Path, b: &Path) -> bool {
+    match (canonical_target(a), canonical_target(b)) {
+        (Some(x), Some(y)) => x == y,
+        _ => false,
+    }
+}
+
+fn canonical_target(path: &Path) -> Option<PathBuf> {
+    if let Ok(full) = std::fs::canonicalize(path) {
+        return Some(full);
+    }
+    let name = path.file_name()?;
+    let parent = match path.parent() {
+        Some(dir) if !dir.as_os_str().is_empty() => dir,
+        _ => Path::new("."),
+    };
+    std::fs::canonicalize(parent).ok().map(|dir| dir.join(name))
+}
+
 impl StudioState {
     /// Opens `InspectorPanel::ExportModal` populated with real scene face/triangle counts.
     pub fn open_export_modal(&mut self) {
@@ -195,6 +215,7 @@ impl StudioState {
         self.isolated_instance = None;
         self.pre_isolation_visibility.clear();
         self.import_in_progress = false;
+        self.view_only_source = None;
         let file_name = path
             .file_name()
             .and_then(|s| s.to_str())
@@ -236,8 +257,13 @@ impl StudioState {
                 bodies,
                 notice,
             } => {
-                self.doc_title = file_name.clone();
+                let stem = path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("imported");
+                self.doc_title = format!("{stem}_copy.step");
                 self.history.file_path = None;
+                self.view_only_source = Some(path.to_path_buf());
                 self.last_eval = None;
                 self.last_eval_digest = None;
                 self.replace_scene_bodies(bodies)?;
@@ -359,6 +385,16 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if serialization or writing to disk fails.
     pub fn save_document(&mut self, path: &Path) -> Result<usize, AppError> {
+        if let Some(source) = self.view_only_source.as_deref()
+            && same_file(source, path)
+        {
+            let message = format!(
+                "{} is the STEP file shown as geometry only and is not overwritten; choose a different file name",
+                path.display()
+            );
+            self.toast = Some((true, format!("Save refused: {message}")));
+            return Err(AppError::Cli(message));
+        }
         self.ensure_history_seeded();
         let is_step = path
             .extension()
@@ -451,6 +487,7 @@ impl StudioState {
 
     /// Replaces the active `CstDocument` in `self.history` and evaluates it live when features exist.
     pub fn set_cst_document(&mut self, doc: CstDocument) {
+        self.view_only_source = None;
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
         self.explode_steps.clear();

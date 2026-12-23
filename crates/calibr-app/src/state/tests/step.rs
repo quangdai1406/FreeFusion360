@@ -2,9 +2,12 @@
 
 use std::path::PathBuf;
 
+use calibr::features::step_file::{Opened, open_step, save_step};
+use calibr::model::CstDocument;
+
 use crate::document::strip_document_suffix;
 use crate::error::AppError;
-use crate::state::StudioState;
+use crate::state::{StudioState, WorkspaceMode};
 
 const PLAIN_PUCK: &str =
     include_str!("../../../../calibr-step/tests/fixtures/seamless_rounded_puck.step");
@@ -14,6 +17,31 @@ fn scratch_dir(name: &str) -> Result<PathBuf, AppError> {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir)?;
     Ok(dir)
+}
+
+const TWO_SOLIDS: &str = "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"A\"\nbody 2 \"B\"\n\
+feature 1 cylinder \"Cyl A\" body=1 {\n    plane = xy\n    center = [0 mm, 0 mm]\n    radius = 5 mm\n    height = 10 mm\n}\n\
+feature 2 cylinder \"Cyl B\" body=2 {\n    plane = xy\n    center = [30 mm, 0 mm]\n    radius = 5 mm\n    height = 10 mm\n}\n";
+
+/// Two closed solids written by Calibr's own exporter, with the Calibr history comment removed.
+fn two_solid_step_text() -> Result<String, AppError> {
+    let doc = CstDocument::parse(TWO_SOLIDS)?;
+    let text = save_step(&doc, "pair")?.text;
+    let plain: String = text
+        .lines()
+        .filter(|line| !line.starts_with("/* CALIBR1"))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    assert!(
+        matches!(open_step(&plain)?, Opened::GeometryOnly { .. }),
+        "fixture must open as geometry only"
+    );
+    assert_eq!(
+        plain.matches("MANIFOLD_SOLID_BREP").count(),
+        2,
+        "fixture must hold two solids"
+    );
+    Ok(plain)
 }
 
 fn toast_text(state: &StudioState) -> String {
@@ -121,4 +149,58 @@ fn document_suffix_is_stripped_for_step_and_calibr() {
     assert_eq!(strip_document_suffix("bracket.stp"), "bracket");
     assert_eq!(strip_document_suffix("bracket.calibr"), "bracket");
     assert_eq!(strip_document_suffix("bracket.txt"), "bracket.txt");
+}
+
+#[test]
+fn view_only_step_is_never_overwritten_by_save_or_save_as() -> Result<(), AppError> {
+    let dir = scratch_dir("view_only")?;
+    let source = dir.join("pair.step");
+    std::fs::write(&source, two_solid_step_text()?)?;
+    let original = std::fs::read(&source)?;
+
+    let mut state = StudioState::default();
+    state.open_file(&source)?;
+    assert!(toast_text(&state).contains("not editable"));
+    assert!(
+        toast_text(&state).contains("STEP payload holds"),
+        "toast was: {}",
+        toast_text(&state)
+    );
+    assert_eq!(state.doc_title, "pair_copy.step");
+
+    let direct = state.save_document(&source);
+    assert!(direct.is_err(), "save over the source must be refused");
+    assert!(toast_text(&state).contains("different file name"));
+
+    std::fs::create_dir_all(dir.join("sub"))?;
+    let spelled = dir.join("sub").join("..").join("pair.step");
+    assert!(state.save_document(&spelled).is_err());
+
+    #[cfg(unix)]
+    {
+        let link = dir.join("link.step");
+        std::os::unix::fs::symlink(&source, &link)?;
+        assert!(state.save_document(&link).is_err());
+    }
+
+    assert_eq!(std::fs::read(&source)?, original, "source bytes changed");
+    assert!(!dir.join("pair.step.bak").exists(), "a backup was written");
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn new_blank_part_saves_as_step_and_reopens() -> Result<(), AppError> {
+    let dir = scratch_dir("blank")?;
+    let mut state = StudioState::with_start_hub();
+    state.create_new_document_for_mode(WorkspaceMode::Part);
+    assert_eq!(state.doc_title, "untitled_part.step");
+    let path = dir.join(&state.doc_title);
+    state.save_document(&path)?;
+
+    let mut reopened = StudioState::default();
+    reopened.open_file(&path)?;
+    assert!(!toast_text(&reopened).contains("not editable"));
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
 }
