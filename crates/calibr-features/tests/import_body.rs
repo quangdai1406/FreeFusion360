@@ -654,3 +654,110 @@ fn repeated_identity_copies_on_a_shape_representation_are_refused()
     assert!(error.to_string().contains("assembly"), "{error}");
     Ok(())
 }
+
+/// A box part whose body representation is reached through a plain shape representation.
+///
+/// The plain representation is linked to the body by SHAPE_REPRESENTATION_RELATIONSHIP and
+/// returned as the second id. The first id is the body representation.
+fn srr_linked_box_file() -> Result<(P21File, u64, u64), Box<dyn std::error::Error>> {
+    let (mut file, body_rep) = box_part_file()?;
+    let (context, body_pds) = part_shape_ids(&file, body_rep)?;
+    let shape = add_entity(
+        &mut file,
+        "SHAPE_REPRESENTATION",
+        vec![
+            P21Value::String("Shape".to_string()),
+            P21Value::List(Vec::new()),
+            P21Value::EntityRef(context),
+        ],
+    );
+    add_entity(
+        &mut file,
+        "SHAPE_DEFINITION_REPRESENTATION",
+        vec![P21Value::EntityRef(body_pds), P21Value::EntityRef(shape)],
+    );
+    add_entity(
+        &mut file,
+        "SHAPE_REPRESENTATION_RELATIONSHIP",
+        vec![
+            P21Value::String(String::new()),
+            P21Value::String(String::new()),
+            P21Value::EntityRef(shape),
+            P21Value::EntityRef(body_rep),
+        ],
+    );
+    Ok((file, shape, context))
+}
+
+/// Adds a geometric shape representation named `Part` whose items are the given MAPPED_ITEMs.
+fn add_part_representation(file: &mut P21File, items: &[u64], context: u64) -> u64 {
+    add_entity(
+        file,
+        "SHAPE_REPRESENTATION",
+        vec![
+            P21Value::String("Part".to_string()),
+            P21Value::List(items.iter().map(|&id| P21Value::EntityRef(id)).collect()),
+            P21Value::EntityRef(context),
+        ],
+    )
+}
+
+fn refusal_of(file: &P21File) -> Result<String, Box<dyn std::error::Error>> {
+    let error = evaluate_source(&document_importing(&write_p21(file)))
+        .err()
+        .ok_or("expected the import to be refused")?;
+    Ok(error.to_string())
+}
+
+#[test]
+fn srr_linked_copies_at_two_places_are_refused() -> Result<(), Box<dyn std::error::Error>> {
+    let (mut file, shape, context) = srr_linked_box_file()?;
+    let copies = [
+        mapped_copy(&mut file, shape, 0.0),
+        mapped_copy(&mut file, shape, 100.0),
+    ];
+    add_part_representation(&mut file, &copies, context);
+    let message = refusal_of(&file)?;
+    assert!(message.contains("assembly"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn a_single_srr_linked_copy_placed_away_from_identity_is_refused()
+-> Result<(), Box<dyn std::error::Error>> {
+    let (mut file, shape, context) = srr_linked_box_file()?;
+    let copy = mapped_copy(&mut file, shape, 100.0);
+    add_part_representation(&mut file, &[copy], context);
+    let message = refusal_of(&file)?;
+    assert!(message.contains("placement"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn srr_linked_identity_copies_are_refused_as_instances() -> Result<(), Box<dyn std::error::Error>> {
+    let (mut file, shape, context) = srr_linked_box_file()?;
+    let copies = [
+        mapped_copy(&mut file, shape, 0.0),
+        mapped_copy(&mut file, shape, 0.0),
+    ];
+    add_part_representation(&mut file, &copies, context);
+    let message = refusal_of(&file)?;
+    assert!(message.contains("assembly"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn nested_copies_of_a_representation_holding_one_are_refused()
+-> Result<(), Box<dyn std::error::Error>> {
+    let (mut file, shape, context) = srr_linked_box_file()?;
+    let inner_copy = mapped_copy(&mut file, shape, 0.0);
+    let inner = add_part_representation(&mut file, &[inner_copy], context);
+    let copies = [
+        mapped_copy(&mut file, inner, 0.0),
+        mapped_copy(&mut file, inner, 100.0),
+    ];
+    add_part_representation(&mut file, &copies, context);
+    let message = refusal_of(&file)?;
+    assert!(message.contains("assembly"), "{message}");
+    Ok(())
+}

@@ -81,6 +81,13 @@ const PLACEMENT_TOL: f64 = 1e-12;
 
 /// Refuses placed bodies and assembly instances, since import applies no transforms.
 fn refuse_placed_or_instanced(doc: &StepDocument) -> Result<(), FeatureError> {
+    let mut seen = BTreeSet::new();
+    let repeated = doc.body_instance_counts.values().any(|&count| count > 1);
+    if repeated || tree_has_instances(&doc.assembly, &mut seen) {
+        return Err(FeatureError::InvalidParameter(
+            "STEP payload holds assembly instances; import takes one single-part body".to_string(),
+        ));
+    }
     let placed = doc
         .bodies
         .iter()
@@ -89,13 +96,6 @@ fn refuse_placed_or_instanced(doc: &StepDocument) -> Result<(), FeatureError> {
     if placed {
         return Err(FeatureError::InvalidParameter(
             "STEP payload has a non-identity placement; import applies no transforms, so the body is refused".to_string(),
-        ));
-    }
-    let mut seen = BTreeSet::new();
-    let repeated = doc.body_instance_counts.values().any(|&count| count > 1);
-    if repeated || tree_has_instances(&doc.assembly, &mut seen) {
-        return Err(FeatureError::InvalidParameter(
-            "STEP payload holds assembly instances; import takes one single-part body".to_string(),
         ));
     }
     Ok(())

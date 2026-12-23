@@ -2350,7 +2350,7 @@ impl<'a> Importer<'a> {
             }
         }
 
-        let mapped = self.decode_geometric_mapped_uses(&rep_to_bodies)?;
+        let mapped = self.decode_geometric_mapped_uses(step_body_to_indices)?;
 
         // Map NAUO id -> (parent_pd, child_pd, name).
         let mut nauos: BTreeMap<u64, (u64, u64, String)> = BTreeMap::new();
