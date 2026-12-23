@@ -446,7 +446,7 @@ fn exported_width(
     };
     let _ = std::fs::remove_file(&out);
     let mut max: Option<f32> = None;
-    for triangle in bytes.get(84..).unwrap_or_default().chunks_exact(50) {
+    for triangle in bytes.get(84..).unwrap_or_default().as_chunks::<50>().0 {
         for vertex in 0..3 {
             let at = 12 + vertex * 12;
             let x = f32::from_le_bytes([
