@@ -1,7 +1,9 @@
 //! Splits an imported STEP text into one closed kernel solid and loose open-shell surfaces.
 
+use std::collections::BTreeSet;
+
 use cadr::brep::{EvolutionHistory, FaceId, OriginFeature};
-use calibr_step::{StepBodyKind, StepImportConfig, import_step};
+use calibr_step::{StepAssemblyNode, StepBodyKind, StepDocument, StepImportConfig, import_step};
 
 use crate::error::FeatureError;
 
@@ -18,7 +20,7 @@ pub struct ImportedStepBodies {
     pub surfaces: Option<(KernelSolid, EvolutionHistory)>,
 }
 
-/// Imports `text` at millimetre scale; refuses more than one closed solid.
+/// Imports `text` at millimetre scale; refuses assemblies, placements and more than one closed solid.
 pub fn kernel_import_step_bodies(
     text: &str,
     origin: OriginFeature,
@@ -26,6 +28,7 @@ pub fn kernel_import_step_bodies(
     let doc = import_step(text, &StepImportConfig::default()).map_err(|err| {
         FeatureError::InvalidParameter(format!("STEP payload could not be imported: {err}"))
     })?;
+    refuse_placed_or_instanced(&doc)?;
 
     let mut solids = Vec::new();
     let mut surface_faces: Vec<FaceId> = Vec::new();
@@ -72,4 +75,48 @@ pub fn kernel_import_step_bodies(
         )?)
     };
     Ok(ImportedStepBodies { solid, surfaces })
+}
+
+const PLACEMENT_TOL: f64 = 1e-12;
+
+/// Refuses placed bodies and assembly instances, since import applies no transforms.
+fn refuse_placed_or_instanced(doc: &StepDocument) -> Result<(), FeatureError> {
+    let placed = doc
+        .bodies
+        .iter()
+        .any(|b| !b.placement.is_identity(PLACEMENT_TOL))
+        || tree_has_placement(&doc.assembly);
+    if placed {
+        return Err(FeatureError::InvalidParameter(
+            "STEP payload has a non-identity placement; import applies no transforms, so the body is refused".to_string(),
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    if tree_has_instances(&doc.assembly, &mut seen) {
+        return Err(FeatureError::InvalidParameter(
+            "STEP payload holds assembly instances; import takes one single-part body".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+fn tree_has_placement(nodes: &[StepAssemblyNode]) -> bool {
+    nodes.iter().any(|node| {
+        !node.placement.is_identity(PLACEMENT_TOL) || tree_has_placement(&node.children)
+    })
+}
+
+/// True when a node has children or a body index already seen (an instance of one body).
+fn tree_has_instances(nodes: &[StepAssemblyNode], seen: &mut BTreeSet<usize>) -> bool {
+    nodes.iter().any(|node| {
+        if !node.children.is_empty() {
+            return true;
+        }
+        if let Some(index) = node.body_index
+            && !seen.insert(index)
+        {
+            return true;
+        }
+        false
+    })
 }

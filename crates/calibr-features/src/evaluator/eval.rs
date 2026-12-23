@@ -630,6 +630,9 @@ fn evaluate_dag_waves(
                         input_hashes.push(h);
                     }
                 }
+                if touch.global_alloc {
+                    input_hashes.push(ContentHash::of_bytes(&next_auto_body_id.to_le_bytes()));
+                }
                 let cp_key =
                     CheckpointKey::derive(active_config, rollback, fid, feat_hash, &input_hashes);
                 wave_cp_keys.insert(fid, cp_key);

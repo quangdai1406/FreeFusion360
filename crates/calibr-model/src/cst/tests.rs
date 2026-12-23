@@ -321,6 +321,20 @@ fn cst_step_payload_round_trips_and_rejects_duplicate_ids() -> Result<(), Box<dy
 }
 
 #[test]
+fn step_payload_ids_outside_the_safe_set_are_refused() -> Result<(), Box<dyn std::error::Error>> {
+    for id in ["has space", "quo\\\"te", "slash/id", "semi;colon", ""] {
+        let src = format!("calibr 1\nunits mm\nlifecycle in_work\nstep_payload \"{id}\" \"x\"\n");
+        let error = CstDocument::parse(&src)
+            .err()
+            .ok_or("expected a refused payload id")?;
+        assert!(error.to_string().contains("step_payload"), "{error}");
+    }
+    let ok = "calibr 1\nunits mm\nlifecycle in_work\nstep_payload \"Step-1_a.b\" \"x\"\n";
+    assert_eq!(CstDocument::parse(ok)?.step_payloads()[0].id, "Step-1_a.b");
+    Ok(())
+}
+
+#[test]
 fn payload_encoding_round_trips_special_characters() -> Result<(), Box<dyn std::error::Error>> {
     let text = "*/ /* 100% \" \\ \r\n";
     let encoded = crate::encode_payload(text);

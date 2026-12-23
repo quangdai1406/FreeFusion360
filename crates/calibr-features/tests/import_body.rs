@@ -276,3 +276,98 @@ fn an_inch_step_file_keeps_its_physical_size() -> Result<(), Box<dyn std::error:
     assert_eq!(direct.bodies.len(), 1);
     Ok(())
 }
+
+fn export_with_placements(
+    eval: &PartEvaluation,
+    placements: &[StepPlacement],
+) -> Result<String, Box<dyn std::error::Error>> {
+    let body = eval
+        .bodies
+        .get(&calibr_model::BodyId(1))
+        .ok_or("missing body")?;
+    let bodies: Vec<StepBody> = placements
+        .iter()
+        .map(|&placement| StepBody {
+            name: body.name.clone(),
+            kind: StepBodyKind::ClosedSolid(body.solid.solid),
+            color: None,
+            face_colors: BTreeMap::new(),
+            placement,
+        })
+        .collect();
+    Ok(export_step(
+        &body.solid.model,
+        &bodies,
+        &StepExportConfig::default(),
+    )?)
+}
+
+fn translated(x: f64) -> StepPlacement {
+    StepPlacement::from_axis2([x, 0.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0])
+}
+
+#[test]
+fn a_placed_instance_is_refused_not_imported_at_the_origin()
+-> Result<(), Box<dyn std::error::Error>> {
+    let eval = evaluate_source(&parametric_source(&box_feature(10.0, 10.0, 10.0)))?;
+    let placed = export_with_placements(&eval, &[translated(100.0)])?;
+    let error = evaluate_source(&document_importing(&placed))
+        .err()
+        .ok_or("expected a placement refusal")?;
+    assert!(error.to_string().contains("placement"), "{error}");
+    Ok(())
+}
+
+#[test]
+fn repeated_instances_of_one_solid_are_refused() -> Result<(), Box<dyn std::error::Error>> {
+    let eval = evaluate_source(&parametric_source(&box_feature(10.0, 10.0, 10.0)))?;
+    let three = export_with_placements(
+        &eval,
+        &[
+            StepPlacement::identity(),
+            StepPlacement::identity(),
+            StepPlacement::identity(),
+        ],
+    )?;
+    let error = evaluate_source(&document_importing(&three))
+        .err()
+        .ok_or("expected an assembly refusal")?;
+    assert!(error.to_string().contains("assembly"), "{error}");
+    Ok(())
+}
+
+fn document_with_import_and_second_body(step: &str) -> String {
+    let payload = encode_payload(step);
+    format!(
+        "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Part\"\nbody 2 \"Blocker\"\nstep_payload \"p1\" \"{payload}\"\nfeature 1 import \"Imported\" body=1 payload=\"p1\"\nfeature 2 box \"Box\" body=2 {{\n    dx = 5 mm\n    dy = 5 mm\n    dz = 5 mm\n}}\n"
+    )
+}
+
+#[test]
+fn a_warm_cache_keeps_a_body_added_after_an_import() -> Result<(), Box<dyn std::error::Error>> {
+    let step = step_with_box_and_surface()?;
+    let without_second = CstDocument::parse(&document_importing(&step))?;
+    let with_second = CstDocument::parse(&document_with_import_and_second_body(&step))?;
+    let cfg = EvaluatorConfig::default();
+    let store = store_at("auto_id")?;
+    evaluate_document_with_store(&without_second, None, &BTreeMap::new(), &store, &cfg)?;
+    let (warm, stats) =
+        evaluate_document_with_store(&with_second, None, &BTreeMap::new(), &store, &cfg)?;
+    assert_eq!(stats.cache_hits, 0);
+    let cold = evaluate_document(&with_second, None, &BTreeMap::new(), &cfg)?;
+    let shape = |eval: &PartEvaluation| {
+        eval.bodies
+            .iter()
+            .map(|(id, b)| (id.0, b.open_shell.is_some()))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(shape(&warm), shape(&cold));
+    assert_eq!(shape(&warm).len(), 3);
+    assert!((volume(&warm) - volume(&cold)).abs() < 1e-6);
+    assert!(
+        (volume(&warm) - 4125.0).abs() < 1e-6,
+        "volume {}",
+        volume(&warm)
+    );
+    Ok(())
+}

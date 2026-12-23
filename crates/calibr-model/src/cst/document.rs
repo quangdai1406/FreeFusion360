@@ -321,6 +321,14 @@ impl CstDocument {
                             ),
                         ));
                     }
+                    if !is_safe_payload_id(&id) {
+                        return Err(parse_err(
+                            line_no,
+                            format!(
+                                "invalid step_payload id `{id}`: use ASCII letters, digits, '-', '_' and '.' only"
+                            ),
+                        ));
+                    }
                     if !seen_step_payloads.insert(id.clone()) {
                         return Err(parse_err(
                             line_no,
@@ -756,4 +764,12 @@ impl fmt::Display for CstDocument {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.to_text())
     }
+}
+
+/// True when `id` is non-empty and made only of ASCII letters, digits, `-`, `_` and `.`.
+fn is_safe_payload_id(id: &str) -> bool {
+    !id.is_empty()
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }
