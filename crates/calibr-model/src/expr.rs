@@ -6,6 +6,9 @@ use std::fmt;
 use crate::error::ModelError;
 use crate::units::{Dimension, Quantity, Unit, parse_unit};
 
+/// Deepest expression tree, and deepest nesting of parentheses, signs and `^`, the parser accepts.
+const MAX_EXPR_DEPTH: usize = 128;
+
 /// Unary expression operators.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum UnaryOp {
@@ -194,7 +197,7 @@ impl Expr {
     /// Parses a parametric expression string into an [`Expr`] AST.
     pub fn parse(input: &str) -> Result<Self, ModelError> {
         let mut parser = Parser::new(input);
-        let expr = parser.parse_expr()?;
+        let (expr, _) = parser.parse_expr()?;
         parser.skip_ws();
         if !parser.is_eof() {
             return Err(parser.syntax_error(format!(
@@ -487,6 +490,7 @@ struct Parser<'a> {
     src: &'a str,
     bytes: &'a [u8],
     pos: usize,
+    nesting: usize,
 }
 
 impl<'a> Parser<'a> {
@@ -495,6 +499,7 @@ impl<'a> Parser<'a> {
             src,
             bytes: src.as_bytes(),
             pos: 0,
+            nesting: 0,
         }
     }
 
@@ -527,11 +532,50 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn parse_expr(&mut self) -> Result<Expr, ModelError> {
-        self.parse_add_sub()
+    fn parse_expr(&mut self) -> Result<(Expr, usize), ModelError> {
+        self.enter()?;
+        let parsed = self.parse_add_sub();
+        self.nesting -= 1;
+        parsed
     }
 
-    fn parse_add_sub(&mut self) -> Result<Expr, ModelError> {
+    fn enter(&mut self) -> Result<(), ModelError> {
+        self.nesting += 1;
+        if self.nesting > MAX_EXPR_DEPTH {
+            return Err(self.syntax_error(format!(
+                "expression nests deeper than {MAX_EXPR_DEPTH} levels"
+            )));
+        }
+        Ok(())
+    }
+
+    fn node(&self, depth: usize, expr: Expr) -> Result<(Expr, usize), ModelError> {
+        if depth > MAX_EXPR_DEPTH {
+            return Err(
+                self.syntax_error(format!("expression is deeper than {MAX_EXPR_DEPTH} levels"))
+            );
+        }
+        Ok((expr, depth))
+    }
+
+    fn binary(
+        &self,
+        op: BinaryOp,
+        lhs: (Expr, usize),
+        rhs: (Expr, usize),
+    ) -> Result<(Expr, usize), ModelError> {
+        let depth = lhs.1.max(rhs.1) + 1;
+        self.node(
+            depth,
+            Expr::Binary {
+                op,
+                lhs: Box::new(lhs.0),
+                rhs: Box::new(rhs.0),
+            },
+        )
+    }
+
+    fn parse_add_sub(&mut self) -> Result<(Expr, usize), ModelError> {
         let mut lhs = self.parse_mul_div()?;
         loop {
             self.skip_ws();
@@ -542,16 +586,12 @@ impl<'a> Parser<'a> {
             };
             self.pos += 1;
             let rhs = self.parse_mul_div()?;
-            lhs = Expr::Binary {
-                op,
-                lhs: Box::new(lhs),
-                rhs: Box::new(rhs),
-            };
+            lhs = self.binary(op, lhs, rhs)?;
         }
         Ok(lhs)
     }
 
-    fn parse_mul_div(&mut self) -> Result<Expr, ModelError> {
+    fn parse_mul_div(&mut self) -> Result<(Expr, usize), ModelError> {
         let mut lhs = self.parse_unary()?;
         loop {
             self.skip_ws();
@@ -562,55 +602,49 @@ impl<'a> Parser<'a> {
             };
             self.pos += 1;
             let rhs = self.parse_unary()?;
-            lhs = Expr::Binary {
-                op,
-                lhs: Box::new(lhs),
-                rhs: Box::new(rhs),
-            };
+            lhs = self.binary(op, lhs, rhs)?;
         }
         Ok(lhs)
     }
 
-    fn parse_unary(&mut self) -> Result<Expr, ModelError> {
-        self.skip_ws();
-        match self.peek() {
-            Some(b'-') => {
-                self.pos += 1;
-                let inner = self.parse_unary()?;
-                Ok(Expr::Unary {
-                    op: UnaryOp::Neg,
-                    expr: Box::new(inner),
-                })
-            }
-            Some(b'+') => {
-                self.pos += 1;
-                let inner = self.parse_unary()?;
-                Ok(Expr::Unary {
-                    op: UnaryOp::Pos,
-                    expr: Box::new(inner),
-                })
-            }
-            _ => self.parse_power(),
-        }
+    fn parse_unary(&mut self) -> Result<(Expr, usize), ModelError> {
+        self.enter()?;
+        let parsed = self.parse_unary_inner();
+        self.nesting -= 1;
+        parsed
     }
 
-    fn parse_power(&mut self) -> Result<Expr, ModelError> {
+    fn parse_unary_inner(&mut self) -> Result<(Expr, usize), ModelError> {
+        self.skip_ws();
+        let op = match self.peek() {
+            Some(b'-') => UnaryOp::Neg,
+            Some(b'+') => UnaryOp::Pos,
+            _ => return self.parse_power(),
+        };
+        self.pos += 1;
+        let (inner, depth) = self.parse_unary()?;
+        self.node(
+            depth + 1,
+            Expr::Unary {
+                op,
+                expr: Box::new(inner),
+            },
+        )
+    }
+
+    fn parse_power(&mut self) -> Result<(Expr, usize), ModelError> {
         let lhs = self.parse_primary()?;
         self.skip_ws();
         if self.peek() == Some(b'^') {
             self.pos += 1;
             let rhs = self.parse_unary()?;
-            Ok(Expr::Binary {
-                op: BinaryOp::Pow,
-                lhs: Box::new(lhs),
-                rhs: Box::new(rhs),
-            })
+            self.binary(BinaryOp::Pow, lhs, rhs)
         } else {
             Ok(lhs)
         }
     }
 
-    fn parse_primary(&mut self) -> Result<Expr, ModelError> {
+    fn parse_primary(&mut self) -> Result<(Expr, usize), ModelError> {
         self.skip_ws();
         let Some(b) = self.peek() else {
             return Err(self.syntax_error("unexpected end of expression"));
@@ -626,7 +660,7 @@ impl<'a> Parser<'a> {
             return Ok(inner);
         }
         if b.is_ascii_digit() || b == b'.' {
-            return self.parse_number_or_quantity();
+            return Ok((self.parse_number_or_quantity()?, 1));
         }
         if b.is_ascii_alphabetic() || b == b'_' {
             return self.parse_ident_or_call();
@@ -717,45 +751,48 @@ impl<'a> Parser<'a> {
         &self.src[start..self.pos]
     }
 
-    fn parse_ident_or_call(&mut self) -> Result<Expr, ModelError> {
+    fn parse_ident_or_call(&mut self) -> Result<(Expr, usize), ModelError> {
         let ident = self.read_ident();
         self.skip_ws();
-        if self.peek() == Some(b'(') {
-            self.pos += 1;
-            let func = BuiltinFn::from_name(ident)
-                .ok_or_else(|| self.syntax_error(format!("unknown function `{ident}`")))?;
-            let mut args = Vec::new();
+        if self.peek() != Some(b'(') {
+            let expr = match ident {
+                "pi" => Expr::Constant(MathConst::Pi),
+                "tau" => Expr::Constant(MathConst::Tau),
+                _ => Expr::Param(ident.to_string()),
+            };
+            return Ok((expr, 1));
+        }
+        self.pos += 1;
+        let func = BuiltinFn::from_name(ident)
+            .ok_or_else(|| self.syntax_error(format!("unknown function `{ident}`")))?;
+        let mut args = Vec::new();
+        let mut depth = 0;
+        self.skip_ws();
+        if self.peek() == Some(b')') {
+            return Err(self.syntax_error(format!("function `{ident}` requires arguments")));
+        }
+        loop {
+            let (arg, arg_depth) = self.parse_expr()?;
+            depth = depth.max(arg_depth);
+            args.push(arg);
             self.skip_ws();
-            if self.peek() == Some(b')') {
-                return Err(self.syntax_error(format!("function `{ident}` requires arguments")));
-            }
-            loop {
-                args.push(self.parse_expr()?);
-                self.skip_ws();
-                match self.peek() {
-                    Some(b',') => {
-                        self.pos += 1;
-                    }
-                    Some(b')') => {
-                        self.pos += 1;
-                        break;
-                    }
-                    _ => {
-                        return Err(
-                            self.syntax_error(format!("expected `,` or `)` in call to `{ident}`"))
-                        );
-                    }
+            match self.peek() {
+                Some(b',') => {
+                    self.pos += 1;
+                }
+                Some(b')') => {
+                    self.pos += 1;
+                    break;
+                }
+                _ => {
+                    return Err(
+                        self.syntax_error(format!("expected `,` or `)` in call to `{ident}`"))
+                    );
                 }
             }
-            validate_arity(func, args.len(), self.src)?;
-            Ok(Expr::Call { func, args })
-        } else {
-            match ident {
-                "pi" => Ok(Expr::Constant(MathConst::Pi)),
-                "tau" => Ok(Expr::Constant(MathConst::Tau)),
-                _ => Ok(Expr::Param(ident.to_string())),
-            }
         }
+        validate_arity(func, args.len(), self.src)?;
+        self.node(depth + 1, Expr::Call { func, args })
     }
 }
 
@@ -1064,6 +1101,56 @@ mod tests {
             ParameterTable::from_exprs(&bad_dim),
             Err(ModelError::DimensionMismatch { .. })
         ));
+        Ok(())
+    }
+
+    #[test]
+    fn deeply_nested_parentheses_are_an_error_not_a_crash() {
+        let text = format!("{}1{}", "(".repeat(20_000), ")".repeat(20_000));
+        assert!(matches!(
+            Expr::parse(&text),
+            Err(ModelError::ExprSyntax { .. })
+        ));
+    }
+
+    #[test]
+    fn deep_unary_and_power_chains_are_errors() {
+        let unary = format!("{}1", "-".repeat(20_000));
+        assert!(matches!(
+            Expr::parse(&unary),
+            Err(ModelError::ExprSyntax { .. })
+        ));
+        let power = format!("1{}", " ^ 1".repeat(20_000));
+        assert!(matches!(
+            Expr::parse(&power),
+            Err(ModelError::ExprSyntax { .. })
+        ));
+    }
+
+    #[test]
+    fn very_long_operator_chains_are_errors() {
+        let sum = format!("1{}", " + 1".repeat(100_000));
+        assert!(matches!(
+            Expr::parse(&sum),
+            Err(ModelError::ExprSyntax { .. })
+        ));
+        let product = format!("2{}", " * 2".repeat(100_000));
+        assert!(matches!(
+            Expr::parse(&product),
+            Err(ModelError::ExprSyntax { .. })
+        ));
+    }
+
+    #[test]
+    fn expressions_within_the_depth_limit_format_evaluate_and_drop() -> Result<(), ModelError> {
+        let unary = format!("{}2 mm", "-".repeat(40));
+        let expr = Expr::parse(&unary)?;
+        let reparsed = Expr::parse(&expr.to_string())?;
+        assert_eq!(reparsed.eval(&BTreeMap::new())?.value, 0.002);
+        assert_eq!(expr.eval(&BTreeMap::new())?.value, 0.002);
+        let chain = format!("1{}", " + 1".repeat(60));
+        let chain_expr = Expr::parse(&chain)?;
+        assert_eq!(chain_expr.eval(&BTreeMap::new())?.value, 61.0);
         Ok(())
     }
 }
