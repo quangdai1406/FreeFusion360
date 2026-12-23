@@ -23,6 +23,7 @@ use crate::kernel::copy_body_faces_into_model;
 const GEOMETRY_ONLY_HEADER: &str = "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Part\"\n";
 const DATA_MARKER: &str = "ENDSEC;\nDATA;\n";
 const OLD_HISTORY_TAG: &str = "CALIBR1-OLD";
+const RETIRED_PAYLOAD: &str = "retired";
 
 /// Result of opening a STEP file as a Calibr document.
 #[derive(Debug, Clone, PartialEq)]
@@ -55,6 +56,12 @@ pub fn open_step(text: &str) -> Result<Opened, FeatureError> {
         .iter()
         .filter_map(|comment| parse_history_comment(comment))
         .collect();
+    let retired: Vec<String> = file
+        .comments
+        .iter()
+        .filter(|comment| comment.starts_with(&format!("{OLD_HISTORY_TAG} ")))
+        .cloned()
+        .collect();
     let (hash_hex, encoded) = match histories.as_slice() {
         [] => return geometry_only(text, "no Calibr history in this file"),
         [only] => *only,
@@ -70,28 +77,32 @@ pub fn open_step(text: &str) -> Result<Opened, FeatureError> {
         );
     }
     match decode_history(encoded).and_then(|source| CstDocument::parse(&source)) {
-        Ok(doc) => Ok(Opened::History(doc)),
+        Ok(doc) => Ok(Opened::History(with_retired(doc, &retired)?)),
         Err(err) => geometry_only(text, &format!("history is unreadable: {err}")),
     }
 }
 
 /// Writes `doc` as STEP text. An unedited import keeps its own bytes; otherwise the geometry is the
-/// evaluated document, or the last feature that evaluates. The history is always written.
+/// evaluated document, or the last feature that evaluates. The history is always written, and retired
+/// histories are kept once each as top-level `CALIBR1-OLD` comments.
 pub fn save_step(doc: &CstDocument, name: &str) -> Result<SavedStep, FeatureError> {
-    let encoded = encode_history(&doc.to_text());
-    if let Some(original) = unedited_import(doc)? {
-        let file = parse_p21(&original)?;
-        let comment = history_comment(&geometry_hash(&file.entities), &encoded);
-        return Ok(SavedStep {
-            text: insert_comments(&retire_history_comments(&original), &[comment])?,
-            warning: None,
-        });
-    }
-    let legacy = legacy_comments(doc)?;
-    let (geometry, warning) = geometry_for_save(doc, name)?;
+    let mut retired = retired_bodies(doc)?;
+    let mut core = without_retired(doc)?;
+    let (geometry, warning) = match unedited_import(&core)? {
+        Some(original) => {
+            let (plain, found) = strip_calibr_comments(&original);
+            if !found.is_empty() {
+                core = geometry_only_document(&plain)?;
+                retired.extend(found);
+            }
+            (plain, None)
+        }
+        None => geometry_for_save(&core, name)?,
+    };
     let parsed = parse_p21(&geometry)?;
+    let encoded = encode_history(&core.to_text());
     let mut comments = vec![history_comment(&geometry_hash(&parsed.entities), &encoded)];
-    comments.extend(legacy);
+    comments.extend(retired);
     Ok(SavedStep {
         text: insert_comments(&geometry, &comments)?,
         warning,
@@ -117,8 +128,9 @@ pub fn save_step_file(path: &Path, doc: &CstDocument) -> Result<Option<String>, 
 }
 
 fn geometry_only(step: &str, reason: &str) -> Result<Opened, FeatureError> {
+    let (plain, retired) = strip_calibr_comments(step);
     Ok(Opened::GeometryOnly {
-        doc: geometry_only_document(step)?,
+        doc: with_retired(geometry_only_document(&plain)?, &retired)?,
         reason: reason.to_string(),
     })
 }
@@ -131,34 +143,46 @@ fn geometry_only_document(step: &str) -> Result<CstDocument, FeatureError> {
     Ok(CstDocument::parse(&source)?)
 }
 
-fn unedited_import(doc: &CstDocument) -> Result<Option<String>, FeatureError> {
-    let payloads = doc.step_payloads();
+fn unedited_import(core: &CstDocument) -> Result<Option<String>, FeatureError> {
+    let payloads = core.step_payloads();
     let [payload] = payloads.as_slice() else {
         return Ok(None);
     };
     let original = decode_payload(&payload.payload)?;
     let expected = geometry_only_document(&original)?;
-    Ok((expected == *doc).then_some(original))
+    Ok((expected == *core).then_some(original))
 }
 
-fn legacy_comments(doc: &CstDocument) -> Result<Vec<String>, FeatureError> {
-    let mut out = Vec::new();
-    for payload in doc.step_payloads() {
-        let text = decode_payload(&payload.payload)?;
-        let Ok(file) = parse_p21(&text) else {
-            continue;
+/// Removes every Calibr history comment from `step`, returning the rest of the text and the retired
+/// histories, each as a `CALIBR1-OLD` comment body.
+fn strip_calibr_comments(step: &str) -> (String, Vec<String>) {
+    let mut plain = String::with_capacity(step.len());
+    let mut retired = Vec::new();
+    let mut rest = step;
+    while let Some(open) = rest.find("/*") {
+        let Some(close) = rest[open + 2..].find("*/") else {
+            break;
         };
-        out.extend(
-            file.comments
-                .iter()
-                .filter_map(|body| retired_body(body.as_str())),
-        );
+        let end = open + 2 + close + 2;
+        match retired_body(&rest[open + 2..open + 2 + close]) {
+            Some(body) => {
+                plain.push_str(&rest[..open]);
+                retired.push(body);
+                let tail = &rest[end..];
+                rest = tail.strip_prefix('\n').unwrap_or(tail);
+            }
+            None => {
+                plain.push_str(&rest[..end]);
+                rest = &rest[end..];
+            }
+        }
     }
-    Ok(out)
+    plain.push_str(rest);
+    (plain, retired)
 }
 
-fn retired_body(body: &str) -> Option<String> {
-    let body = body.trim();
+fn retired_body(comment: &str) -> Option<String> {
+    let body = comment.trim();
     if let Some(rest) = body
         .strip_prefix(HISTORY_TAG)
         .and_then(|rest| rest.strip_prefix(' '))
@@ -169,32 +193,51 @@ fn retired_body(body: &str) -> Option<String> {
         .then(|| body.to_string())
 }
 
-fn retire_history_comments(step: &str) -> String {
-    let mut out = String::with_capacity(step.len());
-    let mut rest = step;
-    while let Some(open) = rest.find("/*") {
-        out.push_str(&rest[..open]);
-        let after = &rest[open..];
-        let Some(close) = after[2..].find("*/") else {
-            out.push_str(after);
-            return out;
-        };
-        let end = close + 4;
-        let comment = &after[..end];
-        let inner = &after[2..end - 2];
-        if inner.trim_start().starts_with(&format!("{HISTORY_TAG} ")) {
-            out.push_str(&comment.replacen(
-                &format!("{HISTORY_TAG} "),
-                &format!("{OLD_HISTORY_TAG} "),
-                1,
-            ));
-        } else {
-            out.push_str(comment);
-        }
-        rest = &after[end..];
+/// Retired histories carried by `doc`, as `CALIBR1-OLD` comment bodies.
+fn retired_bodies(doc: &CstDocument) -> Result<Vec<String>, FeatureError> {
+    let Some(payload) = doc
+        .step_payloads()
+        .into_iter()
+        .find(|payload| payload.id == RETIRED_PAYLOAD)
+    else {
+        return Ok(Vec::new());
+    };
+    decode_payload(&payload.payload)?
+        .split('\n')
+        .filter(|line| !line.is_empty())
+        .map(decode_payload)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(FeatureError::from)
+}
+
+/// Adds the retired histories to `doc` as a `retired` payload. The payload is never part of the
+/// history text, so a history never contains another history.
+fn with_retired(doc: CstDocument, bodies: &[String]) -> Result<CstDocument, FeatureError> {
+    if bodies.is_empty() {
+        return Ok(doc);
     }
-    out.push_str(rest);
-    out
+    let lines: Vec<String> = bodies.iter().map(|body| encode_payload(body)).collect();
+    let value = encode_payload(&lines.join("\n"));
+    let mut text = doc.to_text();
+    if !text.ends_with('\n') {
+        text.push('\n');
+    }
+    text.push_str(&format!("step_payload \"{RETIRED_PAYLOAD}\" \"{value}\"\n"));
+    Ok(CstDocument::parse(&text)?)
+}
+
+/// `doc` without its `retired` payload, which is stored as comments instead of inside the history.
+fn without_retired(doc: &CstDocument) -> Result<CstDocument, FeatureError> {
+    let mut text = String::new();
+    for item in doc.items() {
+        if let CstItem::StepPayload(payload) = item
+            && payload.id == RETIRED_PAYLOAD
+        {
+            continue;
+        }
+        text.push_str(item.raw_text());
+    }
+    Ok(CstDocument::parse(&text)?)
 }
 
 fn geometry_for_save(

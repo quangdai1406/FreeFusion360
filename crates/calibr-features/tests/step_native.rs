@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use calibr_features::{
     EvaluatorConfig, Opened, evaluate_document, open_step, save_step, save_step_file,
 };
-use calibr_model::{CstDocument, encode_payload};
+use calibr_model::{CstDocument, decode_payload, encode_payload};
 use calibr_step::{StepImportConfig, import_step};
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -143,7 +143,7 @@ fn document_with_a_failing_feature_round_trips() -> TestResult {
 
 #[test]
 fn document_whose_first_feature_is_an_import_round_trips() -> TestResult {
-    let source_step = saved_text(&box_doc("12.5")?)?;
+    let source_step = without_history_comments(&saved_text(&box_doc("12.5")?)?);
     let doc = parse(&format!(
         "step_payload \"geometry\" \"{}\"\nfeature 1 import \"Imported\" body=1 payload=\"geometry\"\n",
         encode_payload(&source_step)
@@ -328,5 +328,54 @@ fn history_keeps_trailing_spaces_after_a_newline() -> TestResult {
 fn history_keeps_trailing_spaces_on_the_last_line() -> TestResult {
     let doc = parse("feature 1 sketch \"PlateSketch\" body=1   ")?;
     assert_eq!(round_trip(&doc)?, doc);
+    Ok(())
+}
+
+fn edit_step_data(text: &str, from: &str, to: &str) -> Result<String, Box<dyn Error>> {
+    let data_start = text.rfind("*/").map_or(0, |at| at + 2);
+    let at = text[data_start..]
+        .find(from)
+        .ok_or("value not found in the STEP data")?
+        + data_start;
+    Ok(format!("{}{to}{}", &text[..at], &text[at + from.len()..]))
+}
+
+#[test]
+fn embedded_copy_of_an_outside_edit_has_no_calibr_comments() -> TestResult {
+    let edited = edit_step_data(&saved_text(&box_doc("12.5")?)?, "12.5", "13.5")?;
+    let doc = geometry_only_doc(&edited)?;
+    let embedded = doc
+        .step_payloads()
+        .into_iter()
+        .find(|payload| payload.id == "geometry")
+        .ok_or("no embedded geometry")?;
+    let text = decode_payload(&embedded.payload)?;
+    assert!(!text.contains("CALIBR1"), "embedded copy kept a history");
+    Ok(())
+}
+
+#[test]
+fn repeated_outside_edits_keep_every_history_and_grow_linearly() -> TestResult {
+    let values = ["12.5", "13.5", "14.5", "15.5", "16.5", "17.5", "18.5"];
+    let mut text = saved_text(&box_doc(values[0])?)?;
+    let mut sizes = Vec::new();
+    for (cycle, pair) in values.windows(2).enumerate() {
+        let edited = edit_step_data(&text, pair[0], pair[1])?;
+        text = saved_text(&geometry_only_doc(&edited)?)?;
+        let olds = cycle + 1;
+        assert_eq!(
+            text.matches("/* CALIBR1-OLD ").count(),
+            olds,
+            "cycle {cycle}"
+        );
+        assert_eq!(text.matches("CALIBR1").count(), olds + 1, "cycle {cycle}");
+        sizes.push(text.len());
+    }
+    let deltas: Vec<usize> = sizes.windows(2).map(|w| w[1] - w[0]).collect();
+    let (min, max) = (
+        deltas.iter().copied().min().ok_or("no deltas")?,
+        deltas.iter().copied().max().ok_or("no deltas")?,
+    );
+    assert!(max <= 2 * min, "growth is not linear: {deltas:?}");
     Ok(())
 }
