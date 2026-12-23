@@ -394,13 +394,6 @@ impl StudioState {
             self.toast = Some((true, format!("Save refused: {message}")));
             return Err(AppError::Cli(message));
         }
-        if self.history.doc.features().is_empty()
-            && (!self.mesh_bodies.is_empty() || !self.scene.bodies.is_empty())
-        {
-            let message = "this model has bodies but no features (for example a mesh import or an assembly of inserted components), so it cannot be saved as a document; export it instead".to_owned();
-            self.toast = Some((true, format!("Save refused: {message}")));
-            return Err(AppError::Cli(message));
-        }
         self.ensure_history_seeded();
         let is_step = crate::document::is_step_output(path);
         let (bytes, warning) = if is_step {

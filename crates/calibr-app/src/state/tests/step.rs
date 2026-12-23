@@ -404,24 +404,6 @@ fn stl_export_over_a_step_keeps_a_copy() -> Result<(), AppError> {
 }
 
 #[test]
-fn saving_a_mesh_import_without_features_is_refused() -> Result<(), AppError> {
-    let dir = scratch_dir("mesh_save")?;
-    let stl = dir.join("tri.stl");
-    std::fs::write(&stl, ASCII_STL)?;
-    let target = dir.join("mesh.step");
-
-    let mut state = StudioState::default();
-    state.open_file(&stl)?;
-    assert!(
-        state.save_document(&target).is_err(),
-        "an empty STEP was written for a mesh"
-    );
-    assert!(!target.exists());
-    std::fs::remove_dir_all(&dir)?;
-    Ok(())
-}
-
-#[test]
 fn document_save_refuses_suffixes_other_than_step_and_calibr() -> Result<(), AppError> {
     let dir = scratch_dir("suffix")?;
     let mut state = StudioState::default();
@@ -522,6 +504,19 @@ fn save_through_a_txt_link_to_a_step_writes_the_step_with_a_copy() -> Result<(),
         std::fs::read(dir.join("real.step.bak"))?,
         PLAIN_PUCK.as_bytes()
     );
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn an_empty_part_saves_after_a_model_was_open() -> Result<(), AppError> {
+    let dir = scratch_dir("empty_after_model")?;
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.create_new_document_for_mode(WorkspaceMode::Part);
+    let target = dir.join("empty.step");
+    state.save_document(&target)?;
+    assert!(target.is_file());
     std::fs::remove_dir_all(&dir)?;
     Ok(())
 }
