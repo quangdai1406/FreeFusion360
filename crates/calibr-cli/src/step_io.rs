@@ -64,8 +64,15 @@ pub(crate) fn write_step_text_from(raw: &str, path: &Path, text: &str) -> Result
     write_step_text(path, &carried)
 }
 
-/// Writes STEP bytes that are not a document; a `.step` target keeps a copy of any file it replaces.
-pub(crate) fn write_step_bytes(path: &Path, bytes: &[u8]) -> Result<usize, CliError> {
+/// True when `path` ends in `.calibr`, ignoring case.
+pub(crate) fn is_calibr_path(path: &Path) -> bool {
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("calibr"))
+}
+
+/// Writes bytes to a `.step` or `.calibr` target, keeping a copy of any file it replaces when the bytes differ.
+pub(crate) fn write_with_copy_bytes(path: &Path, bytes: &[u8]) -> Result<usize, CliError> {
     create_parent(path)?;
     write_keeping_copy(path, bytes)?;
     Ok(bytes.len())
@@ -139,6 +146,15 @@ pub(crate) fn cmd_export(
 }
 
 fn same_file(input: &Path, output: &Path) -> Result<bool, CliError> {
+    if let Ok(output_meta) = fs::metadata(output) {
+        let input_meta = fs::metadata(input).map_err(|source| CliError::Io {
+            path: input.display().to_string(),
+            source,
+        })?;
+        if same_inode(&input_meta, &output_meta) {
+            return Ok(true);
+        }
+    }
     let input_path = canonical(input)?;
     let output_path = match fs::symlink_metadata(output) {
         Ok(_) => canonical(output)?,
@@ -160,6 +176,17 @@ fn same_file(input: &Path, output: &Path) -> Result<bool, CliError> {
         }
     };
     Ok(input_path == output_path)
+}
+
+#[cfg(unix)]
+fn same_inode(a: &fs::Metadata, b: &fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    a.dev() == b.dev() && a.ino() == b.ino()
+}
+
+#[cfg(not(unix))]
+fn same_inode(_: &fs::Metadata, _: &fs::Metadata) -> bool {
+    false
 }
 
 fn canonical(path: &Path) -> Result<PathBuf, CliError> {
@@ -502,6 +529,51 @@ mod tests {
                 "--geometry-only",
                 &path,
                 &path
+            ])?)
+            .is_err()
+        );
+        assert_eq!(fs::read(&step)?, original);
+        Ok(())
+    }
+
+    #[test]
+    fn new_over_a_calibr_file_keeps_a_copy() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("calibr_new_copy")?;
+        let path = guard.0.join("mine.calibr");
+        cmd_new(&path, CliUnit::Mm, "First")?;
+        let before = fs::read_to_string(&path)?;
+        cmd_new(&path, CliUnit::Mm, "Second")?;
+        assert!(kept_copy(&guard.0, &path, &before)?);
+        Ok(())
+    }
+
+    #[test]
+    fn convert_step_over_a_calibr_file_keeps_a_copy() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("calibr_convert_copy")?;
+        let step = write_cube_step(&guard.0)?;
+        let existing = guard.0.join("existing.calibr");
+        fs::write(
+            &existing,
+            CUBE_CALIBR.replace("param size = 1 in", "param size = 3 in"),
+        )?;
+        let before = fs::read_to_string(&existing)?;
+        cmd_convert(&step, &existing, None, CliLod::Fine, None, None, true)?;
+        assert!(kept_copy(&guard.0, &existing, &before)?);
+        Ok(())
+    }
+
+    #[test]
+    fn commands_refuse_an_output_that_is_a_hard_link_of_the_input() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("hard_link")?;
+        let step = write_cube_step(&guard.0)?;
+        let original = fs::read(&step)?;
+        let link = guard.0.join("hard.nc");
+        fs::hard_link(&step, &link)?;
+        let input = step.display().to_string();
+        let output = link.display().to_string();
+        assert!(
+            dispatch(Cli::try_parse_from([
+                "calibr", "cam", &input, "-o", &output
             ])?)
             .is_err()
         );
