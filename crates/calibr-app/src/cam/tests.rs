@@ -215,7 +215,7 @@ fn default_tool_list_is_kept_without_a_library() {
 
 #[test]
 fn operation_with_missing_tool_refuses_and_names_operation_and_tool() -> Result<(), AppError> {
-    let mut state = plate_with_one_contour()?;
+    let mut state = plate_with_library_contour()?;
     state.generate_cam_workbench_program()?;
     state.cam.load_tool_library_text(ONLY_BALL_SEVEN)?;
     let message = generation_error(&mut state)?;
@@ -230,8 +230,12 @@ fn operation_with_missing_tool_refuses_and_names_operation_and_tool() -> Result<
 #[test]
 fn operation_whose_tool_number_changed_meaning_refuses_until_picked_again() -> Result<(), AppError>
 {
-    let mut state = plate_with_one_contour()?;
-    state.cam.load_tool_library_text(CHANGED_TOOL_ONE)?;
+    let mut state = plate_with_library_contour()?;
+    state.generate_cam_workbench_program()?;
+    let nine = CHANGED_TOOL_ONE
+        .replace("diameter_mm = 8", "diameter_mm = 9")
+        .replace("shank_diameter_mm = 8", "shank_diameter_mm = 9");
+    state.cam.load_tool_library_text(&nine)?;
     let message = generation_error(&mut state)?;
     assert!(message.contains("changed since it was picked"), "{message}");
     state.cam.pick_operation_tool(0, 1);
@@ -417,5 +421,23 @@ fn editing_a_tool_without_a_library_keeps_the_program() -> Result<(), AppError> 
     assert!(state.cam.program.is_some());
     state.generate_cam_workbench_program()?;
     state.dispatch_action(&StudioAction::CamSimulateStock)?;
+    Ok(())
+}
+
+#[test]
+fn first_library_load_clears_default_picks_even_when_they_match() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    if let Some(tool) = state.cam.edit_tool(0) {
+        tool.diameter_mm = 10.0;
+    }
+    state.generate_cam_workbench_program()?;
+    let builtin = calibr::cam::ToolLibrary::new(vec![ToolSpec::flat_endmill(
+        1, 6.0, 20.0, 12_000.0, 800.0, 280.0,
+    )])
+    .map_err(|err| AppError::Render(err.to_string()))?
+    .to_text();
+    state.cam.load_tool_library_text(&builtin)?;
+    let message = generation_error(&mut state)?;
+    assert!(message.contains("has no tool"), "{message}");
     Ok(())
 }

@@ -169,6 +169,11 @@ impl CamWorkbenchState {
         match outcome {
             Ok(tools) => {
                 let count = tools.len();
+                if !self.library_loaded {
+                    for entry in &mut self.operations {
+                        entry.picked_tool = None;
+                    }
+                }
                 self.tools = tools;
                 self.library_loaded = true;
                 self.selected_tool_idx = 0;
