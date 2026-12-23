@@ -41,6 +41,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `calibr.cam.generate` lists each pocket or drill operation it could not generate in `skipped_operations`. Before, they were dropped without a word.
 - Dexel simulation now returns an error for a tilted tool axis unless the tool is a flat, bull-nose or ball end mill. This includes drills, which before gave a wrong result without an error.
 
+### Fixed
+
+- `calibr cam` runs the lint, gouge and collision safety gates on every non-indexed run, not only with `--setup-sheet`, and writes nothing when one fails. The gates now also fail an operation where one move cuts deeper than the flute length, and arc moves are sampled finely enough that a shank smaller than the cutter is no longer reported as a collision. Indexed output reports that the gates were not run.
+
 ## [0.17.0] - 2026-12-17
 
 ### Added

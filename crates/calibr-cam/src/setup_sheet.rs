@@ -117,6 +117,9 @@ impl SetupSheet {
         for (name, result, _) in &self.safety.collisions {
             lines.push(format!("  Collision check, {name}: {}", gate_text(result)));
         }
+        for name in &self.safety.flute_overruns {
+            lines.push(format!("  Cut deeper than flute length, {name}: FAILED"));
+        }
         lines.push(format!(
             "  All software gates: {}",
             if self.safety.passed {
