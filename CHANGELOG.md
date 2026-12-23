@@ -44,6 +44,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `calibr cam` runs the lint, gouge and collision safety gates on every non-indexed run, not only with `--setup-sheet`, and writes nothing when one fails. The gates now also fail an operation where one move cuts deeper than the flute length, and arc moves are sampled finely enough that a shank smaller than the cutter is no longer reported as a collision. Indexed output reports that the gates were not run.
+- STEP import no longer fails when a fitted pcurve needs more than three refinements, or bulges just past the edge of a NURBS surface.
+- STEP import no longer deletes real faces as slivers: round faces without a seam edge, and flat faces whose hole is listed first.
+- STEP import adds the missing seam edge to round faces, so solids that use them import closed. A full circle now starts at its vertex.
 
 ## [0.17.0] - 2026-12-17
 

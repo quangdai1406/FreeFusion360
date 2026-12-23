@@ -12,6 +12,7 @@ use cadr::nurbs::{NurbsCurve2d, basis_funs, find_span};
 use crate::error::StepError;
 use crate::math::{cross3, dot3, norm3, sub3};
 use crate::model::StepImportConfig;
+use crate::seam::add_missing_seams;
 
 const EDGE_CHECK_SAMPLES: usize = 17;
 const LINE_UV_FIT_TOL: f64 = 1e-10;
@@ -71,6 +72,7 @@ pub fn heal_imported_faces(
     let mut collapsed_any_edge = false;
 
     if cfg.heal {
+        add_missing_seams(model, faces)?;
         for &fid in faces {
             if !model.faces.contains(fid) {
                 continue;
@@ -458,13 +460,15 @@ fn is_planar_or_degenerate_sliver(
     }
 
     if let Surface::Plane { normal, .. } = face.surface {
-        let outer_area = sample_loop_3d_area(model, &outer_ces, normal)?;
-        let mut net_area = outer_area.abs();
+        let mut largest = sample_loop_3d_area(model, &outer_ces, normal)?.abs();
+        let mut total = largest;
         for &in_lid in &face.inner_loops {
             let in_ces = model.loop_coedges(in_lid)?;
-            let in_area = sample_loop_3d_area(model, &in_ces, normal)?;
-            net_area -= in_area.abs();
+            let area = sample_loop_3d_area(model, &in_ces, normal)?.abs();
+            largest = largest.max(area);
+            total += area;
         }
+        let net_area = 2.0 * largest - total;
         if !net_area.is_finite() || net_area < area_tol {
             return Ok(true);
         }
@@ -477,6 +481,29 @@ fn is_planar_or_degenerate_sliver(
     }
 
     Ok(false)
+}
+
+/// Whether sampled loop points cover a whole turn of one parameter.
+fn goes_round(points: &[[f64; 2]], axis: usize) -> bool {
+    let low = points.iter().map(|p| p[axis]).fold(f64::INFINITY, f64::min);
+    let high = points
+        .iter()
+        .map(|p| p[axis])
+        .fold(f64::NEG_INFINITY, f64::max);
+    high - low >= TAU - 1e-6
+}
+
+/// The parameter direction in which a loop goes all the way round a periodic surface.
+fn wrapped_axis(surface: &Surface, span: [f64; 2]) -> Option<usize> {
+    let (periodic_u, periodic_v) = surface_periodicity(surface);
+    let full = |periodic: bool, length: f64| periodic && length >= TAU - 1e-6;
+    if full(periodic_u, span[0]) {
+        Some(0)
+    } else if full(periodic_v, span[1]) {
+        Some(1)
+    } else {
+        None
+    }
 }
 
 fn is_curved_sliver(model: &BrepModel, fid: FaceId, area_tol: f64) -> Result<bool, StepError> {
@@ -509,6 +536,39 @@ fn is_curved_sliver(model: &BrepModel, fid: FaceId, area_tol: f64) -> Result<boo
         u_max = u_max.max(a[0]);
         v_min = v_min.min(a[1]);
         v_max = v_max.max(a[1]);
+    }
+    let span = [u_max - u_min, v_max - v_min];
+    if let Some(wrapped) = wrapped_axis(&face.surface, span) {
+        let across = 1 - wrapped;
+        if face.inner_loops.is_empty()
+            && matches!(face.surface, Surface::Sphere { .. } | Surface::Cone { .. })
+        {
+            return Ok(false);
+        }
+        let mean = |points: &[[f64; 2]]| {
+            points.iter().map(|p| p[across]).sum::<f64>() / points.len() as f64
+        };
+        let outer_mean = mean(&uv_pts);
+        let mut band: Option<f64> = None;
+        let mut mid = [0.5 * (u_min + u_max), 0.5 * (v_min + v_max)];
+        for &lid in &face.inner_loops {
+            let points = sample_loop_uv_pts(model, &model.loop_coedges(lid)?)?;
+            if points.is_empty() || !goes_round(&points, wrapped) {
+                continue;
+            }
+            let other = mean(&points);
+            if (other - outer_mean).abs() >= band.unwrap_or(0.0) {
+                band = Some((other - outer_mean).abs());
+                mid[across] = 0.5 * (other + outer_mean);
+            }
+        }
+        if let Some(band) = band {
+            let jacobian = face
+                .surface
+                .derivatives(mid[0], mid[1])
+                .map_or(0.0, |d| norm3(cross3(d.du, d.dv)));
+            return Ok(span[wrapped] * band * jacobian < area_tol);
+        }
     }
     let uv_abs = uv_area.abs();
     if !uv_abs.is_finite() || uv_abs < 1e-14 {
@@ -944,7 +1004,7 @@ fn rebuild_pcurve_on_surface(
         Curve::Nurbs(nc) => (nc.num_control_points() * 2 + 1).clamp(17, 65),
     };
 
-    for _attempt in 0..3 {
+    loop {
         let mut ts = Vec::with_capacity(n_samples);
         let mut uvs = Vec::with_capacity(n_samples);
         let mut surf_pts = Vec::with_capacity(n_samples);
@@ -1068,7 +1128,11 @@ fn rebuild_pcurve_on_surface(
         }
 
         let deg = 3usize.min(n_samples - 1);
-        let nc2 = interpolate_pcurve_2d(&uvs, &ts, deg)?;
+        let domain = match surface {
+            Surface::Nurbs(ns) => Some([ns.domain_u(), ns.domain_v()]),
+            _ => None,
+        };
+        let nc2 = interpolate_pcurve_2d(&uvs, &ts, deg, domain)?;
         let cand = Curve2d::Nurbs(nc2);
         let max_err = max_proj_pcurve_err(surface, curve, &cand, &ts, &surf_pts)?;
         if max_err <= 1e-10 || n_samples >= 129 {
@@ -1076,10 +1140,6 @@ fn rebuild_pcurve_on_surface(
         }
         n_samples = (n_samples * 2 - 1).min(129);
     }
-
-    Err(StepError::Healing(
-        "failed to synchronize 2D pcurve onto surface".to_string(),
-    ))
 }
 
 fn unwrap_closed_nurbs_uv(
@@ -1436,6 +1496,7 @@ fn interpolate_pcurve_2d(
     uvs: &[[f64; 2]],
     params: &[f64],
     degree: usize,
+    domain: Option<[(f64, f64); 2]>,
 ) -> Result<NurbsCurve2d, StepError> {
     let n = uvs.len();
     if n != params.len() || n <= degree || degree == 0 {
@@ -1465,6 +1526,11 @@ fn interpolate_pcurve_2d(
     }
     let mut rhs = uvs.to_vec();
     solve_dense_2d(&mut mat, &mut rhs)?;
+    if let Some([(u0, u1), (v0, v1)]) = domain {
+        for uv in &mut rhs {
+            *uv = [uv[0].clamp(u0, u1), uv[1].clamp(v0, v1)];
+        }
+    }
     let weights = vec![1.0; n];
     Ok(NurbsCurve2d::from_cartesian_weights(
         degree, knots, &rhs, &weights,
@@ -1570,5 +1636,41 @@ fn clamp_curve2d_t(curve: &Curve2d, t: f64) -> f64 {
             clamp_to_domain(t, d0, d1)
         }
         _ => t,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_pcurve_keeps_refining_until_the_sample_limit() {
+        let surface = Surface::Cylinder {
+            origin: [0.0, 0.0, 0.0],
+            axis: [0.0, 0.0, 1.0],
+            ref_dir: [1.0, 0.0, 0.0],
+            radius: 10.0,
+        };
+        let start = [10.0, 0.0, 0.0];
+        let end = [10.0 * 1.0_f64.cos(), 10.0 * 1.0_f64.sin(), 5.0];
+        let curve = Curve::Line {
+            origin: start,
+            dir: sub3(end, start),
+        };
+        let result = rebuild_pcurve_on_surface(&surface, &curve, (0.0, 1.0), true, None, None);
+        assert!(result.is_ok(), "{:?}", result.err());
+    }
+
+    #[test]
+    fn a_fitted_pcurve_stays_inside_the_surface_domain() -> Result<(), StepError> {
+        let uvs = [[0.2, 0.0], [0.0, 0.25], [0.0, 0.5], [0.2, 0.75], [0.6, 1.0]];
+        let params = [0.0, 0.25, 0.5, 0.75, 1.0];
+        let pcurve = interpolate_pcurve_2d(&uvs, &params, 3, Some([(0.0, 1.0), (0.0, 1.0)]))?;
+        for step in 0..=200 {
+            let uv = pcurve.eval(f64::from(step) / 200.0)?;
+            assert!(uv[0] >= 0.0 && uv[0] <= 1.0, "{step} {uv:?}");
+            assert!(uv[1] >= 0.0 && uv[1] <= 1.0, "{step} {uv:?}");
+        }
+        Ok(())
     }
 }

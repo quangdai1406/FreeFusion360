@@ -17,6 +17,7 @@ use crate::nurbs_norm::{
     StepKnotSpec, StepNurbsCurveSpec, StepNurbsSurfaceSpec, normalize_step_nurbs_curve,
     normalize_step_nurbs_surface,
 };
+use crate::outline::outer_loop_position;
 use crate::p21::{P21Entity, P21File, P21Value, parse_p21};
 
 /// Imports an ISO 10303-21 STEP AP214/AP242 string into a [`StepDocument`].
@@ -44,8 +45,8 @@ pub fn import_step(input: &str, cfg: &StepImportConfig) -> Result<StepDocument, 
     })
 }
 
-type BoundCoedge = (EdgeId, bool, Option<Curve2d>);
-type DecodedBound = (bool, Vec<BoundCoedge>);
+pub(crate) type BoundCoedge = (EdgeId, bool, Option<Curve2d>);
+pub(crate) type DecodedBound = (bool, Vec<BoundCoedge>);
 
 #[derive(Debug, Clone)]
 struct DecodedCurve {
@@ -922,10 +923,7 @@ impl<'a> Importer<'a> {
             });
         }
 
-        let outer_pos = decoded_bounds
-            .iter()
-            .position(|(is_outer, _)| *is_outer)
-            .unwrap_or_else(|| pick_largest_loop_index(&self.model, &decoded_bounds));
+        let outer_pos = outer_loop_position(&self.model, &decoded_bounds);
 
         let outer_edges = decoded_bounds.swap_remove(outer_pos).1;
         let inner_loops: Vec<Vec<BoundCoedge>> =
@@ -1131,7 +1129,10 @@ impl<'a> Importer<'a> {
 
         if start == end {
             return match curve {
-                Curve::Circle { .. } | Curve::Ellipse { .. } => Ok((0.0, TAU)),
+                Curve::Circle { .. } | Curve::Ellipse { .. } => {
+                    let (t0, _) = curve.project(p_s)?;
+                    Ok((t0, t0 + TAU))
+                }
                 Curve::Nurbs(nc) => Ok(nc.domain()),
                 Curve::Line { .. } => Ok((0.0, 1e-12)),
             };
@@ -3060,43 +3061,6 @@ fn filter_face_colors_for_shell(
     let mut out = BTreeMap::new();
     collect_shell_face_colors(model, shell_id, all_colors, &mut out);
     out
-}
-
-fn pick_largest_loop_index(model: &BrepModel, bounds: &[DecodedBound]) -> usize {
-    let mut best_idx = 0usize;
-    let mut best_diag = -1.0_f64;
-    for (idx, (_, ces)) in bounds.iter().enumerate() {
-        let mut min_p = [f64::INFINITY; 3];
-        let mut max_p = [f64::NEG_INFINITY; 3];
-        for &(eid, _, _) in ces {
-            if let Some(e) = model.edges.get(eid) {
-                for vid in [e.start, e.end] {
-                    if let Some(v) = model.vertices.get(vid) {
-                        min_p = [
-                            min_p[0].min(v.point[0]),
-                            min_p[1].min(v.point[1]),
-                            min_p[2].min(v.point[2]),
-                        ];
-                        max_p = [
-                            max_p[0].max(v.point[0]),
-                            max_p[1].max(v.point[1]),
-                            max_p[2].max(v.point[2]),
-                        ];
-                    }
-                }
-            }
-        }
-        let diag = if min_p[0].is_finite() {
-            norm3(sub3(max_p, min_p))
-        } else {
-            0.0
-        };
-        if diag > best_diag {
-            best_diag = diag;
-            best_idx = idx;
-        }
-    }
-    best_idx
 }
 
 fn resolve_body_name(raw: &str, id: u64, rep_names: &BTreeMap<u64, String>) -> String {
