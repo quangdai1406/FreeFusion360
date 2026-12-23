@@ -380,6 +380,21 @@ impl StudioState {
             self.toast = Some((true, format!("Save refused: {message}")));
             return Err(AppError::Cli(message));
         }
+        if !crate::document::is_document_suffix(&crate::document::resolved_output_path(path)) {
+            let message = format!(
+                "{} is not a document file; save as .calibr, .step or .stp, or export it instead",
+                path.display()
+            );
+            self.toast = Some((true, format!("Save refused: {message}")));
+            return Err(AppError::Cli(message));
+        }
+        if self.history.doc.features().is_empty()
+            && (!self.mesh_bodies.is_empty() || !self.scene.bodies.is_empty())
+        {
+            let message = "this model came from a mesh import and has no features, so it cannot be saved as a document; export it instead".to_owned();
+            self.toast = Some((true, format!("Save refused: {message}")));
+            return Err(AppError::Cli(message));
+        }
         self.ensure_history_seeded();
         let is_step = path
             .extension()

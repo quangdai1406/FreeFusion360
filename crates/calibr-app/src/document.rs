@@ -620,7 +620,7 @@ pub fn export_scene_with_eval(
 }
 
 /// Whether `path` ends in `.calibr`, `.step` or `.stp` in any case.
-fn is_document_suffix(path: &Path) -> bool {
+pub(crate) fn is_document_suffix(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
         .is_some_and(|ext| {
@@ -697,12 +697,19 @@ pub fn write_output_file(
     view_only: Option<&Path>,
 ) -> Result<(), AppError> {
     refuse_view_only_target(path, view_only)?;
-    if is_document_suffix(path) {
-        write_keeping_copy_bytes(path, bytes)
+    let target = resolved_output_path(path);
+    if is_document_suffix(&target) {
+        write_keeping_copy_bytes(&target, bytes)
     } else {
-        std::fs::write(path, bytes)?;
+        std::fs::write(&target, bytes)?;
         Ok(())
     }
+}
+
+/// The file a write to `path` lands in: the symlink target when `path` is a link to an existing file.
+#[must_use]
+pub(crate) fn resolved_output_path(path: &Path) -> PathBuf {
+    std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
 }
 
 /// Copies an existing document file to a numbered `.bak` before another writer replaces it.

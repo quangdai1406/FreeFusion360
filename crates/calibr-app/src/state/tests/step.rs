@@ -402,3 +402,55 @@ fn stl_export_over_a_step_keeps_a_copy() -> Result<(), AppError> {
     std::fs::remove_dir_all(&dir)?;
     Ok(())
 }
+
+#[test]
+fn saving_a_mesh_import_without_features_is_refused() -> Result<(), AppError> {
+    let dir = scratch_dir("mesh_save")?;
+    let stl = dir.join("tri.stl");
+    std::fs::write(&stl, ASCII_STL)?;
+    let target = dir.join("mesh.step");
+
+    let mut state = StudioState::default();
+    state.open_file(&stl)?;
+    assert!(
+        state.save_document(&target).is_err(),
+        "an empty STEP was written for a mesh"
+    );
+    assert!(!target.exists());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn document_save_refuses_suffixes_other_than_step_and_calibr() -> Result<(), AppError> {
+    let dir = scratch_dir("suffix")?;
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    for name in ["tri.stl", "notes.txt"] {
+        let target = dir.join(name);
+        assert!(state.save_document(&target).is_err(), "{name} was accepted");
+        assert!(!target.exists(), "{name} was written");
+    }
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn output_through_a_symlink_keeps_a_copy_of_the_real_file() -> Result<(), AppError> {
+    let dir = scratch_dir("symlink_copy")?;
+    let real = dir.join("real.step");
+    std::fs::write(&real, PLAIN_PUCK)?;
+    let link = dir.join("link.txt");
+    std::os::unix::fs::symlink(&real, &link)?;
+
+    crate::document::write_output_file(&link, b"new bytes", None)?;
+    assert_eq!(std::fs::read(&real)?, b"new bytes");
+    assert_eq!(
+        std::fs::read(dir.join("real.step.bak"))?,
+        PLAIN_PUCK.as_bytes()
+    );
+    assert!(std::fs::symlink_metadata(&link)?.file_type().is_symlink());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
