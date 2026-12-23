@@ -1188,11 +1188,14 @@ pub fn cmd_fea(
             "max-edge-mm must be finite and positive, got {edge}"
         )));
     }
-    if export_inp_path.is_some()
-        && !matches!(study, CliFeaStudy::Static | CliFeaStudy::Elastoplastic)
-    {
+    if export_inp_path.is_some() && study != CliFeaStudy::Static {
+        let reason = if study == CliFeaStudy::Elastoplastic {
+            "the .inp deck has no *PLASTIC, so CalculiX would solve it linearly"
+        } else {
+            "the .inp export cannot express this study"
+        };
         return Err(CliError::InvalidArgs(format!(
-            "--export-inp writes the static nodal load vector, which study={} does not apply; use --study static or elastoplastic",
+            "--export-inp cannot write --study {} ({reason}); use --study static",
             study.as_str()
         )));
     }
@@ -2388,7 +2391,15 @@ mod tests {
             "}\n",
         );
         fs::write(&part_path, src)?;
-        for study in ["modal", "thermal"] {
+        for study in [
+            "modal",
+            "thermal",
+            "elastoplastic",
+            "contact",
+            "hyperelastic",
+            "orthotropic",
+            "thermomech",
+        ] {
             let fea_cli = Cli::try_parse_from([
                 "calibr",
                 "fea",
@@ -2400,10 +2411,25 @@ mod tests {
                 "--export-inp",
                 &inp_path.display().to_string(),
             ])?;
+            let err = match dispatch(fea_cli) {
+                Ok(_) => return Err(format!("study {study} must not export .inp").into()),
+                Err(err) => err.to_string(),
+            };
             assert!(
-                dispatch(fea_cli).is_err(),
-                "study {study} must not export .inp"
+                err.contains("--study static"),
+                "study {study} refusal must name the supported study: {err}"
             );
+            if study == "elastoplastic" {
+                assert!(
+                    err.contains("*PLASTIC"),
+                    "elastoplastic refusal must name the missing *PLASTIC: {err}"
+                );
+            } else {
+                assert!(
+                    err.contains("cannot express this study"),
+                    "study {study} refusal must say the .inp cannot express it: {err}"
+                );
+            }
         }
         assert!(!inp_path.exists());
         Ok(())
