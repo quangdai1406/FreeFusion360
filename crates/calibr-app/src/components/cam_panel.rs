@@ -110,7 +110,7 @@ pub fn CamPanel() -> Element {
 
         match active_tab {
             "Setup" => setup_tab(state, bridge, &cam),
-            "Tools" => tools_tab(state, &cam),
+            "Tools" => tools_tab(state, bridge, &cam),
             "Operations" => operations_tab(state, bridge, &cam),
             _ => post_tab(state, bridge, &cam),
         }
@@ -335,7 +335,11 @@ fn setup_tab(
     }
 }
 
-fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element {
+fn tools_tab(
+    mut state: Signal<StudioState>,
+    bridge: CopyValue<SharedViewportBridge>,
+    cam: &CamWorkbenchState,
+) -> Element {
     let tool_options: Vec<SelectOption> = cam
         .tools
         .iter()
@@ -407,7 +411,10 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                     class: "secondary-btn",
                     onclick: move |_| {
                         if let Some(path) = open_tool_library_dialog() {
-                            let _ = state.write().cam.load_tool_library_file(&path);
+                            let mut app = state.write();
+                            let _ = app.cam.load_tool_library_file(&path);
+                            app.refresh_cam_overlays();
+                            sync_bridge(&bridge.read(), &app);
                         }
                     },
                     "Load Library"
@@ -677,11 +684,14 @@ fn operations_tab(
                                 Unit::Dimensionless,
                             ) {
                                 let tid = v.round().max(1.0) as u32;
-                                if let Some(entry) = app.cam.operations.get_mut(sel_idx) {
-                                    entry.tool_id = tid;
-                                }
+                                app.cam.pick_operation_tool(sel_idx, tid);
                             }
                         },
+                    }
+                    button {
+                        class: "secondary-btn",
+                        onclick: move |_| state.write().cam.pick_operation_tool(sel_idx, op.tool_id),
+                        "Confirm tool"
                     }
                 }
                 if matches!(

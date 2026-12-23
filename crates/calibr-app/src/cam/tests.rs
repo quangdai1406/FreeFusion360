@@ -1,6 +1,73 @@
 //! Tests for loading a `*.calibr-tools` library into the CAM tool list.
 
-use super::CamWorkbenchState;
+use super::{CamOpKind, CamWorkbenchState, require_tool_kind};
+use crate::error::AppError;
+use crate::state::StudioState;
+use calibr::cam::{ToolKind, ToolSpec};
+use calibr_axp::StudioAction;
+
+const PLATE: &str = "calibr 1
+units mm
+lifecycle in_work
+
+body 1 \"Plate\"
+
+feature 1 box \"Base\" body=1 {
+    width = 40 mm
+    depth = 30 mm
+    height = 10 mm
+}
+";
+
+const ONLY_BALL_SEVEN: &str = "format_version = 1
+
+[tool 7]
+kind = BallEndMill
+diameter_mm = 20
+flute_length_mm = 40
+corner_radius_mm = 10
+shank_diameter_mm = 20
+stickout_mm = 60
+holder_diameter_mm = 40
+rpm = 4000
+feed_mm_min = 4000
+plunge_mm_min = 1000
+";
+
+const CHANGED_TOOL_ONE: &str = "format_version = 1
+
+[tool 1]
+kind = FlatEndMill
+diameter_mm = 8
+flute_length_mm = 20
+corner_radius_mm = 0
+shank_diameter_mm = 8
+stickout_mm = 30
+holder_diameter_mm = 20
+rpm = 9000
+feed_mm_min = 700
+plunge_mm_min = 250
+";
+
+fn plate_with_one_contour() -> Result<StudioState, AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: PLATE.to_owned(),
+    })?;
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "cam".to_owned(),
+    })?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Contour2d);
+    Ok(state)
+}
+
+fn generation_error(state: &mut StudioState) -> Result<String, AppError> {
+    match state.generate_cam_workbench_program() {
+        Ok(()) => Err(AppError::Cli("generation should have refused".to_owned())),
+        Err(err) => Ok(err.to_string()),
+    }
+}
 
 const ONE_TOOL: &str = "format_version = 1
 
@@ -135,4 +202,84 @@ fn default_tool_list_is_kept_without_a_library() {
     let ids: Vec<u32> = cam.tools.iter().map(|tool| tool.id).collect();
     assert_eq!(ids, vec![1, 2, 3, 4]);
     assert_eq!(cam.selected_tool_idx, 0);
+}
+
+#[test]
+fn operation_with_missing_tool_refuses_and_names_operation_and_tool() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.generate_cam_workbench_program()?;
+    state.cam.load_tool_library_text(ONLY_BALL_SEVEN)?;
+    let message = generation_error(&mut state)?;
+    assert!(message.contains("T1"), "{message}");
+    assert!(message.contains("2D Contour"), "{message}");
+    assert!(message.contains("not in the tool library"), "{message}");
+    assert!(state.cam.program.is_none());
+    assert!(state.cam.gcode_text.is_empty());
+    Ok(())
+}
+
+#[test]
+fn operation_whose_tool_number_changed_meaning_refuses_until_picked_again() -> Result<(), AppError>
+{
+    let mut state = plate_with_one_contour()?;
+    state.cam.load_tool_library_text(CHANGED_TOOL_ONE)?;
+    let message = generation_error(&mut state)?;
+    assert!(message.contains("changed since it was picked"), "{message}");
+    state.cam.pick_operation_tool(0, 1);
+    state.generate_cam_workbench_program()?;
+    assert!(state.cam.program.is_some());
+    Ok(())
+}
+
+#[test]
+fn loading_a_library_clears_program_simulation_and_posted_code() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.generate_cam_workbench_program()?;
+    state.dispatch_action(&StudioAction::CamSimulateStock)?;
+    assert!(state.cam.dexel_grid.is_some());
+    state.cam.load_tool_library_text(CHANGED_TOOL_ONE)?;
+    assert!(state.cam.program.is_none());
+    assert!(state.cam.dexel_grid.is_none());
+    assert!(state.cam.gouge_report.is_none());
+    assert!(state.cam.collision_report.is_none());
+    assert!(state.cam.gcode_text.is_empty());
+    assert!(state.cam.gcode_summary.is_none());
+    assert!(state.cam.gcode_lint.is_none());
+    assert!(!state.cam.is_verified_for_post());
+    Ok(())
+}
+
+#[test]
+fn failed_library_load_keeps_generated_results() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.generate_cam_workbench_program()?;
+    assert!(
+        state
+            .cam
+            .load_tool_library_text("format_version = 2\n")
+            .is_err()
+    );
+    assert!(state.cam.program.is_some());
+    Ok(())
+}
+
+#[test]
+fn drill_and_finish_operations_refuse_a_tool_of_another_kind() {
+    let flat = ToolSpec::flat_endmill(1, 6.0, 20.0, 12_000.0, 800.0, 280.0);
+    let ball = ToolSpec::ball_endmill(2, 6.0, 20.0, 14_000.0, 900.0, 300.0);
+    assert!(require_tool_kind("Drill #4", &flat, ToolKind::TwistDrill).is_err());
+    assert!(require_tool_kind("Finish #5", &flat, ToolKind::BallEndMill).is_err());
+    assert!(require_tool_kind("Finish #5", &ball, ToolKind::BallEndMill).is_ok());
+}
+
+#[test]
+fn picking_a_tool_records_that_tool_for_the_operation() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.cam.pick_operation_tool(0, 4);
+    let picked = state.cam.operations[0].picked_tool.clone();
+    assert_eq!(picked.as_ref().map(|tool| tool.id), Some(4));
+    state.cam.pick_operation_tool(0, 99);
+    assert_eq!(state.cam.operations[0].tool_id, 99);
+    assert!(state.cam.operations[0].picked_tool.is_none());
+    Ok(())
 }

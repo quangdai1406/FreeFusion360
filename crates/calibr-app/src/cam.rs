@@ -75,6 +75,10 @@ pub struct CamOpEntry {
     pub peck_depth_mm: Option<f64>,
     /// Cutter compensation side for 2D contour operations.
     pub contour_side: ContourSide,
+    /// The tool the user last picked for this operation. Generation uses the tool number only
+    /// while the library still holds this same tool.
+    #[serde(default)]
+    pub picked_tool: Option<ToolSpec>,
 }
 
 /// Interactive CAM Workbench state stored on [`StudioState`].
@@ -164,6 +168,7 @@ impl CamWorkbenchState {
                 let count = tools.len();
                 self.tools = tools;
                 self.selected_tool_idx = 0;
+                self.clear_generated_results();
                 self.error = None;
                 self.status = Some(format!("Loaded {count} tool(s) from the tool library"));
                 Ok(count)
@@ -173,6 +178,31 @@ impl CamWorkbenchState {
                 Err(AppError::Render(message))
             }
         }
+    }
+
+    /// Points operation `op_idx` at tool number `tool_id` and records the library tool with that
+    /// number as the one the user picked for it. An unknown number records no tool, so the
+    /// operation refuses to generate.
+    pub fn pick_operation_tool(&mut self, op_idx: usize, tool_id: u32) {
+        let picked = tool_with_id(&self.tools, tool_id);
+        if let Some(entry) = self.operations.get_mut(op_idx) {
+            entry.tool_id = tool_id;
+            entry.picked_tool = picked;
+        }
+    }
+
+    /// Drops the generated program, simulation, verification and posted G-code, which were
+    /// made with the previous tool list.
+    fn clear_generated_results(&mut self) {
+        self.program = None;
+        self.dexel_grid = None;
+        self.gouge_report = None;
+        self.collision_report = None;
+        self.gcode_text.clear();
+        self.gcode_summary = None;
+        self.gcode_lint = None;
+        self.toolpath_length_mm = 0.0;
+        self.cycle_time_min = 0.0;
     }
 
     /// Reads a `*.calibr-tools` file and loads it with [`Self::load_tool_library_text`].
@@ -185,6 +215,54 @@ impl CamWorkbenchState {
                 Err(AppError::Render(message))
             }
         }
+    }
+}
+
+/// Returns a copy of the library tool numbered `id`, if there is one.
+fn tool_with_id(tools: &[ToolSpec], id: u32) -> Option<ToolSpec> {
+    tools.iter().find(|tool| tool.id == id).cloned()
+}
+
+/// Returns the tool an operation may use: the tool numbered like the operation, only if it is
+/// still the tool the user picked for that operation. No other tool is ever used.
+fn operation_tool(tools: &[ToolSpec], entry: &CamOpEntry) -> Result<ToolSpec, AppError> {
+    let tool = tools
+        .iter()
+        .find(|tool| tool.id == entry.tool_id)
+        .ok_or_else(|| {
+            AppError::Render(format!(
+                "operation '{}' uses T{}, which is not in the tool library; pick a tool for it",
+                entry.name, entry.tool_id
+            ))
+        })?;
+    if entry.picked_tool.as_ref() != Some(tool) {
+        return Err(AppError::Render(format!(
+            "operation '{}' uses T{}, which changed since it was picked; pick the tool again",
+            entry.name, entry.tool_id
+        )));
+    }
+    Ok(tool.clone())
+}
+
+/// Refuses an operation whose tool is not of the kind it needs. No other tool is made in its
+/// place.
+fn require_tool_kind(op_name: &str, tool: &ToolSpec, kind: ToolKind) -> Result<(), AppError> {
+    if tool.kind == kind {
+        return Ok(());
+    }
+    Err(AppError::Render(format!(
+        "operation '{op_name}' needs a {}; T{} is not one",
+        tool_kind_name(kind),
+        tool.id
+    )))
+}
+
+/// Returns the name of `kind` used in messages.
+const fn tool_kind_name(kind: ToolKind) -> &'static str {
+    match kind {
+        ToolKind::TwistDrill => "twist drill",
+        ToolKind::BallEndMill => "ball end mill",
+        _ => "tool of another kind",
     }
 }
 
@@ -719,6 +797,7 @@ impl StudioState {
                 name: "2.5D Outer Contour".to_owned(),
                 kind: CamOpKind::Contour2d,
                 tool_id: 1,
+                picked_tool: tool_with_id(&self.cam.tools, 1),
                 enabled: true,
                 stepdown_mm: 2.0,
                 stepover_mm: 2.4,
@@ -735,6 +814,7 @@ impl StudioState {
                     name: "Adaptive Pocket".to_owned(),
                     kind: CamOpKind::AdaptivePocket,
                     tool_id: 1,
+                    picked_tool: tool_with_id(&self.cam.tools, 1),
                     enabled: true,
                     stepdown_mm: 2.0,
                     stepover_mm: 2.4,
@@ -752,6 +832,7 @@ impl StudioState {
                     name: "Drill Holes".to_owned(),
                     kind: CamOpKind::Drill,
                     tool_id: 3,
+                    picked_tool: tool_with_id(&self.cam.tools, 3),
                     enabled: true,
                     stepdown_mm: 2.0,
                     stepover_mm: 2.0,
@@ -768,6 +849,7 @@ impl StudioState {
                 name: "3-Axis Parallel Finish".to_owned(),
                 kind: CamOpKind::ParallelFinish,
                 tool_id: 2,
+                picked_tool: tool_with_id(&self.cam.tools, 2),
                 enabled: true,
                 stepdown_mm: 2.0,
                 stepover_mm: 2.4,
@@ -814,6 +896,7 @@ impl StudioState {
             name: format!("{} #{id}", kind.label()),
             kind,
             tool_id: default_tool_id,
+            picked_tool: tool_with_id(&self.cam.tools, default_tool_id),
             enabled: true,
             stepdown_mm: 2.0,
             stepover_mm: 2.4,
@@ -904,19 +987,11 @@ impl StudioState {
         let safe_z = self.cam.safe_z_mm.max(features.z_top_mm + 2.0);
 
         let mut built_ops: Vec<ToolpathOperation> = Vec::new();
-        let mut spare_ids = self.cam.tools.iter().map(|t| t.id).max().unwrap_or(0) + 1..;
         for entry in &self.cam.operations {
             if !entry.enabled {
                 continue;
             }
-            let tool = self
-                .cam
-                .tools
-                .iter()
-                .find(|t| t.id == entry.tool_id)
-                .cloned()
-                .or_else(|| self.cam.tools.first().cloned())
-                .ok_or_else(|| AppError::Render("CAM tool library is empty".to_owned()))?;
+            let tool = operation_tool(&self.cam.tools, entry)?;
 
             match entry.kind {
                 CamOpKind::Face => {
@@ -1040,27 +1115,19 @@ impl StudioState {
                             });
                     }
                     let count = groups.len();
+                    if count > 0 {
+                        require_tool_kind(&entry.name, &tool, ToolKind::TwistDrill)?;
+                    }
                     for (diameter, holes) in groups.into_values() {
-                        let drill_tool = if tool.kind == ToolKind::TwistDrill {
-                            if diameter < tool.diameter_mm - 0.01 {
-                                return Err(AppError::Render(format!(
-                                    "drill D{:.2} mm is larger than a D{diameter:.2} mm hole; \
-                                     choose a smaller drill or a non-drill tool to size by hole",
-                                    tool.diameter_mm
-                                )));
-                            }
-                            tool.clone()
-                        } else {
-                            ToolSpec::twist_drill(
-                                spare_ids.next().unwrap_or(u32::MAX),
-                                diameter,
-                                (features.z_top_mm - features.z_bottom_mm).max(10.0),
-                                tool.rpm,
-                                tool.plunge_mm_min,
-                            )
-                        };
+                        if diameter < tool.diameter_mm - 0.01 {
+                            return Err(AppError::Render(format!(
+                                "drill D{:.2} mm is larger than a D{diameter:.2} mm hole; \
+                                 choose a smaller drill",
+                                tool.diameter_mm
+                            )));
+                        }
                         let op = generate_drill_cycles(
-                            &drill_tool,
+                            &tool,
                             &DrillCycleConfig {
                                 name: if count == 1 {
                                     entry.name.clone()
@@ -1078,20 +1145,9 @@ impl StudioState {
                     }
                 }
                 CamOpKind::ParallelFinish => {
-                    let ball_tool = if tool.kind == ToolKind::BallEndMill {
-                        tool
-                    } else {
-                        ToolSpec::ball_endmill(
-                            spare_ids.next().unwrap_or(u32::MAX),
-                            tool.diameter_mm,
-                            tool.flute_length_mm,
-                            tool.rpm,
-                            tool.feed_mm_min,
-                            tool.plunge_mm_min,
-                        )
-                    };
+                    require_tool_kind(&entry.name, &tool, ToolKind::BallEndMill)?;
                     let op = generate_parallel_surface_finish(
-                        &ball_tool,
+                        &tool,
                         &surface,
                         &ParallelFinishConfig {
                             name: entry.name.clone(),

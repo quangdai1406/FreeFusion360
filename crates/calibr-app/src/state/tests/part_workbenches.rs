@@ -2048,7 +2048,7 @@ fn face_operation_cuts_from_stock_top_to_part_top() -> Result<(), AppError> {
 }
 
 #[test]
-fn made_up_cam_tools_never_share_a_tool_number() -> Result<(), AppError> {
+fn parallel_finish_refuses_a_flat_tool_instead_of_making_a_ball() -> Result<(), AppError> {
     let mut state = StudioState::default();
     state.dispatch_action(&StudioAction::DocApplyCst {
         cst_source: concat!(
@@ -2068,21 +2068,14 @@ fn made_up_cam_tools_never_share_a_tool_number() -> Result<(), AppError> {
         workspace: "cam".to_owned(),
     })?;
     state.cam.operations.clear();
-    state.add_cam_operation(CamOpKind::Face);
     state.add_cam_operation(CamOpKind::ParallelFinish);
-    for entry in &mut state.cam.operations {
-        entry.tool_id = 1;
-    }
-    state.generate_cam_workbench_program()?;
-    let program = state
-        .cam
-        .program
-        .as_ref()
-        .ok_or_else(|| AppError::Cli("expected a CAM program".to_owned()))?;
-    let [face, finish] = program.operations.as_slice() else {
-        return Err(AppError::Cli("expected two operations".to_owned()));
+    state.cam.pick_operation_tool(0, 1);
+    let Err(err) = state.generate_cam_workbench_program() else {
+        return Err(AppError::Cli("a flat tool must not make a ball".to_owned()));
     };
-    assert_ne!(face.tool.kind, finish.tool.kind);
-    assert_ne!(face.tool.id, finish.tool.id);
+    let message = err.to_string();
+    assert!(message.contains("Parallel Finish #"), "{message}");
+    assert!(message.contains("ball end mill"), "{message}");
+    assert!(message.contains("T1"), "{message}");
     Ok(())
 }
