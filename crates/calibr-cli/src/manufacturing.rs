@@ -508,6 +508,12 @@ fn failed_gates(report: &SafetyGateReport) -> String {
     }
     failed.extend(
         report
+            .flute_overruns
+            .iter()
+            .map(|name| format!("cut deeper than flute length in '{name}'")),
+    );
+    failed.extend(
+        report
             .collisions
             .iter()
             .filter(|(_, result, _)| *result != GateResult::Passed)
@@ -1101,15 +1107,16 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn cli_cam_refuses_a_colliding_tool_without_setup_sheet()
-    -> Result<(), Box<dyn std::error::Error>> {
-        let guard = make_temp_dir("cam_collision")?;
+    fn run_cam_with_tool(
+        label: &str,
+        tool: ToolSpec,
+    ) -> Result<(Result<String, String>, bool), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir(label)?;
         let part_path = guard.0.join("block.calibr");
         let nc_path = guard.0.join("block.nc");
-        let tools_path = guard.0.join("short.calibr-tools");
+        let tools_path = guard.0.join("tools.calibr-tools");
         cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
-        let tool = ToolSpec::flat_endmill(4, 8.0, 2.0, 9000.0, 700.0, 250.0);
+        let id = tool.id.to_string();
         fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
         let cli = Cli::try_parse_from([
             "calibr",
@@ -1120,16 +1127,52 @@ mod tests {
             "--tools",
             &tools_path.display().to_string(),
             "--tool-id",
-            "4",
+            &id,
         ])?;
-        let error = dispatch(cli).err().map(|e| e.to_string());
+        let result = dispatch(cli).map_err(|e| e.to_string());
+        Ok((result, nc_path.exists()))
+    }
+
+    #[test]
+    fn cli_cam_refuses_a_colliding_tool_without_setup_sheet()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
+        tool.stickout_mm = 9.0;
+        let (result, written) = run_cam_with_tool("cam_collision", tool)?;
         assert!(
-            error
-                .as_deref()
-                .is_some_and(|m| m.contains("collision") && m.contains("nothing written")),
-            "{error:?}"
+            result
+                .as_ref()
+                .is_err_and(|m| m.contains("collision") && m.contains("nothing written")),
+            "{result:?}"
         );
-        assert!(!nc_path.exists());
+        assert!(!written);
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_refuses_a_cut_deeper_than_the_flute() -> Result<(), Box<dyn std::error::Error>> {
+        let mut tool = ToolSpec::flat_endmill(4, 8.0, 2.0, 9000.0, 700.0, 250.0);
+        tool.shank_diameter_mm = 7.9;
+        tool.stickout_mm = 20.0;
+        let (result, written) = run_cam_with_tool("cam_flute", tool)?;
+        assert!(
+            result.as_ref().is_err_and(|m| m.contains("flute length")),
+            "{result:?}"
+        );
+        assert!(!written);
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_accepts_a_shank_up_to_the_cutter_size() -> Result<(), Box<dyn std::error::Error>> {
+        for shank in [5.97, 5.999, 6.0] {
+            let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
+            tool.shank_diameter_mm = shank;
+            tool.stickout_mm = 27.0;
+            let (result, written) = run_cam_with_tool("cam_shank", tool)?;
+            assert!(result.is_ok(), "shank {shank}: {result:?}");
+            assert!(written);
+        }
         Ok(())
     }
 
