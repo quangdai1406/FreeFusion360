@@ -10,46 +10,10 @@ use super::palette::profile_outer_points_cst;
 use super::{BodyTreeRow, InspectorPanel, StudioState, shared_axp_tokio_rt};
 use crate::document::{
     CommandHistory, ImportedFileResult, count_scene_faces, default_material_for_index,
-    export_scene_with_eval_and_meshes, import_file_from_disk, tessellated_to_half_edge,
+    export_scene_bytes_with_eval_and_meshes, import_file_from_disk, tessellated_to_half_edge,
+    write_output_file,
 };
 use crate::error::AppError;
-
-/// Whether `a` and `b` name the same file: the same device and inode, or the same canonical path.
-fn same_file(a: &Path, b: &Path) -> bool {
-    if same_inode(a, b) {
-        return true;
-    }
-    match (canonical_target(a), canonical_target(b)) {
-        (Some(x), Some(y)) => x == y,
-        _ => false,
-    }
-}
-
-#[cfg(unix)]
-fn same_inode(a: &Path, b: &Path) -> bool {
-    use std::os::unix::fs::MetadataExt;
-    match (std::fs::metadata(a), std::fs::metadata(b)) {
-        (Ok(x), Ok(y)) => x.dev() == y.dev() && x.ino() == y.ino(),
-        _ => false,
-    }
-}
-
-#[cfg(not(unix))]
-fn same_inode(_a: &Path, _b: &Path) -> bool {
-    false
-}
-
-fn canonical_target(path: &Path) -> Option<PathBuf> {
-    if let Ok(full) = std::fs::canonicalize(path) {
-        return Some(full);
-    }
-    let name = path.file_name()?;
-    let parent = match path.parent() {
-        Some(dir) if !dir.as_os_str().is_empty() => dir,
-        _ => Path::new("."),
-    };
-    std::fs::canonicalize(parent).ok().map(|dir| dir.join(name))
-}
 
 impl StudioState {
     /// Opens `InspectorPanel::ExportModal` populated with real scene face/triangle counts.
@@ -78,7 +42,6 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if serialization or filesystem write fails.
     pub fn export_to_disk(&mut self, path: &Path) -> Result<usize, AppError> {
-        self.refuse_view_only_write(path)?;
         let (fmt, unit) = match &self.inspector {
             InspectorPanel::ExportModal {
                 active_format,
@@ -87,7 +50,7 @@ impl StudioState {
             } => (active_format.clone(), unit.clone()),
             _ => ("STEP AP242".to_string(), self.unit_label.clone()),
         };
-        let bytes = export_scene_with_eval_and_meshes(
+        let encoded = export_scene_bytes_with_eval_and_meshes(
             &self.scene,
             self.last_eval.as_deref(),
             &self.mesh_bodies,
@@ -96,6 +59,7 @@ impl StudioState {
             &unit,
             path,
         )?;
+        let bytes = self.write_user_output(path, &encoded)?;
         self.inspector = InspectorPanel::Hidden;
         self.toast = Some((
             false,
@@ -280,7 +244,7 @@ impl StudioState {
                     .and_then(|s| s.to_str())
                     .unwrap_or("imported");
                 self.doc_title = format!("{stem}_copy.step");
-                self.history.file_path = None;
+                self.reset_history_to_blank();
                 self.view_only_source = Some(path.to_path_buf());
                 self.last_eval = None;
                 self.last_eval_digest = None;
@@ -340,6 +304,7 @@ impl StudioState {
             }
             ImportedFileResult::Meshes(bodies) => {
                 self.doc_title = file_name.clone();
+                self.reset_history_to_blank();
                 self.last_eval = None;
                 self.last_eval_digest = None;
                 self.mesh_bodies.clear();
@@ -365,6 +330,13 @@ impl StudioState {
         #[cfg(not(target_arch = "wasm32"))]
         self.sync_live_axp_engine();
         Ok(())
+    }
+
+    /// Replaces the document with a blank one that has no file, so a save cannot write an earlier document.
+    fn reset_history_to_blank(&mut self) {
+        self.history = CommandHistory::new(crate::document::blank_cst_document(), 128);
+        self.baseline_doc = self.history.doc.clone();
+        self.params = self.history.extract_param_rows();
     }
 
     fn replace_scene_bodies(
@@ -396,28 +368,34 @@ impl StudioState {
     /// Saves the document to `path`, clearing the dirty flag.
     ///
     /// A `.step` or `.stp` path gets STEP text from `save_step`; any other path gets `.calibr`
-    /// text. Writes are atomic on non-WASM targets, so an interrupted save never leaves a
-    /// truncated file. A STEP file Calibr did not write is backed up before it is replaced.
+    /// text. The write goes through [`write_output_file`], which keeps a copy of an existing
+    /// document file it replaces. A view-only STEP cannot be saved as a document.
     ///
     /// # Errors
     ///
-    /// Returns [`AppError`] if serialization or writing to disk fails.
+    /// Returns [`AppError`] if the save is refused, serialization fails, or writing fails.
     pub fn save_document(&mut self, path: &Path) -> Result<usize, AppError> {
-        self.refuse_view_only_write(path)?;
+        if self.view_only_source.is_some() {
+            let message = "this STEP file is shown as geometry only and cannot be saved as a document; export its geometry instead".to_owned();
+            self.toast = Some((true, format!("Save refused: {message}")));
+            return Err(AppError::Cli(message));
+        }
         self.ensure_history_seeded();
         let is_step = path
             .extension()
             .and_then(|ext| ext.to_str())
             .is_some_and(|ext| ext.eq_ignore_ascii_case("step") || ext.eq_ignore_ascii_case("stp"));
         let (bytes, warning) = if is_step {
-            self.write_step_document(path)?
+            let name = path
+                .file_stem()
+                .and_then(|stem| stem.to_str())
+                .unwrap_or("part");
+            let saved = calibr::features::step_file::save_step(&self.history.doc, name)?;
+            let bytes = self.write_user_output(path, saved.text.as_bytes())?;
+            (bytes, saved.warning)
         } else {
             let src = self.history.doc.to_text();
-            #[cfg(not(target_arch = "wasm32"))]
-            calibr::model::write_atomic_str(path, &src)?;
-            #[cfg(target_arch = "wasm32")]
-            std::fs::write(path, src.as_bytes())?;
-            (src.len(), None)
+            (self.write_user_output(path, src.as_bytes())?, None)
         };
         self.history.mark_saved(Some(path.to_path_buf()));
         self.baseline_doc = self.history.doc.clone();
@@ -441,42 +419,23 @@ impl StudioState {
         Ok(bytes)
     }
 
-    /// Refuses a write to the STEP file shown as geometry only, which must never be replaced.
-    pub(crate) fn refuse_view_only_write(&mut self, path: &Path) -> Result<(), AppError> {
-        let Some(source) = self.view_only_source.as_deref() else {
-            return Ok(());
-        };
-        if !same_file(source, path) {
-            return Ok(());
+    /// Writes a user output through [`write_output_file`], refusing the view-only source.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AppError`] if the target is refused or writing fails.
+    pub(crate) fn write_user_output(
+        &mut self,
+        path: &Path,
+        bytes: &[u8],
+    ) -> Result<usize, AppError> {
+        match write_output_file(path, bytes, self.view_only_source.as_deref()) {
+            Ok(()) => Ok(bytes.len()),
+            Err(err) => {
+                self.toast = Some((true, format!("Write failed: {err}")));
+                Err(err)
+            }
         }
-        let message = format!(
-            "{} is the STEP file shown as geometry only and is not overwritten; choose a different file name",
-            path.display()
-        );
-        self.toast = Some((true, format!("Write refused: {message}")));
-        Err(AppError::Cli(message))
-    }
-
-    /// Writes the document as STEP through `save_step`, returning the bytes and any save warning.
-    #[cfg(not(target_arch = "wasm32"))]
-    fn write_step_document(&self, path: &Path) -> Result<(usize, Option<String>), AppError> {
-        let warning =
-            calibr::features::step_file::save_step_file_with_copy(path, &self.history.doc)?;
-        let bytes = std::fs::metadata(path)
-            .map_or(0, |meta| usize::try_from(meta.len()).unwrap_or(usize::MAX));
-        Ok((bytes, warning))
-    }
-
-    /// Writes the document as STEP through `save_step`, returning the bytes and any save warning.
-    #[cfg(target_arch = "wasm32")]
-    fn write_step_document(&self, path: &Path) -> Result<(usize, Option<String>), AppError> {
-        let name = path
-            .file_stem()
-            .and_then(|stem| stem.to_str())
-            .unwrap_or("part");
-        let saved = calibr::features::step_file::save_step(&self.history.doc, name)?;
-        std::fs::write(path, saved.text.as_bytes())?;
-        Ok((saved.text.len(), saved.warning))
     }
 
     /// Checks `store` for uncommitted WAL crash-recovery patches matching the active document.
@@ -568,11 +527,10 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if bed drop or 3MF export fails.
     pub fn send_to_slicer_3mf(&mut self, path: &Path) -> Result<usize, AppError> {
-        self.refuse_view_only_write(path)?;
         if !self.history.doc.features().is_empty() {
             let _ = self.drop_to_workplane()?;
         }
-        let bytes = export_scene_with_eval_and_meshes(
+        let encoded = export_scene_bytes_with_eval_and_meshes(
             &self.scene,
             self.last_eval.as_deref(),
             &self.mesh_bodies,
@@ -581,6 +539,7 @@ impl StudioState {
             &self.unit_label,
             path,
         )?;
+        let bytes = self.write_user_output(path, &encoded)?;
         self.toast = Some((
             false,
             format!("Sent to Slicer (3MF, {bytes} B) → {}", path.display()),

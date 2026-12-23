@@ -115,7 +115,7 @@ fn render_and_write_png(
     if let Some(parent) = out_path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(&out_path, &png_bytes)?;
+    calibr_app::document::write_output_file(&out_path, &png_bytes, None)?;
     Ok((png_bytes.len(), metrics))
 }
 
@@ -129,7 +129,11 @@ fn write_manifest(cli: &Cli, shots: Vec<ManifestEntry>) -> Result<usize, AppErro
     };
     fs::create_dir_all(&cli.out_dir)?;
     let json = serde_json::to_string_pretty(&manifest)?;
-    fs::write(cli.out_dir.join("manifest.json"), json)?;
+    calibr_app::document::write_output_file(
+        &cli.out_dir.join("manifest.json"),
+        json.as_bytes(),
+        None,
+    )?;
     Ok(count)
 }
 

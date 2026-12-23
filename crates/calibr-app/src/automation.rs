@@ -1504,9 +1504,9 @@ mod tests {
         .with_bootstrap_token("ct_00")
         .with_title("Calibr Studio");
         let payload = serde_json::to_vec(&stale_manifest).unwrap_or_default();
-        let _ = std::fs::write(&stale_pid_path, &payload);
+        let _ = crate::document::write_output_file(&stale_pid_path, &payload, None);
         let latest_path = app_dir.join("latest.json");
-        let _ = std::fs::write(&latest_path, &payload);
+        let _ = crate::document::write_output_file(&latest_path, &payload, None);
 
         let removed = prune_stale_manifests(&app_dir);
         #[cfg(target_os = "linux")]

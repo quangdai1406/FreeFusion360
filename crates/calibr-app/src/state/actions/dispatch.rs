@@ -22,7 +22,7 @@ use super::helpers::{
 };
 use crate::automation::build_studio_automation_state;
 use crate::components::tool_strip::{execute_toolbar_action, resolve_toolbar_spec};
-use crate::document::export_scene_with_eval_and_meshes;
+use crate::document::export_scene_bytes_with_eval_and_meshes;
 use crate::error::AppError;
 
 impl StudioState {
@@ -1104,7 +1104,6 @@ impl StudioState {
             StudioAction::ExportExecute { format, path } => {
                 let fmt = canonical_export_format(format)?;
                 let out_path = self.confine_external_output_path(path, actor)?;
-                self.refuse_view_only_write(&out_path)?;
                 let out_display = out_path.display().to_string();
                 self.export_path = out_display.clone();
                 let bytes = if fmt == "PDF/A-2b" {
@@ -1118,9 +1117,10 @@ impl StudioState {
                         &self.paper_sheets,
                         &self.doc_title,
                         &out_path,
+                        self.view_only_source.as_deref(),
                     )?
                 } else {
-                    export_scene_with_eval_and_meshes(
+                    let encoded = export_scene_bytes_with_eval_and_meshes(
                         &self.scene,
                         self.last_eval.as_deref(),
                         &self.mesh_bodies,
@@ -1128,7 +1128,8 @@ impl StudioState {
                         fmt,
                         &self.unit_label,
                         &out_path,
-                    )?
+                    )?;
+                    self.write_user_output(&out_path, &encoded)?
                 };
                 self.inspector = InspectorPanel::Hidden;
                 self.toast = Some((false, format!("Exported {fmt} ({bytes} B) → {out_display}")));

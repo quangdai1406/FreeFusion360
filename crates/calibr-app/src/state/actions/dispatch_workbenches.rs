@@ -311,6 +311,11 @@ impl StudioState {
                 ),
                 None => None,
             };
+            if let Some(path) = confined_output.as_deref() {
+                let path = std::path::Path::new(path);
+                crate::document::refuse_view_only_target(path, self.view_only_source.as_deref())?;
+                crate::document::keep_copy_before_replace(path)?;
+            }
             let (input, stamp) = self
                 .prepare_render_job_input_stamped(confined_output)
                 .map_err(AppError::Render)?;
@@ -896,7 +901,6 @@ impl StudioState {
             });
             if let Some(raw_path) = export_path {
                 let out_path = self.confine_external_output_path(raw_path, actor)?;
-                self.refuse_view_only_write(&out_path)?;
                 let fmt = export_format
                     .unwrap_or_else(|| {
                         out_path
@@ -952,12 +956,7 @@ impl StudioState {
                         ))
                     })?;
                 }
-                std::fs::write(&out_path, &bytes).map_err(|err| {
-                    AppError::Render(format!(
-                        "failed to write drawing `{}`: {err}",
-                        out_path.display()
-                    ))
-                })?;
+                self.write_user_output(&out_path, &bytes)?;
                 out_data["format"] = json!(fmt);
                 out_data["byte_len"] = json!(bytes.len());
                 out_data["path"] = json!(out_path.display().to_string());
@@ -986,6 +985,10 @@ impl StudioState {
                 Some(raw) => Some(self.confine_external_output_path(raw, actor)?),
                 None => None,
             };
+            if let Some(path) = confined.as_deref() {
+                crate::document::refuse_view_only_target(path, self.view_only_source.as_deref())?;
+                crate::document::keep_copy_before_replace(path)?;
+            }
             let eval = self.last_eval.as_deref().ok_or_else(|| {
                 AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())
             })?;

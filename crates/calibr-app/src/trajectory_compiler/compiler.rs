@@ -1129,7 +1129,7 @@ pub fn compile_trajectory(
         let rel_frame = format!("frames/step-{:02}.png", idx + 1);
         let frame_abs = opts.out_dir.join(&rel_frame);
         let png_bytes = encode_rgba8_to_png(phys_w, phys_h, rgba)?;
-        fs::write(&frame_abs, &png_bytes)
+        crate::document::write_output_file(&frame_abs, &png_bytes, None)
             .map_err(|err| format!("failed to write frame `{}`: {err}", frame_abs.display()))?;
 
         #[cfg(feature = "video-export")]
@@ -1201,20 +1201,20 @@ pub fn compile_trajectory(
     let guide_rel = "guide.md".to_owned();
     let guide_md = render_markdown_guide(trajectory, &step_reports);
     let guide_abs = opts.out_dir.join(&guide_rel);
-    fs::write(&guide_abs, guide_md)
+    crate::document::write_output_file(&guide_abs, guide_md.as_bytes(), None)
         .map_err(|err| format!("failed to write `{}`: {err}", guide_abs.display()))?;
 
     let tutorial_rel = "tutorial.json".to_owned();
     let tutorial_json = serde_json::to_string_pretty(&trajectory.to_tutorial_spec())
         .map_err(|err| format!("failed to serialize tutorial.json: {err}"))?;
     let tutorial_abs = opts.out_dir.join(&tutorial_rel);
-    fs::write(&tutorial_abs, tutorial_json)
+    crate::document::write_output_file(&tutorial_abs, tutorial_json.as_bytes(), None)
         .map_err(|err| format!("failed to write `{}`: {err}", tutorial_abs.display()))?;
 
     let captions_rel = "captions.srt".to_owned();
     let captions_srt = render_captions_srt(trajectory, &schedules);
     let captions_abs = opts.out_dir.join(&captions_rel);
-    fs::write(&captions_abs, captions_srt)
+    crate::document::write_output_file(&captions_abs, captions_srt.as_bytes(), None)
         .map_err(|err| format!("failed to write `{}`: {err}", captions_abs.display()))?;
 
     let script_rel = "script.md".to_owned();
@@ -1227,7 +1227,7 @@ pub fn compile_trajectory(
         &captions_rel,
     );
     let script_abs = opts.out_dir.join(&script_rel);
-    fs::write(&script_abs, script_md)
+    crate::document::write_output_file(&script_abs, script_md.as_bytes(), None)
         .map_err(|err| format!("failed to write `{}`: {err}", script_abs.display()))?;
 
     let failed_steps = step_reports.iter().filter(|s| !s.passed).count();
@@ -1249,7 +1249,7 @@ pub fn compile_trajectory(
     let report_json = serde_json::to_string_pretty(&report)
         .map_err(|err| format!("failed to serialize report.json: {err}"))?;
     let report_abs = opts.out_dir.join("report.json");
-    fs::write(&report_abs, report_json)
+    crate::document::write_output_file(&report_abs, report_json.as_bytes(), None)
         .map_err(|err| format!("failed to write `{}`: {err}", report_abs.display()))?;
 
     Ok(report)

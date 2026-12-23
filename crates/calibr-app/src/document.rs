@@ -619,6 +619,125 @@ pub fn export_scene_with_eval(
     )
 }
 
+/// Whether `path` ends in `.calibr`, `.step` or `.stp` in any case.
+fn is_document_suffix(path: &Path) -> bool {
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| {
+            ["calibr", "step", "stp"]
+                .iter()
+                .any(|s| ext.eq_ignore_ascii_case(s))
+        })
+}
+
+/// Whether `a` and `b` name the same file: the same device and inode, or the same canonical path.
+fn same_file(a: &Path, b: &Path) -> bool {
+    if same_inode(a, b) {
+        return true;
+    }
+    match (canonical_target(a), canonical_target(b)) {
+        (Some(x), Some(y)) => x == y,
+        _ => false,
+    }
+}
+
+#[cfg(unix)]
+fn same_inode(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (std::fs::metadata(a), std::fs::metadata(b)) {
+        (Ok(x), Ok(y)) => x.dev() == y.dev() && x.ino() == y.ino(),
+        _ => false,
+    }
+}
+
+#[cfg(not(unix))]
+fn same_inode(_a: &Path, _b: &Path) -> bool {
+    false
+}
+
+fn canonical_target(path: &Path) -> Option<PathBuf> {
+    if let Ok(full) = std::fs::canonicalize(path) {
+        return Some(full);
+    }
+    let name = path.file_name()?;
+    let parent = match path.parent() {
+        Some(dir) if !dir.as_os_str().is_empty() => dir,
+        _ => Path::new("."),
+    };
+    std::fs::canonicalize(parent).ok().map(|dir| dir.join(name))
+}
+
+/// Refuses a write to `view_only`, the STEP file shown as geometry only.
+///
+/// # Errors
+///
+/// Returns [`AppError::Cli`] when `path` is that file.
+pub fn refuse_view_only_target(path: &Path, view_only: Option<&Path>) -> Result<(), AppError> {
+    let Some(source) = view_only else {
+        return Ok(());
+    };
+    if !same_file(source, path) {
+        return Ok(());
+    }
+    Err(AppError::Cli(format!(
+        "{} is shown as geometry only and is not overwritten; choose another file name",
+        path.display()
+    )))
+}
+
+/// The one write path for every file the app outputs. It refuses `view_only`, and when an existing
+/// `.calibr`, `.step` or `.stp` file would change it keeps a copy of that file first.
+///
+/// # Errors
+///
+/// Returns [`AppError`] if the target is refused or writing fails.
+pub fn write_output_file(
+    path: &Path,
+    bytes: &[u8],
+    view_only: Option<&Path>,
+) -> Result<(), AppError> {
+    refuse_view_only_target(path, view_only)?;
+    if is_document_suffix(path) {
+        write_keeping_copy_bytes(path, bytes)
+    } else {
+        std::fs::write(path, bytes)?;
+        Ok(())
+    }
+}
+
+/// Copies an existing document file to a numbered `.bak` before another writer replaces it.
+///
+/// # Errors
+///
+/// Returns [`AppError`] if the copy fails.
+pub fn keep_copy_before_replace(path: &Path) -> Result<(), AppError> {
+    if !is_document_suffix(path) || !path.is_file() {
+        return Ok(());
+    }
+    let mut backup = path.as_os_str().to_owned();
+    backup.push(".bak");
+    let mut number = 1_u32;
+    while Path::new(&backup).exists() {
+        backup = path.as_os_str().to_owned();
+        backup.push(format!(".bak.{number}"));
+        number += 1;
+    }
+    std::fs::copy(path, &backup)?;
+    Ok(())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn write_keeping_copy_bytes(path: &Path, bytes: &[u8]) -> Result<(), AppError> {
+    calibr::features::write_keeping_copy(path, bytes)?;
+    Ok(())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn write_keeping_copy_bytes(path: &Path, bytes: &[u8]) -> Result<(), AppError> {
+    std::fs::write(path, bytes)?;
+    Ok(())
+}
+
 /// Exports `scene` together with evaluated B-Rep bodies, editable [`HalfEdgeMesh`] bodies, and
 /// converted B-Rep solids to `path` in `format` (`STEP AP242`, `IGES 5.3`, `STL`, `3MF`, `OBJ`,
 /// `GLB`/`GLTF`, `DXF`, `SVG`), returning bytes written.
@@ -626,7 +745,7 @@ pub fn export_scene_with_eval(
 /// # Errors
 ///
 /// Returns [`AppError`] if serialization, mesh-to-B-Rep conversion, or filesystem writing fails.
-pub fn export_scene_with_eval_and_meshes(
+pub fn export_scene_bytes_with_eval_and_meshes(
     scene: &CadScene,
     eval: Option<&PartEvaluation>,
     mesh_bodies: &BTreeMap<BodyId, HalfEdgeMesh>,
@@ -634,24 +753,7 @@ pub fn export_scene_with_eval_and_meshes(
     format: &str,
     unit_str: &str,
     path: &Path,
-) -> Result<usize, AppError> {
-    let writes_step = !matches!(
-        format,
-        "STL"
-            | "3MF"
-            | "OBJ"
-            | "GLB"
-            | "GLTF"
-            | "DXF"
-            | "SVG"
-            | "PDF/A-2B"
-            | "PDF"
-            | "PDFA"
-            | "PDFA2B"
-            | "IGES"
-            | "IGES 5.3"
-            | "IGS"
-    );
+) -> Result<Vec<u8>, AppError> {
     let unit = match unit_str {
         "m" => IoUnit::Metre,
         "in" => IoUnit::Inch,
@@ -753,25 +855,35 @@ pub fn export_scene_with_eval_and_meshes(
         }
     };
 
-    if writes_step {
-        write_step_bytes(path, &bytes)?;
-    } else {
-        std::fs::write(path, &bytes)?;
-    }
+    Ok(bytes)
+}
+
+/// Exports like [`export_scene_bytes_with_eval_and_meshes`] and writes the bytes to `path` through
+/// [`write_output_file`].
+///
+/// # Errors
+///
+/// Returns [`AppError`] if serialization or filesystem writing fails.
+pub fn export_scene_with_eval_and_meshes(
+    scene: &CadScene,
+    eval: Option<&PartEvaluation>,
+    mesh_bodies: &BTreeMap<BodyId, HalfEdgeMesh>,
+    converted_breps: &BTreeMap<BodyId, (BrepModel, Option<SolidId>)>,
+    format: &str,
+    unit_str: &str,
+    path: &Path,
+) -> Result<usize, AppError> {
+    let bytes = export_scene_bytes_with_eval_and_meshes(
+        scene,
+        eval,
+        mesh_bodies,
+        converted_breps,
+        format,
+        unit_str,
+        path,
+    )?;
+    write_output_file(path, &bytes, None)?;
     Ok(bytes.len())
-}
-
-/// Writes STEP bytes to `path`, keeping a copy of the file already there when its bytes differ.
-#[cfg(not(target_arch = "wasm32"))]
-fn write_step_bytes(path: &Path, bytes: &[u8]) -> Result<(), AppError> {
-    calibr::features::write_keeping_copy(path, bytes)?;
-    Ok(())
-}
-
-#[cfg(target_arch = "wasm32")]
-fn write_step_bytes(path: &Path, bytes: &[u8]) -> Result<(), AppError> {
-    std::fs::write(path, bytes)?;
-    Ok(())
 }
 
 fn build_combined_brep_for_export(
@@ -2201,6 +2313,7 @@ pub fn export_drawing_sheets_pdfa2b_to_path(
     sheets: &[DrawingSheetConfig],
     doc_title: &str,
     path: &Path,
+    view_only: Option<&Path>,
 ) -> Result<usize, AppError> {
     let mut built_sheets = Vec::with_capacity(sheets.len().max(1));
     if sheets.is_empty() {
@@ -2233,7 +2346,7 @@ pub fn export_drawing_sheets_pdfa2b_to_path(
     {
         std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(path, &bytes)?;
+    write_output_file(path, &bytes, view_only)?;
     Ok(bytes.len())
 }
 

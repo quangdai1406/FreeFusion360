@@ -171,7 +171,7 @@ fn view_only_step_is_never_overwritten_by_save_or_save_as() -> Result<(), AppErr
 
     let direct = state.save_document(&source);
     assert!(direct.is_err(), "save over the source must be refused");
-    assert!(toast_text(&state).contains("different file name"));
+    assert!(toast_text(&state).contains("geometry only"));
 
     std::fs::create_dir_all(dir.join("sub"))?;
     let spelled = dir.join("sub").join("..").join("pair.step");
@@ -294,6 +294,110 @@ fn step_export_keeps_a_copy_of_the_file_it_replaces() -> Result<(), AppError> {
         std::fs::read(dir.join("part.step.bak"))?,
         before,
         "copy was not kept"
+    );
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+const ASCII_STL: &str = "solid tri\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 0\nendloop\nendfacet\nendsolid tri\n";
+
+#[test]
+fn view_only_state_refuses_every_document_save() -> Result<(), AppError> {
+    let dir = scratch_dir("refuse_all")?;
+    let source = dir.join("pair.step");
+    std::fs::write(&source, two_solid_step_text()?)?;
+    let original = std::fs::read(&source)?;
+
+    let mut state = StudioState::default();
+    state.open_file(&source)?;
+    assert!(
+        state.history.doc.features().is_empty(),
+        "view-only must not keep the previous document"
+    );
+    for target in [dir.join("new.calibr"), dir.join("new.step")] {
+        assert!(
+            state.save_document(&target).is_err(),
+            "save of {} was not refused",
+            target.display()
+        );
+        assert!(
+            !target.exists(),
+            "a file was written for {}",
+            target.display()
+        );
+    }
+    assert!(toast_text(&state).contains("geometry only"));
+    assert_eq!(std::fs::read(&source)?, original);
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn view_only_open_does_not_keep_the_previous_document() -> Result<(), AppError> {
+    let dir = scratch_dir("previous_doc")?;
+    let source = dir.join("pair.step");
+    std::fs::write(&source, two_solid_step_text()?)?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    assert!(!state.history.doc.features().is_empty());
+    state.open_file(&source)?;
+    assert!(state.history.doc.features().is_empty());
+    assert!(state.history.file_path.is_none());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn opening_a_mesh_after_a_step_drops_the_step_as_document() -> Result<(), AppError> {
+    let dir = scratch_dir("mesh_after_step")?;
+    let step = dir.join("puck.step");
+    std::fs::write(&step, PLAIN_PUCK)?;
+    let stl = dir.join("tri.stl");
+    std::fs::write(&stl, ASCII_STL)?;
+
+    let mut state = StudioState::default();
+    state.open_file(&step)?;
+    assert!(state.history.file_path.is_some());
+    state.open_file(&stl)?;
+    assert!(
+        state.history.file_path.is_none(),
+        "the STEP stayed the document"
+    );
+    assert!(state.history.doc.features().is_empty());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn save_over_a_calibr_that_is_not_the_document_keeps_a_copy() -> Result<(), AppError> {
+    let dir = scratch_dir("calibr_copy")?;
+    let other = dir.join("other.calibr");
+    std::fs::write(&other, b"old")?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&other)?;
+    assert_eq!(std::fs::read(dir.join("other.calibr.bak"))?, b"old");
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn stl_export_over_a_step_keeps_a_copy() -> Result<(), AppError> {
+    let dir = scratch_dir("stl_copy")?;
+    let target = dir.join("a.step");
+    std::fs::write(&target, PLAIN_PUCK)?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.dispatch_human_action(&StudioAction::ExportExecute {
+        format: "STL".to_owned(),
+        path: target.display().to_string(),
+    })?;
+    assert_eq!(
+        std::fs::read(dir.join("a.step.bak"))?,
+        PLAIN_PUCK.as_bytes()
     );
     std::fs::remove_dir_all(&dir)?;
     Ok(())
