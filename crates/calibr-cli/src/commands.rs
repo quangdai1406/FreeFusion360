@@ -31,6 +31,7 @@ use crate::engineering::{
 };
 use crate::manufacturing::{CliAccelKind, CliPostDialect, cmd_accel, cmd_cam};
 use crate::physics::{CliCfdMode, CliMbdPreset, CliMbdSolver, cmd_cfd, cmd_mbd};
+use crate::step_io;
 
 /// Top-level command-line interface for headless Calibr parametric CAD operations.
 #[derive(Debug, Parser)]
@@ -755,7 +756,7 @@ pub fn cmd_new(path: &Path, units: CliUnit, name: &str) -> Result<String, CliErr
     );
 
     // Ensure generated template parses cleanly before writing.
-    let _ = CstDocument::parse(&content)?;
+    let doc = CstDocument::parse(&content)?;
 
     if let Some(parent) = path.parent()
         && !parent.as_os_str().is_empty()
@@ -765,10 +766,14 @@ pub fn cmd_new(path: &Path, units: CliUnit, name: &str) -> Result<String, CliErr
             source,
         })?;
     }
-    fs::write(path, content).map_err(|source| CliError::Io {
-        path: path.display().to_string(),
-        source,
-    })?;
+    if step_io::is_step_path(path) {
+        step_io::write_step_document(path, &doc)?;
+    } else {
+        fs::write(path, content).map_err(|source| CliError::Io {
+            path: path.display().to_string(),
+            source,
+        })?;
+    }
 
     Ok(format!(
         "created {} (units: {model_unit}, body: \"{clean_name}\")\n",
@@ -1212,8 +1217,13 @@ pub fn cmd_convert(
                 ));
             }
             if out_fmt == ConvertFormat::Step {
-                let step_text = export_evaluation_to_step(&eval, &stem_or_default(output))?;
-                let written = write_output_bytes(output, step_text.as_bytes())?;
+                if config.is_some() {
+                    return Err(CliError::InvalidArgs(
+                        "--config cannot be used with STEP output; the STEP file keeps the document's active configuration"
+                            .to_string(),
+                    ));
+                }
+                let written = step_io::write_step_document(output, &doc)?;
                 (eval.bodies.len(), 0, written)
             } else if out_fmt == ConvertFormat::Iges {
                 let iges_text = export_evaluation_to_iges(&eval, &stem_or_default(output))?;
@@ -1247,8 +1257,14 @@ pub fn cmd_convert(
                     name: stem_or_default(output),
                     ..StepExportConfig::default()
                 };
-                let step_text = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
-                let written = write_output_bytes(output, step_text.as_bytes())?;
+                let written = match step_io::read_step_history(input)? {
+                    Some(doc) => step_io::write_step_document(output, &doc)?,
+                    None => {
+                        let step_text =
+                            export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
+                        step_io::write_step_text(output, &step_text)?
+                    }
+                };
                 (step_doc.bodies.len(), 0, written)
             } else if out_fmt == ConvertFormat::Iges {
                 let iges_cfg = IgesConfig {
@@ -1326,7 +1342,7 @@ pub fn cmd_convert(
                     ..StepExportConfig::default()
                 };
                 let step_text = export_step(&iges_report.model, &step_bodies, &export_cfg)?;
-                let written = write_output_bytes(output, step_text.as_bytes())?;
+                let written = step_io::write_step_text(output, &step_text)?;
                 (total_bodies, 0, written)
             } else {
                 if iges_report.solids.is_empty() {
@@ -1498,8 +1514,19 @@ pub fn cmd_heal(
         name: stem_or_default(output),
         ..StepExportConfig::default()
     };
-    let healed_step = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
-    let bytes_written = write_output_bytes(output, healed_step.as_bytes())?;
+    let bytes_written = match step_io::read_step_history(input)? {
+        Some(doc) => {
+            eprintln!(
+                "note: `{}` has Calibr history, so the output keeps that history and the repairs are not written",
+                input.display()
+            );
+            step_io::write_step_document(output, &doc)?
+        }
+        None => {
+            let healed_step = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
+            step_io::write_step_text(output, &healed_step)?
+        }
+    };
 
     let report = HealReport {
         input: input.display().to_string(),
@@ -1533,42 +1560,6 @@ pub fn cmd_heal(
         out.push_str(&format!("  warning: {warning}\n"));
     }
     Ok(out)
-}
-
-fn export_evaluation_to_step(eval: &PartEvaluation, name: &str) -> Result<String, CliError> {
-    let export_cfg = StepExportConfig {
-        protocol: StepProtocol::Ap242,
-        unit: StepLengthUnit::Millimetre,
-        name: name.to_string(),
-        ..StepExportConfig::default()
-    };
-
-    if eval.bodies.len() == 1
-        && let Some(body) = eval.bodies.values().next()
-    {
-        let step_body = StepBody {
-            name: body.name.clone(),
-            kind: StepBodyKind::ClosedSolid(body.solid.solid),
-            color: None,
-            face_colors: BTreeMap::new(),
-            placement: StepPlacement::identity(),
-        };
-        return Ok(export_step(&body.solid.model, &[step_body], &export_cfg)?);
-    }
-
-    let mut combined = BrepModel::new();
-    let mut step_bodies = Vec::with_capacity(eval.bodies.len());
-    for body in eval.bodies.values() {
-        let new_solid = copy_solid_into_model(&body.solid.model, body.solid.solid, &mut combined)?;
-        step_bodies.push(StepBody {
-            name: body.name.clone(),
-            kind: StepBodyKind::ClosedSolid(new_solid),
-            color: None,
-            face_colors: BTreeMap::new(),
-            placement: StepPlacement::identity(),
-        });
-    }
-    Ok(export_step(&combined, &step_bodies, &export_cfg)?)
 }
 
 fn export_evaluation_to_iges(eval: &PartEvaluation, name: &str) -> Result<String, CliError> {
@@ -1877,7 +1868,7 @@ fn export_brep_solids(
             ..StepExportConfig::default()
         };
         let step_text = export_step(model, &step_bodies, &export_cfg)?;
-        let written = write_output_bytes(output, step_text.as_bytes())?;
+        let written = step_io::write_step_text(output, &step_text)?;
         Ok((solids.len(), 0, written))
     } else if out_fmt == ConvertFormat::Iges {
         let iges_cfg = IgesConfig {
@@ -2215,6 +2206,9 @@ pub(crate) fn write_output_bytes(path: &Path, bytes: &[u8]) -> Result<usize, Cli
 }
 
 pub(crate) fn read_and_parse(path: &Path) -> Result<CstDocument, CliError> {
+    if step_io::is_step_path(path) {
+        return step_io::read_step_document(path);
+    }
     let raw = fs::read_to_string(path).map_err(|source| CliError::Io {
         path: path.display().to_string(),
         source,

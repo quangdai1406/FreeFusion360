@@ -130,6 +130,16 @@ pub fn save_step_file(path: &Path, doc: &CstDocument) -> Result<Option<String>, 
     Ok(saved.warning)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+/// Writes STEP text that carries no history to `path` atomically, first copying any file already there.
+pub fn write_plain_step_file(path: &Path, text: &str) -> Result<(), FeatureError> {
+    if let Some(existing) = read_existing(path)? {
+        write_backup(path, &existing)?;
+    }
+    write_atomic_str(path, text)?;
+    Ok(())
+}
+
 fn geometry_only(step: &str, reason: &str) -> Result<Opened, FeatureError> {
     let (plain, retired) = strip_calibr_comments(step);
     Ok(Opened::GeometryOnly {
