@@ -11,6 +11,7 @@ const LOOP_SAMPLES: usize = 32;
 const ANGLE_TOL: f64 = 1.0e-7;
 
 type Bound = (EdgeId, bool, Option<Curve2d>);
+type SeamCurve = (Curve, (f64, f64));
 
 /// One coedge of a loop with the vertices in the order the loop visits them.
 #[derive(Clone, Copy)]
@@ -275,7 +276,7 @@ fn seam_curve(
     u: f64,
     v: [f64; 2],
     rising: bool,
-) -> Result<Option<(Curve, (f64, f64))>, StepError> {
+) -> Result<Option<SeamCurve>, StepError> {
     let (center, axis, ref_dir, major) = match surface {
         Surface::Cylinder { .. } | Surface::Cone { .. } => {
             let along = sub3(to, from);
