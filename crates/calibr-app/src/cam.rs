@@ -992,6 +992,16 @@ impl StudioState {
         self.cam.selected_tool_idx = self.cam.tools.len().saturating_sub(1);
     }
 
+    /// Loads a tool library into the active tab's CAM workbench and tells the app-hosted AXP engine.
+    pub fn load_cam_tool_library(&mut self, path: &Path) -> Result<usize, AppError> {
+        let loaded = self.cam.load_tool_library_file(path);
+        if loaded.is_ok() {
+            self.cam_library_loads = self.cam_library_loads.wrapping_add(1);
+        }
+        self.publish_tool_library();
+        loaded
+    }
+
     /// Generates toolpaths for all enabled operations in [`CamWorkbenchState`], post-processes
     /// G-code using `self.cam.dialect`, and updates 3D viewport backplot overlays.
     ///

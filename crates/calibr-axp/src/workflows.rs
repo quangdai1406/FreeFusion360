@@ -3,8 +3,8 @@
 //! CNC CAM G-code, multi-format CAD import, and workspace file discovery.
 
 use std::collections::BTreeMap;
-use std::path::{Component, Path};
-use std::sync::Arc;
+use std::path::{Component, Path, PathBuf};
+use std::sync::{Arc, PoisonError};
 
 use cadr::brep::TessellationLod;
 use cadr::hlr::HlrConfig;
@@ -42,9 +42,9 @@ use numr::runtime::cpu::{CpuClient, CpuDevice, CpuRuntime};
 use serde_json::{Value, json};
 
 use crate::engine::{
-    CadSessionEngine, HistoryEntry, STATE_URI_DOCUMENT_HISTORY, STATE_URI_DRAWING_REVIEW,
-    STATE_URI_PROJECT_SUMMARY, STATE_URI_WORKSPACE_FILES, StoredMate, check_expected_revision,
-    extract_inline_sketches,
+    AppToolLibrary, CadSessionEngine, HistoryEntry, STATE_URI_DOCUMENT_HISTORY,
+    STATE_URI_DRAWING_REVIEW, STATE_URI_PROJECT_SUMMARY, STATE_URI_WORKSPACE_FILES, StoredMate,
+    check_expected_revision, extract_inline_sketches,
 };
 use crate::error::CalibrAxpError;
 use crate::state_provider::{
@@ -805,7 +805,56 @@ pub fn compute_cam_for_eval(
         feed_mm_min,
         library_tool: None,
     };
+    compute_cam(eval, &settings, output_path)?.write()
+}
+
+/// Same as [`compute_cam_for_eval`], but writes nothing until [`CamPlan::write`] is called.
+pub fn plan_cam_for_eval(
+    eval: &calibr::features::PartEvaluation,
+    tool_diameter_mm: Option<f64>,
+    stepdown_mm: Option<f64>,
+    feed_mm_min: Option<f64>,
+    output_path: Option<&Path>,
+) -> Result<CamPlan, CalibrAxpError> {
+    let settings = CamSettings {
+        tool_diameter_mm,
+        stepdown_mm,
+        feed_mm_min,
+        library_tool: None,
+    };
     compute_cam(eval, &settings, output_path)
+}
+
+/// Why automation may not generate with its own tool while the app has a tool library loaded.
+pub const CAM_LIBRARY_LOADED_REFUSAL: &str =
+    "a tool library is loaded; generate from the CAM panel";
+
+/// Computed G-code and its report, not yet written to disk.
+#[derive(Debug)]
+pub struct CamPlan {
+    data: Value,
+    gcode: String,
+    output_path: Option<PathBuf>,
+}
+
+impl CamPlan {
+    /// Writes the G-code to the requested path, if any, and returns the report.
+    pub fn write(self) -> Result<Value, CalibrAxpError> {
+        if let Some(out_path) = self.output_path.as_deref() {
+            if let Some(parent) = out_path.parent()
+                && !parent.as_os_str().is_empty()
+            {
+                std::fs::create_dir_all(parent).map_err(|err| {
+                    CalibrAxpError::Filesystem(format!(
+                        "failed to create directory `{}`: {err}",
+                        parent.display()
+                    ))
+                })?;
+            }
+            write_output(out_path, self.gcode.as_bytes())?;
+        }
+        Ok(self.data)
+    }
 }
 
 struct CamSettings {
@@ -837,7 +886,7 @@ fn compute_cam(
     eval: &calibr::features::PartEvaluation,
     settings: &CamSettings,
     output_path: Option<&Path>,
-) -> Result<Value, CalibrAxpError> {
+) -> Result<CamPlan, CalibrAxpError> {
     let library = settings.library_tool.as_ref();
     let tool_d = library
         .map(|tool| tool.diameter_mm)
@@ -1056,21 +1105,7 @@ fn compute_cam(
     let gcode = post_process_gcode(&program, PostDialect::Fanuc)?;
     let summary = validate_gcode(&gcode)?;
 
-    if let Some(out_path) = output_path {
-        if let Some(parent) = out_path.parent()
-            && !parent.as_os_str().is_empty()
-        {
-            std::fs::create_dir_all(parent).map_err(|err| {
-                CalibrAxpError::Filesystem(format!(
-                    "failed to create directory `{}`: {err}",
-                    parent.display()
-                ))
-            })?;
-        }
-        write_output(out_path, gcode.as_bytes())?;
-    }
-
-    Ok(json!({
+    let data = json!({
         "operation_count": program.operations.len(),
         "skipped_operations": skipped,
         "move_count": move_count,
@@ -1082,7 +1117,12 @@ fn compute_cam(
         "gcode_line_count": summary.line_count,
         "byte_len": gcode.len(),
         "path": output_path.map(|p| p.display().to_string()),
-    }))
+    });
+    Ok(CamPlan {
+        data,
+        gcode,
+        output_path: output_path.map(Path::to_path_buf),
+    })
 }
 
 impl CadSessionEngine {
@@ -1708,6 +1748,16 @@ impl CadSessionEngine {
         library: Option<(&Path, u32)>,
         emitter: Option<&axp_core::JobEmitter>,
     ) -> Result<Value, CalibrAxpError> {
+        let app_library = Arc::clone(&self.app_tool_library);
+        let at_entry = self.app_tool_library();
+        let named = library.is_some();
+        let refused = move |now: AppToolLibrary| {
+            (!named && (now.loaded || now.loads != at_entry.loads))
+                .then(|| CalibrAxpError::InvalidInput(CAM_LIBRARY_LOADED_REFUSAL.to_owned()))
+        };
+        if let Some(err) = refused(at_entry) {
+            return Err(err);
+        }
         let library_tool = library
             .map(|(path, tool_id)| library_tool(path, tool_id))
             .transpose()?;
@@ -1734,7 +1784,12 @@ impl CadSessionEngine {
                 feed_mm_min,
                 library_tool,
             };
-            compute_cam(&eval, &settings, path_opt.as_deref())
+            let plan = compute_cam(&eval, &settings, path_opt.as_deref())?;
+            let now = app_library.lock().unwrap_or_else(PoisonError::into_inner);
+            match refused(*now) {
+                Some(err) => Err(err),
+                None => plan.write(),
+            }
         })
         .await
         .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;

@@ -456,6 +456,13 @@ pub(crate) struct LiveSyncStamp {
     redo_depth: usize,
 }
 
+/// What the hosting app last reported about its tool library.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct AppToolLibrary {
+    pub(crate) loaded: bool,
+    pub(crate) loads: u64,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct StoredMate {
     pub(crate) part_a: String,
@@ -587,6 +594,7 @@ pub struct CadSessionEngine {
     pub(crate) inner: Arc<RwLock<SessionInner>>,
     pub(crate) camera_commands: Arc<std::sync::Mutex<Vec<CameraCommand>>>,
     pub(crate) live_controller: Arc<std::sync::Mutex<Option<LiveStudioController>>>,
+    pub(crate) app_tool_library: Arc<std::sync::Mutex<AppToolLibrary>>,
     pub(crate) state_store: HostStateStore,
 }
 
@@ -675,6 +683,7 @@ impl CadSessionEngine {
             inner,
             camera_commands: Arc::new(std::sync::Mutex::new(Vec::new())),
             live_controller: Arc::new(std::sync::Mutex::new(None)),
+            app_tool_library: Arc::default(),
             state_store,
         })
     }
@@ -739,6 +748,7 @@ impl CadSessionEngine {
             inner,
             camera_commands: Arc::new(std::sync::Mutex::new(Vec::new())),
             live_controller: Arc::new(std::sync::Mutex::new(None)),
+            app_tool_library: Arc::default(),
             state_store,
         }
     }
@@ -970,6 +980,21 @@ impl CadSessionEngine {
     pub fn set_viewport(&self, viewport: Arc<dyn ViewportHost>) {
         let mut guard = self.write_inner();
         guard.viewport = viewport;
+    }
+
+    /// Records the hosting app's tool library state and load count; waits for a CAM write in progress.
+    pub fn set_app_tool_library(&self, loaded: bool, loads: u64) {
+        *self
+            .app_tool_library
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = AppToolLibrary { loaded, loads };
+    }
+
+    pub(crate) fn app_tool_library(&self) -> AppToolLibrary {
+        *self
+            .app_tool_library
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Attaches or detaches a [`LiveStudioController`] for live GUI action forwarding.

@@ -988,6 +988,7 @@ impl StudioState {
         self.ergo = snap.ergo;
         self.print_preflight = snap.print_preflight;
         self.cam = snap.cam;
+        self.publish_tool_library();
         self.motion = snap.motion;
         self.active_measures = snap.active_measures;
         self.world_triad_anchor = snap.world_triad_anchor;

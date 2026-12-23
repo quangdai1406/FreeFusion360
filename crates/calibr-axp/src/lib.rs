@@ -105,7 +105,7 @@ pub use trajectory::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use workflows::{
-    brep_inertia_kg_m2, compute_cam_for_eval, compute_cfd_for_eval, compute_mbd_for_eval,
-    compute_mbd_for_eval_with_joints, compute_toolpath_metrics, mates_to_mbd_joints,
-    resolve_solid_material_alias,
+    CAM_LIBRARY_LOADED_REFUSAL, CamPlan, brep_inertia_kg_m2, compute_cam_for_eval,
+    compute_cfd_for_eval, compute_mbd_for_eval, compute_mbd_for_eval_with_joints,
+    compute_toolpath_metrics, mates_to_mbd_joints, plan_cam_for_eval, resolve_solid_material_alias,
 };
