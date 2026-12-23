@@ -55,6 +55,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - STEP import no longer fails when a fitted pcurve needs more than three refinements, or bulges just past the edge of a NURBS surface.
 - STEP import no longer deletes real faces as slivers: round faces without a seam edge, and flat faces whose hole is listed first.
 - STEP import adds the missing seam edge to round faces, so solids that use them import closed. A full circle now starts at its vertex.
+- `calibr fea --material` rejects an unknown name with an error that lists the valid names, instead of silently using steel. The default (no `--material`) is still steel. `--export-inp` decks now request node displacement and element stress output, so CalculiX writes a `.frd` with results.
 
 ### Fixed
 

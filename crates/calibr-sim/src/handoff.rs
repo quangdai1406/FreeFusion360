@@ -148,7 +148,7 @@ pub fn export_gmsh_msh41(mesh: &TetMesh) -> Result<String, SimError> {
 
 /// Exports `mesh`, isotropic elastic/thermal `material`, `bcs`, and the solver's nodal `loads` as a
 /// neutral `.inp` finite-element input deck (`*NODE`, `*ELEMENT`, `*NSET`, `*MATERIAL`, `*ELASTIC`,
-/// `*BOUNDARY`, `*CLOAD`, `*STEP`) in consistent `mm`, `MPa`, and `tonne` units. Loads are summed per
+/// `*BOUNDARY`, `*CLOAD`, `*NODE FILE` and `*EL FILE` output requests, `*STEP`) in consistent `mm`, `MPa`, and `tonne` units. Loads are summed per
 /// node and degree of freedom, so the deck carries the same force vector the solver applies.
 pub fn export_inp(
     mesh: &TetMesh,
@@ -252,6 +252,10 @@ pub fn export_inp(
             let _ = writeln!(out, "{}, {}, {:.12}", ni + 1, dof + 1, force);
         }
     }
+    let _ = writeln!(out, "*NODE FILE");
+    let _ = writeln!(out, "U");
+    let _ = writeln!(out, "*EL FILE");
+    let _ = writeln!(out, "S");
     let _ = writeln!(out, "*END STEP");
     Ok(out)
 }
