@@ -1696,7 +1696,6 @@ fn doc_save_and_doc_open_confinement_rejects_traversal_and_escapes()
         );
     }
 
-    // 4. Extensions other than .calibr, .step and .stp are rejected for doc_save.
     let err_ext = state.dispatch_action(&StudioAction::DocSave {
         path: "model.txt".to_owned(),
     });
