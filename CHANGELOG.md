@@ -51,6 +51,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - STEP import no longer deletes real faces as slivers: round faces without a seam edge, and flat faces whose hole is listed first.
 - STEP import adds the missing seam edge to round faces, so solids that use them import closed. A full circle now starts at its vertex.
 
+### Fixed
+
+- STEP import no longer merges a part representation's copies into one body when a draughting view maps it, and a STEP file whose `DATA` keyword is followed by a space, comment or line break before `;` can be saved. Expression depth errors quote only the start of the expression.
+
 ## [0.17.0] - 2026-12-17
 
 ### Added

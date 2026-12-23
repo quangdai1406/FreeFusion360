@@ -437,27 +437,46 @@ fn insert_comments(step: &str, comments: &[String]) -> Result<String, FeatureErr
 
 /// Offset just past the `DATA;` keyword and its line end, found outside strings and comments.
 fn data_section_start(step: &str) -> Option<usize> {
-    const KEYWORD: &str = "DATA;";
     lex_spans(step).into_iter().find_map(|(kind, span)| {
         if kind != Lex::Code {
             return None;
         }
         let code = &step[span.clone()];
-        let found = code
-            .match_indices(KEYWORD)
+        let semicolon = code
+            .match_indices("DATA")
             .map(|(found, _)| span.start + found)
-            .find(|&at| {
-                step[..at]
+            .find_map(|at| {
+                let starts_word = step[..at]
                     .chars()
                     .next_back()
-                    .is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'))
+                    .is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'));
+                if starts_word {
+                    semicolon_after(step, at + "DATA".len())
+                } else {
+                    None
+                }
             })?;
-        let mut end = found + KEYWORD.len();
+        let mut end = semicolon + 1;
         if step[end..].starts_with('\n') {
             end += 1;
         }
         Some(end)
     })
+}
+
+/// Offset of the `;` that follows `from`, skipping whitespace and `/* ... */` comments.
+fn semicolon_after(step: &str, from: usize) -> Option<usize> {
+    let mut at = from;
+    loop {
+        let rest = &step[at..];
+        let trimmed = rest.trim_start();
+        at += rest.len() - trimmed.len();
+        if trimmed.starts_with(';') {
+            return Some(at);
+        }
+        let body = trimmed.strip_prefix("/*")?;
+        at += 2 + body.find("*/")? + 2;
+    }
 }
 
 fn geometry_hash(entities: &BTreeMap<u64, P21Entity>) -> ContentHash {

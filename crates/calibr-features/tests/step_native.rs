@@ -468,3 +468,16 @@ fn header_comment_with_a_data_line_does_not_break_the_save() -> TestResult {
     assert!(matches!(open_step(&text)?, Opened::History(_)));
     Ok(())
 }
+
+#[test]
+fn data_keyword_may_be_followed_by_space_or_comment_before_the_semicolon() -> TestResult {
+    let plain = without_history_comments(&saved_text(&box_doc("12.5")?)?);
+    for data in ["DATA ;", "DATA/*x*/;", "DATA\n;"] {
+        let edited = plain.replacen("DATA;\n", &format!("{data}\n"), 1);
+        assert_ne!(edited, plain);
+        let doc = geometry_only_doc(&edited)?;
+        let text = saved_text(&doc)?;
+        assert!(matches!(open_step(&text)?, Opened::History(_)), "{data}");
+    }
+    Ok(())
+}
