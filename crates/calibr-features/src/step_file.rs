@@ -82,9 +82,7 @@ pub fn open_step(text: &str) -> Result<Opened, FeatureError> {
     }
 }
 
-/// Writes `doc` as STEP text. An unedited import keeps its own bytes; otherwise the geometry is the
-/// evaluated document, or the last feature that evaluates. The history is always written, and retired
-/// histories are kept once each as top-level `CALIBR1-OLD` comments.
+/// Writes `doc` as STEP text: the geometry, then the history and each retired history as a comment.
 pub fn save_step(doc: &CstDocument, name: &str) -> Result<SavedStep, FeatureError> {
     let mut retired = retired_bodies(doc)?;
     let mut core = without_retired(doc)?;
@@ -109,9 +107,7 @@ pub fn save_step(doc: &CstDocument, name: &str) -> Result<SavedStep, FeatureErro
     })
 }
 
-/// Saves `doc` to `path` with [`save_step`], replacing the file atomically. The first save over a file
-/// Calibr did not write first copies that file to `<name>.step.bak`, or `.bak.1`, `.bak.2`, ... when
-/// the name is taken. Returns the warning from [`save_step`].
+/// Saves `doc` to `path` with [`save_step`] atomically, first backing up a file Calibr did not write.
 pub fn save_step_file(path: &Path, doc: &CstDocument) -> Result<Option<String>, FeatureError> {
     let name = path
         .file_stem()
@@ -153,8 +149,7 @@ fn unedited_import(core: &CstDocument) -> Result<Option<String>, FeatureError> {
     Ok((expected == *core).then_some(original))
 }
 
-/// Removes every Calibr history comment from `step`, returning the rest of the text and the retired
-/// histories, each as a `CALIBR1-OLD` comment body.
+/// Removes the Calibr history comments from `step`, returning the rest of the text and the retired bodies.
 fn strip_calibr_comments(step: &str) -> (String, Vec<String>) {
     let mut plain = String::with_capacity(step.len());
     let mut retired = Vec::new();
@@ -210,8 +205,7 @@ fn retired_bodies(doc: &CstDocument) -> Result<Vec<String>, FeatureError> {
         .map_err(FeatureError::from)
 }
 
-/// Adds the retired histories to `doc` as a `retired` payload. The payload is never part of the
-/// history text, so a history never contains another history.
+/// Adds the retired histories to `doc` as a `retired` payload, which is never written into a history.
 fn with_retired(doc: CstDocument, bodies: &[String]) -> Result<CstDocument, FeatureError> {
     if bodies.is_empty() {
         return Ok(doc);
