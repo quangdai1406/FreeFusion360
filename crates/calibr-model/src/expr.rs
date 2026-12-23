@@ -9,6 +9,9 @@ use crate::units::{Dimension, Quantity, Unit, parse_unit};
 /// Deepest expression tree, and deepest nesting of parentheses, signs and `^`, the parser accepts.
 const MAX_EXPR_DEPTH: usize = 128;
 
+/// Longest expression text a depth error quotes before it is cut short.
+const MAX_QUOTED_EXPR: usize = 60;
+
 /// Unary expression operators.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum UnaryOp {
@@ -532,6 +535,17 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// Depth error that quotes only the start of the expression.
+    fn depth_error(&self, message: String) -> ModelError {
+        let expr = if self.src.chars().count() > MAX_QUOTED_EXPR {
+            let head: String = self.src.chars().take(MAX_QUOTED_EXPR).collect();
+            format!("{head}...")
+        } else {
+            self.src.to_string()
+        };
+        ModelError::ExprSyntax { expr, message }
+    }
+
     fn parse_expr(&mut self) -> Result<(Expr, usize), ModelError> {
         self.enter()?;
         let parsed = self.parse_add_sub();
@@ -542,7 +556,7 @@ impl<'a> Parser<'a> {
     fn enter(&mut self) -> Result<(), ModelError> {
         self.nesting += 1;
         if self.nesting > MAX_EXPR_DEPTH {
-            return Err(self.syntax_error(format!(
+            return Err(self.depth_error(format!(
                 "expression nests deeper than {MAX_EXPR_DEPTH} levels"
             )));
         }
@@ -552,7 +566,7 @@ impl<'a> Parser<'a> {
     fn node(&self, depth: usize, expr: Expr) -> Result<(Expr, usize), ModelError> {
         if depth > MAX_EXPR_DEPTH {
             return Err(
-                self.syntax_error(format!("expression is deeper than {MAX_EXPR_DEPTH} levels"))
+                self.depth_error(format!("expression is deeper than {MAX_EXPR_DEPTH} levels"))
             );
         }
         Ok((expr, depth))
@@ -1139,6 +1153,16 @@ mod tests {
             Expr::parse(&product),
             Err(ModelError::ExprSyntax { .. })
         ));
+    }
+
+    #[test]
+    fn a_deep_expression_error_quotes_only_a_prefix() -> Result<(), Box<dyn std::error::Error>> {
+        let deep = format!("{}1{}", "(".repeat(300), ")".repeat(300));
+        let Some(ModelError::ExprSyntax { expr, .. }) = Expr::parse(&deep).err() else {
+            return Err("expected a syntax error".into());
+        };
+        assert!(expr.chars().count() < 100, "{}", expr.len());
+        Ok(())
     }
 
     #[test]

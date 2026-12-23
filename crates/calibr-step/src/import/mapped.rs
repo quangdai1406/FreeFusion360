@@ -163,13 +163,36 @@ impl Importer<'_> {
         links
     }
 
-    /// Representations that are the source of a REPRESENTATION_MAP; their items are definitions, not placements.
+    /// Representations that are the source of a REPRESENTATION_MAP used by a MAPPED_ITEM listed in a shape representation.
     fn mapped_definitions(&self) -> BTreeSet<u64> {
+        let used_maps: BTreeSet<u64> = self
+            .shape_list_items()
+            .into_iter()
+            .filter_map(|item| self.p21.entities.get(&item)?.find_record("MAPPED_ITEM"))
+            .filter_map(|mi| mi.args.get(1).and_then(P21Value::as_entity_ref))
+            .collect();
+        used_maps
+            .into_iter()
+            .filter_map(|map| {
+                self.p21
+                    .entities
+                    .get(&map)?
+                    .find_record("REPRESENTATION_MAP")
+            })
+            .filter_map(|rmap| rmap.args.get(1).and_then(P21Value::as_entity_ref))
+            .collect()
+    }
+
+    /// Entity references listed in the item lists of every shape representation.
+    fn shape_list_items(&self) -> Vec<u64> {
         self.p21
             .entities
             .values()
-            .filter_map(|ent| ent.find_record("REPRESENTATION_MAP"))
-            .filter_map(|rmap| rmap.args.get(1).and_then(P21Value::as_entity_ref))
+            .flat_map(|ent| ent.records())
+            .filter(|rec| rec.name.ends_with("SHAPE_REPRESENTATION"))
+            .filter_map(|rec| rec.args.get(1).and_then(P21Value::as_list))
+            .flatten()
+            .filter_map(P21Value::as_entity_ref)
             .collect()
     }
 

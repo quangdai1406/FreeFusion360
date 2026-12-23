@@ -761,3 +761,28 @@ fn nested_copies_of_a_representation_holding_one_are_refused()
     assert!(message.contains("assembly"), "{message}");
     Ok(())
 }
+
+#[test]
+fn copies_on_a_part_shape_viewed_by_a_draughting_model_are_refused()
+-> Result<(), Box<dyn std::error::Error>> {
+    let (mut file, body_rep) = box_part_file()?;
+    let (context, _) = part_shape_ids(&file, body_rep)?;
+    let copies = [
+        mapped_copy(&mut file, body_rep, 0.0),
+        mapped_copy(&mut file, body_rep, 50.0),
+    ];
+    let part = add_part_representation(&mut file, &copies, context);
+    let view_copy = mapped_copy(&mut file, part, 0.0);
+    add_entity(
+        &mut file,
+        "DRAUGHTING_MODEL",
+        vec![
+            P21Value::String("view".to_string()),
+            P21Value::List(vec![P21Value::EntityRef(view_copy)]),
+            P21Value::EntityRef(context),
+        ],
+    );
+    let message = refusal_of(&file)?;
+    assert!(message.contains("assembly"), "{message}");
+    Ok(())
+}
