@@ -62,6 +62,15 @@ fn plate_with_one_contour() -> Result<StudioState, AppError> {
     Ok(state)
 }
 
+fn plate_with_library_contour() -> Result<StudioState, AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.cam.load_tool_library_text(CHANGED_TOOL_ONE)?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Contour2d);
+    state.cam.pick_operation_tool(0, 1);
+    Ok(state)
+}
+
 fn generation_error(state: &mut StudioState) -> Result<String, AppError> {
     match state.generate_cam_workbench_program() {
         Ok(()) => Err(AppError::Cli("generation should have refused".to_owned())),
@@ -377,7 +386,7 @@ fn library_flag_is_set_only_by_a_successful_load() -> Result<(), AppError> {
 
 #[test]
 fn editing_a_tool_clears_the_verified_program() -> Result<(), AppError> {
-    let mut state = plate_with_one_contour()?;
+    let mut state = plate_with_library_contour()?;
     state.generate_cam_workbench_program()?;
     state.dispatch_action(&StudioAction::CamSimulateStock)?;
     assert!(state.cam.dexel_grid.is_some());
@@ -391,9 +400,22 @@ fn editing_a_tool_clears_the_verified_program() -> Result<(), AppError> {
 
 #[test]
 fn picking_an_operation_tool_clears_the_program() -> Result<(), AppError> {
-    let mut state = plate_with_one_contour()?;
+    let mut state = plate_with_library_contour()?;
     state.generate_cam_workbench_program()?;
     state.cam.pick_operation_tool(0, 1);
     assert!(state.cam.program.is_none());
+    Ok(())
+}
+
+#[test]
+fn editing_a_tool_without_a_library_keeps_the_program() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.generate_cam_workbench_program()?;
+    if let Some(tool) = state.cam.edit_tool(0) {
+        tool.diameter_mm = 7.0;
+    }
+    assert!(state.cam.program.is_some());
+    state.generate_cam_workbench_program()?;
+    state.dispatch_action(&StudioAction::CamSimulateStock)?;
     Ok(())
 }

@@ -61,8 +61,8 @@ const TOOL_KINDS: [(&str, ToolKind); 4] = [
 ];
 
 /// Returns the operation's label in the operation list, with its tool number or "no tool".
-fn op_list_label(op: &crate::cam::CamOpEntry) -> String {
-    if op.picked_tool.is_some() {
+fn op_list_label(op: &crate::cam::CamOpEntry, library_loaded: bool) -> String {
+    if !library_loaded || op.picked_tool.is_some() {
         format!("{} (T{})", op.name, op.tool_id)
     } else {
         format!("{} (no tool)", op.name)
@@ -660,7 +660,7 @@ fn operations_tab(
                             }
                             span {
                                 class: "checkbox-label",
-                                {op_list_label(op)}
+                                {op_list_label(op, cam.library_loaded)}
                             }
                         }
                         button {
@@ -697,10 +697,12 @@ fn operations_tab(
                             }
                         },
                     }
-                    button {
-                        class: "secondary-btn",
-                        onclick: move |_| state.write().cam.pick_operation_tool(sel_idx, op.tool_id),
-                        "Confirm tool"
+                    if cam.library_loaded {
+                        button {
+                            class: "secondary-btn",
+                            onclick: move |_| state.write().cam.pick_operation_tool(sel_idx, op.tool_id),
+                            "Confirm tool"
+                        }
                     }
                 }
                 if matches!(

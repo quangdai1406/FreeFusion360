@@ -193,7 +193,9 @@ impl CamWorkbenchState {
             entry.tool_id = tool_id;
             entry.picked_tool = picked;
         }
-        self.clear_generated_results();
+        if self.library_loaded {
+            self.clear_generated_results();
+        }
     }
 
     /// Tool number and picked tool for an operation the app seeds or adds on its own. With a
@@ -209,7 +211,9 @@ impl CamWorkbenchState {
     /// Returns tool `idx` for editing. Any edit makes the generated program stale, so the
     /// generated results are dropped first.
     pub fn edit_tool(&mut self, idx: usize) -> Option<&mut ToolSpec> {
-        self.clear_generated_results();
+        if self.library_loaded {
+            self.clear_generated_results();
+        }
         self.tools.get_mut(idx)
     }
 
@@ -1017,11 +1021,22 @@ impl StudioState {
         let safe_z = self.cam.safe_z_mm.max(features.z_top_mm + 2.0);
 
         let mut built_ops: Vec<ToolpathOperation> = Vec::new();
+        let mut spare_ids = self.cam.tools.iter().map(|t| t.id).max().unwrap_or(0) + 1..;
         for entry in &self.cam.operations {
             if !entry.enabled {
                 continue;
             }
-            let tool = operation_tool(&self.cam.tools, entry)?;
+            let tool = if self.cam.library_loaded {
+                operation_tool(&self.cam.tools, entry)?
+            } else {
+                self.cam
+                    .tools
+                    .iter()
+                    .find(|t| t.id == entry.tool_id)
+                    .cloned()
+                    .or_else(|| self.cam.tools.first().cloned())
+                    .ok_or_else(|| AppError::Render("CAM tool library is empty".to_owned()))?
+            };
 
             match entry.kind {
                 CamOpKind::Face => {
@@ -1145,19 +1160,30 @@ impl StudioState {
                             });
                     }
                     let count = groups.len();
-                    if count > 0 {
+                    if self.cam.library_loaded && count > 0 {
                         require_tool_kind(&entry.name, &tool, ToolKind::TwistDrill)?;
                     }
                     for (diameter, holes) in groups.into_values() {
-                        if diameter < tool.diameter_mm - 0.01 {
-                            return Err(AppError::Render(format!(
-                                "drill D{:.2} mm is larger than a D{diameter:.2} mm hole; \
-                                 choose a smaller drill",
-                                tool.diameter_mm
-                            )));
-                        }
+                        let drill_tool = if tool.kind == ToolKind::TwistDrill {
+                            if diameter < tool.diameter_mm - 0.01 {
+                                return Err(AppError::Render(format!(
+                                    "drill D{:.2} mm is larger than a D{diameter:.2} mm hole; \
+                                     choose a smaller drill or a non-drill tool to size by hole",
+                                    tool.diameter_mm
+                                )));
+                            }
+                            tool.clone()
+                        } else {
+                            ToolSpec::twist_drill(
+                                spare_ids.next().unwrap_or(u32::MAX),
+                                diameter,
+                                (features.z_top_mm - features.z_bottom_mm).max(10.0),
+                                tool.rpm,
+                                tool.plunge_mm_min,
+                            )
+                        };
                         let op = generate_drill_cycles(
-                            &tool,
+                            &drill_tool,
                             &DrillCycleConfig {
                                 name: if count == 1 {
                                     entry.name.clone()
@@ -1175,9 +1201,23 @@ impl StudioState {
                     }
                 }
                 CamOpKind::ParallelFinish => {
-                    require_tool_kind(&entry.name, &tool, ToolKind::BallEndMill)?;
+                    if self.cam.library_loaded {
+                        require_tool_kind(&entry.name, &tool, ToolKind::BallEndMill)?;
+                    }
+                    let ball_tool = if tool.kind == ToolKind::BallEndMill {
+                        tool
+                    } else {
+                        ToolSpec::ball_endmill(
+                            spare_ids.next().unwrap_or(u32::MAX),
+                            tool.diameter_mm,
+                            tool.flute_length_mm,
+                            tool.rpm,
+                            tool.feed_mm_min,
+                            tool.plunge_mm_min,
+                        )
+                    };
                     let op = generate_parallel_surface_finish(
-                        &tool,
+                        &ball_tool,
                         &surface,
                         &ParallelFinishConfig {
                             name: entry.name.clone(),
