@@ -386,7 +386,7 @@ impl StudioState {
             self.toast = Some((true, format!("Save refused: {message}")));
             return Err(AppError::Cli(message));
         }
-        if !crate::document::is_document_suffix(&crate::document::resolved_output_path(path)) {
+        if !crate::document::is_document_output(path) {
             let message = format!(
                 "{} is not a document file; save as .calibr, .step or .stp, or export it instead",
                 path.display()
@@ -402,10 +402,7 @@ impl StudioState {
             return Err(AppError::Cli(message));
         }
         self.ensure_history_seeded();
-        let is_step = path
-            .extension()
-            .and_then(|ext| ext.to_str())
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("step") || ext.eq_ignore_ascii_case("stp"));
+        let is_step = crate::document::is_step_output(path);
         let (bytes, warning) = if is_step {
             let name = path
                 .file_stem()

@@ -470,3 +470,58 @@ fn save_without_an_extension_appends_step() -> Result<(), AppError> {
     std::fs::remove_dir_all(&dir)?;
     Ok(())
 }
+
+#[cfg(unix)]
+#[test]
+fn export_through_a_step_named_link_keeps_a_copy_of_the_target() -> Result<(), AppError> {
+    let dir = scratch_dir("step_link_export")?;
+    let blob = dir.join("blob");
+    std::fs::write(&blob, PLAIN_PUCK)?;
+    let link = dir.join("part.step");
+    std::os::unix::fs::symlink(&blob, &link)?;
+
+    crate::document::write_output_file(&link, b"new bytes", None)?;
+    assert_eq!(std::fs::read(&blob)?, b"new bytes");
+    assert_eq!(std::fs::read(dir.join("blob.bak"))?, PLAIN_PUCK.as_bytes());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn save_through_a_step_named_link_writes_the_target_with_a_copy() -> Result<(), AppError> {
+    let dir = scratch_dir("step_link_save")?;
+    let blob = dir.join("blob");
+    std::fs::write(&blob, PLAIN_PUCK)?;
+    let link = dir.join("part.step");
+    std::os::unix::fs::symlink(&blob, &link)?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&link)?;
+    assert!(std::fs::read_to_string(&blob)?.starts_with("ISO-10303-21;"));
+    assert_eq!(std::fs::read(dir.join("blob.bak"))?, PLAIN_PUCK.as_bytes());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn save_through_a_txt_link_to_a_step_writes_the_step_with_a_copy() -> Result<(), AppError> {
+    let dir = scratch_dir("txt_link_save")?;
+    let real = dir.join("real.step");
+    std::fs::write(&real, PLAIN_PUCK)?;
+    let link = dir.join("link.txt");
+    std::os::unix::fs::symlink(&real, &link)?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&link)?;
+    assert!(std::fs::read_to_string(&real)?.starts_with("ISO-10303-21;"));
+    assert_eq!(
+        std::fs::read(dir.join("real.step.bak"))?,
+        PLAIN_PUCK.as_bytes()
+    );
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
