@@ -203,7 +203,7 @@ pub enum Command {
         #[arg(long, value_enum, default_value_t = CliFeaStudy::Static)]
         study: CliFeaStudy,
         /// Sparse CG preconditioner (`jacobi`, `chebyshev`, or `amg`).
-        #[arg(long, value_enum, default_value_t = CliPreconditioner::Jacobi)]
+        #[arg(long, value_enum, default_value_t = CliPreconditioner::Chebyshev)]
         preconditioner: CliPreconditioner,
         /// Material preset ID from `matlr` (e.g. `al_6061_t6`, `steel_1045`, `pla_fdm`, `silicone_60a`) or legacy alias (`steel`, `aluminum`, `titanium`).
         #[arg(long, default_value = "steel")]
