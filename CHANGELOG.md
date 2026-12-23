@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Chip break, tap, bore and fine bore hole cycles (`generate_hole_cycle`, `DrillCycleKind`). Only the Fanuc and Haas posts output them; the other posts return an error. The codes are not checked against any controller manual. The safety lint now counts `G73`, `G76`, `G84`, `G85` and `G86` as cutting moves.
 - 2D milling strategies in `calibr-cam`: `generate_face`, `generate_slot`, `generate_trace`, `generate_engrave`, `generate_bore`, `generate_circular`, `generate_thread_mill` (right-hand internal) and `generate_chamfer_2d` (outer edge). They are library functions only; the app has no buttons for them yet.
 - `calibr-py`, a Python module built with maturin, with `regen(path)` returning the same fields as `calibr regen --json`, and `post(template, dialect, program, min_rapid_z_mm)`, returning G-code and its safety lint report, and `tool_library(text)`, returning the tools and canonical text of a `*.calibr-tools` file, and `face_points`, `anchor_at` and `resolve_anchors` for drawing anchors picked by 3D point.
+- The CLI reads and writes STEP. `calibr` commands that read a document accept `.step` and `.stp`, `calibr new part.step` writes STEP, and `convert` and `heal` keep a file's Calibr history when they write STEP. A file that is not a Calibr document is copied to a backup before it is overwritten. `calibr export --geometry-only in.step out.step` writes the geometry with no history.
 
 ### Changed
 

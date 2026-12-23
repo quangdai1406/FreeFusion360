@@ -5,6 +5,7 @@ mod commands;
 mod engineering;
 mod manufacturing;
 mod physics;
+mod step_io;
 
 use std::process::ExitCode;
 
