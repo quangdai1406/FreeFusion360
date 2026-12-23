@@ -454,3 +454,19 @@ fn output_through_a_symlink_keeps_a_copy_of_the_real_file() -> Result<(), AppErr
     std::fs::remove_dir_all(&dir)?;
     Ok(())
 }
+
+#[test]
+fn save_without_an_extension_appends_step() -> Result<(), AppError> {
+    let dir = scratch_dir("no_extension")?;
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&dir.join("part"))?;
+    assert!(dir.join("part.step").is_file(), "part.step was not written");
+    assert!(
+        !dir.join("part").exists(),
+        "a file without extension was written"
+    );
+    assert_eq!(state.doc_title, "part.step");
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
