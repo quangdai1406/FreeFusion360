@@ -19,7 +19,7 @@ use crate::spec::{
     RibSide, RibSpec,
 };
 
-use super::cylinder_pcurves::snap_cylinder_pcurve_origins;
+use super::cylinder_pcurves::{rebind_cylinder_circle_pcurves, unwrap_cylinder_loops};
 use super::fallback::{
     boolean_solids_perturbed_fallback, chamfer_vertex_disjoint_batches, finalize_boolean_output,
 };
@@ -116,7 +116,8 @@ pub fn kernel_shell(
     let mut model = target.model.clone();
     let cfg = ShellOffsetConfig::default();
     let (solid, hist) = shell_solid(&mut model, target.solid, thickness, open_faces, &cfg)?;
-    snap_cylinder_pcurve_origins(&mut model, solid)?;
+    rebind_cylinder_circle_pcurves(&mut model, solid)?;
+    unwrap_cylinder_loops(&mut model, solid)?;
     let ks = KernelSolid::new(model, solid)?;
     ks.validate()?;
     Ok((ks, hist))

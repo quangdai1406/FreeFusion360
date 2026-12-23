@@ -158,6 +158,8 @@ fn shelled_cylinder_open_end_volume_and_centroid() {
 #[test]
 fn shelled_cylinder_sizes_cadr_rejects_fail_loudly() {
     let cases = [
+        shelled_holed_cylinder(12.0, 12.0, 4.0, 0.5),
+        shelled_holed_cylinder(12.0, 12.0, 4.0, 1.0),
         shelled_cylinder(5.0, 10.0, 0.5, false),
         shelled_cylinder(10.0, 10.0, 1.0, false),
         shelled_cylinder(10.0, 20.0, 1.0, false),
@@ -205,4 +207,89 @@ fn offset_solid_cylinder_volume_and_centroid() {
         });
     }
     run_cases(&cases);
+}
+
+fn holed_cylinder_source(radius: f64, height: f64, hole_radius: f64) -> String {
+    let dia = 2.0 * hole_radius;
+    format!(
+        "feature 1 cylinder \"C\" body=1 {{\n    radius = {radius} mm\n    height = {height} mm\n}}\n\
+         feature 2 hole \"H\" body=1 deps=1 {{\n    on_face = face:1:0:cap_end:0\n    diameter = {dia} mm\n    depth = through\n}}\n"
+    )
+}
+
+fn shelled_holed_cylinder(radius: f64, height: f64, hole_radius: f64, thickness: f64) -> Case {
+    let cavity_outer = (radius - thickness).powi(2) - (hole_radius + thickness).powi(2);
+    let exact_volume = PI * radius * radius * height
+        - PI * hole_radius * hole_radius * height
+        - PI * (height - 2.0 * thickness) * cavity_outer;
+    let feature_src = format!(
+        "{}feature 3 shell \"S\" body=1 deps=2 {{\n    thickness = {thickness} mm\n}}\n",
+        holed_cylinder_source(radius, height, hole_radius)
+    );
+    Case {
+        label: format!("shelled holed cyl R{radius} H{height} r{hole_radius} t{thickness}"),
+        src: document(&feature_src),
+        exact_volume,
+        exact_centroid: [0.0, 0.0, height / 2.0],
+    }
+}
+
+#[test]
+fn shelled_holed_cylinder_volume_and_centroid() {
+    let cases = [
+        shelled_holed_cylinder(12.0, 12.0, 4.0, 2.0),
+        shelled_holed_cylinder(10.0, 10.0, 3.0, 1.0),
+    ];
+    run_cases(&cases);
+}
+
+#[test]
+fn offset_holed_cylinder_volume_and_centroid() {
+    let mut cases = Vec::new();
+    let (radius, height, hole_radius) = (12.0_f64, 12.0_f64, 4.0_f64);
+    for distance in [1.0, -1.0] {
+        let exact_volume = PI
+            * (height + 2.0 * distance)
+            * ((radius + distance).powi(2) - (hole_radius - distance).powi(2));
+        let feature_src = format!(
+            "{}feature 3 offset_solid \"G\" body=1 deps=2 {{\n    distance = {distance} mm\n}}\n",
+            holed_cylinder_source(radius, height, hole_radius)
+        );
+        cases.push(Case {
+            label: format!("offset holed cyl d{distance}"),
+            src: document(&feature_src),
+            exact_volume,
+            exact_centroid: [0.0, 0.0, height / 2.0],
+        });
+    }
+    run_cases(&cases);
+}
+
+#[test]
+fn shelled_box_with_boss_volume_and_centroid() {
+    let (a, b, c) = (30.0_f64, 30.0_f64, 8.0_f64);
+    let (boss_r, boss_h, t) = (8.0_f64, 9.0_f64, 0.5_f64);
+    let boss_void_r = boss_r - t;
+    let boss_void_h = boss_h;
+    let union_vol = a * b * c + PI * boss_r * boss_r * boss_h;
+    let union_mz = a * b * c * c / 2.0 + PI * boss_r * boss_r * boss_h * (c + boss_h / 2.0);
+    let void_box_vol = (a - 2.0 * t) * (b - 2.0 * t) * (c - 2.0 * t);
+    let void_box_mz = void_box_vol * c / 2.0;
+    let void_boss_vol = PI * boss_void_r * boss_void_r * boss_void_h;
+    let void_boss_mz = void_boss_vol * (c - t + boss_void_h / 2.0);
+    let exact_volume = union_vol - (void_box_vol + void_boss_vol);
+    let exact_z = (union_mz - (void_box_mz + void_boss_mz)) / exact_volume;
+    let feature_src = format!(
+        "body 2 \"Boss\"\n\
+         feature 1 box \"B\" body=1 {{\n    width = {a} mm\n    depth = {b} mm\n    height = {c} mm\n}}\n\
+         feature 2 cylinder \"Boss\" body=2 {{\n    radius = {boss_r} mm\n    height = {boss_h} mm\n    plane = xy@{c} mm\n    center = [15 mm, 15 mm]\n}}\n\
+         feature 3 boolean \"U\" body=1 deps=1,2 {{\n    op = union\n    target = 1\n    tool = 2\n}}\n\
+         feature 4 shell \"S\" body=1 deps=3 {{\n    thickness = {t} mm\n}}\n"
+    );
+    run_cases(&[Case {
+        label: "shelled box with boss".to_string(),
+        src: document(&feature_src),
+        exact_volume,
+        exact_centroid: [15.0, 15.0, exact_z],
+    }]);
 }
