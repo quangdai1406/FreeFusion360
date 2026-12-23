@@ -113,7 +113,7 @@ fn a_torus_face_with_reversed_loops_is_not_closed_as_the_other_patch()
 fn a_wide_pocket_is_not_taken_as_the_outline_of_a_sphere_face()
 -> Result<(), Box<dyn std::error::Error>> {
     let text = include_str!("fixtures/pocket_sphere_wide.step");
-    assert_closed_solid(text, 0, 2691.121_842)
+    assert_closed_solid(text, 0, 2691.121842)
 }
 
 #[test]
