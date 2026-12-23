@@ -1027,6 +1027,7 @@ impl StudioState {
         self.pre_isolation_visibility.clear();
         self.bump_geometry_revision();
         self.bump_sketch_revision();
+        self.publish_new_document();
     }
 
     /// Returns ordered summaries of all open document tabs for the TopBar tab strip.

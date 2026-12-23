@@ -658,6 +658,16 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if `sample_id` is unknown or CST parsing/evaluation fails.
     pub fn open_sample(&mut self, sample_id: &str) -> Result<(), AppError> {
+        let sample = start_hub_samples()
+            .into_iter()
+            .find(|s| s.id == sample_id)
+            .ok_or_else(|| AppError::Cli(format!("unknown start hub sample '{sample_id}'")))?;
+        let opened = self.replace_with_sample(&sample);
+        self.publish_new_document();
+        opened
+    }
+
+    fn replace_with_sample(&mut self, sample: &StartHubSample) -> Result<(), AppError> {
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
         self.explode_steps.clear();
@@ -669,11 +679,6 @@ impl StudioState {
         self.isolated_body = None;
         self.isolated_instance = None;
         self.pre_isolation_visibility.clear();
-        let sample = start_hub_samples()
-            .into_iter()
-            .find(|s| s.id == sample_id)
-            .ok_or_else(|| AppError::Cli(format!("unknown start hub sample '{sample_id}'")))?;
-
         let doc = CstDocument::parse(sample.cst_source)?;
         self.baseline_doc = doc.clone();
         self.history = CommandHistory::new(doc, 128);
@@ -696,11 +701,8 @@ impl StudioState {
         self.material_library_modal = super::MaterialLibraryModalState::default();
         self.design_table_modal = super::DesignTableModalState::default();
         self.focused_semantic_id = None;
-        self.mesh_bodies.clear();
-        self.converted_brep_bodies.clear();
+        self.discard_previous_document_geometry();
         self.active_sketch = None;
-        self.scene.scalar_legend = None;
-        self.scene.drawing_sheet = None;
         self.scene.overlay_meshes.clear();
         self.overlay_3d_lines.clear();
         self.active_config_id = None;
@@ -708,14 +710,10 @@ impl StudioState {
         self.active_config = "Default".to_string();
         self.sync_configs_from_doc();
         self.params = self.history.extract_param_rows();
-        self.last_eval = None;
-        self.last_eval_digest = None;
         let _ = self.evaluate_and_sync_scene()?;
         self.restore_3d_camera();
         self.record_recent_file(self.doc_title.clone());
         self.show_start_hub = false;
-        #[cfg(not(target_arch = "wasm32"))]
-        self.sync_live_axp_engine();
         self.toast = Some((false, format!("Opened sample: {}", sample.title)));
         Ok(())
     }

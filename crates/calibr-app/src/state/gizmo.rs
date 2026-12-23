@@ -1276,6 +1276,10 @@ impl StudioState {
         self.last_eval_digest = None;
         if !self.history.doc.features().is_empty() {
             let _ = self.evaluate_and_sync_scene();
+        } else {
+            self.discard_evaluated_scene();
+            #[cfg(not(target_arch = "wasm32"))]
+            self.sync_live_axp_engine();
         }
         self.toast = Some((false, "Gizmo drag canceled (no CST changes)".to_string()));
         self.bump_sketch_revision();

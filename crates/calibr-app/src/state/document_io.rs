@@ -172,6 +172,16 @@ impl StudioState {
         path: &Path,
         res: ImportedFileResult,
     ) -> Result<(), AppError> {
+        let applied = self.replace_with_imported(path, res);
+        self.publish_new_document();
+        applied
+    }
+
+    fn replace_with_imported(
+        &mut self,
+        path: &Path,
+        res: ImportedFileResult,
+    ) -> Result<(), AppError> {
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
         self.explode_steps.clear();
@@ -219,10 +229,7 @@ impl StudioState {
                 self.configs = vec!["Default".to_string()];
                 self.active_config = "Default".to_string();
                 self.sync_configs_from_doc();
-                self.mesh_bodies.clear();
-                self.converted_brep_bodies.clear();
-                self.last_eval = None;
-                self.last_eval_digest = None;
+                self.discard_previous_document_geometry();
                 if !self.history.doc.features().is_empty() && self.evaluate_and_sync_scene().is_ok()
                 {
                     let _ = self.fit_all();
@@ -246,8 +253,6 @@ impl StudioState {
                 self.doc_title = format!("{stem}_copy.step");
                 self.reset_history_to_blank();
                 self.view_only_source = Some(path.to_path_buf());
-                self.last_eval = None;
-                self.last_eval_digest = None;
                 self.replace_scene_bodies(bodies)?;
                 self.inspector = InspectorPanel::HealReport(report);
                 self.toast = Some(match notice {
@@ -305,10 +310,6 @@ impl StudioState {
             ImportedFileResult::Meshes(bodies) => {
                 self.doc_title = file_name.clone();
                 self.reset_history_to_blank();
-                self.last_eval = None;
-                self.last_eval_digest = None;
-                self.mesh_bodies.clear();
-                self.converted_brep_bodies.clear();
                 for (bid, _, mesh) in &bodies {
                     if let Ok(he) = tessellated_to_half_edge(mesh) {
                         self.mesh_bodies.insert(*bid, he);
@@ -327,13 +328,12 @@ impl StudioState {
         self.file_prompt = None;
         self.hovered_file = None;
         self.record_recent_file(path.display().to_string());
-        #[cfg(not(target_arch = "wasm32"))]
-        self.sync_live_axp_engine();
         Ok(())
     }
 
     /// Replaces the document with a blank one that has no file, so a save cannot write an earlier document.
     fn reset_history_to_blank(&mut self) {
+        self.discard_previous_document_geometry();
         self.history = CommandHistory::new(crate::document::blank_cst_document(), 128);
         self.baseline_doc = self.history.doc.clone();
         self.params = self.history.extract_param_rows();
@@ -466,10 +466,20 @@ impl StudioState {
     ///
     /// Returns [`AppError::Model`] if applying a recovered patch fails.
     pub fn apply_wal_recovery(&mut self) -> Result<usize, AppError> {
-        let n = self.history.apply_wal_recovery()?;
-        self.wal_recovery_available = false;
+        let recovered = self.history.apply_wal_recovery();
         self.sync_params_from_history();
+        let regenerated = if self.history.doc.features().is_empty() {
+            self.discard_evaluated_scene();
+            Ok(())
+        } else {
+            self.evaluate_and_sync_scene().map(|_| ())
+        };
         self.bump_geometry_revision();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.sync_live_axp_engine();
+        let n = recovered?;
+        regenerated?;
+        self.wal_recovery_available = false;
         self.toast = Some((false, format!("Recovered {n} uncommitted WAL edits")));
         Ok(n)
     }
@@ -483,6 +493,11 @@ impl StudioState {
 
     /// Replaces the active `CstDocument` in `self.history` and evaluates it live when features exist.
     pub fn set_cst_document(&mut self, doc: CstDocument) {
+        self.replace_cst_document(doc);
+        self.publish_new_document();
+    }
+
+    fn replace_cst_document(&mut self, doc: CstDocument) {
         self.view_only_source = None;
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
@@ -493,42 +508,17 @@ impl StudioState {
         self.configs = vec!["Default".to_string()];
         self.active_config = "Default".to_string();
         self.sync_configs_from_doc();
-        self.last_eval = None;
-        self.last_eval_digest = None;
+        self.discard_previous_document_geometry();
         self.params = self.history.extract_param_rows();
         if !self.history.doc.features().is_empty() && self.evaluate_and_sync_scene().is_ok() {
             return;
         }
         if self.history.doc.features().is_empty() {
-            self.scene.bodies.clear();
-            self.scene.selection.selected_bodies.clear();
-            self.scene.selection.selected_faces.clear();
-            self.scene.selection.selected_edges.clear();
-            self.exploded_offsets.clear();
-            self.exploded_base_positions.clear();
-            self.kinematic_base_meshes.clear();
-            self.clear_motion_runtime();
-            self.cam.program = None;
-            self.cam.dexel_grid = None;
-            self.cam.gouge_report = None;
-            self.cam.collision_report = None;
-            if self.workspace == super::WorkspaceMode::Cam
-                || self.inspector == super::InspectorPanel::CamSetup
-            {
-                self.overlay_3d_lines.clear();
-                self.scene.overlay_meshes.clear();
-            }
-            self.bodies.clear();
-            self.features.clear();
-            self.hole_bodies.clear();
             self.rollback_index = None;
-            self.mass_summary = None;
             self.selection_label = "0 selected".to_string();
             self.sketch_dof_label = "Manifold Ready".to_string();
         }
         self.bump_geometry_revision();
-        #[cfg(not(target_arch = "wasm32"))]
-        self.sync_live_axp_engine();
     }
 
     /// Auto-orients the active body onto the `Z = 0` print bed plane via `drop_to_workplane`

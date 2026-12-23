@@ -173,6 +173,7 @@ impl StudioState {
         if !self.history.doc.features().is_empty() {
             let _ = self.evaluate_and_sync_scene()?;
         } else {
+            self.discard_evaluated_scene();
             self.bump_geometry_revision();
         }
         #[cfg(not(target_arch = "wasm32"))]

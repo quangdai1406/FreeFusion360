@@ -130,6 +130,7 @@ async fn calibr_sim_optimize_honors_sim_study_tet10_and_cancellation_token() -> 
             "fixed_set": "x_min",
             "load_set": "x_max",
         })),
+        document_generation: 0,
     });
 
     // 1. Cancelled token aborts before running headless or live dispatch.

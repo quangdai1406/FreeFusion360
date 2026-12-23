@@ -2312,6 +2312,7 @@ async fn live_engine_sync_skips_redundant_updates_and_preserves_revision_on_came
         eval_revision: 1,
         scene_revision: 1,
         sim_study: None,
+        document_generation: 0,
     };
 
     assert!(host.engine().sync_from_live_state(sync.clone()));
@@ -2613,5 +2614,65 @@ fn mbd_for_eval_uses_exact_brep_inertia_tensor_and_assembly_joints() -> TestResu
         (actual_izz_kg_m2 - expected_izz_kg_m2).abs() < 1.0e-12,
         "expected exact B-Rep inertia {expected_izz_kg_m2}, got {actual_izz_kg_m2}"
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_new_document_generation_replaces_all_engine_document_state() -> TestResult {
+    let doc = CstDocument::parse(SAMPLE_BOX_DOC)?;
+    let host = CalibrAxpHost::from_live_state(doc.clone(), None, None, None)?;
+    let engine = host.engine();
+    let mut sync = LiveEngineSync {
+        doc: doc.clone(),
+        evaluation: None,
+        sketches: BTreeMap::new(),
+        drawing_sheet: None,
+        active_view: ActiveViewSnapshot::default(),
+        selection_summary: SelectionSummary::default(),
+        undo_depth: 0,
+        redo_depth: 0,
+        doc_hash: doc.content_hash(),
+        eval_revision: 1,
+        scene_revision: 1,
+        sim_study: None,
+        document_generation: 1,
+    };
+    engine.sync_from_live_state(sync.clone());
+    engine.apply_cst(SAMPLE_HOLE_DOC, false, None).await?;
+    engine.assign_material("aluminum", None).await?;
+    engine.assembly_mate("a", "b", "coincident", None).await?;
+    engine.generate_drawing(None, None, None).await?;
+    let before = engine.revision().await;
+    let evaluation = calibr::features::evaluate_document(
+        &doc,
+        None,
+        &BTreeMap::new(),
+        &calibr::features::EvaluatorConfig::default(),
+    )?;
+    let mut failed = sync.clone();
+    failed.evaluation = Some(Arc::new(evaluation));
+    failed.eval_revision = 2;
+    engine.sync_from_live_state(failed.clone());
+    engine.generate_drawing(None, None, None).await?;
+    failed.evaluation = None;
+    failed.eval_revision = 3;
+    engine.sync_from_live_state(failed);
+    assert!(
+        engine.read_inner().drawing_sheet.is_none(),
+        "failed rebuild"
+    );
+    engine.apply_cst(SAMPLE_HOLE_DOC, false, None).await?;
+    engine.assign_material("aluminum", None).await?;
+    engine.generate_drawing(None, None, None).await?;
+    sync.document_generation = 2;
+    assert!(engine.sync_from_live_state(sync));
+    assert!(engine.revision().await > before);
+    assert_eq!(engine.history_depths_for_test(), (0, 0));
+    assert_eq!(engine.snapshot_stats_for_test().0, 0);
+    let guard = engine.read_inner();
+    assert!(guard.body_materials.is_empty());
+    assert!(guard.assembly_mates.is_empty());
+    assert!(guard.drawing_sheet.is_none());
+    assert!(guard.evaluation.is_none());
     Ok(())
 }

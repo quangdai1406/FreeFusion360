@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- App-hosted AXP tools see the active document after a tab switch, open or failed rebuild, and a call or assistant turn that started on an earlier document no longer writes into the new one.
+
 ### Added
 
 - The app opens and saves `.step` and `.stp` as the document: a file with Calibr history opens for editing, plain STEP opens as an editable import with the reason shown, and Save writes STEP through `save_step_file`. The default name of a new part ends in `.step`.

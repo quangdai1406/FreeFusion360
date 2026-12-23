@@ -2,6 +2,8 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 mod actions;
+#[cfg(not(target_arch = "wasm32"))]
+mod active_document;
 mod assistant;
 mod cam_library;
 mod io;

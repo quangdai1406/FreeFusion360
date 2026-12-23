@@ -1599,6 +1599,7 @@ impl CadSessionEngine {
             (body, mat)
         };
 
+        let started_on = self.document_generation();
         let title_str = title.unwrap_or(&body_state.name).to_owned();
         let fmt = format.unwrap_or("svg").trim().to_ascii_lowercase();
         let path_opt = output_path.map(Path::to_path_buf);
@@ -1714,7 +1715,9 @@ impl CadSessionEngine {
 
         let (new_revision, changes) = {
             let mut guard = self.write_inner();
-            guard.drawing_sheet = Some(sheet);
+            if guard.document_generation == started_on {
+                guard.drawing_sheet = Some(sheet);
+            }
             let next_rev = guard.revision.saturating_add(1);
             guard.revision = next_rev;
             let changes = guard.uri_revs.bump_many(&[
@@ -1802,7 +1805,13 @@ impl CadSessionEngine {
     /// Imports a CAD file (`.calibr`, `.step`, `.stp`, `.fcstd`, `.3dm`, `.f3d`, `.f3z`,
     /// `.stl`, `.obj`, `.3mf`) into the active document.
     pub async fn import_file(&self, path: &Path) -> Result<Value, CalibrAxpError> {
+        let started_on = self.document_generation();
         let imported = parse_import_file_to_cst(path).await?;
+        if self.document_generation() != started_on {
+            return Err(CalibrAxpError::InvalidInput(
+                "the active document changed during import; nothing was written".to_owned(),
+            ));
+        }
         let outcome = self.apply_cst(&imported.cst, false, None).await?;
         let mut out = json!({
             "format": imported.ext,

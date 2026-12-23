@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use calibr::model::{
-    CstPatch, Expr, FeatureDag, FeatureId, ModelError, ModelStore, ParameterTable, PatchOp,
+    BodyId, CstPatch, Expr, FeatureDag, FeatureId, ModelError, ModelStore, ParameterTable, PatchOp,
     is_valid_param_name,
 };
 
@@ -96,13 +96,68 @@ impl StudioState {
             let _ = self.evaluate_and_sync_scene()?;
         } else {
             if had_ops {
-                self.scene.scalar_legend = None;
+                self.discard_evaluated_scene();
             }
             self.bump_geometry_revision();
         }
         #[cfg(not(target_arch = "wasm32"))]
         self.sync_live_axp_engine();
         Ok(())
+    }
+
+    pub(super) fn discard_evaluated_scene(&mut self) {
+        self.features.clear();
+        if self.last_eval.is_some() {
+            self.discard_evaluated_geometry();
+        }
+    }
+
+    /// The one place that drops everything built from an evaluation; inserted components and imported meshes stay.
+    pub(super) fn discard_evaluated_geometry(&mut self) {
+        let components = &self.assembly_components;
+        let meshes = &self.mesh_bodies;
+        let kept = |id: BodyId| components.contains_key(&id) || meshes.contains_key(&id);
+        self.scene.bodies.retain(|&id, _| kept(id));
+        self.bodies.retain(|row| kept(BodyId(row.id)));
+        self.last_eval = None;
+        self.last_eval_digest = None;
+        self.hole_bodies.clear();
+        self.scene.selection.selected_bodies.clear();
+        self.scene.selection.selected_faces.clear();
+        self.scene.selection.selected_edges.clear();
+        self.scene.scalar_legend = None;
+        self.scene.drawing_sheet = None;
+        self.exploded_offsets.clear();
+        self.exploded_base_positions.clear();
+        self.kinematic_base_meshes.clear();
+        self.clear_motion_runtime();
+        self.cam.program = None;
+        self.cam.gcode_text.clear();
+        self.cam.dexel_grid = None;
+        self.cam.gouge_report = None;
+        self.cam.collision_report = None;
+        if self.workspace == super::WorkspaceMode::Cam || self.inspector == InspectorPanel::CamSetup
+        {
+            self.overlay_3d_lines.clear();
+            self.scene.overlay_meshes.clear();
+        }
+        self.mass_summary = None;
+        self.render_studio.last_frame_rgba = None;
+        self.bump_geometry_revision();
+    }
+
+    /// Drops every body of the document being replaced, including components and meshes.
+    pub(super) fn discard_previous_document_geometry(&mut self) {
+        self.assembly_components.clear();
+        self.assembly_instance_transforms.clear();
+        self.assembly_mates.clear();
+        self.assembly_joints.clear();
+        self.assembly_last_bom = None;
+        self.assembly_last_interference = None;
+        self.mesh_bodies.clear();
+        self.converted_brep_bodies.clear();
+        self.features.clear();
+        self.discard_evaluated_geometry();
     }
 
     /// Applies an editable parameter expression update via [`CommandHistory`](crate::document::CommandHistory) and triggers live regen.
@@ -287,14 +342,7 @@ impl StudioState {
                 if !self.history.doc.features().is_empty() {
                     let _ = self.evaluate_and_sync_scene()?;
                 } else {
-                    if self.last_eval.is_some() {
-                        self.features.clear();
-                        self.bodies.clear();
-                        self.scene.bodies.clear();
-                        self.scene.scalar_legend = None;
-                        self.last_eval = None;
-                        self.last_eval_digest = None;
-                    }
+                    self.discard_evaluated_scene();
                     self.bump_geometry_revision();
                     #[cfg(not(target_arch = "wasm32"))]
                     self.sync_live_axp_engine();
@@ -351,14 +399,7 @@ impl StudioState {
                 if !self.history.doc.features().is_empty() {
                     let _ = self.evaluate_and_sync_scene()?;
                 } else {
-                    if self.last_eval.is_some() {
-                        self.features.clear();
-                        self.bodies.clear();
-                        self.scene.bodies.clear();
-                        self.scene.scalar_legend = None;
-                        self.last_eval = None;
-                        self.last_eval_digest = None;
-                    }
+                    self.discard_evaluated_scene();
                     self.bump_geometry_revision();
                     #[cfg(not(target_arch = "wasm32"))]
                     self.sync_live_axp_engine();
