@@ -590,3 +590,72 @@ fn euler_column_buckling_matches_euler_bernoulli_trend() -> Result<(), Box<dyn s
     );
     Ok(())
 }
+
+#[cfg(feature = "cuda")]
+#[test]
+fn static_cantilever_gpu_matches_cpu() -> Result<(), Box<dyn std::error::Error>> {
+    use numr::runtime::cuda::{CudaDevice, CudaRuntime};
+
+    let cpu_device = CpuDevice::new();
+    let cpu_client = CpuRuntime::default_client(&cpu_device);
+    let gpu_device = CudaDevice::new(0);
+    let gpu_client = CudaRuntime::default_client(&gpu_device);
+
+    let length = 100.0;
+    let mesh = generate_tet_mesh_from_box(
+        [0.0, 0.0, 0.0],
+        [length, 10.0, 10.0],
+        8,
+        2,
+        2,
+        ElementOrder::Tet10Straight,
+    )?;
+    let mat = IsotropicMaterial::steel();
+    let fixed_nodes: BTreeSet<usize> = mesh
+        .nodes
+        .iter()
+        .enumerate()
+        .filter_map(|(i, p)| (p[0].abs() < 1e-6).then_some(i))
+        .collect();
+    let tip_nodes: Vec<usize> = mesh
+        .nodes
+        .iter()
+        .enumerate()
+        .filter_map(|(i, p)| ((p[0] - length).abs() < 1e-6).then_some(i))
+        .collect();
+    let bcs = vec![DirichletBc {
+        nodes: fixed_nodes,
+        fix_xyz: [true, true, true],
+        prescribed_mm: [0.0, 0.0, 0.0],
+    }];
+    let per_node = -100.0 / (tip_nodes.len() as f64);
+    let loads: Vec<NodalLoad> = tip_nodes
+        .iter()
+        .map(|&node| NodalLoad {
+            node,
+            force_n: [0.0, 0.0, per_node],
+        })
+        .collect();
+
+    let cpu =
+        solve_tet_static::<CpuRuntime>(&mesh, &mat, &bcs, &loads, &[], &cpu_client, DType::F64)?;
+    let gpu =
+        solve_tet_static::<CudaRuntime>(&mesh, &mat, &bcs, &loads, &[], &gpu_client, DType::F64)?;
+
+    let rel_diff = |gpu_value: f64, cpu_value: f64| ((gpu_value - cpu_value) / cpu_value).abs();
+    let disp_diff = rel_diff(gpu.max_displacement_mm, cpu.max_displacement_mm);
+    assert!(
+        disp_diff <= 1e-5,
+        "CUDA max displacement {} differs from CPU {} by {disp_diff:.3e}",
+        gpu.max_displacement_mm,
+        cpu.max_displacement_mm
+    );
+    let stress_diff = rel_diff(gpu.max_von_mises_mpa, cpu.max_von_mises_mpa);
+    assert!(
+        stress_diff <= 1e-5,
+        "CUDA max von Mises {} differs from CPU {} by {stress_diff:.3e}",
+        gpu.max_von_mises_mpa,
+        cpu.max_von_mises_mpa
+    );
+    Ok(())
+}
