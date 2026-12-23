@@ -2,8 +2,12 @@
 
 use std::collections::BTreeMap;
 use std::error::Error;
+use std::fs;
+use std::path::PathBuf;
 
-use calibr_features::{EvaluatorConfig, Opened, evaluate_document, open_step, save_step};
+use calibr_features::{
+    EvaluatorConfig, Opened, evaluate_document, open_step, save_step, save_step_file,
+};
 use calibr_model::{CstDocument, encode_payload};
 use calibr_step::{StepImportConfig, import_step};
 
@@ -21,8 +25,12 @@ fn box_doc(dx: &str) -> Result<CstDocument, Box<dyn Error>> {
     ))
 }
 
+fn saved_text(doc: &CstDocument) -> Result<String, Box<dyn Error>> {
+    Ok(save_step(doc, "part")?.text)
+}
+
 fn round_trip(doc: &CstDocument) -> Result<CstDocument, Box<dyn Error>> {
-    let text = save_step(doc, "part")?;
+    let text = saved_text(doc)?;
     match open_step(&text)? {
         Opened::History(back) => Ok(back),
         Opened::GeometryOnly { reason, .. } => {
@@ -44,6 +52,49 @@ fn reason_of(text: &str) -> Result<String, Box<dyn Error>> {
     }
 }
 
+fn geometry_only_doc(text: &str) -> Result<CstDocument, Box<dyn Error>> {
+    match open_step(text)? {
+        Opened::GeometryOnly { doc, .. } => Ok(doc),
+        Opened::History(_) => Err("expected geometry only".into()),
+    }
+}
+
+fn without_history_comments(text: &str) -> String {
+    text.lines()
+        .filter(|line| !line.starts_with("/* CALIBR1 "))
+        .map(|line| format!("{line}\n"))
+        .collect()
+}
+
+fn foreign_step() -> Result<String, Box<dyn Error>> {
+    let saved = saved_text(&box_doc("12.5")?)?;
+    let plain = without_history_comments(&saved);
+    Ok(plain.replacen(
+        "ENDSEC;\nDATA;\n",
+        "ENDSEC;\nDATA;\n/* exported by another tool */\n",
+        1,
+    ))
+}
+
+fn geometry_edited(saved: &str) -> Result<String, Box<dyn Error>> {
+    let line = history_line(saved)?;
+    let at = saved.find(line).ok_or("comment not found")? + line.len();
+    let (head, tail) = saved.split_at(at);
+    let edited = format!("{head}{}", tail.replacen("12.5", "13.5", 1));
+    assert_ne!(edited, saved);
+    Ok(edited)
+}
+
+fn scratch_dir(test: &str) -> Result<PathBuf, Box<dyn Error>> {
+    let dir =
+        std::env::temp_dir().join(format!("calibr_step_native_{}_{test}", std::process::id()));
+    if dir.exists() {
+        fs::remove_dir_all(&dir)?;
+    }
+    fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
 #[test]
 fn history_round_trips_text_that_looks_like_a_comment() -> TestResult {
     let payload = encode_payload("note */ /* 100% \n end");
@@ -56,7 +107,7 @@ fn history_round_trips_text_that_looks_like_a_comment() -> TestResult {
         back.step_payloads().first().map(|p| p.payload.as_str()),
         Some(payload.as_str())
     );
-    let text = save_step(&doc, "part")?;
+    let text = saved_text(&doc)?;
     let line = history_line(&text)?;
     let inner = line
         .strip_prefix("/* ")
@@ -68,7 +119,7 @@ fn history_round_trips_text_that_looks_like_a_comment() -> TestResult {
 
 #[test]
 fn another_tool_reads_the_geometry() -> TestResult {
-    let text = save_step(&box_doc("12.5")?, "part")?;
+    let text = saved_text(&box_doc("12.5")?)?;
     let step = import_step(&text, &StepImportConfig::default())?;
     assert_eq!(step.bodies.len(), 1);
     Ok(())
@@ -85,13 +136,14 @@ fn sketch_only_document_round_trips() -> TestResult {
 fn document_with_a_failing_feature_round_trips() -> TestResult {
     let doc = parse("feature 1 import \"Missing\" body=1 payload=\"nope\"\n")?;
     assert!(evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default()).is_err());
+    assert!(save_step(&doc, "part")?.warning.is_some());
     assert_eq!(round_trip(&doc)?, doc);
     Ok(())
 }
 
 #[test]
 fn document_whose_first_feature_is_an_import_round_trips() -> TestResult {
-    let source_step = save_step(&box_doc("12.5")?, "part")?;
+    let source_step = saved_text(&box_doc("12.5")?)?;
     let doc = parse(&format!(
         "step_payload \"geometry\" \"{}\"\nfeature 1 import \"Imported\" body=1 payload=\"geometry\"\n",
         encode_payload(&source_step)
@@ -102,12 +154,7 @@ fn document_whose_first_feature_is_an_import_round_trips() -> TestResult {
 
 #[test]
 fn file_without_a_comment_opens_as_geometry() -> TestResult {
-    let saved = save_step(&box_doc("12.5")?, "part")?;
-    let plain: String = saved
-        .lines()
-        .filter(|line| !line.starts_with("/* CALIBR1 "))
-        .map(|line| format!("{line}\n"))
-        .collect();
+    let plain = without_history_comments(&saved_text(&box_doc("12.5")?)?);
     match open_step(&plain)? {
         Opened::GeometryOnly { doc, reason } => {
             assert!(!reason.is_empty());
@@ -124,20 +171,14 @@ fn file_without_a_comment_opens_as_geometry() -> TestResult {
 
 #[test]
 fn geometry_changed_outside_calibr_reports_a_mismatch() -> TestResult {
-    let saved = save_step(&box_doc("12.5")?, "part")?;
-    let line = history_line(&saved)?;
-    let at = saved.find(line).ok_or("comment not found")? + line.len();
-    let (head, tail) = saved.split_at(at);
-    let edited = format!("{head}{}", tail.replacen("12.5", "13.5", 1));
-    assert_ne!(edited, saved);
-    let reason = reason_of(&edited)?;
+    let reason = reason_of(&geometry_edited(&saved_text(&box_doc("12.5")?)?)?)?;
     assert!(reason.contains("changed outside Calibr"), "{reason}");
     Ok(())
 }
 
 #[test]
 fn unreadable_history_falls_back_to_geometry() -> TestResult {
-    let saved = save_step(&box_doc("12.5")?, "part")?;
+    let saved = saved_text(&box_doc("12.5")?)?;
     let line = history_line(&saved)?;
     let hash = line
         .split(' ')
@@ -146,5 +187,131 @@ fn unreadable_history_falls_back_to_geometry() -> TestResult {
     let broken = format!("/* CALIBR1 {hash} %ZZ */");
     let reason = reason_of(&saved.replacen(line, &broken, 1))?;
     assert!(reason.contains("unreadable"), "{reason}");
+    Ok(())
+}
+
+#[test]
+fn mismatched_history_is_not_read() -> TestResult {
+    let saved = saved_text(&box_doc("12.5")?)?;
+    let line = history_line(&saved)?;
+    let hash = line
+        .split(' ')
+        .nth(2)
+        .ok_or("comment has no geometry hash")?;
+    let broken = format!("/* CALIBR1 {hash} %ZZ */");
+    let edited = geometry_edited(&saved.replacen(line, &broken, 1))?;
+    let reason = reason_of(&edited)?;
+    assert!(reason.contains("changed outside Calibr"), "{reason}");
+    Ok(())
+}
+
+#[test]
+fn saving_an_unedited_import_keeps_the_original_bytes() -> TestResult {
+    let original = foreign_step()?;
+    let doc = geometry_only_doc(&original)?;
+    let saved = save_step(&doc, "part")?;
+    assert_eq!(without_history_comments(&saved.text), original);
+    assert_eq!(saved.text.matches("/* CALIBR1 ").count(), 1);
+    assert!(saved.warning.is_none());
+    Ok(())
+}
+
+#[test]
+fn changed_geometry_drops_stale_history() -> TestResult {
+    let edited = geometry_edited(&saved_text(&box_doc("12.5")?)?)?;
+    let Opened::GeometryOnly { doc, reason } = open_step(&edited)? else {
+        return Err("changed geometry must not open as history".into());
+    };
+    assert!(reason.contains("changed outside Calibr"), "{reason}");
+    assert_ne!(doc, box_doc("12.5")?);
+    Ok(())
+}
+
+#[test]
+fn outside_edit_keeps_the_old_history() -> TestResult {
+    let original = saved_text(&box_doc("12.5")?)?;
+    let old_line = history_line(&original)?.to_string();
+    let doc = geometry_only_doc(&geometry_edited(&original)?)?;
+    let resaved = saved_text(&doc)?;
+    let kept = old_line.replacen("CALIBR1 ", "CALIBR1-OLD ", 1);
+    assert!(
+        resaved.lines().any(|line| line == kept),
+        "old history was dropped"
+    );
+    assert_eq!(resaved.matches("/* CALIBR1 ").count(), 1);
+    assert!(matches!(open_step(&resaved)?, Opened::History(_)));
+    Ok(())
+}
+
+#[test]
+fn edited_import_keeps_the_old_history_comment() -> TestResult {
+    let original = saved_text(&box_doc("12.5")?)?;
+    let old_line = history_line(&original)?.to_string();
+    let doc = geometry_only_doc(&geometry_edited(&original)?)?;
+    let edited = CstDocument::parse(&format!(
+        "{}feature 2 sketch \"Note\" body=1\n",
+        doc.to_text()
+    ))?;
+    let saved = save_step(&edited, "part")?;
+    let kept = old_line.replacen("CALIBR1 ", "CALIBR1-OLD ", 1);
+    assert!(
+        saved.text.lines().any(|line| line == kept),
+        "old history was dropped"
+    );
+    Ok(())
+}
+
+#[test]
+fn failing_feature_keeps_the_last_good_geometry() -> TestResult {
+    let doc = parse(
+        "feature 1 box \"Box\" body=1 {\n    dx = 12.5 mm\n    dy = 20 mm\n    dz = 30 mm\n}\nfeature 2 import \"Missing\" body=1 payload=\"nope\"\n",
+    )?;
+    let saved = save_step(&doc, "part")?;
+    let warning = saved
+        .warning
+        .ok_or("a failing document must give a warning")?;
+    assert!(!warning.is_empty());
+    let step = import_step(&saved.text, &StepImportConfig::default())?;
+    assert_eq!(step.bodies.len(), 1);
+    assert!(matches!(open_step(&saved.text)?, Opened::History(back) if back == doc));
+    Ok(())
+}
+
+#[test]
+fn first_overwrite_writes_a_backup() -> TestResult {
+    let dir = scratch_dir("first_overwrite")?;
+    let path = dir.join("part.step");
+    let foreign = foreign_step()?;
+    fs::write(&path, &foreign)?;
+    let warning = save_step_file(&path, &box_doc("20")?)?;
+    assert!(warning.is_none());
+    assert_eq!(fs::read_to_string(dir.join("part.step.bak"))?, foreign);
+    assert!(matches!(
+        open_step(&fs::read_to_string(&path)?)?,
+        Opened::History(_)
+    ));
+    Ok(())
+}
+
+#[test]
+fn existing_backup_is_never_overwritten() -> TestResult {
+    let dir = scratch_dir("existing_backup")?;
+    let path = dir.join("part.step");
+    let foreign = foreign_step()?;
+    fs::write(&path, &foreign)?;
+    fs::write(dir.join("part.step.bak"), "older copy")?;
+    save_step_file(&path, &box_doc("20")?)?;
+    assert_eq!(fs::read_to_string(dir.join("part.step.bak"))?, "older copy");
+    assert_eq!(fs::read_to_string(dir.join("part.step.bak.1"))?, foreign);
+    Ok(())
+}
+
+#[test]
+fn calibr_written_file_gets_no_backup() -> TestResult {
+    let dir = scratch_dir("no_backup")?;
+    let path = dir.join("part.step");
+    save_step_file(&path, &box_doc("20")?)?;
+    save_step_file(&path, &box_doc("30")?)?;
+    assert!(!dir.join("part.step.bak").exists());
     Ok(())
 }

@@ -56,4 +56,8 @@ pub enum FeatureError {
     /// STEP text could not be read or written.
     #[error("STEP error: {0}")]
     Step(#[from] calibr_step::StepError),
+
+    /// A STEP file could not be read, backed up or written.
+    #[error("file error: {0}")]
+    Io(#[from] std::io::Error),
 }
