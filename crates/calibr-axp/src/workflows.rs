@@ -25,7 +25,7 @@ use calibr::draw::{
     DrawingSheet, HlrFilter, OrthoDirection, PartMetadata as DrawPartMetadata, ProjectionStandard,
     SheetSize, ViewSpec, export_sheet_dxf, export_sheet_pdfa2b, export_sheet_svg, project_view,
 };
-use calibr::features::{Opened, evaluate_document, open_step};
+use calibr::features::{Opened, evaluate_document, open_step, write_keeping_copy};
 use calibr::io::{
     f3d_to_brep, fcstd_to_brep, import_3dm_bytes, import_3mf, import_f3d_bytes, import_fcstd_bytes,
     import_obj, import_stl,
@@ -1067,12 +1067,7 @@ fn compute_cam(
                 ))
             })?;
         }
-        std::fs::write(out_path, gcode.as_bytes()).map_err(|err| {
-            CalibrAxpError::Filesystem(format!(
-                "failed to write G-code `{}`: {err}",
-                out_path.display()
-            ))
-        })?;
+        write_output(out_path, gcode.as_bytes())?;
     }
 
     Ok(json!({
@@ -1669,12 +1664,7 @@ impl CadSessionEngine {
                             ))
                         })?;
                     }
-                    std::fs::write(out_path, &bytes).map_err(|err| {
-                        CalibrAxpError::Filesystem(format!(
-                            "failed to write drawing `{}`: {err}",
-                            out_path.display()
-                        ))
-                    })?;
+                    write_output(out_path, &bytes)?;
                 }
 
                 Ok((sheet, view_count, curve_count, bytes.len()))
@@ -1772,6 +1762,21 @@ impl CadSessionEngine {
         }
         Ok(out)
     }
+}
+
+/// Writes `bytes` to `path`. A `.step`, `.stp` or `.calibr` target keeps a copy of the file it replaces when the bytes differ.
+pub(crate) fn write_output(path: &Path, bytes: &[u8]) -> Result<(), CalibrAxpError> {
+    let kept = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "step" | "stp" | "calibr"));
+    if kept {
+        write_keeping_copy(path, bytes)?;
+        return Ok(());
+    }
+    std::fs::write(path, bytes).map_err(|err| {
+        CalibrAxpError::Filesystem(format!("failed to write `{}`: {err}", path.display()))
+    })
 }
 
 /// A file read for import: its canonical CST source and counts for the caller's report.

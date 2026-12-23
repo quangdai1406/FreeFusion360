@@ -2137,12 +2137,7 @@ impl CadSessionEngine {
                         ))
                     })?;
                 }
-                std::fs::write(&path_owned, &bytes).map_err(|err| {
-                    CalibrAxpError::Filesystem(format!(
-                        "failed to write `{}`: {err}",
-                        path_owned.display()
-                    ))
-                })?;
+                crate::workflows::write_output(&path_owned, &bytes)?;
                 Ok(ExportSummary {
                     byte_len: bytes.len(),
                     units: "mm".to_owned(),
