@@ -172,6 +172,16 @@ impl StudioState {
         path: &Path,
         res: ImportedFileResult,
     ) -> Result<(), AppError> {
+        let applied = self.replace_with_imported(path, res);
+        self.publish_new_document();
+        applied
+    }
+
+    fn replace_with_imported(
+        &mut self,
+        path: &Path,
+        res: ImportedFileResult,
+    ) -> Result<(), AppError> {
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
         self.explode_steps.clear();
@@ -327,8 +337,6 @@ impl StudioState {
         self.file_prompt = None;
         self.hovered_file = None;
         self.record_recent_file(path.display().to_string());
-        #[cfg(not(target_arch = "wasm32"))]
-        self.sync_live_axp_engine();
         Ok(())
     }
 
@@ -466,10 +474,20 @@ impl StudioState {
     ///
     /// Returns [`AppError::Model`] if applying a recovered patch fails.
     pub fn apply_wal_recovery(&mut self) -> Result<usize, AppError> {
-        let n = self.history.apply_wal_recovery()?;
-        self.wal_recovery_available = false;
+        let recovered = self.history.apply_wal_recovery();
         self.sync_params_from_history();
+        let regenerated = if self.history.doc.features().is_empty() {
+            self.discard_evaluated_scene();
+            Ok(())
+        } else {
+            self.evaluate_and_sync_scene().map(|_| ())
+        };
         self.bump_geometry_revision();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.sync_live_axp_engine();
+        let n = recovered?;
+        regenerated?;
+        self.wal_recovery_available = false;
         self.toast = Some((false, format!("Recovered {n} uncommitted WAL edits")));
         Ok(n)
     }
@@ -483,6 +501,11 @@ impl StudioState {
 
     /// Replaces the active `CstDocument` in `self.history` and evaluates it live when features exist.
     pub fn set_cst_document(&mut self, doc: CstDocument) {
+        self.replace_cst_document(doc);
+        self.publish_new_document();
+    }
+
+    fn replace_cst_document(&mut self, doc: CstDocument) {
         self.view_only_source = None;
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
@@ -527,8 +550,6 @@ impl StudioState {
             self.sketch_dof_label = "Manifold Ready".to_string();
         }
         self.bump_geometry_revision();
-        #[cfg(not(target_arch = "wasm32"))]
-        self.sync_live_axp_engine();
     }
 
     /// Auto-orients the active body onto the `Z = 0` print bed plane via `drop_to_workplane`

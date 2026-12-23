@@ -59,6 +59,17 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if parametric evaluation or tessellation fails.
     pub fn evaluate_and_sync_scene(&mut self) -> Result<RegenCacheStats, AppError> {
+        let regenerated = self.regenerate_scene();
+        if regenerated.is_err() {
+            self.last_eval = None;
+            self.last_eval_digest = None;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        self.sync_live_axp_engine();
+        regenerated
+    }
+
+    fn regenerate_scene(&mut self) -> Result<RegenCacheStats, AppError> {
         let t0 = Instant::now();
         let active_sketches = self.active_sketches_map();
         let cfg = EvaluatorConfig::default();
@@ -272,8 +283,6 @@ impl StudioState {
         } else {
             self.bump_geometry_revision();
         }
-        #[cfg(not(target_arch = "wasm32"))]
-        self.sync_live_axp_engine();
         Ok(stats)
     }
 }

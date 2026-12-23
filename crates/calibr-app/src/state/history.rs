@@ -96,13 +96,24 @@ impl StudioState {
             let _ = self.evaluate_and_sync_scene()?;
         } else {
             if had_ops {
-                self.scene.scalar_legend = None;
+                self.discard_evaluated_scene();
             }
             self.bump_geometry_revision();
         }
         #[cfg(not(target_arch = "wasm32"))]
         self.sync_live_axp_engine();
         Ok(())
+    }
+
+    pub(super) fn discard_evaluated_scene(&mut self) {
+        if self.last_eval.is_some() {
+            self.features.clear();
+            self.bodies.clear();
+            self.scene.bodies.clear();
+            self.scene.scalar_legend = None;
+            self.last_eval = None;
+            self.last_eval_digest = None;
+        }
     }
 
     /// Applies an editable parameter expression update via [`CommandHistory`](crate::document::CommandHistory) and triggers live regen.
@@ -287,14 +298,7 @@ impl StudioState {
                 if !self.history.doc.features().is_empty() {
                     let _ = self.evaluate_and_sync_scene()?;
                 } else {
-                    if self.last_eval.is_some() {
-                        self.features.clear();
-                        self.bodies.clear();
-                        self.scene.bodies.clear();
-                        self.scene.scalar_legend = None;
-                        self.last_eval = None;
-                        self.last_eval_digest = None;
-                    }
+                    self.discard_evaluated_scene();
                     self.bump_geometry_revision();
                     #[cfg(not(target_arch = "wasm32"))]
                     self.sync_live_axp_engine();
@@ -351,14 +355,7 @@ impl StudioState {
                 if !self.history.doc.features().is_empty() {
                     let _ = self.evaluate_and_sync_scene()?;
                 } else {
-                    if self.last_eval.is_some() {
-                        self.features.clear();
-                        self.bodies.clear();
-                        self.scene.bodies.clear();
-                        self.scene.scalar_legend = None;
-                        self.last_eval = None;
-                        self.last_eval_digest = None;
-                    }
+                    self.discard_evaluated_scene();
                     self.bump_geometry_revision();
                     #[cfg(not(target_arch = "wasm32"))]
                     self.sync_live_axp_engine();

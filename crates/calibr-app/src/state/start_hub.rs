@@ -658,6 +658,16 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if `sample_id` is unknown or CST parsing/evaluation fails.
     pub fn open_sample(&mut self, sample_id: &str) -> Result<(), AppError> {
+        let sample = start_hub_samples()
+            .into_iter()
+            .find(|s| s.id == sample_id)
+            .ok_or_else(|| AppError::Cli(format!("unknown start hub sample '{sample_id}'")))?;
+        let opened = self.replace_with_sample(&sample);
+        self.publish_new_document();
+        opened
+    }
+
+    fn replace_with_sample(&mut self, sample: &StartHubSample) -> Result<(), AppError> {
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
         self.explode_steps.clear();
@@ -669,11 +679,6 @@ impl StudioState {
         self.isolated_body = None;
         self.isolated_instance = None;
         self.pre_isolation_visibility.clear();
-        let sample = start_hub_samples()
-            .into_iter()
-            .find(|s| s.id == sample_id)
-            .ok_or_else(|| AppError::Cli(format!("unknown start hub sample '{sample_id}'")))?;
-
         let doc = CstDocument::parse(sample.cst_source)?;
         self.baseline_doc = doc.clone();
         self.history = CommandHistory::new(doc, 128);
@@ -714,8 +719,6 @@ impl StudioState {
         self.restore_3d_camera();
         self.record_recent_file(self.doc_title.clone());
         self.show_start_hub = false;
-        #[cfg(not(target_arch = "wasm32"))]
-        self.sync_live_axp_engine();
         self.toast = Some((false, format!("Opened sample: {}", sample.title)));
         Ok(())
     }

@@ -36,6 +36,8 @@ mod viewport_live;
 mod workspace;
 
 pub(crate) use assembly::{build_hardware_spec, clean_body_display_label, is_identity_se3};
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use assistant::TurnOutcome;
 pub use compute::ComputeRevisionStamp;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use compute::{PreparedLiveAction, execute_compute_job};

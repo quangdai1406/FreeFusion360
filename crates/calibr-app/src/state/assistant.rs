@@ -13,12 +13,29 @@ use calibr_axp::{
     SelectionSummary, validate_base_url,
 };
 
+#[cfg(not(target_arch = "wasm32"))]
+use super::PreparedLiveAction;
 use super::{
     ConnectionStatus, CopilotTab, InspectorPanel, SidebarDragItem, StudioState, WorkspaceMode,
     shared_axp_tokio_rt,
 };
 use crate::error::AppError;
 use crate::settings::{MIN_CONTEXT_WINDOW_TOKENS, PopupGeometry, default_session_rkyv_path};
+
+/// The document an in-flight assistant turn started on.
+#[derive(Debug, Clone)]
+pub(crate) struct AssistantTurn {
+    generation: u64,
+    base_cst: String,
+}
+
+/// What became of a finished assistant turn's document.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TurnOutcome {
+    Applied(bool),
+    Dropped,
+}
 
 impl StudioState {
     // -------------------------------------------------------------------------
@@ -188,8 +205,91 @@ impl StudioState {
             eval_revision: self.geometry_revision,
             scene_revision: self.scene_revision,
             sim_study: Some(sim_study),
+            document_generation: self.document_generation,
         };
         let _ = host.engine().sync_from_live_state(sync);
+    }
+
+    /// Counts a change of the active document and replaces every engine's copy of the old one.
+    pub(crate) fn publish_new_document(&mut self) {
+        self.document_generation = self.document_generation.saturating_add(1);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.sync_live_axp_engine();
+    }
+
+    /// Records the document an assistant turn starts on and pins its tool calls to it.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn begin_assistant_turn(&mut self) {
+        self.sync_live_axp_engine();
+        self.assistant_turn = Some(AssistantTurn {
+            generation: self.document_generation,
+            base_cst: self.history.doc.to_canonical_text(),
+        });
+        if let Some(host) = &self.axp_host {
+            host.engine()
+                .set_turn_document(Some(self.document_generation));
+        }
+    }
+
+    /// Ends the turn and applies its CST only to the document it started on.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AppError`] if parsing or parametric evaluation of `updated_cst` fails.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn finish_assistant_turn(
+        &mut self,
+        updated_cst: Option<&str>,
+    ) -> Result<TurnOutcome, AppError> {
+        if let Some(host) = &self.axp_host {
+            host.engine().set_turn_document(None);
+        }
+        self.sync_live_axp_engine();
+        let Some(turn) = self.assistant_turn.take() else {
+            return Ok(TurnOutcome::Dropped);
+        };
+        if turn.generation != self.document_generation {
+            return Ok(TurnOutcome::Dropped);
+        }
+        match updated_cst {
+            Some(cst) if cst != turn.base_cst => {
+                let current = self.history.doc.to_canonical_text();
+                if current != turn.base_cst && current != cst {
+                    return Ok(TurnOutcome::Dropped);
+                }
+                self.sync_document_from_assistant_cst(cst)
+                    .map(TurnOutcome::Applied)
+            }
+            _ => Ok(TurnOutcome::Applied(false)),
+        }
+    }
+
+    /// Runs a live action, refusing one whose tool call started on an earlier document.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn prepare_live_envelope(
+        &mut self,
+        started_on: Option<u64>,
+        action: &calibr_axp::StudioAction,
+    ) -> PreparedLiveAction {
+        if started_on.is_some_and(|generation| generation != self.document_generation) {
+            return PreparedLiveAction::Immediate(Box::new(Err(
+                "the active document changed after this call started; nothing was written"
+                    .to_owned(),
+            )));
+        }
+        let prepared = self.prepare_live_action(action);
+        let generation = self.document_generation;
+        if started_on.is_some()
+            && let Some(turn) = self.assistant_turn.as_mut()
+            && Some(turn.generation) == started_on
+            && turn.generation != generation
+        {
+            turn.generation = generation;
+            if let Some(host) = &self.axp_host {
+                host.engine().set_turn_document(Some(generation));
+            }
+        }
+        prepared
     }
 
     /// Synchronizes `StudioState` from canonical `.calibr` CST text produced by the persistent
@@ -202,6 +302,13 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if parsing or parametric evaluation fails.
     pub fn sync_document_from_assistant_cst(&mut self, cst_source: &str) -> Result<bool, AppError> {
+        let applied = self.apply_assistant_cst(cst_source);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.sync_live_axp_engine();
+        applied
+    }
+
+    fn apply_assistant_cst(&mut self, cst_source: &str) -> Result<bool, AppError> {
         if cst_source == self.history.doc.to_canonical_text() {
             return Ok(false);
         }

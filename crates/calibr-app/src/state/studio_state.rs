@@ -192,6 +192,9 @@ pub struct StudioState {
     pub last_eval: Option<Arc<PartEvaluation>>,
     /// BLAKE3 digest of the last applied [`PartEvaluation`] (gates scene mesh & BVH rebuilds).
     pub last_eval_digest: Option<ContentHash>,
+    /// Raised on every change of the active document.
+    pub(crate) document_generation: u64,
+    pub(crate) assistant_turn: Option<super::assistant::AssistantTurn>,
     /// Real measured parametric rebuild duration in milliseconds from `evaluate_document_with_store`.
     pub last_regen_ms: Option<f64>,
     /// Cache hit/miss statistics recorded by the most recent `evaluate_document_with_store` call.
@@ -479,6 +482,8 @@ impl Default for StudioState {
             cache_store_guard: None,
             last_eval: None,
             last_eval_digest: None,
+            document_generation: 0,
+            assistant_turn: None,
             last_regen_ms: None,
             last_cache_stats: None,
             dim_hud: None,
