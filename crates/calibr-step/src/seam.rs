@@ -145,6 +145,11 @@ fn join_face(model: &mut BrepModel, fid: FaceId) -> Result<bool, StepError> {
     if let Some(lp) = model.loops.get_mut(new_loop) {
         lp.face = fid;
     }
+    for &hole in &holes {
+        if let Some(lp) = model.loops.get_mut(hole) {
+            lp.is_outer = false;
+        }
+    }
     if let Some(face) = model.faces.get_mut(fid) {
         face.outer_loop = new_loop;
         face.inner_loops = holes;
