@@ -420,9 +420,14 @@ fn create_new_document_for_mode_produces_blank_document_for_every_mode() -> Resu
         state.create_new_document_for_mode(mode);
         assert!(!state.show_start_hub);
         assert_eq!(state.workspace, mode);
+        let suffix = if mode == WorkspaceMode::Part {
+            ".step"
+        } else {
+            ".calibr"
+        };
         assert!(
-            state.doc_title.starts_with("untitled_") && state.doc_title.ends_with(".calibr"),
-            "expected untitled_*.calibr title for {mode:?}, got {}",
+            state.doc_title.starts_with("untitled_") && state.doc_title.ends_with(suffix),
+            "expected untitled_*{suffix} title for {mode:?}, got {}",
             state.doc_title
         );
         assert!(state.bodies.is_empty(), "expected 0 body rows for {mode:?}");

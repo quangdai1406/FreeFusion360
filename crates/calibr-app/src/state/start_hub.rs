@@ -630,7 +630,7 @@ impl StudioState {
             WorkspaceMode::Sim => "untitled_sim.calibr",
             WorkspaceMode::Cam => "untitled_cam.calibr",
             WorkspaceMode::Motion => "untitled_motion.calibr",
-            WorkspaceMode::Part => "untitled_part.calibr",
+            WorkspaceMode::Part => "untitled_part.step",
             WorkspaceMode::Render => "untitled_render.calibr",
         };
 

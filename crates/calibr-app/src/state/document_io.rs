@@ -202,7 +202,11 @@ impl StudioState {
             .to_string();
 
         match res {
-            ImportedFileResult::CalibrDoc { doc, bodies } => {
+            ImportedFileResult::CalibrDoc {
+                doc,
+                bodies,
+                notice,
+            } => {
                 self.baseline_doc = doc.clone();
                 self.history = CommandHistory::new(doc, 128);
                 self.history.file_path = Some(path.to_path_buf());
@@ -222,15 +226,29 @@ impl StudioState {
                 } else if !bodies.is_empty() {
                     self.replace_scene_bodies(bodies)?;
                 }
-                self.toast = Some((false, format!("Opened {file_name}")));
+                self.toast = Some(match notice {
+                    Some(reason) => (false, format!("Opened {file_name}: {reason}")),
+                    None => (false, format!("Opened {file_name}")),
+                });
             }
-            ImportedFileResult::Step { report, bodies } => {
+            ImportedFileResult::Step {
+                report,
+                bodies,
+                notice,
+            } => {
                 self.doc_title = file_name.clone();
+                self.history.file_path = None;
                 self.last_eval = None;
                 self.last_eval_digest = None;
                 self.replace_scene_bodies(bodies)?;
                 self.inspector = InspectorPanel::HealReport(report);
-                self.toast = Some((false, format!("Imported STEP: {file_name}")));
+                self.toast = Some(match notice {
+                    Some(reason) => (
+                        true,
+                        format!("Imported STEP: {file_name} is not editable: {reason}"),
+                    ),
+                    None => (false, format!("Imported STEP: {file_name}")),
+                });
             }
             ImportedFileResult::Svg { profiles, bodies } => {
                 self.doc_title = file_name.clone();
@@ -331,21 +349,31 @@ impl StudioState {
         Ok(())
     }
 
-    /// Saves the canonical `.calibr` CST document to `path`, clearing the dirty flag.
+    /// Saves the document to `path`, clearing the dirty flag.
     ///
-    /// Uses crash-safe atomic temporary-file replacement on non-WASM targets so an
-    /// interrupted write never leaves a truncated `.calibr` file on disk.
+    /// A `.step` or `.stp` path gets STEP text from `save_step`; any other path gets `.calibr`
+    /// text. Writes are atomic on non-WASM targets, so an interrupted save never leaves a
+    /// truncated file. A STEP file Calibr did not write is backed up before it is replaced.
     ///
     /// # Errors
     ///
-    /// Returns [`AppError::StdIo`] if writing to disk fails.
+    /// Returns [`AppError`] if serialization or writing to disk fails.
     pub fn save_document(&mut self, path: &Path) -> Result<usize, AppError> {
         self.ensure_history_seeded();
-        let src = self.history.doc.to_text();
-        #[cfg(not(target_arch = "wasm32"))]
-        calibr::model::write_atomic_str(path, &src)?;
-        #[cfg(target_arch = "wasm32")]
-        std::fs::write(path, src.as_bytes())?;
+        let is_step = path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("step") || ext.eq_ignore_ascii_case("stp"));
+        let (bytes, warning) = if is_step {
+            self.write_step_document(path)?
+        } else {
+            let src = self.history.doc.to_text();
+            #[cfg(not(target_arch = "wasm32"))]
+            calibr::model::write_atomic_str(path, &src)?;
+            #[cfg(target_arch = "wasm32")]
+            std::fs::write(path, src.as_bytes())?;
+            (src.len(), None)
+        };
         self.history.mark_saved(Some(path.to_path_buf()));
         self.baseline_doc = self.history.doc.clone();
         if let Some(name) = path.file_name().and_then(|s| s.to_str()) {
@@ -355,8 +383,38 @@ impl StudioState {
         self.dirty_close_prompt = false;
         self.sync_active_tab_metadata();
         self.record_recent_file(path.display().to_string());
-        self.toast = Some((false, format!("Saved {} ({} B)", path.display(), src.len())));
-        Ok(src.len())
+        self.toast = Some(match warning {
+            Some(warning) => (
+                true,
+                format!(
+                    "Saved {} ({bytes} B) with a warning: {warning}",
+                    path.display()
+                ),
+            ),
+            None => (false, format!("Saved {} ({bytes} B)", path.display())),
+        });
+        Ok(bytes)
+    }
+
+    /// Writes the document as STEP through `save_step`, returning the bytes and any save warning.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn write_step_document(&self, path: &Path) -> Result<(usize, Option<String>), AppError> {
+        let warning = calibr::features::step_file::save_step_file(path, &self.history.doc)?;
+        let bytes = std::fs::metadata(path)
+            .map_or(0, |meta| usize::try_from(meta.len()).unwrap_or(usize::MAX));
+        Ok((bytes, warning))
+    }
+
+    /// Writes the document as STEP through `save_step`, returning the bytes and any save warning.
+    #[cfg(target_arch = "wasm32")]
+    fn write_step_document(&self, path: &Path) -> Result<(usize, Option<String>), AppError> {
+        let name = path
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or("part");
+        let saved = calibr::features::step_file::save_step(&self.history.doc, name)?;
+        std::fs::write(path, saved.text.as_bytes())?;
+        Ok((saved.text.len(), saved.warning))
     }
 
     /// Checks `store` for uncommitted WAL crash-recovery patches matching the active document.

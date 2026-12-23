@@ -19,6 +19,7 @@ use calibr::draw::{
     export_sheet_dxf, export_sheet_pdfa2b, export_sheet_svg, export_sheets_pdfa2b, project_view,
     recommended_ortho_origin_mm,
 };
+use calibr::features::step_file::{Opened, open_step};
 use calibr::features::{
     EvaluatorConfig, KernelSolid, PartEvaluation, evaluate_document, transform_solid,
 };
@@ -1151,19 +1152,23 @@ pub fn io_mesh_to_tessellated(mesh: &IoMesh) -> TessellatedMesh {
 /// Outcome of importing a CAD, mesh, or 2D profile file from disk.
 #[derive(Debug)]
 pub enum ImportedFileResult {
-    /// Loaded `.calibr` CST document and optional evaluated bodies.
+    /// Loaded `.calibr` or `.step` document with evaluated bodies.
     CalibrDoc {
         /// Parsed canonical CST document.
         doc: CstDocument,
         /// Evaluated meshes keyed by body ID.
         bodies: Vec<(BodyId, String, TessellatedMesh)>,
+        /// Why a STEP file opened as geometry only, shown to the user.
+        notice: Option<String>,
     },
-    /// Loaded STEP file with healing report and tessellated bodies.
+    /// Loaded STEP file that is only viewed, with healing report and tessellated bodies.
     Step {
         /// STEP import and healing report.
         report: StepImportReport,
         /// Tessellated bodies extracted from the STEP model.
         bodies: Vec<(BodyId, String, TessellatedMesh)>,
+        /// Why the file cannot be edited as a document.
+        notice: Option<String>,
     },
     /// Loaded SVG 2D profiles and extruded B-Rep bodies for live sketch/document import.
     Svg {
@@ -1174,6 +1179,52 @@ pub enum ImportedFileResult {
     },
     /// Loaded mesh or extruded 2D profile bodies.
     Meshes(Vec<(BodyId, String, TessellatedMesh)>),
+}
+
+/// Evaluates `doc` and tessellates each body that builds, keyed by body ID.
+fn evaluated_meshes(doc: &CstDocument) -> Result<Vec<(BodyId, String, TessellatedMesh)>, AppError> {
+    let empty_sketches = BTreeMap::new();
+    let eval = evaluate_document(doc, None, &empty_sketches, &EvaluatorConfig::default())?;
+    let mut bodies = Vec::new();
+    for (&bid, body_state) in &eval.bodies {
+        if let Ok(mesh) = body_state
+            .solid
+            .model
+            .tessellate_solid(body_state.solid.solid, TessellationLod::Fine)
+        {
+            bodies.push((bid, body_state.name.clone(), mesh));
+        }
+    }
+    Ok(bodies)
+}
+
+/// Views a STEP file as plain geometry, recording `reason` why it cannot be edited as a document.
+fn step_view_only(src: &str, reason: String) -> Result<ImportedFileResult, AppError> {
+    let imported = import_step(src, &StepImportConfig::default())?;
+    let mut bodies = Vec::new();
+    for (idx, body) in imported.bodies.iter().enumerate() {
+        if let calibr::step::StepBodyKind::ClosedSolid(solid_id) = body.kind
+            && let Ok(mesh) = imported
+                .model
+                .tessellate_solid(solid_id, TessellationLod::Fine)
+        {
+            bodies.push((BodyId((idx + 1) as u64), body.name.clone(), mesh));
+        }
+    }
+    Ok(ImportedFileResult::Step {
+        report: imported.report,
+        bodies,
+        notice: Some(reason),
+    })
+}
+
+/// Strips a document suffix (`.calibr`, `.step` or `.stp`) from a file name or title.
+#[must_use]
+pub fn strip_document_suffix(name: &str) -> &str {
+    [".calibr", ".step", ".stp"]
+        .iter()
+        .find_map(|suffix| name.strip_suffix(suffix))
+        .unwrap_or(name)
 }
 
 /// Imports a `.calibr`, `.step`/`.stp`, `.igs`/`.iges`, `.fcstd`, `.3dm`, `.f3d`/`.f3z`, `.stl`, `.3mf`, `.obj`, `.glb`, `.dxf`, `.svg`, or `.kicad_pcb` file from disk.
@@ -1192,40 +1243,34 @@ pub fn import_file_from_disk(path: &Path) -> Result<ImportedFileResult, AppError
         "calibr" => {
             let src = std::fs::read_to_string(path)?;
             let doc = CstDocument::parse(&src)?;
-            let mut bodies = Vec::new();
-            let empty_sketches = BTreeMap::new();
-            if let Ok(eval) =
-                evaluate_document(&doc, None, &empty_sketches, &EvaluatorConfig::default())
-            {
-                for (&bid, body_state) in &eval.bodies {
-                    if let Ok(mesh) = body_state
-                        .solid
-                        .model
-                        .tessellate_solid(body_state.solid.solid, TessellationLod::Fine)
-                    {
-                        bodies.push((bid, body_state.name.clone(), mesh));
-                    }
-                }
-            }
-            Ok(ImportedFileResult::CalibrDoc { doc, bodies })
+            let bodies = evaluated_meshes(&doc).unwrap_or_default();
+            Ok(ImportedFileResult::CalibrDoc {
+                doc,
+                bodies,
+                notice: None,
+            })
         }
         "step" | "stp" => {
             let src = std::fs::read_to_string(path)?;
-            let imported = import_step(&src, &StepImportConfig::default())?;
-            let mut bodies = Vec::new();
-            for (idx, body) in imported.bodies.iter().enumerate() {
-                if let calibr::step::StepBodyKind::ClosedSolid(solid_id) = body.kind
-                    && let Ok(mesh) = imported
-                        .model
-                        .tessellate_solid(solid_id, TessellationLod::Fine)
-                {
-                    bodies.push((BodyId((idx + 1) as u64), body.name.clone(), mesh));
+            match open_step(&src) {
+                Ok(Opened::History(doc)) => {
+                    let bodies = evaluated_meshes(&doc).unwrap_or_default();
+                    Ok(ImportedFileResult::CalibrDoc {
+                        doc,
+                        bodies,
+                        notice: None,
+                    })
                 }
+                Ok(Opened::GeometryOnly { doc, reason }) => match evaluated_meshes(&doc) {
+                    Ok(bodies) => Ok(ImportedFileResult::CalibrDoc {
+                        doc,
+                        bodies,
+                        notice: Some(reason),
+                    }),
+                    Err(err) => step_view_only(&src, format!("{reason}; {err}")),
+                },
+                Err(err) => step_view_only(&src, err.to_string()),
             }
-            Ok(ImportedFileResult::Step {
-                report: imported.report,
-                bodies,
-            })
         }
         "igs" | "iges" => {
             let src = std::fs::read_to_string(path)?;
@@ -1714,9 +1759,9 @@ pub fn open_file_dialog(default_dir: Option<&Path>) -> Option<PathBuf> {
         .add_filter(
             "All Supported CAD Files",
             &[
-                "calibr",
                 "step",
                 "stp",
+                "calibr",
                 "igs",
                 "iges",
                 "fcstd",
@@ -1732,8 +1777,8 @@ pub fn open_file_dialog(default_dir: Option<&Path>) -> Option<PathBuf> {
                 "kicad_pcb",
             ],
         )
+        .add_filter("STEP AP242", &["step", "stp"])
         .add_filter("Calibr Document", &["calibr"])
-        .add_filter("STEP AP214 / AP242", &["step", "stp"])
         .add_filter("IGES 5.3", &["igs", "iges"])
         .add_filter("FreeCAD", &["fcstd"])
         .add_filter("Rhino 3DM", &["3dm"])
@@ -1749,7 +1794,7 @@ pub fn open_file_dialog(default_dir: Option<&Path>) -> Option<PathBuf> {
     dialog.pick_file()
 }
 
-/// Opens a native OS save dialog for `.calibr` CST documents.
+/// Opens a native OS save dialog for STEP or `.calibr` documents.
 ///
 /// Returns `None` if canceled or if no desktop display session is active (headless mode).
 #[must_use]
@@ -1759,6 +1804,7 @@ pub fn save_file_dialog(default_name: &str, default_dir: Option<&Path>) -> Optio
     }
     let mut dialog = rfd::FileDialog::new()
         .set_title("Save Calibr Document")
+        .add_filter("STEP AP242", &["step", "stp"])
         .add_filter("Calibr Document", &["calibr"]);
     if !default_name.is_empty() {
         dialog = dialog.set_file_name(default_name);

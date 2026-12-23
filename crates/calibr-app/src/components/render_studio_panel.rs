@@ -650,9 +650,7 @@ fn path_trace_card(
 }
 
 fn default_png_export_filename(app: &StudioState) -> String {
-    let stem = app
-        .doc_title
-        .trim_end_matches(".calibr")
+    let stem = crate::document::strip_document_suffix(&app.doc_title)
         .trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_');
     if stem.is_empty() {
         "calibr_render.png".to_string()
