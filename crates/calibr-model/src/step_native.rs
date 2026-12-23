@@ -7,15 +7,12 @@ use crate::payload::{decode_payload, encode_payload};
 /// Leading word of the Part 21 comment that holds a Calibr document.
 pub const HISTORY_TAG: &str = "CALIBR1";
 
-/// Encodes a Calibr document text so it can sit inside a `/* ... */` comment.
-///
-/// Builds on [`encode_payload`] and also escapes apostrophes, control bytes and every non-ASCII
-/// byte, so no `/` or line break can end or open a comment.
+/// Encodes Calibr document text for a `/* ... */` comment, escaping spaces so no edge whitespace is trimmed.
 pub fn encode_history(document_text: &str) -> String {
     let mut out = String::with_capacity(document_text.len());
     for byte in encode_payload(document_text).bytes() {
         let plain = byte.is_ascii_graphic() && byte != b'\'' && byte != b'/';
-        if plain || byte == b' ' {
+        if plain {
             out.push(char::from(byte));
         } else {
             out.push_str(&format!("%{byte:02X}"));

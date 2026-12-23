@@ -315,3 +315,18 @@ fn calibr_written_file_gets_no_backup() -> TestResult {
     assert!(!dir.join("part.step.bak").exists());
     Ok(())
 }
+
+#[test]
+fn history_keeps_trailing_spaces_after_a_newline() -> TestResult {
+    let doc = parse("feature 1 sketch \"PlateSketch\" body=1\n \n   ")?;
+    assert!(doc.to_text().ends_with("   "), "{:?}", doc.to_text());
+    assert_eq!(round_trip(&doc)?, doc);
+    Ok(())
+}
+
+#[test]
+fn history_keeps_trailing_spaces_on_the_last_line() -> TestResult {
+    let doc = parse("feature 1 sketch \"PlateSketch\" body=1   ")?;
+    assert_eq!(round_trip(&doc)?, doc);
+    Ok(())
+}
