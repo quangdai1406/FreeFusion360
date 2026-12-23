@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The AXP `import_file` tool and `calibr_py.regen` open `.step` and `.stp` files through `open_step`: the Calibr history is used when it matches. A geometry-only open adds `history_notice` with the reason to the result. An assembly, or two or more closed solids, gives an error.
 - `calibr_features::save_step` returns `SavedStep { text, warning }`: an unedited STEP import keeps its original bytes plus the `CALIBR1` comment, a document that does not evaluate saves the geometry of its last good feature with the error as `warning`, and `save_step_file` writes atomically and keeps a `.step.bak` copy before the first overwrite of a file Calibr did not write. An outside edit keeps the old history as `CALIBR1-OLD`.
 - CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part.
 - The app and `calibr.cam.generate` refuse a pocket with any surface above its floor and inside its outline, such as a ledge, rib, boss, sloped wall or overhang.
@@ -51,6 +52,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - STEP import no longer fails when a fitted pcurve needs more than three refinements, or bulges just past the edge of a NURBS surface.
 - STEP import no longer deletes real faces as slivers: round faces without a seam edge, and flat faces whose hole is listed first.
 - STEP import adds the missing seam edge to round faces, so solids that use them import closed. A full circle now starts at its vertex.
+
+### Fixed
+
+- STEP import no longer merges a part representation's copies into one body when a draughting view maps it, and a STEP file whose `DATA` keyword is followed by a space, comment or line break before `;` can be saved. Expression depth errors quote only the start of the expression.
 
 ## [0.17.0] - 2026-12-17
 
