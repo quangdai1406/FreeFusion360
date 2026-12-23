@@ -41,6 +41,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `calibr.cam.generate` lists each pocket or drill operation it could not generate in `skipped_operations`. Before, they were dropped without a word.
 - Dexel simulation now returns an error for a tilted tool axis unless the tool is a flat, bull-nose or ball end mill. This includes drills, which before gave a wrong result without an error.
 
+### Fixed
+
+- STEP import no longer fails when a fitted pcurve needs more than three refinements, or bulges just past the edge of a NURBS surface.
+
 ## [0.17.0] - 2026-12-17
 
 ### Added

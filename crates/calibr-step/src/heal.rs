@@ -944,7 +944,7 @@ fn rebuild_pcurve_on_surface(
         Curve::Nurbs(nc) => (nc.num_control_points() * 2 + 1).clamp(17, 65),
     };
 
-    for _attempt in 0..3 {
+    loop {
         let mut ts = Vec::with_capacity(n_samples);
         let mut uvs = Vec::with_capacity(n_samples);
         let mut surf_pts = Vec::with_capacity(n_samples);
@@ -1068,7 +1068,11 @@ fn rebuild_pcurve_on_surface(
         }
 
         let deg = 3usize.min(n_samples - 1);
-        let nc2 = interpolate_pcurve_2d(&uvs, &ts, deg)?;
+        let domain = match surface {
+            Surface::Nurbs(ns) => Some([ns.domain_u(), ns.domain_v()]),
+            _ => None,
+        };
+        let nc2 = interpolate_pcurve_2d(&uvs, &ts, deg, domain)?;
         let cand = Curve2d::Nurbs(nc2);
         let max_err = max_proj_pcurve_err(surface, curve, &cand, &ts, &surf_pts)?;
         if max_err <= 1e-10 || n_samples >= 129 {
@@ -1076,10 +1080,6 @@ fn rebuild_pcurve_on_surface(
         }
         n_samples = (n_samples * 2 - 1).min(129);
     }
-
-    Err(StepError::Healing(
-        "failed to synchronize 2D pcurve onto surface".to_string(),
-    ))
 }
 
 fn unwrap_closed_nurbs_uv(
@@ -1436,6 +1436,7 @@ fn interpolate_pcurve_2d(
     uvs: &[[f64; 2]],
     params: &[f64],
     degree: usize,
+    domain: Option<[(f64, f64); 2]>,
 ) -> Result<NurbsCurve2d, StepError> {
     let n = uvs.len();
     if n != params.len() || n <= degree || degree == 0 {
@@ -1465,6 +1466,11 @@ fn interpolate_pcurve_2d(
     }
     let mut rhs = uvs.to_vec();
     solve_dense_2d(&mut mat, &mut rhs)?;
+    if let Some([(u0, u1), (v0, v1)]) = domain {
+        for uv in &mut rhs {
+            *uv = [uv[0].clamp(u0, u1), uv[1].clamp(v0, v1)];
+        }
+    }
     let weights = vec![1.0; n];
     Ok(NurbsCurve2d::from_cartesian_weights(
         degree, knots, &rhs, &weights,
@@ -1570,5 +1576,41 @@ fn clamp_curve2d_t(curve: &Curve2d, t: f64) -> f64 {
             clamp_to_domain(t, d0, d1)
         }
         _ => t,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_pcurve_keeps_refining_until_the_sample_limit() {
+        let surface = Surface::Cylinder {
+            origin: [0.0, 0.0, 0.0],
+            axis: [0.0, 0.0, 1.0],
+            ref_dir: [1.0, 0.0, 0.0],
+            radius: 10.0,
+        };
+        let start = [10.0, 0.0, 0.0];
+        let end = [10.0 * 1.0_f64.cos(), 10.0 * 1.0_f64.sin(), 5.0];
+        let curve = Curve::Line {
+            origin: start,
+            dir: sub3(end, start),
+        };
+        let result = rebuild_pcurve_on_surface(&surface, &curve, (0.0, 1.0), true, None, None);
+        assert!(result.is_ok(), "{:?}", result.err());
+    }
+
+    #[test]
+    fn a_fitted_pcurve_stays_inside_the_surface_domain() -> Result<(), StepError> {
+        let uvs = [[0.2, 0.0], [0.0, 0.25], [0.0, 0.5], [0.2, 0.75], [0.6, 1.0]];
+        let params = [0.0, 0.25, 0.5, 0.75, 1.0];
+        let pcurve = interpolate_pcurve_2d(&uvs, &params, 3, Some([(0.0, 1.0), (0.0, 1.0)]))?;
+        for step in 0..=200 {
+            let uv = pcurve.eval(f64::from(step) / 200.0)?;
+            assert!(uv[0] >= 0.0 && uv[0] <= 1.0, "{step} {uv:?}");
+            assert!(uv[1] >= 0.0 && uv[1] <= 1.0, "{step} {uv:?}");
+        }
+        Ok(())
     }
 }
