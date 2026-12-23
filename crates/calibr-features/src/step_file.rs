@@ -18,7 +18,7 @@ use calibr_step::{
 
 use crate::error::FeatureError;
 use crate::evaluator::{BodyState, EvaluatorConfig, PartEvaluation, evaluate_document};
-use crate::kernel::copy_body_faces_into_model;
+use crate::kernel::{copy_body_faces_into_model, copy_solid_keeping_voids};
 
 const GEOMETRY_ONLY_HEADER: &str = "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Part\"\n";
 const DATA_MARKER: &str = "ENDSEC;\nDATA;\n";
@@ -318,12 +318,12 @@ fn export_bodies(eval: &PartEvaluation, name: &str) -> Result<String, FeatureErr
     let mut model = BrepModel::new();
     let mut bodies = Vec::with_capacity(eval.bodies.len());
     for body in eval.bodies.values() {
-        let (solid, shell) = model.create_solid_shell();
-        copy_body_faces_into_model(&body.solid, &mut model, shell)?;
         let kind = if body.open_shell.is_some() {
+            let (_, shell) = model.create_solid_shell();
+            copy_body_faces_into_model(&body.solid, &mut model, shell)?;
             StepBodyKind::OpenSurface(shell)
         } else {
-            StepBodyKind::ClosedSolid(solid)
+            StepBodyKind::ClosedSolid(copy_solid_keeping_voids(&body.solid, &mut model)?)
         };
         bodies.push(step_body(body, kind));
     }

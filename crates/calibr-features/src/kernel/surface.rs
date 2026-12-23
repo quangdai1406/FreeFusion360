@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use cadr::brep::{
     BoundaryContinuity, BoundaryContinuityConstraint, BoundaryFillSpec, BrepError, BrepModel,
     Curve, Curve2d, Edge, EdgeId, EndCondition, EvolutionHistory, FaceId, OriginFeature, SewConfig,
-    ShellId, Surface, SurfaceExtendSide, VertexId, extend_surface, fill_surface_g2, knit_faces,
-    sew_faces, sweep_nurbs_surface, sweep_nurbs_two_rail_surface, trim_mutual_surfaces,
+    ShellId, SolidId, Surface, SurfaceExtendSide, VertexId, extend_surface, fill_surface_g2,
+    knit_faces, sew_faces, sweep_nurbs_surface, sweep_nurbs_two_rail_surface, trim_mutual_surfaces,
 };
 use cadr::nurbs::{NurbsCurve, NurbsSurface};
 
@@ -268,50 +268,97 @@ pub(crate) fn copy_body_faces_into_model(
     let mut v_map: BTreeMap<VertexId, VertexId> = BTreeMap::new();
     let mut e_map: BTreeMap<EdgeId, EdgeId> = BTreeMap::new();
     let mut out = Vec::new();
-
     for old_fid in src.face_ids() {
-        let old_face = src
+        out.push(copy_face_into_model(
+            src, old_fid, dst, dst_shell, &mut v_map, &mut e_map,
+        )?);
+    }
+    Ok(out)
+}
+
+/// Copies a closed body into `dst` as one solid, keeping each inner (void) shell as its own shell.
+pub(crate) fn copy_solid_keeping_voids(
+    src: &KernelSolid,
+    dst: &mut BrepModel,
+) -> Result<SolidId, FeatureError> {
+    let solid = src
+        .model
+        .solids
+        .get(src.solid)
+        .ok_or_else(|| BrepError::InvalidEntityId(format!("missing solid {:?}", src.solid)))?;
+    let mut v_map: BTreeMap<VertexId, VertexId> = BTreeMap::new();
+    let mut e_map: BTreeMap<EdgeId, EdgeId> = BTreeMap::new();
+    let (new_solid, outer) = dst.create_solid_shell();
+    for old_fid in shell_face_ids(src, solid.outer_shell)? {
+        copy_face_into_model(src, old_fid, dst, outer, &mut v_map, &mut e_map)?;
+    }
+    for &void_shell in &solid.inner_shells {
+        let new_void = dst.add_void_shell(new_solid)?;
+        for old_fid in shell_face_ids(src, void_shell)? {
+            copy_face_into_model(src, old_fid, dst, new_void, &mut v_map, &mut e_map)?;
+        }
+    }
+    Ok(new_solid)
+}
+
+fn shell_face_ids(src: &KernelSolid, shell: ShellId) -> Result<Vec<FaceId>, FeatureError> {
+    let rec = src
+        .model
+        .shells
+        .get(shell)
+        .ok_or_else(|| BrepError::InvalidEntityId(format!("missing shell {shell:?}")))?;
+    Ok(rec.faces.clone())
+}
+
+fn copy_face_into_model(
+    src: &KernelSolid,
+    old_fid: FaceId,
+    dst: &mut BrepModel,
+    dst_shell: ShellId,
+    v_map: &mut BTreeMap<VertexId, VertexId>,
+    e_map: &mut BTreeMap<EdgeId, EdgeId>,
+) -> Result<FaceId, FeatureError> {
+    let old_face = src
+        .model
+        .faces
+        .get(old_fid)
+        .ok_or_else(|| BrepError::InvalidEntityId(format!("missing face {old_fid:?}")))?;
+    let outer_ces = src.model.loop_coedges(old_face.outer_loop)?;
+    let mut mapped_outer = Vec::with_capacity(outer_ces.len());
+    for ce_id in outer_ces {
+        let ce = src
             .model
-            .faces
-            .get(old_fid)
-            .ok_or_else(|| BrepError::InvalidEntityId(format!("missing face {old_fid:?}")))?;
-        let outer_ces = src.model.loop_coedges(old_face.outer_loop)?;
-        let mut mapped_outer = Vec::with_capacity(outer_ces.len());
-        for ce_id in outer_ces {
+            .coedges
+            .get(ce_id)
+            .ok_or_else(|| BrepError::InvalidEntityId(format!("missing coedge {ce_id:?}")))?;
+        let new_eid = intern_patch_edge(&src.model, dst, v_map, e_map, ce.edge)?;
+        mapped_outer.push((new_eid, ce.sense, ce.pcurve.clone()));
+    }
+    let mut mapped_inners = Vec::with_capacity(old_face.inner_loops.len());
+    for &in_lid in &old_face.inner_loops {
+        let ces = src.model.loop_coedges(in_lid)?;
+        let mut inner_vec = Vec::with_capacity(ces.len());
+        for ce_id in ces {
             let ce =
                 src.model.coedges.get(ce_id).ok_or_else(|| {
                     BrepError::InvalidEntityId(format!("missing coedge {ce_id:?}"))
                 })?;
-            let new_eid = intern_patch_edge(&src.model, dst, &mut v_map, &mut e_map, ce.edge)?;
-            mapped_outer.push((new_eid, ce.sense, ce.pcurve.clone()));
+            let new_eid = intern_patch_edge(&src.model, dst, v_map, e_map, ce.edge)?;
+            inner_vec.push((new_eid, ce.sense, ce.pcurve.clone()));
         }
-        let mut mapped_inners = Vec::with_capacity(old_face.inner_loops.len());
-        for &in_lid in &old_face.inner_loops {
-            let ces = src.model.loop_coedges(in_lid)?;
-            let mut inner_vec = Vec::with_capacity(ces.len());
-            for ce_id in ces {
-                let ce = src.model.coedges.get(ce_id).ok_or_else(|| {
-                    BrepError::InvalidEntityId(format!("missing coedge {ce_id:?}"))
-                })?;
-                let new_eid = intern_patch_edge(&src.model, dst, &mut v_map, &mut e_map, ce.edge)?;
-                inner_vec.push((new_eid, ce.sense, ce.pcurve.clone()));
-            }
-            mapped_inners.push(inner_vec);
-        }
-        let new_fid = dst.add_face_with_loops(
-            dst_shell,
-            old_face.surface.clone(),
-            old_face.sense,
-            &mapped_outer,
-            &mapped_inners,
-        )?;
-        if let Some(nf) = dst.faces.get_mut(new_fid) {
-            nf.exact_plane = old_face.exact_plane.clone();
-        }
-        out.push(new_fid);
+        mapped_inners.push(inner_vec);
     }
-
-    Ok(out)
+    let new_fid = dst.add_face_with_loops(
+        dst_shell,
+        old_face.surface.clone(),
+        old_face.sense,
+        &mapped_outer,
+        &mapped_inners,
+    )?;
+    if let Some(nf) = dst.faces.get_mut(new_fid) {
+        nf.exact_plane = old_face.exact_plane.clone();
+    }
+    Ok(new_fid)
 }
 
 fn dehomogenize_ctrl(c: [f64; 4]) -> [f64; 3] {

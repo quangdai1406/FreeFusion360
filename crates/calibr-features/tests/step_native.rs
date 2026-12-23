@@ -9,7 +9,7 @@ use calibr_features::{
     EvaluatorConfig, Opened, evaluate_document, open_step, save_step, save_step_file,
 };
 use calibr_model::{CstDocument, decode_payload, encode_payload};
-use calibr_step::{StepImportConfig, import_step};
+use calibr_step::{StepBodyKind, StepImportConfig, import_step};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -377,5 +377,30 @@ fn repeated_outside_edits_keep_every_history_and_grow_linearly() -> TestResult {
         deltas.iter().copied().max().ok_or("no deltas")?,
     );
     assert!(max <= 2 * min, "growth is not linear: {deltas:?}");
+    Ok(())
+}
+
+const SHELLED_BOX: &str = "feature 1 box \"Shell\" body=1 {\n    dx = 20 mm\n    dy = 20 mm\n    dz = 20 mm\n}\nfeature 2 shell \"Hollow\" body=1 {\n    thickness = 2 mm\n}\n";
+
+#[test]
+fn a_shelled_box_reimports_as_one_closed_solid_with_twelve_faces() -> TestResult {
+    let text = saved_text(&parse(SHELLED_BOX)?)?;
+    assert_eq!(text.matches("BREP_WITH_VOIDS").count(), 1);
+    let step = import_step(&text, &StepImportConfig::default())?;
+    assert_eq!(step.bodies.len(), 1);
+    assert!(matches!(step.bodies[0].kind, StepBodyKind::ClosedSolid(_)));
+    assert_eq!(step.model.faces.len(), 12);
+    Ok(())
+}
+
+#[test]
+fn two_bodies_keep_the_cavity_of_a_shelled_body() -> TestResult {
+    let doc = parse(&format!(
+        "body 2 \"Second\"\n{SHELLED_BOX}feature 3 box \"Other\" body=2 {{\n    dx = 5 mm\n    dy = 5 mm\n    dz = 5 mm\n}}\n"
+    ))?;
+    let text = saved_text(&doc)?;
+    assert_eq!(text.matches("BREP_WITH_VOIDS").count(), 1);
+    let step = import_step(&text, &StepImportConfig::default())?;
+    assert_eq!(step.bodies.len(), 2);
     Ok(())
 }
