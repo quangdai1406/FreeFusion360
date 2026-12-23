@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::fs;
 #[cfg(not(target_arch = "wasm32"))]
 use std::io::ErrorKind;
+use std::ops::Range;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::{Path, PathBuf};
 
@@ -159,27 +160,89 @@ fn unedited_import(core: &CstDocument) -> Result<Option<String>, FeatureError> {
 fn strip_calibr_comments(step: &str) -> (String, Vec<String>) {
     let mut plain = String::with_capacity(step.len());
     let mut retired = Vec::new();
-    let mut rest = step;
-    while let Some(open) = rest.find("/*") {
-        let Some(close) = rest[open + 2..].find("*/") else {
-            break;
+    let mut copied = 0;
+    for (kind, span) in lex_spans(step) {
+        if kind != Lex::Comment {
+            continue;
+        }
+        let Some(body) = step[span.clone()]
+            .strip_prefix("/*")
+            .and_then(|rest| rest.strip_suffix("*/"))
+        else {
+            continue;
         };
-        let end = open + 2 + close + 2;
-        match retired_body(&rest[open + 2..open + 2 + close]) {
-            Some(body) => {
-                plain.push_str(&rest[..open]);
-                retired.push(body);
-                let tail = &rest[end..];
-                rest = tail.strip_prefix('\n').unwrap_or(tail);
-            }
-            None => {
-                plain.push_str(&rest[..end]);
-                rest = &rest[end..];
-            }
+        let Some(old) = retired_body(body) else {
+            continue;
+        };
+        plain.push_str(&step[copied..span.start]);
+        retired.push(old);
+        copied = span.end;
+        if step[copied..].starts_with('\n') {
+            copied += 1;
         }
     }
-    plain.push_str(rest);
+    plain.push_str(&step[copied..]);
     (plain, retired)
+}
+
+/// Kind of a span of STEP text: code, a `'...'` string, or a `/* ... */` comment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Lex {
+    Code,
+    Text,
+    Comment,
+}
+
+/// Splits `step` into consecutive spans that cover all of it, telling strings and comments apart from code.
+fn lex_spans(step: &str) -> Vec<(Lex, Range<usize>)> {
+    let bytes = step.as_bytes();
+    let mut spans = Vec::new();
+    let mut start = 0;
+    let mut at = 0;
+    while at < bytes.len() {
+        let (kind, end) = match bytes[at] {
+            b'\'' => (Lex::Text, string_end(bytes, at)),
+            b'/' if bytes.get(at + 1) == Some(&b'*') => (Lex::Comment, comment_end(bytes, at)),
+            _ => {
+                at += 1;
+                continue;
+            }
+        };
+        if start < at {
+            spans.push((Lex::Code, start..at));
+        }
+        spans.push((kind, at..end));
+        start = end;
+        at = end;
+    }
+    if start < bytes.len() {
+        spans.push((Lex::Code, start..bytes.len()));
+    }
+    spans
+}
+
+/// End of the `'...'` string that starts at `start`; a doubled quote inside is an escaped quote.
+fn string_end(bytes: &[u8], start: usize) -> usize {
+    let mut at = start + 1;
+    while at < bytes.len() {
+        if bytes[at] == b'\'' {
+            if bytes.get(at + 1) == Some(&b'\'') {
+                at += 2;
+                continue;
+            }
+            return at + 1;
+        }
+        at += 1;
+    }
+    bytes.len()
+}
+
+/// End of the `/* ... */` comment that starts at `start`; an unterminated comment runs to the end.
+fn comment_end(bytes: &[u8], start: usize) -> usize {
+    bytes[start + 2..]
+        .windows(2)
+        .position(|pair| pair == b"*/")
+        .map_or(bytes.len(), |found| start + 2 + found + 2)
 }
 
 fn retired_body(comment: &str) -> Option<String> {
@@ -355,16 +418,8 @@ fn step_body(body: &BodyState, kind: StepBodyKind) -> StepBody {
 }
 
 fn insert_comments(step: &str, comments: &[String]) -> Result<String, FeatureError> {
-    let mut offset = 0;
-    let mut at = None;
-    for line in step.split_inclusive('\n') {
-        offset += line.len();
-        if line.trim() == "DATA;" {
-            at = Some(offset);
-            break;
-        }
-    }
-    let at = at.ok_or_else(|| StepError::Export("STEP output has no DATA section".to_string()))?;
+    let at = data_section_start(step)
+        .ok_or_else(|| StepError::Export("STEP output has no DATA section".to_string()))?;
     let (head, tail) = step.split_at(at);
     let mut out = String::with_capacity(step.len() + 64 * comments.len());
     out.push_str(head);
@@ -378,6 +433,31 @@ fn insert_comments(step: &str, comments: &[String]) -> Result<String, FeatureErr
     }
     out.push_str(tail);
     Ok(out)
+}
+
+/// Offset just past the `DATA;` keyword and its line end, found outside strings and comments.
+fn data_section_start(step: &str) -> Option<usize> {
+    const KEYWORD: &str = "DATA;";
+    lex_spans(step).into_iter().find_map(|(kind, span)| {
+        if kind != Lex::Code {
+            return None;
+        }
+        let code = &step[span.clone()];
+        let found = code
+            .match_indices(KEYWORD)
+            .map(|(found, _)| span.start + found)
+            .find(|&at| {
+                step[..at]
+                    .chars()
+                    .next_back()
+                    .is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'))
+            })?;
+        let mut end = found + KEYWORD.len();
+        if step[end..].starts_with('\n') {
+            end += 1;
+        }
+        Some(end)
+    })
 }
 
 fn geometry_hash(entities: &BTreeMap<u64, P21Entity>) -> ContentHash {

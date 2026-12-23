@@ -8,7 +8,10 @@ use std::path::PathBuf;
 use calibr_features::{
     EvaluatorConfig, Opened, evaluate_document, open_step, save_step, save_step_file,
 };
-use calibr_model::{CstDocument, decode_payload, encode_payload};
+use calibr_model::{
+    ContentHash, CstDocument, decode_history, decode_payload, encode_history, encode_payload,
+    history_comment, parse_history_comment,
+};
 use calibr_step::{StepBodyKind, StepImportConfig, import_step};
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -402,5 +405,66 @@ fn two_bodies_keep_the_cavity_of_a_shelled_body() -> TestResult {
     assert_eq!(text.matches("BREP_WITH_VOIDS").count(), 1);
     let step = import_step(&text, &StepImportConfig::default())?;
     assert_eq!(step.bodies.len(), 2);
+    Ok(())
+}
+
+fn with_history_source(saved: &str, from: &str, to: &str) -> Result<String, Box<dyn Error>> {
+    let line = history_line(saved)?;
+    let body = line.trim_start_matches("/* ").trim_end_matches(" */");
+    let (hash_hex, encoded) = parse_history_comment(body).ok_or("no history comment")?;
+    let source = decode_history(encoded)?;
+    let edited = source.replacen(from, to, 1);
+    assert_ne!(edited, source);
+    let hash = ContentHash::from_hex(hash_hex).map_err(|err| format!("{err:?}"))?;
+    let comment = history_comment(&hash, &encode_history(&edited));
+    Ok(saved.replacen(line, &format!("/* {comment} */"), 1))
+}
+
+#[test]
+fn deeply_nested_history_expression_falls_back_to_geometry() -> TestResult {
+    let saved = saved_text(&parse("param x = 1\n")?)?;
+    let deep = format!("{}1{}", "(".repeat(20_000), ")".repeat(20_000));
+    let text = with_history_source(&saved, "param x = 1", &format!("param x = {deep}"))?;
+    let reason = reason_of(&text)?;
+    assert!(reason.contains("unreadable"), "{reason}");
+    Ok(())
+}
+
+#[test]
+fn comment_opener_inside_a_string_does_not_hide_the_history() -> TestResult {
+    let saved = saved_text(&box_doc("12.5")?)?;
+    let noted = saved.replacen(
+        "FILE_DESCRIPTION(('STEP AP242')",
+        "FILE_DESCRIPTION(('see /* note')",
+        1,
+    );
+    assert_ne!(noted, saved);
+    let doc = geometry_only_doc(&geometry_edited(&noted)?)?;
+    let resaved = save_step(&doc, "part")?.text;
+    assert_eq!(resaved.matches("/* CALIBR1 ").count(), 1, "{resaved}");
+    assert_eq!(resaved.matches("CALIBR1-OLD ").count(), 1, "{resaved}");
+    assert!(matches!(open_step(&resaved)?, Opened::History(_)));
+    Ok(())
+}
+
+#[test]
+fn minified_data_section_can_be_saved() -> TestResult {
+    let plain = without_history_comments(&saved_text(&box_doc("12.5")?)?);
+    let minified = plain.replacen("ENDSEC;\nDATA;\n", "ENDSEC;DATA;", 1);
+    assert_ne!(minified, plain);
+    let doc = geometry_only_doc(&minified)?;
+    let text = saved_text(&doc)?;
+    assert!(matches!(open_step(&text)?, Opened::History(_)));
+    Ok(())
+}
+
+#[test]
+fn header_comment_with_a_data_line_does_not_break_the_save() -> TestResult {
+    let plain = without_history_comments(&saved_text(&box_doc("12.5")?)?);
+    let noted = plain.replacen("HEADER;\n", "HEADER;\n/* exported\nDATA;\n by hand */\n", 1);
+    let doc = geometry_only_doc(&noted)?;
+    let text = saved_text(&doc)?;
+    assert!(text.contains("/* exported\nDATA;\n by hand */"), "{text}");
+    assert!(matches!(open_step(&text)?, Opened::History(_)));
     Ok(())
 }
