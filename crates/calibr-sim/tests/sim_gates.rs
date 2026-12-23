@@ -580,6 +580,7 @@ fn gate_4_immersed_fcm_simp_handoff_and_defeature() -> Result<(), Box<dyn std::e
             fix_xyz: [true, true, true],
             prescribed_mm: [0.0; 3],
         }],
+        &[],
     )?;
     assert!(inp.contains("*NODE"));
     assert!(inp.contains("*ELEMENT, TYPE=C3D10"));
