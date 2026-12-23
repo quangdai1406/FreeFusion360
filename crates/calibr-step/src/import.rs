@@ -925,6 +925,11 @@ impl<'a> Importer<'a> {
         let outer_pos = decoded_bounds
             .iter()
             .position(|(is_outer, _)| *is_outer)
+            .or_else(|| {
+                decoded_bounds
+                    .iter()
+                    .position(|(_, ces)| uses_an_edge_twice(ces))
+            })
             .unwrap_or_else(|| pick_largest_loop_index(&self.model, &decoded_bounds));
 
         let outer_edges = decoded_bounds.swap_remove(outer_pos).1;
@@ -3063,6 +3068,15 @@ fn filter_face_colors_for_shell(
     let mut out = BTreeMap::new();
     collect_shell_face_colors(model, shell_id, all_colors, &mut out);
     out
+}
+
+fn uses_an_edge_twice(coedges: &[BoundCoedge]) -> bool {
+    coedges.iter().enumerate().any(|(i, (edge, _, _))| {
+        coedges
+            .iter()
+            .skip(i + 1)
+            .any(|(other, _, _)| other == edge)
+    })
 }
 
 fn pick_largest_loop_index(model: &BrepModel, bounds: &[DecodedBound]) -> usize {

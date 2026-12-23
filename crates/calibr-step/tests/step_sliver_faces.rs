@@ -108,3 +108,23 @@ fn a_torus_face_with_reversed_loops_is_not_closed_as_the_other_patch()
     assert!(!closed, "{:?}", document.report);
     Ok(())
 }
+
+#[test]
+fn a_wide_pocket_is_not_taken_as_the_outline_of_a_sphere_face()
+-> Result<(), Box<dyn std::error::Error>> {
+    let text = include_str!("fixtures/pocket_sphere_wide.step");
+    assert_closed_solid(text, 0, 2691.121_842)
+}
+
+#[test]
+fn the_loop_with_the_seam_is_the_outline_of_a_torus_face() -> Result<(), Box<dyn std::error::Error>>
+{
+    let text = include_str!("fixtures/pocket_torus_seamed.step");
+    let document = import_step(text, &StepImportConfig::default())?;
+    let Some(StepBodyKind::ClosedSolid(solid)) = document.bodies.first().map(|b| &b.kind) else {
+        return Err(format!("not a closed solid: {:?}", document.report).into());
+    };
+    let volume = document.model.check_manifold_and_euler(*solid)?.volume;
+    assert!((volume - 727.950).abs() < 0.01, "volume {volume}");
+    Ok(())
+}
