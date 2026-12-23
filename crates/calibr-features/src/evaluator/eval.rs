@@ -34,13 +34,14 @@ use super::features::{
 use super::operations::{
     dist3, eval_boundary_surface_feature, eval_chamfer_feature, eval_datum_axis_feature,
     eval_datum_plane_feature, eval_datum_point_feature, eval_draft_feature, eval_fillet_feature,
-    eval_helix_thread_feature, eval_hole_feature, eval_loft_surface_feature,
-    eval_nurbs_loft_feature, eval_nurbs_sweep_feature, eval_offset_solid_feature, eval_rib_feature,
-    eval_sheet_base_flange_feature, eval_sheet_chained_flange_feature,
-    eval_sheet_contour_flange_feature, eval_sheet_edge_flange_feature, eval_sheet_hem_feature,
-    eval_sheet_jog_feature, eval_shell_feature, eval_surface_extend_feature,
-    eval_surface_knit_feature, eval_surface_trim_feature, eval_sweep_surface_feature,
-    eval_thicken_feature, eval_variable_fillet_feature, sketch_kind_to_profile_segments,
+    eval_helix_thread_feature, eval_hole_feature, eval_import_body_feature,
+    eval_loft_surface_feature, eval_nurbs_loft_feature, eval_nurbs_sweep_feature,
+    eval_offset_solid_feature, eval_rib_feature, eval_sheet_base_flange_feature,
+    eval_sheet_chained_flange_feature, eval_sheet_contour_flange_feature,
+    eval_sheet_edge_flange_feature, eval_sheet_hem_feature, eval_sheet_jog_feature,
+    eval_shell_feature, eval_surface_extend_feature, eval_surface_knit_feature,
+    eval_surface_trim_feature, eval_sweep_surface_feature, eval_thicken_feature,
+    eval_variable_fillet_feature, sketch_kind_to_profile_segments,
 };
 use super::patterns::{
     eval_circular_pattern_feature, eval_linear_pattern_feature, eval_mirror_op,
@@ -118,6 +119,11 @@ pub fn evaluate_document_with_ops_and_store(
     let decl_map: BTreeMap<FeatureId, &FeatureDecl> =
         doc.features().into_iter().map(|d| (d.id, d)).collect();
     let mut ops = parse_active_ops(&decl_map, &resolved, op_overrides)?;
+    let payloads: BTreeMap<String, String> = doc
+        .step_payloads()
+        .into_iter()
+        .map(|p| (p.id.clone(), p.payload.clone()))
+        .collect();
     let sketch_registry = build_sketch_registry(&decl_map, &resolved, sketches, &mut ops)?;
 
     let rollback = doc
@@ -132,6 +138,7 @@ pub fn evaluate_document_with_ops_and_store(
         &ops,
         &sketch_registry,
         sketches,
+        &payloads,
         resolved.active_config,
         rollback,
         store,
@@ -295,6 +302,10 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
         FeatureOp::Revolve(rev) => touch.touch_target(rev.target),
         FeatureOp::Sphere(s) => {
             touch.writes.insert(s.body);
+        }
+        FeatureOp::ImportBody(ib) => {
+            touch.writes.insert(ib.body);
+            touch.global_alloc = true;
         }
         FeatureOp::Cone(c) => {
             touch.writes.insert(c.body);
@@ -511,6 +522,7 @@ fn evaluate_dag_waves(
     ops: &BTreeMap<FeatureId, FeatureOp>,
     sketch_registry: &BTreeMap<String, ProfileSource>,
     sketches: &BTreeMap<String, Sketch2d>,
+    payloads: &BTreeMap<String, String>,
     active_config: Option<ConfigId>,
     rollback: RollbackCursor,
     store: Option<&ModelStore>,
@@ -605,7 +617,7 @@ fn evaluate_dag_waves(
                     .ok_or(FeatureError::MissingFeature(fid))?;
                 let op = ops.get(&fid).ok_or(FeatureError::MissingFeature(fid))?;
                 let touch = feature_touch(op);
-                let feat_hash = hash_feature_op(op, sketch_registry, sketches)?;
+                let feat_hash = hash_feature_op(op, sketch_registry, sketches, payloads)?;
 
                 let mut input_hashes: Vec<ContentHash> = Vec::new();
                 for &dep in &node.deps {
@@ -648,6 +660,7 @@ fn evaluate_dag_waves(
             sheet_models: &sheet_models,
             chained_sheets: &chained_sheets,
             parallel: cfg.parallel,
+            payloads,
         };
 
         let evaluated_misses = if miss_wave.is_empty() {
@@ -818,6 +831,9 @@ fn evaluate_single_feature(
         FeatureOp::DatumPoint(dp) => eval_datum_point_feature(fid, dp, slots, ctx.datums),
         FeatureOp::Extrude(ex) => eval_extrude_feature(fid, ex, ctx),
         FeatureOp::Revolve(rev) => eval_revolve_feature(fid, rev, ctx),
+        FeatureOp::ImportBody(ib) => {
+            eval_import_body_feature(fid, ib, ctx.payloads, origin, next_auto_body_id)
+        }
         FeatureOp::Sphere(s) => {
             let (solid, hist) = kernel_sphere(s, origin)?;
             Ok(eval_primitive_output(fid, s.body, s.role, solid, hist))

@@ -6,6 +6,7 @@ mod offset_thicken;
 mod primitives;
 mod sheet_metal;
 mod solid;
+mod step_import;
 mod surface;
 mod transform;
 
@@ -31,6 +32,7 @@ pub use primitives::{
     text3d_analytical_volume,
 };
 pub use solid::{CylinderFaceInfo, KernelSolid, bboxes_overlap, shift_profile_along_normal};
+pub use step_import::{ImportedStepBodies, kernel_import_step_bodies};
 pub use surface::{
     kernel_boundary_surface, kernel_loft_surface, kernel_surface_extend, kernel_surface_knit,
     kernel_surface_trim, kernel_sweep_surface,

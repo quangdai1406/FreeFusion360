@@ -231,6 +231,57 @@ impl BodyDecl {
     }
 }
 
+/// Embedded STEP payload declaration (`step_payload "<id>" "<encoded STEP text>"`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StepPayloadDecl {
+    /// Stable payload identifier referenced by `import` features.
+    pub id: String,
+    /// Encoded STEP text exactly as stored (see [`crate::encode_payload`]).
+    pub payload: String,
+    /// Exact original text including indentation, inline comment, and EOL.
+    pub raw: String,
+    /// Source byte span.
+    pub span: RawSpan,
+    pub(super) indent: String,
+    pub(super) comment_suffix: String,
+    pub(super) eol: String,
+}
+
+impl StepPayloadDecl {
+    /// Creates a canonical [`StepPayloadDecl`] from an identifier and already encoded text.
+    pub fn new(id: impl Into<String>, payload: impl Into<String>) -> Self {
+        let mut decl = Self {
+            id: id.into(),
+            payload: payload.into(),
+            raw: String::new(),
+            span: RawSpan::default(),
+            indent: String::new(),
+            comment_suffix: String::new(),
+            eol: "\n".to_string(),
+        };
+        decl.rerender();
+        decl
+    }
+
+    fn rerender(&mut self) {
+        self.raw = format!(
+            "{}step_payload {} {}{}{}",
+            self.indent,
+            format_quoted_string(&self.id),
+            format_quoted_string(&self.payload),
+            self.comment_suffix,
+            self.eol
+        );
+    }
+
+    pub(crate) fn ensure_eol(&mut self, default_eol: &str) {
+        if self.eol.is_empty() {
+            self.eol = default_eol.to_string();
+            self.rerender();
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) enum BlockStyle {
     None,
@@ -1139,6 +1190,8 @@ pub enum CstItem {
     ModelState(ModelStateDecl),
     /// External associative CAD reference (`external_link ...`).
     ExternalLink(ExternalLinkDecl),
+    /// Embedded encoded STEP text (`step_payload "<id>" "<encoded>"`).
+    StepPayload(StepPayloadDecl),
 }
 
 impl CstItem {
@@ -1155,6 +1208,7 @@ impl CstItem {
             Self::Mate(m) => &m.raw,
             Self::ModelState(ms) => &ms.raw,
             Self::ExternalLink(el) => &el.raw,
+            Self::StepPayload(sp) => &sp.raw,
         }
     }
 
@@ -1174,6 +1228,7 @@ impl CstItem {
             Self::Mate(m) => m.ensure_eol(default_eol),
             Self::ModelState(ms) => ms.ensure_eol(default_eol),
             Self::ExternalLink(el) => el.ensure_eol(default_eol),
+            Self::StepPayload(sp) => sp.ensure_eol(default_eol),
         }
     }
 }

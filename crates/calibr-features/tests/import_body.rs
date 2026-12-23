@@ -1,0 +1,278 @@
+//! Imported STEP body feature: closed solids, loose surfaces, units, refusals, and caching.
+
+use std::collections::BTreeMap;
+use std::f64::consts::PI;
+use std::path::PathBuf;
+
+use calibr_features::{
+    EvaluatorConfig, PartEvaluation, evaluate_document, evaluate_document_with_store,
+};
+use calibr_model::{CstDocument, ModelStore, encode_payload};
+use calibr_step::{
+    StepBody, StepBodyKind, StepExportConfig, StepImportConfig, StepLengthUnit, StepPlacement,
+    export_step, import_step,
+};
+
+fn parametric_source(features: &str) -> String {
+    format!("calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Part\"\n{features}")
+}
+
+fn evaluate_source(src: &str) -> Result<PartEvaluation, Box<dyn std::error::Error>> {
+    let doc = CstDocument::parse(src)?;
+    Ok(evaluate_document(
+        &doc,
+        None,
+        &BTreeMap::new(),
+        &EvaluatorConfig::default(),
+    )?)
+}
+
+fn box_feature(dx: f64, dy: f64, dz: f64) -> String {
+    format!(
+        "feature 1 box \"Box\" body=1 {{\n    dx = {dx} mm\n    dy = {dy} mm\n    dz = {dz} mm\n}}\n"
+    )
+}
+
+fn export_body(
+    eval: &PartEvaluation,
+    bid: calibr_model::BodyId,
+    cfg: &StepExportConfig,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let body = eval.bodies.get(&bid).ok_or("missing body")?;
+    let kind = if body.open_shell.is_some() {
+        let shell = body
+            .solid
+            .model
+            .solids
+            .get(body.solid.solid)
+            .ok_or("missing carrier solid")?
+            .outer_shell;
+        StepBodyKind::OpenSurface(shell)
+    } else {
+        StepBodyKind::ClosedSolid(body.solid.solid)
+    };
+    let bodies = vec![StepBody {
+        name: body.name.clone(),
+        kind,
+        color: None,
+        face_colors: BTreeMap::new(),
+        placement: StepPlacement::identity(),
+    }];
+    Ok(export_step(&body.solid.model, &bodies, cfg)?)
+}
+
+fn step_of_box(dx: f64, dy: f64, dz: f64) -> Result<String, Box<dyn std::error::Error>> {
+    let eval = evaluate_source(&parametric_source(&box_feature(dx, dy, dz)))?;
+    export_body(&eval, calibr_model::BodyId(1), &StepExportConfig::default())
+}
+
+/// Appends the DATA entities of `second` to `first`, renumbering `#n` past the largest id in `first`.
+fn merge_step(first: &str, second: &str) -> Result<String, Box<dyn std::error::Error>> {
+    let max_id = first
+        .split('#')
+        .skip(1)
+        .filter_map(|part| {
+            part.split(|c: char| !c.is_ascii_digit())
+                .next()?
+                .parse::<u64>()
+                .ok()
+        })
+        .max()
+        .unwrap_or(0);
+    let data_start = second.find("DATA;").ok_or("no DATA section")? + "DATA;".len();
+    let data_end = second.rfind("ENDSEC;").ok_or("no end of DATA")?;
+    let mut shifted = String::new();
+    let mut rest = &second[data_start..data_end];
+    while let Some(pos) = rest.find('#') {
+        shifted.push_str(&rest[..=pos]);
+        let digits: String = rest[pos + 1..]
+            .chars()
+            .take_while(char::is_ascii_digit)
+            .collect();
+        let number: u64 = digits.parse()?;
+        shifted.push_str(&(number + max_id).to_string());
+        rest = &rest[pos + 1 + digits.len()..];
+    }
+    shifted.push_str(rest);
+    let first_end = first.rfind("ENDSEC;").ok_or("no end of DATA")?;
+    Ok(format!(
+        "{}{shifted}{}",
+        &first[..first_end],
+        &first[first_end..]
+    ))
+}
+
+fn step_with_box_and_surface() -> Result<String, Box<dyn std::error::Error>> {
+    let box_text = step_of_box(20.0, 20.0, 10.0)?;
+    merge_step(&box_text, &step_of_surface()?)
+}
+
+fn step_of_surface() -> Result<String, Box<dyn std::error::Error>> {
+    let src = concat!(
+        "calibr 1\n",
+        "units mm\n",
+        "lifecycle in_work\n",
+        "body 1 \"GuideSolid\"\n",
+        "feature 1 extrude \"Block\" body=1 {\n",
+        "    points = [[0 mm, 0 mm], [20 mm, 0 mm], [20 mm, 20 mm], [0 mm, 20 mm]]\n",
+        "    distance = 10 mm\n",
+        "}\n",
+        "body 2 \"Sheet\"\n",
+        "feature 2 boundary_surface \"EdgeFill\" body=2 deps=1 {\n",
+        "    boundary_edges = 1:near:[10 mm, 0 mm, 0 mm] | 1:near:[20 mm, 0 mm, 5 mm] | 1:near:[10 mm, 0 mm, 10 mm] | 1:near:[0 mm, 0 mm, 5 mm]\n",
+        "    continuity = g0\n",
+        "}\n",
+    );
+    let eval = evaluate_source(src)?;
+    export_body(&eval, calibr_model::BodyId(2), &StepExportConfig::default())
+}
+
+fn document_importing(step: &str) -> String {
+    document_importing_in("mm", step)
+}
+
+fn document_importing_in(units: &str, step: &str) -> String {
+    let payload = encode_payload(step);
+    format!(
+        "calibr 1\nunits {units}\nlifecycle in_work\nbody 1 \"Part\"\nstep_payload \"p1\" \"{payload}\"\nfeature 1 import \"Imported\" body=1 payload=\"p1\"\n"
+    )
+}
+
+fn volume(eval: &PartEvaluation) -> f64 {
+    eval.combined_mass.as_ref().map_or(0.0, |m| m.volume)
+}
+
+fn store_at(name: &str) -> Result<ModelStore, Box<dyn std::error::Error>> {
+    let dir: PathBuf =
+        std::env::temp_dir().join(format!("calibr_import_body_{name}_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(ModelStore::open(dir.join("cache.redb"))?)
+}
+
+#[test]
+fn imported_box_has_the_same_volume() -> Result<(), Box<dyn std::error::Error>> {
+    let eval = evaluate_source(&document_importing(&step_of_box(10.0, 20.0, 30.0)?))?;
+    assert!(
+        (volume(&eval) - 6000.0).abs() < 1e-6,
+        "volume {}",
+        volume(&eval)
+    );
+    Ok(())
+}
+
+#[test]
+fn a_hole_can_be_cut_into_an_imported_body() -> Result<(), Box<dyn std::error::Error>> {
+    let src = format!(
+        "{}feature 2 hole \"Bore\" body=1 deps=1 {{\n    entry_point = [10 mm, 10 mm, 10 mm]\n    direction = -z\n    diameter = 6 mm\n}}\n",
+        document_importing(&step_of_box(20.0, 20.0, 10.0)?)
+    );
+    let eval = evaluate_source(&src)?;
+    let expected = 4000.0 - PI * 9.0 * 10.0;
+    assert!(
+        (volume(&eval) - expected).abs() < 1e-3,
+        "volume {}",
+        volume(&eval)
+    );
+    Ok(())
+}
+
+#[test]
+fn a_solid_with_loose_surfaces_keeps_both() -> Result<(), Box<dyn std::error::Error>> {
+    let eval = evaluate_source(&document_importing(&step_with_box_and_surface()?))?;
+    let solids = eval
+        .bodies
+        .values()
+        .filter(|b| b.open_shell.is_none())
+        .count();
+    let surfaces = eval
+        .bodies
+        .values()
+        .filter(|b| b.open_shell.is_some())
+        .count();
+    assert_eq!(solids, 1);
+    assert_eq!(surfaces, 1);
+    assert!(
+        (volume(&eval) - 4000.0).abs() < 1e-6,
+        "volume {}",
+        volume(&eval)
+    );
+    Ok(())
+}
+
+#[test]
+fn a_surface_only_body_refuses_a_solid_operation() -> Result<(), Box<dyn std::error::Error>> {
+    let src = format!(
+        "{}feature 2 hole \"Bore\" body=1 deps=1 {{\n    entry_point = [10 mm, 10 mm, 10 mm]\n    direction = -z\n    diameter = 6 mm\n}}\n",
+        document_importing(&step_of_surface()?)
+    );
+    let error = evaluate_source(&src).err().ok_or("expected an error")?;
+    assert!(error.to_string().contains("surfaces only"), "{error}");
+    Ok(())
+}
+
+#[test]
+fn two_solids_are_refused() -> Result<(), Box<dyn std::error::Error>> {
+    let two = merge_step(
+        &step_of_box(10.0, 10.0, 10.0)?,
+        &step_of_box(5.0, 5.0, 5.0)?,
+    )?;
+    let error = evaluate_source(&document_importing(&two))
+        .err()
+        .ok_or("expected an error")?;
+    assert!(error.to_string().contains("2 bodies"), "{error}");
+    Ok(())
+}
+
+#[test]
+fn a_second_evaluation_with_a_store_hits_the_cache() -> Result<(), Box<dyn std::error::Error>> {
+    let doc = CstDocument::parse(&document_importing(&step_of_box(10.0, 20.0, 30.0)?))?;
+    let store = store_at("hit")?;
+    let cfg = EvaluatorConfig::default();
+    let (_, first) = evaluate_document_with_store(&doc, None, &BTreeMap::new(), &store, &cfg)?;
+    assert_eq!(first.cache_misses, 1);
+    let (eval, second) = evaluate_document_with_store(&doc, None, &BTreeMap::new(), &store, &cfg)?;
+    assert_eq!(second.cache_hits, 1);
+    assert_eq!(second.cache_misses, 0);
+    assert!((volume(&eval) - 6000.0).abs() < 1e-6);
+    Ok(())
+}
+
+#[test]
+fn a_changed_payload_misses_the_cache() -> Result<(), Box<dyn std::error::Error>> {
+    let store = store_at("miss")?;
+    let cfg = EvaluatorConfig::default();
+    let first = CstDocument::parse(&document_importing(&step_of_box(10.0, 20.0, 30.0)?))?;
+    evaluate_document_with_store(&first, None, &BTreeMap::new(), &store, &cfg)?;
+    let second = CstDocument::parse(&document_importing(&step_of_box(10.0, 20.0, 40.0)?))?;
+    let (eval, stats) =
+        evaluate_document_with_store(&second, None, &BTreeMap::new(), &store, &cfg)?;
+    assert_eq!(stats.cache_hits, 0);
+    assert_eq!(stats.cache_misses, 1);
+    assert!((volume(&eval) - 8000.0).abs() < 1e-6);
+    Ok(())
+}
+
+#[test]
+fn an_inch_step_file_keeps_its_physical_size() -> Result<(), Box<dyn std::error::Error>> {
+    let inch_cfg = StepExportConfig {
+        unit: StepLengthUnit::Inch,
+        ..StepExportConfig::default()
+    };
+    let eval = evaluate_source(&parametric_source(&box_feature(25.4, 25.4, 25.4)))?;
+    let inch_text = export_body(&eval, calibr_model::BodyId(1), &inch_cfg)?;
+    let imported = evaluate_source(&document_importing(&inch_text))?;
+    assert!(
+        (volume(&imported) - 16387.064).abs() < 1e-2,
+        "volume {}",
+        volume(&imported)
+    );
+    let inch_doc = evaluate_source(&document_importing_in("in", &inch_text))?;
+    assert!(
+        (volume(&inch_doc) - 16387.064).abs() < 1e-2,
+        "volume {}",
+        volume(&inch_doc)
+    );
+    let direct = import_step(&inch_text, &StepImportConfig::default())?;
+    assert_eq!(direct.bodies.len(), 1);
+    Ok(())
+}

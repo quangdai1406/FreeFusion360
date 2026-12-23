@@ -274,6 +274,7 @@ pub(super) struct WaveEvalCtx<'a> {
     pub(super) sheet_models: &'a BTreeMap<BodyId, SheetMetalModel>,
     pub(super) chained_sheets: &'a BTreeMap<BodyId, ChainedSheetMetalPart>,
     pub(super) parallel: bool,
+    pub(super) payloads: &'a BTreeMap<String, String>,
 }
 
 pub(super) type FinalizedBodies = (
