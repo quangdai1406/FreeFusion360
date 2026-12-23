@@ -1188,6 +1188,14 @@ pub fn cmd_fea(
             "max-edge-mm must be finite and positive, got {edge}"
         )));
     }
+    if export_inp_path.is_some()
+        && !matches!(study, CliFeaStudy::Static | CliFeaStudy::Elastoplastic)
+    {
+        return Err(CliError::InvalidArgs(format!(
+            "--export-inp writes the static nodal load vector, which study={} does not apply; use --study static or elastoplastic",
+            study.as_str()
+        )));
+    }
 
     let doc = read_and_parse(input)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
@@ -1248,7 +1256,7 @@ pub fn cmd_fea(
     };
 
     let exported_inp = if let Some(inp_path) = export_inp_path {
-        let inp_text = export_inp(&mesh, &mat, &bcs)?;
+        let inp_text = export_inp(&mesh, &mat, &bcs, &loads)?;
         let _ = write_output_bytes(inp_path, inp_text.as_bytes())?;
         Some(inp_path.display().to_string())
     } else {
@@ -2343,6 +2351,61 @@ mod tests {
         assert!(inp_text.contains("*NODE"));
         assert!(inp_text.contains("C3D10"));
         assert!(inp_text.contains("*BOUNDARY"));
+        let cload_abs_sum: f64 = inp_text
+            .split("*CLOAD\n")
+            .nth(1)
+            .ok_or("missing *CLOAD block")?
+            .lines()
+            .take_while(|line| !line.starts_with('*'))
+            .filter_map(|line| line.rsplit(',').next()?.trim().parse::<f64>().ok())
+            .map(f64::abs)
+            .sum();
+        assert!(
+            (cload_abs_sum - 500.0).abs() < 1e-6,
+            "CLOAD sum {cload_abs_sum}"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn cli_fea_inp_export_rejects_studies_without_nodal_loads()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("fea_inp_study")?;
+        let part_path = guard.0.join("block_fea.calibr");
+        let inp_path = guard.0.join("block_fea.inp");
+        let src = concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "active_config 1\n",
+            "body 1 \"Test Block\"\n",
+            "feature 1 box \"Base Block\" body=1 {\n",
+            "    width = 40 mm\n",
+            "    depth = 20 mm\n",
+            "    height = 10 mm\n",
+            "}\n",
+            "config 1 \"Default\" {\n",
+            "}\n",
+        );
+        fs::write(&part_path, src)?;
+        for study in ["modal", "thermal"] {
+            let fea_cli = Cli::try_parse_from([
+                "calibr",
+                "fea",
+                &part_path.display().to_string(),
+                "--study",
+                study,
+                "--max-edge-mm",
+                "15.0",
+                "--export-inp",
+                &inp_path.display().to_string(),
+            ])?;
+            assert!(
+                dispatch(fea_cli).is_err(),
+                "study {study} must not export .inp"
+            );
+        }
+        assert!(!inp_path.exists());
         Ok(())
     }
 

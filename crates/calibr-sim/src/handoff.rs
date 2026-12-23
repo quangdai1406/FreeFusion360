@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use crate::error::SimError;
-use crate::fea::{DirichletBc, IsotropicMaterial};
+use crate::fea::{DirichletBc, IsotropicMaterial, NodalLoad};
 use crate::mesher::{ElementOrder, TetMesh};
 
 /// Exports `mesh` in ASCII Gmsh MSH 4.1 format (`$MeshFormat` 4.1, `$PhysicalNames`,
@@ -146,13 +146,15 @@ pub fn export_gmsh_msh41(mesh: &TetMesh) -> Result<String, SimError> {
     Ok(out)
 }
 
-/// Exports `mesh`, isotropic elastic/thermal `material`, and `bcs` as a neutral `.inp` finite-element
-/// input deck (`*NODE`, `*ELEMENT`, `*NSET`, `*MATERIAL`, `*ELASTIC`, `*BOUNDARY`, `*STEP`) in
-/// consistent `mm`, `MPa`, and `tonne` units.
+/// Exports `mesh`, isotropic elastic/thermal `material`, `bcs`, and the solver's nodal `loads` as a
+/// neutral `.inp` finite-element input deck (`*NODE`, `*ELEMENT`, `*NSET`, `*MATERIAL`, `*ELASTIC`,
+/// `*BOUNDARY`, `*CLOAD`, `*STEP`) in consistent `mm`, `MPa`, and `tonne` units. Loads are summed per
+/// node and degree of freedom, so the deck carries the same force vector the solver applies.
 pub fn export_inp(
     mesh: &TetMesh,
     material: &IsotropicMaterial,
     bcs: &[DirichletBc],
+    loads: &[NodalLoad],
 ) -> Result<String, SimError> {
     validate_export_mesh(mesh)?;
     material.validate()?;
@@ -166,6 +168,7 @@ pub fn export_inp(
             }
         }
     }
+    let cload_terms = collect_cload_terms(mesh, loads)?;
 
     let mut out = String::with_capacity(mesh.nodes.len() * 48 + mesh.elements.len() * 48 + 512);
     let _ = writeln!(out, "*HEADING");
@@ -243,8 +246,42 @@ pub fn export_inp(
             }
         }
     }
+    if !cload_terms.is_empty() {
+        let _ = writeln!(out, "*CLOAD");
+        for ((ni, dof), force) in &cload_terms {
+            let _ = writeln!(out, "{}, {}, {:.12}", ni + 1, dof + 1, force);
+        }
+    }
     let _ = writeln!(out, "*END STEP");
     Ok(out)
+}
+
+fn collect_cload_terms(
+    mesh: &TetMesh,
+    loads: &[NodalLoad],
+) -> Result<BTreeMap<(usize, usize), f64>, SimError> {
+    let mut terms: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+    for load in loads {
+        if load.node >= mesh.nodes.len() {
+            return Err(SimError::Export(format!(
+                "NodalLoad references out-of-range node {} >= {}",
+                load.node,
+                mesh.nodes.len()
+            )));
+        }
+        for (dof, &force) in load.force_n.iter().enumerate() {
+            if !force.is_finite() {
+                return Err(SimError::Export(format!(
+                    "NodalLoad on node {} has non-finite force component {dof}",
+                    load.node
+                )));
+            }
+            if force != 0.0 {
+                *terms.entry((load.node, dof)).or_insert(0.0) += force;
+            }
+        }
+    }
+    Ok(terms)
 }
 
 fn validate_export_mesh(mesh: &TetMesh) -> Result<(), SimError> {
