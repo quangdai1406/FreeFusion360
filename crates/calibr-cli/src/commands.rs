@@ -591,6 +591,7 @@ pub struct HealReport {
 
 /// Dispatches a parsed [`Cli`] command and returns rendered stdout text.
 pub fn dispatch(cli: Cli) -> Result<String, CliError> {
+    step_io::refuse_output_is_input(&cli.command)?;
     match cli.command {
         Command::New { path, units, name } => cmd_new(&path, units, &name),
         Command::Regen {
@@ -1203,8 +1204,9 @@ pub fn cmd_convert(
     }
 
     let allowed = match in_fmt {
-        ConvertFormat::Calibr | ConvertFormat::Step | ConvertFormat::Iges => {
-            out_fmt.is_cad() || out_fmt.is_mesh()
+        ConvertFormat::Calibr | ConvertFormat::Iges => out_fmt.is_cad() || out_fmt.is_mesh(),
+        ConvertFormat::Step => {
+            out_fmt.is_cad() || out_fmt.is_mesh() || out_fmt == ConvertFormat::Calibr
         }
         ConvertFormat::Fcstd | ConvertFormat::ThreeDm | ConvertFormat::F3d => {
             out_fmt == ConvertFormat::Calibr || out_fmt.is_cad() || out_fmt.is_mesh()
@@ -1267,7 +1269,11 @@ pub fn cmd_convert(
                     "STEP input produced zero bodies".to_string(),
                 ));
             }
-            if out_fmt == ConvertFormat::Step {
+            if out_fmt == ConvertFormat::Calibr {
+                let doc = step_io::read_step_document(input)?;
+                let written = write_output_bytes(output, doc.to_text().as_bytes())?;
+                (doc.bodies().len(), 0, written)
+            } else if out_fmt == ConvertFormat::Step {
                 let export_cfg = StepExportConfig {
                     name: stem_or_default(output),
                     ..StepExportConfig::default()
@@ -1277,7 +1283,7 @@ pub fn cmd_convert(
                     None => {
                         let step_text =
                             export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
-                        step_io::write_step_text(output, &step_text)?
+                        step_io::write_step_text_from(&raw, output, &step_text)?
                     }
                 };
                 (step_doc.bodies.len(), 0, written)
@@ -1539,7 +1545,7 @@ pub fn cmd_heal(
         }
         None => {
             let healed_step = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
-            step_io::write_step_text(output, &healed_step)?
+            step_io::write_step_text_from(&raw, output, &healed_step)?
         }
     };
 
@@ -2205,6 +2211,9 @@ fn read_bytes(path: &Path) -> Result<Vec<u8>, CliError> {
 }
 
 pub(crate) fn write_output_bytes(path: &Path, bytes: &[u8]) -> Result<usize, CliError> {
+    if step_io::is_step_path(path) {
+        return step_io::write_step_bytes(path, bytes);
+    }
     if let Some(parent) = path.parent()
         && !parent.as_os_str().is_empty()
     {

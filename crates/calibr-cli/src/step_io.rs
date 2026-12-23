@@ -4,8 +4,10 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use crate::commands::Command;
 use calibr::features::{
-    Opened, export_geometry_only, open_step, save_step_file, write_plain_step_file,
+    Opened, carry_retired_history, export_geometry_only, open_step, save_step_file_with_copy,
+    write_keeping_copy, write_plain_step_file,
 };
 use calibr::model::CstDocument;
 
@@ -43,7 +45,7 @@ pub(crate) fn read_step_history(path: &Path) -> Result<Option<CstDocument>, CliE
 /// Saves `doc` to `path` as STEP with its history, printing any save warning; returns the bytes on disk.
 pub(crate) fn write_step_document(path: &Path, doc: &CstDocument) -> Result<usize, CliError> {
     create_parent(path)?;
-    if let Some(warning) = save_step_file(path, doc)? {
+    if let Some(warning) = save_step_file_with_copy(path, doc)? {
         eprintln!("warning: `{}`: {warning}", path.display());
     }
     file_len(path)
@@ -54,6 +56,50 @@ pub(crate) fn write_step_text(path: &Path, text: &str) -> Result<usize, CliError
     create_parent(path)?;
     write_plain_step_file(path, text)?;
     Ok(text.len())
+}
+
+/// Writes geometry produced from the STEP text `raw`, carrying `raw`'s retired history into the output.
+pub(crate) fn write_step_text_from(raw: &str, path: &Path, text: &str) -> Result<usize, CliError> {
+    let carried = carry_retired_history(raw, text)?;
+    write_step_text(path, &carried)
+}
+
+/// Writes STEP bytes that are not a document; a `.step` target keeps a copy of any file it replaces.
+pub(crate) fn write_step_bytes(path: &Path, bytes: &[u8]) -> Result<usize, CliError> {
+    create_parent(path)?;
+    write_keeping_copy(path, bytes)?;
+    Ok(bytes.len())
+}
+
+/// Refuses a command whose output file is one of its input files, through any spelling or symlink.
+pub(crate) fn refuse_output_is_input(command: &Command) -> Result<(), CliError> {
+    let pairs: Vec<(&Path, &Path)> = match command {
+        Command::Convert { input, output, .. }
+        | Command::Heal { input, output, .. }
+        | Command::Draw { input, output, .. }
+        | Command::Cam { input, output, .. }
+        | Command::Export { input, output, .. } => vec![(input.as_path(), output.as_path())],
+        Command::Fea {
+            input,
+            export_msh,
+            export_inp,
+            ..
+        } => export_msh
+            .iter()
+            .chain(export_inp.iter())
+            .map(|output| (input.as_path(), output.as_path()))
+            .collect(),
+        _ => Vec::new(),
+    };
+    for (input, output) in pairs {
+        if same_file(input, output)? {
+            return Err(CliError::InvalidArgs(format!(
+                "output `{}` is the input file",
+                output.display()
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// Writes the geometry of a `.step` or `.calibr` input to a STEP output with no history.
@@ -73,12 +119,11 @@ pub(crate) fn cmd_export(
             output.display()
         )));
     }
-    if same_file(input, output)? {
-        return Err(CliError::InvalidArgs(format!(
-            "output `{}` is the input file",
-            output.display()
-        )));
-    }
+    refuse_output_is_input(&Command::Export {
+        geometry_only,
+        input: input.to_path_buf(),
+        output: output.to_path_buf(),
+    })?;
     let doc = read_and_parse(input)?;
     let name = output
         .file_stem()
@@ -171,8 +216,11 @@ mod tests {
     use calibr::model::CstDocument;
 
     use super::{cmd_export, read_step_history};
+    use clap::Parser;
+
     use crate::commands::{
-        CliLod, CliUnit, cmd_check, cmd_convert, cmd_heal, cmd_new, cmd_regen, read_and_parse,
+        Cli, CliLod, CliUnit, cmd_check, cmd_convert, cmd_heal, cmd_new, cmd_regen, dispatch,
+        read_and_parse,
     };
 
     const CUBE_CALIBR: &str = concat!(
@@ -221,6 +269,13 @@ mod tests {
         Ok(value["bodies"][0]["volume_mm3"]
             .as_f64()
             .ok_or("missing volume_mm3")?)
+    }
+
+    fn kept_copy(dir: &Path, target: &Path, original: &str) -> Result<bool, Box<dyn Error>> {
+        Ok(fs::read_dir(dir)?
+            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+            .filter(|candidate| candidate != target)
+            .any(|candidate| fs::read_to_string(&candidate).is_ok_and(|text| text == original)))
     }
 
     #[test]
@@ -361,6 +416,96 @@ mod tests {
         let out = guard.0.join("empty.step");
         assert!(cmd_export(true, &calibr, &out).is_err());
         assert!(!out.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn convert_mesh_over_a_user_step_keeps_a_copy() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("mesh_copy")?;
+        let step = write_cube_step(&guard.0)?;
+        let stl = guard.0.join("cube.stl");
+        cmd_convert(&step, &stl, None, CliLod::Fine, None, None, true)?;
+        let user = guard.0.join("user.step");
+        let original = "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n";
+        fs::write(&user, original)?;
+        cmd_convert(&stl, &user, None, CliLod::Fine, None, None, true)?;
+        assert!(kept_copy(&guard.0, &user, original)?);
+        Ok(())
+    }
+
+    #[test]
+    fn new_over_a_calibr_step_keeps_a_copy() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("new_copy")?;
+        let step = write_cube_step(&guard.0)?;
+        let before = fs::read_to_string(&step)?;
+        cmd_new(&step, CliUnit::Mm, "Block")?;
+        assert!(kept_copy(&guard.0, &step, &before)?);
+        Ok(())
+    }
+
+    #[test]
+    fn convert_calibr_over_a_calibr_step_keeps_a_copy() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("calibr_copy")?;
+        let target = write_cube_step(&guard.0)?;
+        let before = fs::read_to_string(&target)?;
+        let other = guard.0.join("other.calibr");
+        fs::write(
+            &other,
+            CUBE_CALIBR.replace("param size = 1 in", "param size = 2 in"),
+        )?;
+        cmd_convert(&other, &target, None, CliLod::Fine, None, None, true)?;
+        assert!(kept_copy(&guard.0, &target, &before)?);
+        Ok(())
+    }
+
+    #[test]
+    fn damaged_history_keeps_retired_history_in_heal_and_convert() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("retired")?;
+        let step = write_cube_step(&guard.0)?;
+        let damaged_text = fs::read_to_string(&step)?.replacen("/* CALIBR1 ", "/* CALIBR1 0", 1);
+        let damaged = guard.0.join("damaged.step");
+        fs::write(&damaged, damaged_text)?;
+        let healed = guard.0.join("healed.step");
+        cmd_heal(&damaged, &healed, None, true)?;
+        let converted = guard.0.join("converted.step");
+        cmd_convert(&damaged, &converted, None, CliLod::Fine, None, None, true)?;
+        for out in [&healed, &converted] {
+            let text = fs::read_to_string(out)?;
+            assert!(text.contains("CALIBR1-OLD"));
+            assert!(!text.contains("/* CALIBR1 "));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn convert_step_to_calibr_writes_a_document() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("step_to_calibr")?;
+        let step = write_cube_step(&guard.0)?;
+        let out = guard.0.join("back.calibr");
+        cmd_convert(&step, &out, None, CliLod::Fine, None, None, true)?;
+        assert!((volume_mm3(&out)? - 16387.064).abs() < 1e-3);
+        Ok(())
+    }
+
+    #[test]
+    fn commands_refuse_an_output_that_is_the_input() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("refuse_same")?;
+        let step = write_cube_step(&guard.0)?;
+        let original = fs::read(&step)?;
+        let path = step.display().to_string();
+        assert!(dispatch(Cli::try_parse_from(["calibr", "convert", &path, &path])?).is_err());
+        assert!(dispatch(Cli::try_parse_from(["calibr", "heal", &path, &path])?).is_err());
+        assert!(
+            dispatch(Cli::try_parse_from([
+                "calibr",
+                "export",
+                "--geometry-only",
+                &path,
+                &path
+            ])?)
+            .is_err()
+        );
+        assert_eq!(fs::read(&step)?, original);
         Ok(())
     }
 }

@@ -72,6 +72,10 @@ pub use spec::{
     SweepSurfaceSpec, Text3dSpec, ThickenSpec, ThreadClearancePreset, TorusSpec,
     VariableFilletSpec, VertexSelector, WedgeSpec, parse_entity_anchor, parse_feature_op,
 };
-pub use step_file::{Opened, SavedStep, export_geometry_only, open_step, save_step};
+pub use step_file::{
+    Opened, SavedStep, carry_retired_history, export_geometry_only, open_step, save_step,
+};
 #[cfg(not(target_arch = "wasm32"))]
-pub use step_file::{save_step_file, write_plain_step_file};
+pub use step_file::{
+    save_step_file, save_step_file_with_copy, write_keeping_copy, write_plain_step_file,
+};
