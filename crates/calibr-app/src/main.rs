@@ -3,6 +3,8 @@
 use std::sync::{Arc, OnceLock};
 
 use calibr_app::document::blank_cst_document;
+#[cfg(not(target_arch = "wasm32"))]
+use calibr_app::graphics_backend::{BACKEND_ENV, current_default_backend};
 use calibr_app::settings::{
     ASSISTANT_WINDOW_MIN_HEIGHT, ASSISTANT_WINDOW_MIN_WIDTH, MAIN_WINDOW_DEFAULT_HEIGHT,
     MAIN_WINDOW_DEFAULT_WIDTH, MAIN_WINDOW_MIN_HEIGHT, MAIN_WINDOW_MIN_WIDTH,
@@ -103,7 +105,28 @@ fn desktop_launch_config(window_attrs: WindowAttributes) -> Config {
         .with_font_ctx(build_bundled_font_ctx())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+fn relaunch_with_default_backend() -> Option<i32> {
+    let backend = current_default_backend()?;
+    let exe = std::env::current_exe().ok()?;
+    let status = std::process::Command::new(exe)
+        .args(std::env::args_os().skip(1))
+        .env(BACKEND_ENV, backend)
+        .status();
+    match status {
+        Ok(status) => Some(status.code().unwrap_or(1)),
+        Err(err) => {
+            eprintln!("calibr-app: could not restart with {BACKEND_ENV}={backend}: {err}");
+            None
+        }
+    }
+}
+
 fn main() {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(code) = relaunch_with_default_backend() {
+        std::process::exit(code);
+    }
     let launch_args = parse_launch_args();
     if launch_args.assistant_window {
         let _ = DETACHED_ENDPOINT.set(launch_args.endpoint);

@@ -479,9 +479,23 @@ where
 
 #[cfg(not(target_arch = "wasm32"))]
 fn create_headless_device() -> Option<DeviceHandle> {
-    let ctx = wgpu_context::WGPUContext::new();
-    let fut = DeviceHandle::new_from_compatible_surface(ctx.instance, None, None, None);
+    let instance = headless_instance();
+    let fut = DeviceHandle::new_from_compatible_surface(instance, None, None, None);
     block_on_wgpu_init(fut).ok().and_then(Result::ok)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn headless_instance() -> wgpu::Instance {
+    if crate::graphics_backend::current_default_backend().is_none() {
+        return wgpu_context::WGPUContext::new().instance;
+    }
+    wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::DX12,
+        flags: wgpu::InstanceFlags::from_build_config().with_env(),
+        backend_options: wgpu::BackendOptions::from_env_or_default(),
+        memory_budget_thresholds: wgpu::MemoryBudgetThresholds::default(),
+        display: None,
+    })
 }
 
 #[cfg(target_arch = "wasm32")]
