@@ -562,6 +562,7 @@ mod tests {
         Ok(())
     }
 
+    #[cfg(unix)]
     #[test]
     fn commands_refuse_an_output_that_is_a_hard_link_of_the_input() -> Result<(), Box<dyn Error>> {
         let guard = make_temp_dir("hard_link")?;
