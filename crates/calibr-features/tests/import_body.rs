@@ -9,8 +9,9 @@ use calibr_features::{
 };
 use calibr_model::{CstDocument, ModelStore, encode_payload};
 use calibr_step::{
-    StepAssemblyNode, StepBody, StepBodyKind, StepExportConfig, StepImportConfig, StepLengthUnit,
-    StepPlacement, export_step, export_step_assembly, import_step,
+    P21Entity, P21File, P21Record, P21Value, StepAssemblyNode, StepBody, StepBodyKind,
+    StepExportConfig, StepImportConfig, StepLengthUnit, StepPlacement, export_step,
+    export_step_assembly, import_step, parse_p21, write_p21,
 };
 
 fn parametric_source(features: &str) -> String {
@@ -405,5 +406,251 @@ fn a_warm_cache_keeps_a_body_added_after_an_import() -> Result<(), Box<dyn std::
         "volume {}",
         volume(&warm)
     );
+    Ok(())
+}
+
+fn add_entity(file: &mut P21File, name: &str, args: Vec<P21Value>) -> u64 {
+    let id = file.entities.keys().next_back().copied().unwrap_or(0) + 1;
+    file.entities.insert(
+        id,
+        P21Entity::Simple(P21Record {
+            name: name.to_string(),
+            args,
+        }),
+    );
+    id
+}
+
+fn axis_at(file: &mut P21File, x: f64) -> u64 {
+    let origin = add_entity(
+        file,
+        "CARTESIAN_POINT",
+        vec![
+            P21Value::String(String::new()),
+            P21Value::List(vec![
+                P21Value::Real(x),
+                P21Value::Real(0.0),
+                P21Value::Real(0.0),
+            ]),
+        ],
+    );
+    let z = add_entity(
+        file,
+        "DIRECTION",
+        vec![
+            P21Value::String(String::new()),
+            P21Value::List(vec![
+                P21Value::Real(0.0),
+                P21Value::Real(0.0),
+                P21Value::Real(1.0),
+            ]),
+        ],
+    );
+    let x_dir = add_entity(
+        file,
+        "DIRECTION",
+        vec![
+            P21Value::String(String::new()),
+            P21Value::List(vec![
+                P21Value::Real(1.0),
+                P21Value::Real(0.0),
+                P21Value::Real(0.0),
+            ]),
+        ],
+    );
+    add_entity(
+        file,
+        "AXIS2_PLACEMENT_3D",
+        vec![
+            P21Value::String(String::new()),
+            P21Value::EntityRef(origin),
+            P21Value::EntityRef(z),
+            P21Value::EntityRef(x_dir),
+        ],
+    )
+}
+
+/// Adds a MAPPED_ITEM that places the representation `source_rep` at `x` millimetres.
+fn mapped_copy(file: &mut P21File, source_rep: u64, x: f64) -> u64 {
+    let origin = axis_at(file, 0.0);
+    let map = add_entity(
+        file,
+        "REPRESENTATION_MAP",
+        vec![P21Value::EntityRef(origin), P21Value::EntityRef(source_rep)],
+    );
+    let target = axis_at(file, x);
+    add_entity(
+        file,
+        "MAPPED_ITEM",
+        vec![
+            P21Value::String(String::new()),
+            P21Value::EntityRef(map),
+            P21Value::EntityRef(target),
+        ],
+    )
+}
+
+fn only_entity(file: &P21File, name: &str) -> Result<u64, Box<dyn std::error::Error>> {
+    let ids: Vec<u64> = file
+        .entities
+        .iter()
+        .filter(|(_, ent)| ent.find_record(name).is_some())
+        .map(|(&id, _)| id)
+        .collect();
+    match ids.as_slice() {
+        [id] => Ok(*id),
+        other => Err(format!("expected one {name}, found {}", other.len()).into()),
+    }
+}
+
+fn record_args(file: &P21File, id: u64) -> Result<Vec<P21Value>, Box<dyn std::error::Error>> {
+    let ent = file.entities.get(&id).ok_or("missing entity")?;
+    Ok(ent.records().first().ok_or("empty entity")?.args.clone())
+}
+
+fn part_shape_ids(file: &P21File, body_rep: u64) -> Result<(u64, u64), Box<dyn std::error::Error>> {
+    let context = match record_args(file, body_rep)?.get(2) {
+        Some(P21Value::EntityRef(id)) => *id,
+        _ => return Err("body representation has no context".into()),
+    };
+    let definition = file
+        .entities
+        .iter()
+        .find_map(|(_, ent)| {
+            let sdr = ent.find_record("SHAPE_DEFINITION_REPRESENTATION")?;
+            match (sdr.args.first(), sdr.args.get(1)) {
+                (Some(P21Value::EntityRef(pds)), Some(P21Value::EntityRef(rep)))
+                    if *rep == body_rep =>
+                {
+                    Some(*pds)
+                }
+                _ => None,
+            }
+        })
+        .ok_or("body representation has no shape definition")?;
+    Ok((context, definition))
+}
+
+fn box_part_file() -> Result<(P21File, u64), Box<dyn std::error::Error>> {
+    let file = parse_p21(&step_of_box(10.0, 20.0, 30.0)?)?;
+    let body_rep = only_entity(&file, "ADVANCED_BREP_SHAPE_REPRESENTATION")?;
+    Ok((file, body_rep))
+}
+
+#[test]
+fn two_mapped_copies_on_the_part_shape_are_refused_under_a_root_node()
+-> Result<(), Box<dyn std::error::Error>> {
+    let eval = evaluate_source(&parametric_source(&box_feature(10.0, 20.0, 30.0)))?;
+    let body = eval
+        .bodies
+        .get(&calibr_model::BodyId(1))
+        .ok_or("missing body")?;
+    let bodies = [StepBody {
+        name: body.name.clone(),
+        kind: StepBodyKind::ClosedSolid(body.solid.solid),
+        color: None,
+        face_colors: BTreeMap::new(),
+        placement: StepPlacement::identity(),
+    }];
+    let tree = [StepAssemblyNode {
+        name: "Root".to_string(),
+        body_index: None,
+        placement: StepPlacement::identity(),
+        children: vec![StepAssemblyNode {
+            name: "Part".to_string(),
+            body_index: Some(0),
+            placement: StepPlacement::identity(),
+            children: Vec::new(),
+        }],
+    }];
+    let text = export_step_assembly(
+        &body.solid.model,
+        &bodies,
+        &tree,
+        &StepExportConfig::default(),
+    )?;
+    let mut file = parse_p21(&text)?;
+    let body_rep = only_entity(&file, "ADVANCED_BREP_SHAPE_REPRESENTATION")?;
+    let (context, body_pds) = part_shape_ids(&file, body_rep)?;
+    let copies = [
+        mapped_copy(&mut file, body_rep, 0.0),
+        mapped_copy(&mut file, body_rep, 50.0),
+    ];
+    let part_rep = add_entity(
+        &mut file,
+        "SHAPE_REPRESENTATION",
+        vec![
+            P21Value::String("Part".to_string()),
+            P21Value::List(copies.iter().map(|&id| P21Value::EntityRef(id)).collect()),
+            P21Value::EntityRef(context),
+        ],
+    );
+    add_entity(
+        &mut file,
+        "SHAPE_DEFINITION_REPRESENTATION",
+        vec![P21Value::EntityRef(body_pds), P21Value::EntityRef(part_rep)],
+    );
+    let error = evaluate_source(&document_importing(&write_p21(&file)))
+        .err()
+        .ok_or("expected an assembly refusal")?;
+    assert!(error.to_string().contains("assembly"), "{error}");
+    Ok(())
+}
+
+#[test]
+fn identity_copies_on_draughting_views_do_not_count_as_instances()
+-> Result<(), Box<dyn std::error::Error>> {
+    for view in [
+        "DRAUGHTING_MODEL",
+        "PRESENTATION_REPRESENTATION",
+        "REPRESENTATION",
+    ] {
+        let (mut file, body_rep) = box_part_file()?;
+        let (context, _) = part_shape_ids(&file, body_rep)?;
+        let copies = [
+            mapped_copy(&mut file, body_rep, 0.0),
+            mapped_copy(&mut file, body_rep, 0.0),
+        ];
+        add_entity(
+            &mut file,
+            view,
+            vec![
+                P21Value::String("view".to_string()),
+                P21Value::List(copies.iter().map(|&id| P21Value::EntityRef(id)).collect()),
+                P21Value::EntityRef(context),
+            ],
+        );
+        let eval = evaluate_source(&document_importing(&write_p21(&file)))?;
+        assert!(
+            (volume(&eval) - 6000.0).abs() < 1e-6,
+            "{view}: volume {}",
+            volume(&eval)
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn repeated_identity_copies_on_a_shape_representation_are_refused()
+-> Result<(), Box<dyn std::error::Error>> {
+    let (mut file, body_rep) = box_part_file()?;
+    let (context, _) = part_shape_ids(&file, body_rep)?;
+    let copies = [
+        mapped_copy(&mut file, body_rep, 0.0),
+        mapped_copy(&mut file, body_rep, 0.0),
+    ];
+    add_entity(
+        &mut file,
+        "SHAPE_REPRESENTATION",
+        vec![
+            P21Value::String("Part".to_string()),
+            P21Value::List(copies.iter().map(|&id| P21Value::EntityRef(id)).collect()),
+            P21Value::EntityRef(context),
+        ],
+    );
+    let error = evaluate_source(&document_importing(&write_p21(&file)))
+        .err()
+        .ok_or("expected an assembly refusal")?;
+    assert!(error.to_string().contains("assembly"), "{error}");
     Ok(())
 }

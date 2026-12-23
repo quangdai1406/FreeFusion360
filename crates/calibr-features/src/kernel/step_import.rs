@@ -92,7 +92,8 @@ fn refuse_placed_or_instanced(doc: &StepDocument) -> Result<(), FeatureError> {
         ));
     }
     let mut seen = BTreeSet::new();
-    if tree_has_instances(&doc.assembly, &mut seen) {
+    let repeated = doc.body_instance_counts.values().any(|&count| count > 1);
+    if repeated || tree_has_instances(&doc.assembly, &mut seen) {
         return Err(FeatureError::InvalidParameter(
             "STEP payload holds assembly instances; import takes one single-part body".to_string(),
         ));
