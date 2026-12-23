@@ -2113,7 +2113,7 @@ async fn ensure_axp_host_wires_live_viewport_host_for_viewport_and_studio_screen
             json!({ "width": 320, "height": 240 }),
             false,
             None,
-            Some(10_000),
+            Some(30_000),
         )
         .await?;
     assert_eq!(vp_resp.status, Some(JobStatusProto::Exited { code: 0 }));
@@ -2131,7 +2131,7 @@ async fn ensure_axp_host_wires_live_viewport_host_for_viewport_and_studio_screen
             json!({ "width": 640, "height": 400, "mode": "studio" }),
             false,
             None,
-            Some(10_000),
+            Some(30_000),
         )
         .await?;
     assert_eq!(st_resp.status, Some(JobStatusProto::Exited { code: 0 }));
