@@ -7,6 +7,7 @@ pub mod components;
 pub mod document;
 pub mod ergo;
 pub mod error;
+pub mod graphics_backend;
 pub mod motion;
 pub mod print_preflight;
 pub mod render_studio;

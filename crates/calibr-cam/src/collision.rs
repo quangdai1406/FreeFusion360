@@ -11,6 +11,12 @@ use crate::toolpath::{
     MachiningPlane, ToolMove, ToolpathOperation, TriangleSurface, arc_sweep_rad,
 };
 
+/// Largest distance a chord used to sample an arc move may stray from the true arc.
+const ARC_CHORD_TOL_MM: f64 = 1.0e-4;
+
+/// Overlap treated as touching, to absorb floating point rounding.
+const CONTACT_ROUNDING_MM: f64 = 1.0e-9;
+
 /// Default assumed CNC tool holder body length above the tool stickout gauge line (in millimeters).
 pub const DEFAULT_HOLDER_LENGTH_MM: f64 = 50.0;
 
@@ -213,7 +219,10 @@ pub fn check_toolpath_collisions(
                     clockwise,
                 );
                 let arc_len = (radius * sweep).hypot(target[2] - start[2]);
-                let seg_count = ((arc_len / step).ceil() as usize).max(4);
+                let chord_angle = 2.0 * (1.0 - ARC_CHORD_TOL_MM / radius).clamp(-1.0, 1.0).acos();
+                let seg_count = ((arc_len / step).ceil() as usize)
+                    .max((sweep / chord_angle.max(1.0e-4)).ceil() as usize)
+                    .max(4);
                 let sign = if clockwise { -1.0 } else { 1.0 };
 
                 let mut p_cur = start;
@@ -240,7 +249,7 @@ pub fn check_toolpath_collisions(
                         max_h,
                         max_r,
                         step,
-                        tol_mm,
+                        tol_mm + ARC_CHORD_TOL_MM,
                         &tris,
                         &mut cand_tris,
                         &mut min_clearance,
@@ -457,7 +466,7 @@ fn check_linear_motion(
                 if c < *min_clearance {
                     *min_clearance = c;
                 }
-                if c < -tol_mm {
+                if c < -(tol_mm + CONTACT_ROUNDING_MM) {
                     hits.record(seg.kind);
                 }
             }
@@ -507,7 +516,7 @@ fn check_linear_motion(
                 if c < *min_clearance {
                     *min_clearance = c;
                 }
-                if c < -tol_mm {
+                if c < -(tol_mm + CONTACT_ROUNDING_MM) {
                     hits.record(seg.kind);
                 }
             }

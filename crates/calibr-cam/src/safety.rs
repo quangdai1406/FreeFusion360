@@ -56,6 +56,8 @@ pub struct SafetyGateReport {
     pub gouge: Option<GougeReport>,
     /// Result of the dexel gouge gate.
     pub gouge_result: GateResult,
+    /// Operations with a single move that cuts deeper than the tool's flute length.
+    pub flute_overruns: Vec<String>,
     /// Per-operation collision result: operation name, result and report.
     pub collisions: Vec<(String, GateResult, Option<CollisionReport>)>,
     /// `true` only when no gate failed and no gate is not checked.
@@ -127,6 +129,7 @@ where
         .operations
         .iter()
         .any(|op| op.plane != MachiningPlane::Xy);
+    let mut flute_overruns = Vec::new();
     let (gouge, gouge_result) = if has_non_milling {
         (
             None,
@@ -136,7 +139,12 @@ where
         )
     } else {
         let mut dexel = DexelGrid::from_stock(&program.stock, cfg.dexel_resolution_mm)?;
-        dexel.simulate_program(program)?;
+        for op in &program.operations {
+            dexel.simulate_operation(op)?;
+            if dexel.deepest_cut_mm() > op.tool.flute_length_mm + 1.0e-6 {
+                flute_overruns.push(op.name.clone());
+            }
+        }
         let report = verify_toolpath_gouges_with_runtime::<R>(
             &dexel,
             target,
@@ -179,6 +187,7 @@ where
 
     let all_passed = lint_result == GateResult::Passed
         && gouge_result == GateResult::Passed
+        && flute_overruns.is_empty()
         && collisions
             .iter()
             .all(|(_, result, _)| *result == GateResult::Passed);
@@ -189,6 +198,7 @@ where
         lint_result,
         gouge,
         gouge_result,
+        flute_overruns,
         collisions,
         passed: all_passed,
     })

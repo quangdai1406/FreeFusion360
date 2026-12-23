@@ -11,12 +11,13 @@ use calibr::accel::{
     compute_gear_geometry, compute_gear_stress,
 };
 use calibr::cam::{
-    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GcodeLintReport,
-    GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateConfig,
-    SetupSheet, StockSpec, ToolLibrary, ToolSpec, TriangleSurface, WorkCoordinateSystem,
-    build_indexed_world_operations, build_setup_sheet, generate_adaptive_pocket,
-    generate_contour_2d, lint_gcode_safety, post_process_gcode, post_process_indexed_gcode,
-    run_safety_gates, validate_gcode, verify_toolpath_gouges_with_runtime,
+    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GateResult,
+    GcodeLintReport, GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect,
+    SafetyGateConfig, SafetyGateReport, SetupSheet, StockSpec, ToolLibrary, ToolSpec,
+    TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations, build_setup_sheet,
+    generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety, post_process_gcode,
+    post_process_indexed_gcode, run_safety_gates, validate_gcode,
+    verify_toolpath_gouges_with_runtime,
 };
 use calibr::draw::{
     DrawingSheet, PartMetadata, ProjectionStandard, SheetSize, TextAlignment, TextNote,
@@ -123,6 +124,8 @@ pub struct CamReport {
     pub gcode: GcodeSummary,
     /// G-code safety lint report; the command fails when it does not pass.
     pub lint: GcodeLintReport,
+    /// Outcome of the lint, gouge and collision gates, or why they were not run.
+    pub safety_gates: String,
     /// Total bytes written to `output`.
     pub bytes_written: usize,
 }
@@ -410,7 +413,9 @@ pub fn cmd_cam(
             lint.warnings.join("; ")
         )));
     }
-    if let Some(sheet_path) = setup_sheet {
+    let safety = if indexed {
+        None
+    } else {
         let gate_cfg = SafetyGateConfig {
             dialect: dialect.to_post_dialect(),
             min_rapid_z_mm: stock_max[2],
@@ -420,7 +425,21 @@ pub fn cmd_cam(
             expect_indexed_planes: false,
         };
         let safety = run_safety_gates(&program, &target_surface, &gate_cfg)?;
-        let sheet = build_setup_sheet(&program, &safety)?;
+        if !safety.passed {
+            return Err(CliError::CheckFailed(format!(
+                "safety gates failed, nothing written: {}",
+                failed_gates(&safety)
+            )));
+        }
+        Some(safety)
+    };
+    let safety_gates = if safety.is_some() {
+        "passed"
+    } else {
+        "not checked: collision gate does not cover indexed toolpaths"
+    };
+    if let (Some(sheet_path), Some(safety)) = (setup_sheet, &safety) {
+        let sheet = build_setup_sheet(&program, safety)?;
         if is_pdf_path(sheet_path) {
             let pdf = calibr::draw::export_sheet_pdfa2b(&setup_sheet_drawing(&sheet)?)?;
             write_output_bytes(sheet_path, &pdf)?;
@@ -445,6 +464,7 @@ pub fn cmd_cam(
         gouge,
         gcode,
         lint,
+        safety_gates: safety_gates.to_string(),
         bytes_written,
     };
 
@@ -456,7 +476,8 @@ pub fn cmd_cam(
     Ok(format!(
         concat!(
             "cam {} -> {} [{}]: dialect={}, backend={}, indexed={}, tool_dia={:.2} mm, ops={}, moves={}, lines={}, bytes={}\n",
-            "  dexel: removed={:.2} mm^3, remaining={:.2} mm^3, max_gouge={:.4} mm, gouge_cells={}\n"
+            "  dexel: removed={:.2} mm^3, remaining={:.2} mm^3, max_gouge={:.4} mm, gouge_cells={}\n",
+            "  safety gates: {}\n"
         ),
         report.input,
         report.output,
@@ -473,7 +494,32 @@ pub fn cmd_cam(
         report.gouge.remaining_volume_mm3,
         report.gouge.max_gouge_mm,
         report.gouge.gouge_cell_count,
+        report.safety_gates,
     ))
+}
+
+fn failed_gates(report: &SafetyGateReport) -> String {
+    let mut failed = Vec::new();
+    if report.lint_result != GateResult::Passed {
+        failed.push("G-code lint".to_string());
+    }
+    if report.gouge_result != GateResult::Passed {
+        failed.push("gouge".to_string());
+    }
+    failed.extend(
+        report
+            .flute_overruns
+            .iter()
+            .map(|name| format!("cut deeper than flute length in '{name}'")),
+    );
+    failed.extend(
+        report
+            .collisions
+            .iter()
+            .filter(|(_, result, _)| *result != GateResult::Passed)
+            .map(|(name, _, _)| format!("collision in '{name}'")),
+    );
+    failed.join(", ")
 }
 
 fn is_pdf_path(path: &Path) -> bool {
@@ -837,6 +883,7 @@ mod tests {
         let parsed: serde_json::Value = serde_json::from_str(&cam_json)?;
         assert_eq!(parsed["dialect"], serde_json::json!("haas"));
         assert_eq!(parsed["operation_count"], serde_json::json!(2));
+        assert_eq!(parsed["safety_gates"], serde_json::json!("passed"));
         assert!(parsed["total_moves"].as_u64().unwrap_or(0) > 10);
         assert_eq!(parsed["gouge"]["passed"], serde_json::json!(true));
         assert_eq!(parsed["gouge"]["gouge_cell_count"], serde_json::json!(0));
@@ -1060,6 +1107,75 @@ mod tests {
         Ok(())
     }
 
+    fn run_cam_with_tool(
+        label: &str,
+        tool: ToolSpec,
+    ) -> Result<(Result<String, String>, bool), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir(label)?;
+        let part_path = guard.0.join("block.calibr");
+        let nc_path = guard.0.join("block.nc");
+        let tools_path = guard.0.join("tools.calibr-tools");
+        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        let id = tool.id.to_string();
+        fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
+        let cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &nc_path.display().to_string(),
+            "--tools",
+            &tools_path.display().to_string(),
+            "--tool-id",
+            &id,
+        ])?;
+        let result = dispatch(cli).map_err(|e| e.to_string());
+        Ok((result, nc_path.exists()))
+    }
+
+    #[test]
+    fn cli_cam_refuses_a_colliding_tool_without_setup_sheet()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
+        tool.stickout_mm = 9.0;
+        let (result, written) = run_cam_with_tool("cam_collision", tool)?;
+        assert!(
+            result
+                .as_ref()
+                .is_err_and(|m| m.contains("collision") && m.contains("nothing written")),
+            "{result:?}"
+        );
+        assert!(!written);
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_refuses_a_cut_deeper_than_the_flute() -> Result<(), Box<dyn std::error::Error>> {
+        let mut tool = ToolSpec::flat_endmill(4, 8.0, 2.0, 9000.0, 700.0, 250.0);
+        tool.shank_diameter_mm = 7.9;
+        tool.stickout_mm = 20.0;
+        let (result, written) = run_cam_with_tool("cam_flute", tool)?;
+        assert!(
+            result.as_ref().is_err_and(|m| m.contains("flute length")),
+            "{result:?}"
+        );
+        assert!(!written);
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_accepts_a_shank_up_to_the_cutter_size() -> Result<(), Box<dyn std::error::Error>> {
+        for shank in [5.97, 5.999, 6.0] {
+            let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
+            tool.shank_diameter_mm = shank;
+            tool.stickout_mm = 27.0;
+            let (result, written) = run_cam_with_tool("cam_shank", tool)?;
+            assert!(result.is_ok(), "shank {shank}: {result:?}");
+            assert!(written);
+        }
+        Ok(())
+    }
+
     #[test]
     fn cli_cam_indexed_and_backend_flags_work() -> Result<(), Box<dyn std::error::Error>> {
         let guard = make_temp_dir("cam_indexed")?;
@@ -1106,6 +1222,10 @@ mod tests {
         assert!(!guard.0.join("gouging.nc").exists());
         let fanuc_val: serde_json::Value = serde_json::from_str(&dispatch(fanuc_cli)?)?;
         assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
+        assert_eq!(
+            fanuc_val["safety_gates"],
+            serde_json::json!("not checked: collision gate does not cover indexed toolpaths")
+        );
         assert_eq!(fanuc_val["backend"], serde_json::json!("cpu"));
         assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([0.0, -10.0, 0.0]));
         let fanuc_gcode = fs::read_to_string(&fanuc_nc)?;
