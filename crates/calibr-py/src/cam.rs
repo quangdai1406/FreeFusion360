@@ -2,7 +2,8 @@
 
 use calibr::cam::{
     CamProgram, CuttingAdvice, CuttingDataRow, CuttingDataTable, PostDialect, SafetyGateConfig,
-    ToolKind, ToolSpec, TriangleSurface, advise, build_setup_sheet, run_safety_gates,
+    ToolKind, ToolSpec, TriangleSurface, advise, build_setup_sheet, limit_spindle,
+    run_safety_gates,
 };
 use serde::Deserialize;
 
@@ -22,6 +23,7 @@ pub(crate) fn advice_json(
     tool: &str,
     flutes: u32,
     material: &str,
+    max_rpm: Option<f64>,
 ) -> Result<String, String> {
     let rows: Vec<Row> = serde_json::from_str(rows).map_err(|e| format!("rows: {e}"))?;
     let tool: ToolSpec = serde_json::from_str(tool).map_err(|e| format!("tool: {e}"))?;
@@ -38,7 +40,10 @@ pub(crate) fn advice_json(
             })
             .collect(),
     };
-    let advice = advise(&table, &tool, flutes, material).map_err(|e| e.to_string())?;
+    let mut advice = advise(&table, &tool, flutes, material).map_err(|e| e.to_string())?;
+    if let Some(max_rpm) = max_rpm {
+        advice = limit_spindle(advice, max_rpm).map_err(|e| e.to_string())?;
+    }
     Ok(match advice {
         CuttingAdvice::Advice {
             rpm,
