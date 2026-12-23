@@ -1,12 +1,15 @@
 //! STEP file support for the CLI: reads `.step`/`.stp` documents and writes STEP that keeps history.
 
 use std::fs;
-use std::path::Path;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
 
-use calibr::features::{Opened, open_step, save_step_file, write_plain_step_file};
+use calibr::features::{
+    Opened, export_geometry_only, open_step, save_step_file, write_plain_step_file,
+};
 use calibr::model::CstDocument;
 
-use crate::commands::CliError;
+use crate::commands::{CliError, read_and_parse};
 
 /// True when `path` ends in `.step` or `.stp`, ignoring case.
 pub(crate) fn is_step_path(path: &Path) -> bool {
@@ -51,6 +54,74 @@ pub(crate) fn write_step_text(path: &Path, text: &str) -> Result<usize, CliError
     create_parent(path)?;
     write_plain_step_file(path, text)?;
     Ok(text.len())
+}
+
+/// Writes the geometry of a `.step` or `.calibr` input to a STEP output with no history.
+pub(crate) fn cmd_export(
+    geometry_only: bool,
+    input: &Path,
+    output: &Path,
+) -> Result<String, CliError> {
+    if !geometry_only {
+        return Err(CliError::InvalidArgs(
+            "export needs --geometry-only; no other export is available".to_string(),
+        ));
+    }
+    if !is_step_path(output) {
+        return Err(CliError::InvalidArgs(format!(
+            "output `{}` must end in .step or .stp",
+            output.display()
+        )));
+    }
+    if same_file(input, output)? {
+        return Err(CliError::InvalidArgs(format!(
+            "output `{}` is the input file",
+            output.display()
+        )));
+    }
+    let doc = read_and_parse(input)?;
+    let name = output
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or("Part");
+    let text = export_geometry_only(&doc, name)?;
+    let bytes = write_step_text(output, &text)?;
+    Ok(format!(
+        "exported geometry {} -> {} (bytes_written={bytes})\n",
+        input.display(),
+        output.display()
+    ))
+}
+
+fn same_file(input: &Path, output: &Path) -> Result<bool, CliError> {
+    let input_path = canonical(input)?;
+    let output_path = match fs::symlink_metadata(output) {
+        Ok(_) => canonical(output)?,
+        Err(err) if err.kind() == ErrorKind::NotFound => {
+            let parent = output
+                .parent()
+                .filter(|parent| !parent.as_os_str().is_empty())
+                .unwrap_or(Path::new("."));
+            let name = output.file_name().ok_or_else(|| {
+                CliError::InvalidArgs(format!("output `{}` has no file name", output.display()))
+            })?;
+            canonical(parent)?.join(name)
+        }
+        Err(source) => {
+            return Err(CliError::Io {
+                path: output.display().to_string(),
+                source,
+            });
+        }
+    };
+    Ok(input_path == output_path)
+}
+
+fn canonical(path: &Path) -> Result<PathBuf, CliError> {
+    fs::canonicalize(path).map_err(|source| CliError::Io {
+        path: path.display().to_string(),
+        source,
+    })
 }
 
 fn read_opened(path: &Path) -> Result<Opened, CliError> {
@@ -99,6 +170,7 @@ mod tests {
     use calibr::features::{Opened, open_step, save_step_file};
     use calibr::model::CstDocument;
 
+    use super::{cmd_export, read_step_history};
     use crate::commands::{
         CliLod, CliUnit, cmd_check, cmd_convert, cmd_heal, cmd_new, cmd_regen, read_and_parse,
     };
@@ -216,6 +288,79 @@ mod tests {
         let restepped = guard.0.join("restepped.step");
         cmd_convert(&converted, &restepped, None, CliLod::Fine, None, None, true)?;
         assert!(has_history(&restepped)?);
+        Ok(())
+    }
+
+    #[test]
+    fn export_geometry_only_has_no_history() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("export")?;
+        let step = write_cube_step(&guard.0)?;
+        let out = guard.0.join("plain.step");
+        cmd_export(true, &step, &out)?;
+        let text = fs::read_to_string(&out)?;
+        assert!(text.starts_with("ISO-10303-21;"));
+        assert!(!text.contains("CALIBR1"));
+        assert!(matches!(open_step(&text)?, Opened::GeometryOnly { .. }));
+        assert!((volume_mm3(&out)? - 16387.064).abs() < 1e-3);
+        Ok(())
+    }
+
+    #[test]
+    fn export_geometry_only_has_no_history_to_keep() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("export_plain")?;
+        let step = write_cube_step(&guard.0)?;
+        let out = guard.0.join("plain.step");
+        cmd_export(true, &step, &out)?;
+        assert!(read_step_history(&out)?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn export_requires_the_geometry_only_flag() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("export_flag")?;
+        let step = write_cube_step(&guard.0)?;
+        let out = guard.0.join("plain.step");
+        assert!(cmd_export(false, &step, &out).is_err());
+        assert!(!out.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn export_refuses_a_non_step_output() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("export_ext")?;
+        let step = write_cube_step(&guard.0)?;
+        let out = guard.0.join("plain.calibr");
+        assert!(cmd_export(true, &step, &out).is_err());
+        assert!(!out.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn export_refuses_an_output_that_is_the_input() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("export_same")?;
+        let step = write_cube_step(&guard.0)?;
+        let original = fs::read(&step)?;
+        assert!(cmd_export(true, &step, &step).is_err());
+        let respelled = guard.0.join(".").join("cube.step");
+        assert!(cmd_export(true, &step, &respelled).is_err());
+        #[cfg(unix)]
+        {
+            let link = guard.0.join("link.step");
+            std::os::unix::fs::symlink(&step, &link)?;
+            assert!(cmd_export(true, &step, &link).is_err());
+        }
+        assert_eq!(fs::read(&step)?, original);
+        Ok(())
+    }
+
+    #[test]
+    fn export_fails_when_nothing_evaluates() -> Result<(), Box<dyn Error>> {
+        let guard = make_temp_dir("export_empty")?;
+        let calibr = guard.0.join("empty.calibr");
+        fs::write(&calibr, "calibr 1\nunits mm\nlifecycle in_work\n")?;
+        let out = guard.0.join("empty.step");
+        assert!(cmd_export(true, &calibr, &out).is_err());
+        assert!(!out.exists());
         Ok(())
     }
 }

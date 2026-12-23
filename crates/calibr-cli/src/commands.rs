@@ -49,6 +49,16 @@ pub struct Cli {
 /// Supported CLI subcommands.
 #[derive(Debug, Subcommand)]
 pub enum Command {
+    /// Write a document's geometry as STEP with no Calibr history.
+    Export {
+        /// Required: export geometry only.
+        #[arg(long)]
+        geometry_only: bool,
+        /// Input `.step`, `.stp` or `.calibr` document.
+        input: PathBuf,
+        /// Output `.step` or `.stp` file.
+        output: PathBuf,
+    },
     /// Create a starter parametric `.calibr` CST document.
     New {
         /// Destination file path for the generated `.calibr` document.
@@ -701,6 +711,11 @@ pub fn dispatch(cli: Cli) -> Result<String, CliError> {
             json,
         ),
         Command::Accel { kind, json } => cmd_accel(kind, json),
+        Command::Export {
+            geometry_only,
+            input,
+            output,
+        } => step_io::cmd_export(geometry_only, &input, &output),
     }
 }
 
