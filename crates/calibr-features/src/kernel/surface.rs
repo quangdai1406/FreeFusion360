@@ -185,7 +185,7 @@ pub(super) fn partition_connected_face_components(
     components
 }
 
-pub(super) fn pack_faces_into_open_shell_solid(
+pub(crate) fn pack_faces_into_open_shell_solid(
     src: &BrepModel,
     face_ids: &[FaceId],
     origin: OriginFeature,

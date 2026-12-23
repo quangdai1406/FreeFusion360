@@ -11,6 +11,7 @@ pub mod ids;
 pub mod io;
 pub mod lifecycle;
 pub mod patch;
+pub mod payload;
 pub mod ptn;
 #[cfg(feature = "store")]
 pub mod store;
@@ -19,8 +20,8 @@ pub mod units;
 pub use config::{Configuration, FamilyTable, ResolvedModelState};
 pub use cst::{
     BodyDecl, ComponentDecl, ConfigDecl, CstDocument, CstItem, DocumentHeader, ExternalLinkDecl,
-    FeatureDecl, HeaderDirective, HeaderLine, MateDecl, ModelStateDecl, ParamDecl, RawSpan, Trivia,
-    TriviaKind,
+    FeatureDecl, HeaderDirective, HeaderLine, MateDecl, ModelStateDecl, ParamDecl, RawSpan,
+    StepPayloadDecl, Trivia, TriviaKind,
 };
 pub use dag::{BodyRecord, EvaluationPlan, FeatureDag, FeatureNode, RollbackCursor};
 pub use error::{ErrorContext, ModelError};
@@ -32,6 +33,7 @@ pub use ids::{BodyId, ConfigId, ContentHash, FeatureId, RevisionId};
 pub use io::{write_atomic, write_atomic_str};
 pub use lifecycle::LifecycleState;
 pub use patch::{CstPatch, PatchOp};
+pub use payload::{decode_payload, encode_payload};
 pub use ptn::{
     CurveKindDto, DisambiguationStageDto, EdgeSignatureDto, EntityAnchor, EntityKindDto,
     ExactRationalDto, FaceSignatureDto, LocalRoleDto, OriginFeatureDto, PersistentRefDto,

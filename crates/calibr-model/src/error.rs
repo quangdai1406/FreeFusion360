@@ -167,6 +167,10 @@ pub enum ModelError {
     #[error("PTN error: {0}")]
     PtnError(String),
 
+    /// Embedded STEP payload text could not be decoded from its document encoding.
+    #[error("invalid STEP payload encoding: {0}")]
+    InvalidStepPayload(String),
+
     /// Underlying `cadr::brep` kernel operation returned an error.
     #[error("geometry kernel error: {0}")]
     Kernel(#[from] BrepError),

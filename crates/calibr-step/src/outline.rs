@@ -3,10 +3,14 @@
 use crate::import::{BoundCoedge, DecodedBound};
 use crate::math::norm3;
 use crate::math::sub3;
-use cadr::brep::BrepModel;
+use cadr::brep::{BrepModel, Surface};
 
 /// The marked outer bound, else the seamed loop, else the widest loop.
-pub(crate) fn outer_loop_position(model: &BrepModel, decoded_bounds: &[DecodedBound]) -> usize {
+pub(crate) fn outer_loop_position(
+    model: &BrepModel,
+    surface: &Surface,
+    decoded_bounds: &[DecodedBound],
+) -> usize {
     decoded_bounds
         .iter()
         .position(|(is_outer, _)| *is_outer)
@@ -14,6 +18,7 @@ pub(crate) fn outer_loop_position(model: &BrepModel, decoded_bounds: &[DecodedBo
             decoded_bounds
                 .iter()
                 .position(|(_, ces)| uses_an_edge_twice(ces))
+                .filter(|_| !matches!(surface, Surface::Plane { .. }))
         })
         .unwrap_or_else(|| pick_largest_loop_index(model, decoded_bounds))
 }

@@ -31,7 +31,7 @@ use super::solid::{
     CircularPatternOp, ConeSpec, DatumAxisSource, DatumAxisSpec, DatumPlaneRef, DatumPlaneSpec,
     DatumPointSource, DatumPointSpec, DraftSpec, DropToWorkplaneSpec, EdgeSelection, EdgeSelector,
     ExtrudeEndCondition, ExtrudeOp, FeatureOp, FeatureTargetBody, FilletOp, FilletRadiusLaw,
-    GroupSpec, HelixThreadSpec, LinearPatternOp, MirrorOp, NurbsLoftEndCondition,
+    GroupSpec, HelixThreadSpec, ImportBodySpec, LinearPatternOp, MirrorOp, NurbsLoftEndCondition,
     NurbsLoftFeatureSpec, NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PrismSpec,
     ProfileHoleSpec, ProfileSource, RevolveOp, RibSide, RibSpec, ShellSpec, SketchFeatureOp,
     SketchPlaneSpec, SphereSpec, Text3dSpec, ThreadClearancePreset, TorusSpec, VariableFilletSpec,
@@ -157,6 +157,7 @@ pub fn parse_feature_op(
         "align" => parse_align_op(decl),
         "drop_to_workplane" | "drop" => parse_drop_to_workplane_op(decl, params, default_body),
         "hole" => parse_hole_op(decl, params, default_body),
+        "import" => parse_import_body_op(decl, default_body),
         "fillet" => {
             let tol_mm = opt_len(decl, params, &["edge_tol", "tolerance"])?.unwrap_or(1e-3);
             let tangent_chain = opt_bool(decl, "tangent_chain")?.unwrap_or(false);
@@ -998,6 +999,23 @@ fn parse_thread_clearance(
     } else {
         Ok(base)
     }
+}
+
+fn parse_import_body_op(
+    decl: &FeatureDecl,
+    default_body: BodyId,
+) -> Result<FeatureOp, FeatureError> {
+    let payload_id = req_string(decl, &["payload"])?;
+    if payload_id.is_empty() {
+        return Err(FeatureError::InvalidParameter(format!(
+            "import feature {} requires a non-empty payload id",
+            decl.id
+        )));
+    }
+    Ok(FeatureOp::ImportBody(ImportBodySpec {
+        body: default_body,
+        payload_id,
+    }))
 }
 
 fn parse_box_op(

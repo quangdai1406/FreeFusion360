@@ -28,6 +28,7 @@ pub(crate) fn hash_feature_op(
     op: &FeatureOp,
     sketch_registry: &BTreeMap<String, ProfileSource>,
     sketches: &BTreeMap<String, Sketch2d>,
+    payloads: &BTreeMap<String, String>,
 ) -> Result<ContentHash, FeatureError> {
     let op_bytes = serde_json::to_vec(op).map_err(|err| {
         FeatureError::InvalidParameter(format!("failed to serialize feature op for hash: {err}"))
@@ -36,6 +37,13 @@ pub(crate) fn hash_feature_op(
     hasher.update(b"calibr:feature-op:v1");
     hasher.update(&(op_bytes.len() as u64).to_le_bytes());
     hasher.update(&op_bytes);
+
+    if let FeatureOp::ImportBody(ib) = op
+        && let Some(text) = payloads.get(&ib.payload_id)
+    {
+        hasher.update(b"calibr:step-payload:v1");
+        hasher.update(blake3::hash(text.as_bytes()).as_bytes());
+    }
 
     let mut referenced_sketches = BTreeSet::new();
     match op {

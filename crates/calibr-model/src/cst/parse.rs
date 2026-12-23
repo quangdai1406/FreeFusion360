@@ -214,6 +214,7 @@ pub(super) fn parse_feature_decl(
     let mut deps: Vec<FeatureId> = Vec::new();
     let mut saw_body = false;
     let mut saw_deps = false;
+    let mut header_payload: Option<String> = None;
 
     let mut mod_rest = modifiers_str;
     while !mod_rest.is_empty() {
@@ -246,6 +247,19 @@ pub(super) fn parse_feature_decl(
                     deps.push(dep_id);
                 }
             }
+        } else if let Some(value) = tok.strip_prefix("payload=") {
+            if header_payload.is_some() {
+                return Err(parse_err(line_no, "duplicate `payload=` modifier"));
+            }
+            let (pid, trailing) =
+                parse_quoted_string(value).map_err(|msg| parse_err(line_no, msg))?;
+            if !trailing.is_empty() {
+                return Err(parse_err(
+                    line_no,
+                    format!("invalid `payload=` value `{value}`"),
+                ));
+            }
+            header_payload = Some(pid);
         } else {
             return Err(parse_err(
                 line_no,
@@ -256,6 +270,9 @@ pub(super) fn parse_feature_decl(
     }
 
     let mut params = BTreeMap::new();
+    if let Some(pid) = header_payload {
+        params.insert("payload".to_string(), format_quoted_string(&pid));
+    }
     match brace_tail {
         None => {
             let meta = BlockMeta {

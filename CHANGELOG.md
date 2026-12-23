@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A document can hold a STEP body. `step_payload "<id>" "<encoded STEP text>"` stores the text, and `feature "<name>" import body=<n> payload="<id>"` imports its closed solid into the body (loose surfaces stay as a surface body; two or more solids are refused). The import is cached by payload hash. `calibr_model::encode_payload` and `decode_payload` convert the text.
 - A Face operation in the app's CAM panel. It faces the stock from its top down to the part top.
 - `calibr.cam.generate` takes `tool_library_path` and `tool_id`. The library tool replaces the built-in endmill; its diameter and feed cannot be overridden in the same call.
 - Offset pocketing with islands, `generate_pocket_2d`, using the `cavalier_contours` crate. Library only. Corners sharper than the tool radius keep stock and are not reported.

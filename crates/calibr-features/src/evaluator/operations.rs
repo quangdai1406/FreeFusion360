@@ -15,11 +15,11 @@ use crate::error::FeatureError;
 use crate::kernel::{
     HistoryRoleKind, KernelSolid, enrich_step_history, kernel_boundary_surface, kernel_chamfer,
     kernel_draft, kernel_far_side_seat, kernel_fillet, kernel_helix_thread, kernel_hole,
-    kernel_loft_surface, kernel_nurbs_loft, kernel_nurbs_sweep, kernel_offset_open_shell,
-    kernel_offset_solid, kernel_rib, kernel_shell, kernel_surface_extend, kernel_surface_knit,
-    kernel_surface_trim, kernel_sweep_profile_chain_solid, kernel_sweep_surface,
-    kernel_teardrop_hole, kernel_thicken, kernel_variable_fillet, profile2d_to_nurbs_section,
-    propagate_tangent_chain,
+    kernel_import_step_bodies, kernel_loft_surface, kernel_nurbs_loft, kernel_nurbs_sweep,
+    kernel_offset_open_shell, kernel_offset_solid, kernel_rib, kernel_shell, kernel_surface_extend,
+    kernel_surface_knit, kernel_surface_trim, kernel_sweep_profile_chain_solid,
+    kernel_sweep_surface, kernel_teardrop_hole, kernel_thicken, kernel_variable_fillet,
+    profile2d_to_nurbs_section, propagate_tangent_chain,
 };
 use crate::sheet_metal::{
     ChainedFlangeSpec, ChainedSheetMetalPart, ContourFlangeSpec, FlangeEdge, FlangeSpec, HemSpec,
@@ -29,11 +29,11 @@ use crate::sheet_metal::{
 use crate::spec::{
     BodyRole, BoundarySurfaceSpec, ChamferMode, ChamferOp, DatumAxisSource, DatumAxisSpec,
     DatumPlaneRef, DatumPlaneSpec, DatumPointSource, DatumPointSpec, DraftSpec, FilletOp,
-    HelixThreadSpec, HoleKindSpec, HoleOp, LoftSurfaceSpec, NurbsLoftFeatureSpec, NurbsSectionSpec,
-    NurbsSweepFeatureSpec, OffsetSolidSpec, ProfileSource, RibSpec, SheetBaseFlangeSpec,
-    SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec, SheetHemSpec,
-    SheetJogSpec, ShellSpec, SketchPlaneSpec, SurfaceExtendSpec, SurfaceKnitSpec, SurfaceTrimSpec,
-    SweepSurfaceSpec, ThickenSpec, VariableFilletSpec,
+    HelixThreadSpec, HoleKindSpec, HoleOp, ImportBodySpec, LoftSurfaceSpec, NurbsLoftFeatureSpec,
+    NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, ProfileSource, RibSpec,
+    SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec,
+    SheetHemSpec, SheetJogSpec, ShellSpec, SketchPlaneSpec, SurfaceExtendSpec, SurfaceKnitSpec,
+    SurfaceTrimSpec, SweepSurfaceSpec, ThickenSpec, VariableFilletSpec,
 };
 
 use super::eval::{eval_primitive_output, sample_edge_selector_3d, sample_sketch_curve_3d};
@@ -49,6 +49,75 @@ use super::types::{
     UpdatedBody, WaveEvalCtx,
 };
 
+fn require_solid_body(
+    slot: &LiveBodySlot,
+    bid: BodyId,
+    fid: FeatureId,
+    kind: &str,
+) -> Result<(), FeatureError> {
+    if slot.role == BodyRole::Surface {
+        return Err(FeatureError::InvalidParameter(format!(
+            "{kind} feature {fid} cannot use body {bid}: it holds surfaces only"
+        )));
+    }
+    Ok(())
+}
+
+pub(super) fn eval_import_body_feature(
+    fid: FeatureId,
+    ib: &ImportBodySpec,
+    payloads: &BTreeMap<String, String>,
+    origin: OriginFeature,
+    next_auto_body_id: u64,
+) -> Result<EvalOutput, FeatureError> {
+    let encoded = payloads.get(&ib.payload_id).ok_or_else(|| {
+        FeatureError::InvalidParameter(format!(
+            "import feature {fid} names unknown step_payload `{}`",
+            ib.payload_id
+        ))
+    })?;
+    let text = calibr_model::decode_payload(encoded)?;
+    let imported = kernel_import_step_bodies(&text, origin)?;
+    let surface_id = if imported.solid.is_some() {
+        BodyId(next_auto_body_id)
+    } else {
+        ib.body
+    };
+    let mut updated_bodies = Vec::new();
+    let mut emitted_histories = Vec::new();
+    if let Some((solid, hist)) = imported.solid {
+        emitted_histories.push(hist.clone());
+        updated_bodies.push(UpdatedBody {
+            id: ib.body,
+            name: None,
+            role: Some(BodyRole::Solid),
+            solid,
+            history: vec![hist],
+        });
+    }
+    if let Some((surfaces, hist)) = imported.surfaces {
+        emitted_histories.push(hist.clone());
+        updated_bodies.push(UpdatedBody {
+            id: surface_id,
+            name: None,
+            role: Some(BodyRole::Surface),
+            solid: surfaces,
+            history: vec![hist],
+        });
+    }
+    if updated_bodies.is_empty() {
+        return Err(FeatureError::InvalidParameter(format!(
+            "import feature {fid} found no solid or surface in step_payload `{}`",
+            ib.payload_id
+        )));
+    }
+    Ok(EvalOutput {
+        updated_bodies,
+        emitted_histories,
+        ..EvalOutput::empty(fid)
+    })
+}
+
 pub(super) fn eval_hole_feature(
     fid: FeatureId,
     h: &HoleOp,
@@ -58,6 +127,7 @@ pub(super) fn eval_hole_feature(
     let base = slots
         .get(&h.target_body)
         .ok_or(FeatureError::MissingBody(h.target_body))?;
+    require_solid_body(base, h.target_body, fid, "hole")?;
 
     let (entry_point, direction) = resolve_hole_entry_and_dir(
         fid,
@@ -310,6 +380,7 @@ pub(super) fn eval_fillet_feature(
     let base = slots
         .get(&fil.target_body)
         .ok_or(FeatureError::MissingBody(fil.target_body))?;
+    require_solid_body(base, fil.target_body, fid, "fillet")?;
     let (out_solid, hist) = if !fil.variable_radii.is_empty() {
         let mut resolved = Vec::new();
         let mut seen_edges = BTreeSet::new();
@@ -356,6 +427,7 @@ pub(super) fn eval_chamfer_feature(
     let base = slots
         .get(&ch.target_body)
         .ok_or(FeatureError::MissingBody(ch.target_body))?;
+    require_solid_body(base, ch.target_body, fid, "chamfer")?;
     let seeds = resolve_edge_selection(&base.solid, &base.history, &ch.edges, fid)?;
     let edge_ids = if ch.tangent_chain {
         propagate_tangent_chain(&base.solid, &seeds, ch.tangent_angle_tol_deg)

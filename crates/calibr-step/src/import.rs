@@ -20,6 +20,9 @@ use crate::nurbs_norm::{
 use crate::outline::outer_loop_position;
 use crate::p21::{P21Entity, P21File, P21Value, parse_p21};
 
+mod mapped;
+use mapped::{MappedUse, instance_counts};
+
 /// Imports an ISO 10303-21 STEP AP214/AP242 string into a [`StepDocument`].
 ///
 /// Decodes units, placements, analytic/NURBS curves and surfaces, B-Rep topology, RGB colors,
@@ -41,6 +44,7 @@ pub fn import_step(input: &str, cfg: &StepImportConfig) -> Result<StepDocument, 
         assembly: ctx.assembly,
         pmi_annotations: ctx.pmi_annotations,
         opaque_metadata: ctx.opaque_metadata,
+        body_instance_counts: ctx.body_instance_counts,
         report: ctx.report,
     })
 }
@@ -95,6 +99,7 @@ struct Importer<'a> {
     pmi_annotations: Vec<StepPmiAnnotation>,
     opaque_metadata: Vec<StepOpaqueMetadata>,
     step_face_to_index: BTreeMap<u64, usize>,
+    body_instance_counts: BTreeMap<usize, usize>,
     report: StepImportReport,
 }
 
@@ -120,6 +125,7 @@ impl<'a> Importer<'a> {
             pmi_annotations: Vec::new(),
             opaque_metadata: Vec::new(),
             step_face_to_index: BTreeMap::new(),
+            body_instance_counts: BTreeMap::new(),
             report: StepImportReport {
                 entity_count: p21.entities.len(),
                 ..StepImportReport::default()
@@ -923,7 +929,7 @@ impl<'a> Importer<'a> {
             });
         }
 
-        let outer_pos = outer_loop_position(&self.model, &decoded_bounds);
+        let outer_pos = outer_loop_position(&self.model, &surface, &decoded_bounds);
 
         let outer_edges = decoded_bounds.swap_remove(outer_pos).1;
         let inner_loops: Vec<Vec<BoundCoedge>> =
@@ -2344,6 +2350,8 @@ impl<'a> Importer<'a> {
             }
         }
 
+        let mapped = self.decode_geometric_mapped_uses(step_body_to_indices)?;
+
         // Map NAUO id -> (parent_pd, child_pd, name).
         let mut nauos: BTreeMap<u64, (u64, u64, String)> = BTreeMap::new();
         for (&id, ent) in &self.p21.entities {
@@ -2508,60 +2516,29 @@ impl<'a> Importer<'a> {
             }
             self.assembly = assembly_roots;
 
+            for use_ in &mapped {
+                state
+                    .body_occurrences
+                    .entry(use_.body_index)
+                    .or_default()
+                    .push(use_.placement);
+            }
+            self.body_instance_counts = instance_counts(&state.body_occurrences);
             assign_unique_body_placements(&mut self.bodies, state.body_occurrences);
             return Ok(());
         }
 
-        // Check MAPPED_ITEM placements inside SHAPE_REPRESENTATION if no NAUO tree was found.
         let mut mapped_nodes: Vec<StepAssemblyNode> = Vec::new();
         let mut mapped_occurrences: BTreeMap<usize, Vec<StepPlacement>> = BTreeMap::new();
-        for ent in self.p21.entities.values() {
-            let Some(mi) = ent.find_record("MAPPED_ITEM") else {
-                continue;
-            };
-            let Some(src_id) = mi.args.get(1).and_then(P21Value::as_entity_ref) else {
-                continue;
-            };
-            let Some(tgt_ax_id) = mi.args.get(2).and_then(P21Value::as_entity_ref) else {
-                continue;
-            };
-            let Ok(src_ent) = self.entity(src_id) else {
-                continue;
-            };
-            let Some(rmap) = src_ent.find_record("REPRESENTATION_MAP") else {
-                continue;
-            };
-            let Some(orig_ax_id) = rmap.args.first().and_then(P21Value::as_entity_ref) else {
-                continue;
-            };
-            let Some(mapped_rep_id) = rmap.args.get(1).and_then(P21Value::as_entity_ref) else {
-                continue;
-            };
-            let Some(body_idxs) = rep_to_bodies.get(&mapped_rep_id) else {
-                continue;
-            };
-            let Some(&b_idx) = body_idxs.first() else {
-                continue;
-            };
-            let t_orig = self.decode_axis2_placement(orig_ax_id)?;
-            let t_tgt = self.decode_axis2_placement(tgt_ax_id)?;
-            let placement = t_tgt.compose(&t_orig.inverse_rigid());
-            let name = mi
-                .args
-                .first()
-                .and_then(P21Value::as_string)
-                .filter(|s| !s.is_empty())
-                .unwrap_or_else(|| self.bodies.get(b_idx).map_or("part", |b| b.name.as_str()))
-                .to_string();
-            mapped_occurrences.entry(b_idx).or_default().push(placement);
-            mapped_nodes.push(StepAssemblyNode {
-                name,
-                body_index: Some(b_idx),
-                placement,
-                children: Vec::new(),
-            });
+        for use_ in mapped {
+            mapped_occurrences
+                .entry(use_.body_index)
+                .or_default()
+                .push(use_.placement);
+            mapped_nodes.push(mapped_node(use_));
         }
         if !mapped_nodes.is_empty() {
+            self.body_instance_counts = instance_counts(&mapped_occurrences);
             assign_unique_body_placements(&mut self.bodies, mapped_occurrences);
             self.assembly = mapped_nodes;
             return Ok(());
@@ -2991,6 +2968,15 @@ fn build_assembly_subtree(
         placement: local_placement,
         children,
     })
+}
+
+fn mapped_node(use_: MappedUse) -> StepAssemblyNode {
+    StepAssemblyNode {
+        name: use_.name,
+        body_index: Some(use_.body_index),
+        placement: use_.placement,
+        children: Vec::new(),
+    }
 }
 
 fn assign_unique_body_placements(

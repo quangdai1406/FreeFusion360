@@ -1329,6 +1329,15 @@ pub struct DropToWorkplaneSpec {
     pub plane_z: f64,
 }
 
+/// Imported STEP body specification referencing an embedded `step_payload` by identifier.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ImportBodySpec {
+    /// Target body identifier that receives the imported closed solid.
+    pub body: BodyId,
+    /// Identifier of the `step_payload` declaration that holds the encoded STEP text.
+    pub payload_id: String,
+}
+
 /// Typed parametric 3D feature operation supported by the Calibr feature evaluator.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum FeatureOp {
@@ -1418,6 +1427,8 @@ pub enum FeatureOp {
     CircularPattern(CircularPatternOp),
     /// Planar mirror feature.
     Mirror(MirrorOp),
+    /// Imported STEP body: the closed solid goes to `body`, loose surfaces stay as reference geometry.
+    ImportBody(ImportBodySpec),
     /// Non-destructive direct face edit layered onto `target_body`.
     DirectEdit {
         /// Body containing the face to move, offset, or delete.

@@ -19,8 +19,8 @@ use super::parse::{
 };
 use super::types::{
     BodyDecl, ComponentDecl, ConfigDecl, CstItem, DocumentHeader, ExternalLinkDecl, FeatureDecl,
-    HeaderDirective, HeaderLine, MateDecl, ModelStateDecl, ParamDecl, RawSpan, Trivia, TriviaKind,
-    format_deps_list,
+    HeaderDirective, HeaderLine, MateDecl, ModelStateDecl, ParamDecl, RawSpan, StepPayloadDecl,
+    Trivia, TriviaKind, format_deps_list,
 };
 
 /// Lossless, Git-diffable Concrete Syntax Tree representing a Calibr part document.
@@ -71,6 +71,7 @@ impl CstDocument {
         let mut seen_mates = BTreeSet::new();
         let mut seen_model_states = BTreeSet::new();
         let mut seen_external_links = BTreeSet::new();
+        let mut seen_step_payloads = BTreeSet::new();
 
         let mut idx = 0usize;
         while idx < lines.len() {
@@ -307,6 +308,44 @@ impl CstDocument {
                     items.push(CstItem::ModelState(decl));
                     idx = next_idx;
                 }
+                "step_payload" => {
+                    let (id, after_id) =
+                        parse_quoted_string(tail.trim()).map_err(|msg| parse_err(line_no, msg))?;
+                    let (payload, trailing) = parse_quoted_string(after_id.trim())
+                        .map_err(|msg| parse_err(line_no, msg))?;
+                    if !trailing.trim().is_empty() {
+                        return Err(parse_err(
+                            line_no,
+                            format!(
+                                "unexpected trailing tokens on step_payload `{id}`: `{trailing}`"
+                            ),
+                        ));
+                    }
+                    if !is_safe_payload_id(&id) {
+                        return Err(parse_err(
+                            line_no,
+                            format!(
+                                "invalid step_payload id `{id}`: use ASCII letters, digits, '-', '_' and '.' only"
+                            ),
+                        ));
+                    }
+                    if !seen_step_payloads.insert(id.clone()) {
+                        return Err(parse_err(
+                            line_no,
+                            format!("duplicate step_payload id `{id}`"),
+                        ));
+                    }
+                    items.push(CstItem::StepPayload(StepPayloadDecl {
+                        id,
+                        payload,
+                        raw: raw_line.to_string(),
+                        span: RawSpan { start, end },
+                        indent: indent.to_string(),
+                        comment_suffix: comment_suffix.to_string(),
+                        eol: eol.to_string(),
+                    }));
+                    idx += 1;
+                }
                 "external_link" => {
                     let (decl, next_idx) =
                         parse_external_link_decl(&lines, idx, indent, code, comment_suffix, eol)?;
@@ -493,6 +532,13 @@ impl CstDocument {
                 out.push_str("}\n");
             }
         }
+        for step_payload in self.step_payloads() {
+            out.push_str(&format!(
+                "step_payload {} {}\n",
+                format_quoted_string(&step_payload.id),
+                format_quoted_string(&step_payload.payload)
+            ));
+        }
         for link in self.external_links() {
             out.push_str(&format!(
                 "external_link {} {} {} {}",
@@ -618,6 +664,17 @@ impl CstDocument {
             .collect()
     }
 
+    /// Returns all embedded STEP payload declarations in document order.
+    pub fn step_payloads(&self) -> Vec<&StepPayloadDecl> {
+        self.items
+            .iter()
+            .filter_map(|item| match item {
+                CstItem::StepPayload(sp) => Some(sp),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// Returns all external associative CAD link declarations in document order.
     pub fn external_links(&self) -> Vec<&ExternalLinkDecl> {
         self.items
@@ -707,4 +764,12 @@ impl fmt::Display for CstDocument {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.to_text())
     }
+}
+
+/// True when `id` is non-empty and made only of ASCII letters, digits, `-`, `_` and `.`.
+fn is_safe_payload_id(id: &str) -> bool {
+    !id.is_empty()
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }

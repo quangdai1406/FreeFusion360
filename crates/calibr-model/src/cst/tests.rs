@@ -291,3 +291,58 @@ fn parses_comma_and_semicolon_kv_blocks_preserving_vectors_and_quotes()
     assert!(msg.contains("5") && msg.contains("stray_token") && msg.contains("key = value"));
     Ok(())
 }
+
+#[test]
+fn cst_step_payload_round_trips_and_rejects_duplicate_ids() -> Result<(), Box<dyn std::error::Error>>
+{
+    let encoded = crate::encode_payload("ISO-10303-21;\n#1 = CARTESIAN_POINT('', (0., 0., 0.));\n");
+    let src =
+        format!("calibr 1\nunits mm\nlifecycle in_work\nstep_payload \"step1\" \"{encoded}\"\n");
+    let doc = CstDocument::parse(&src)?;
+    assert_eq!(doc.to_text(), src);
+    let payloads = doc.step_payloads();
+    assert_eq!(payloads.len(), 1);
+    assert_eq!(payloads[0].id, "step1");
+    assert_eq!(payloads[0].payload, encoded);
+
+    let reparsed = CstDocument::parse(&doc.to_canonical_text())?;
+    assert_eq!(reparsed.content_hash(), doc.content_hash());
+    assert_eq!(reparsed.step_payloads()[0].payload, encoded);
+
+    let built = StepPayloadDecl::new("step2", "a%2Fb");
+    let built_src = format!("calibr 1\nunits mm\nlifecycle in_work\n{}", built.raw);
+    let built_doc = CstDocument::parse(&built_src)?;
+    assert_eq!(built_doc.to_text(), built_src);
+    assert_eq!(built_doc.step_payloads()[0].payload, "a%2Fb");
+
+    let dup = format!("{src}step_payload \"step1\" \"x\"\n");
+    assert!(CstDocument::parse(&dup).is_err());
+    Ok(())
+}
+
+#[test]
+fn step_payload_ids_outside_the_safe_set_are_refused() -> Result<(), Box<dyn std::error::Error>> {
+    for id in ["has space", "quo\\\"te", "slash/id", "semi;colon", ""] {
+        let src = format!("calibr 1\nunits mm\nlifecycle in_work\nstep_payload \"{id}\" \"x\"\n");
+        let error = CstDocument::parse(&src)
+            .err()
+            .ok_or("expected a refused payload id")?;
+        assert!(error.to_string().contains("step_payload"), "{error}");
+    }
+    let ok = "calibr 1\nunits mm\nlifecycle in_work\nstep_payload \"Step-1_a.b\" \"x\"\n";
+    assert_eq!(CstDocument::parse(ok)?.step_payloads()[0].id, "Step-1_a.b");
+    Ok(())
+}
+
+#[test]
+fn payload_encoding_round_trips_special_characters() -> Result<(), Box<dyn std::error::Error>> {
+    let text = "*/ /* 100% \" \\ \r\n";
+    let encoded = crate::encode_payload(text);
+    assert!(!encoded.contains(['"', '\\', '/', '\r', '\n']));
+    assert!(encoded.contains("%25"));
+    assert_eq!(crate::decode_payload(&encoded)?, text);
+    assert_eq!(crate::decode_payload(&crate::encode_payload(""))?, "");
+    assert!(crate::decode_payload("abc%2").is_err());
+    assert!(crate::decode_payload("abc%zz").is_err());
+    Ok(())
+}

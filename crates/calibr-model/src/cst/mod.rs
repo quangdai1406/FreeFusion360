@@ -7,7 +7,8 @@ mod types;
 pub use document::CstDocument;
 pub use types::{
     BodyDecl, ComponentDecl, ConfigDecl, CstItem, DocumentHeader, ExternalLinkDecl, FeatureDecl,
-    HeaderDirective, HeaderLine, MateDecl, ModelStateDecl, ParamDecl, RawSpan, Trivia, TriviaKind,
+    HeaderDirective, HeaderLine, MateDecl, ModelStateDecl, ParamDecl, RawSpan, StepPayloadDecl,
+    Trivia, TriviaKind,
 };
 
 #[cfg(test)]
