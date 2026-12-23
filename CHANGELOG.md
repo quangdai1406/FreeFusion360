@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The AXP `import_file` tool and `calibr_py.regen` open `.step` and `.stp` files through `open_step`: the Calibr history is used when it matches, and a geometry-only open reports `history_notice` or raises the reason.
 - `calibr_features::save_step` returns `SavedStep { text, warning }`: an unedited STEP import keeps its original bytes plus the `CALIBR1` comment, a document that does not evaluate saves the geometry of its last good feature with the error as `warning`, and `save_step_file` writes atomically and keeps a `.step.bak` copy before the first overwrite of a file Calibr did not write. An outside edit keeps the old history as `CALIBR1-OLD`.
 - CAM pocket detection no longer reports a blind pocket a second time down to the part bottom, or a boss as a pocket. Both made Adaptive Pocket cut into the part.
 - The app and `calibr.cam.generate` refuse a pocket with any surface above its floor and inside its outline, such as a ledge, rib, boss, sloped wall or overhang.

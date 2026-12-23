@@ -163,6 +163,15 @@ Click **Assistant** in the top bar (or press `Ctrl+Shift+A`) to chat with your o
 - **Sketch & Rebuild Tutor**: Explains why a sketch won't constrain or why a feature failed, and previews a fix.
 - **Tooling & DFM Review**: Summarizes surface gaps, draft issues, and undercuts before handoff.
 
+## STEP as the Native File
+
+A STEP file written by Calibr holds two things. The geometry is ordinary AP242 STEP, so any CAD can read it. The Calibr model (parameters, features and configurations) is one `CALIBR1` Part 21 comment in the same file, which other CAD ignores. The comment is keyed by a hash of the geometry, so it is used only while the geometry is unchanged.
+
+- If another CAD saves the file, the comment is usually dropped, and the file opens as plain geometry, and the reason is reported. The history is not recovered from that file.
+- A STEP part that Calibr imported is stored with its original bytes, so the file is about twice the size of the STEP alone.
+- `.calibr` files still open.
+- The AXP `import_file` tool and `calibr_py.regen` open a `.step` or `.stp` file with its history, or as geometry with the reason.
+
 ## Supported Formats
 
 - **CAD Solids & Surfaces**: `.calibr` (Git-friendly text), STEP (`.step`/`.stp`), IGES (`.igs`/`.iges`), `.FCStd`, `.3dm`, `.f3d`/`.f3z`

@@ -22,6 +22,20 @@ def test_regen_returns_digest_for_starter_part(tmp_path):
     assert report == json.loads(cli.stdout)
 
 
+def test_regen_opens_a_step_file(tmp_path):
+    import calibr_py
+
+    part = tmp_path / "starter.calibr"
+    subprocess.run([CALIBR, "new", str(part)], check=True)
+    step = tmp_path / "starter.step"
+    subprocess.run([CALIBR, "convert", str(part), str(step)], check=True)
+
+    report = calibr_py.regen(str(step))
+
+    assert report["digest"]
+    assert report.keys() == calibr_py.regen(str(part)).keys()
+
+
 def test_regen_raises_for_missing_file(tmp_path):
     import calibr_py
 

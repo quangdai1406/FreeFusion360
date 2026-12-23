@@ -10,17 +10,31 @@ use calibr::cam::{
     CamProgram, PostDialect, PostTemplate, ToolLibrary, lint_gcode_safety,
     post_process_with_template,
 };
-use calibr::features::{EvaluatorConfig, evaluate_document};
+use calibr::features::{EvaluatorConfig, Opened, evaluate_document, open_step};
 use calibr::model::CstDocument;
 use calibr::regen::build_regen_report;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
-fn regen_json(path: &Path) -> Result<String, String> {
+fn load_document(path: &Path) -> Result<CstDocument, String> {
     let fail = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
     let raw = std::fs::read_to_string(path).map_err(|e| fail(&e))?;
-    let doc = CstDocument::parse(&raw).map_err(|e| fail(&e))?;
+    let is_step = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("step") || e.eq_ignore_ascii_case("stp"));
+    if !is_step {
+        return CstDocument::parse(&raw).map_err(|e| fail(&e));
+    }
+    match open_step(&raw).map_err(|e| fail(&e))? {
+        Opened::History(doc) | Opened::GeometryOnly { doc, .. } => Ok(doc),
+    }
+}
+
+fn regen_json(path: &Path) -> Result<String, String> {
+    let fail = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
+    let doc = load_document(path)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())
         .map_err(|e| fail(&e))?;
     serde_json::to_string(&build_regen_report(path, &eval)).map_err(|e| fail(&e))

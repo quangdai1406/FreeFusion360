@@ -1779,21 +1779,25 @@ pub fn build_calibr_provider_with_options(
                     let input_path = resolve_workspace_input_path(&read_root, raw_path)?;
                     require_fs_grant(enforce_fs_grants, &ctx, &input_path, false)?;
                     if let Some(ctrl) = eng.live_controller() {
-                        let (ext, cst, imported_bodies, imported_features) =
-                            crate::workflows::parse_import_file_to_cst(&input_path)
-                                .await
-                                .map_err(CalibrAxpError::into_axp_error)?;
+                        let imported = crate::workflows::parse_import_file_to_cst(&input_path)
+                            .await
+                            .map_err(CalibrAxpError::into_axp_error)?;
                         let res = ctrl
-                            .dispatch(StudioAction::DocApplyCst { cst_source: cst })
+                            .dispatch(StudioAction::DocApplyCst {
+                                cst_source: imported.cst,
+                            })
                             .await
                             .map_err(|reason| AxpError::JobSpawn { reason })?;
                         let mut payload = json!({
-                            "format": ext,
+                            "format": imported.ext,
                             "path": input_path.display().to_string(),
-                            "imported_bodies": imported_bodies,
-                            "imported_features": imported_features,
+                            "imported_bodies": imported.imported_bodies,
+                            "imported_features": imported.imported_features,
                             "live_synced": true,
                         });
+                        if let Some(reason) = imported.notice {
+                            payload["history_notice"] = json!(reason);
+                        }
                         if let Some(rev) = res.data.get("revision") {
                             payload["revision"] = rev.clone();
                         }
