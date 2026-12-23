@@ -2,16 +2,18 @@
 //! dexel stock removal preview meshes, and G-code post-processing for Calibr Studio.
 
 use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use cadr::brep::TessellationLod;
 use calibr::cam::{
     AdaptivePocketConfig, BrepMachiningFeatures, CamProgram, CollisionReport, Contour2dConfig,
     ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig, GcodeLintReport, GcodeSummary,
-    GougeReport, MachiningPlane, ParallelFinishConfig, PostDialect, StockSpec, ToolKind, ToolMove,
-    ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem, WorkOffset,
-    check_toolpath_collisions, extract_brep_machining_features, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_face, generate_parallel_surface_finish,
-    lint_gcode_safety, post_process_gcode, validate_gcode, verify_toolpath_gouges,
+    GougeReport, MachiningPlane, ParallelFinishConfig, PostDialect, StockSpec, ToolKind,
+    ToolLibrary, ToolMove, ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem,
+    WorkOffset, check_toolpath_collisions, extract_brep_machining_features,
+    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_face,
+    generate_parallel_surface_finish, lint_gcode_safety, post_process_gcode, validate_gcode,
+    verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
 use serde::{Deserialize, Serialize};
@@ -141,6 +143,62 @@ impl CamWorkbenchState {
             && self.gouge_report.as_ref().is_some_and(|g| g.passed)
             && self.collision_report.as_ref().is_none_or(|c| c.passed)
     }
+}
+
+impl CamWorkbenchState {
+    /// Replaces the tool list with the tools of a `*.calibr-tools` text and selects the first
+    /// tool. A text that does not parse, or has no tools, leaves the tool list unchanged and
+    /// sets [`Self::error`].
+    pub fn load_tool_library_text(&mut self, text: &str) -> Result<usize, AppError> {
+        let outcome = ToolLibrary::parse(text)
+            .map_err(|err| err.to_string())
+            .and_then(|library| {
+                if library.tools.is_empty() {
+                    Err("the tool library has no tools".to_owned())
+                } else {
+                    Ok(library.tools)
+                }
+            });
+        match outcome {
+            Ok(tools) => {
+                let count = tools.len();
+                self.tools = tools;
+                self.selected_tool_idx = 0;
+                self.error = None;
+                self.status = Some(format!("Loaded {count} tool(s) from the tool library"));
+                Ok(count)
+            }
+            Err(message) => {
+                self.error = Some(message.clone());
+                Err(AppError::Render(message))
+            }
+        }
+    }
+
+    /// Reads a `*.calibr-tools` file and loads it with [`Self::load_tool_library_text`].
+    pub fn load_tool_library_file(&mut self, path: &Path) -> Result<usize, AppError> {
+        match std::fs::read_to_string(path) {
+            Ok(text) => self.load_tool_library_text(&text),
+            Err(err) => {
+                let message = format!("cannot read {}: {err}", path.display());
+                self.error = Some(message.clone());
+                Err(AppError::Render(message))
+            }
+        }
+    }
+}
+
+/// Opens a native file picker for `*.calibr-tools` files. Returns `None` when canceled or when
+/// no desktop display session is active.
+#[must_use]
+pub fn open_tool_library_dialog() -> Option<PathBuf> {
+    if !crate::document::has_native_file_dialog() {
+        return None;
+    }
+    rfd::FileDialog::new()
+        .set_title("Load CAM Tool Library")
+        .add_filter("Calibr tool library", &["calibr-tools"])
+        .pick_file()
 }
 
 impl Default for CamWorkbenchState {
@@ -1288,3 +1346,6 @@ impl StudioState {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

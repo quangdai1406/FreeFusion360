@@ -8,7 +8,8 @@ use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
 use crate::cam::{
-    CamOpKind, CamWorkbenchState, parse_work_offset, post_dialect_label, work_offset_label,
+    CamOpKind, CamWorkbenchState, open_tool_library_dialog, parse_work_offset, post_dialect_label,
+    work_offset_label,
 };
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
@@ -401,6 +402,15 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                     class: "secondary-btn",
                     onclick: move |_| state.write().add_cam_tool(ToolKind::TwistDrill),
                     "+ Drill"
+                }
+                button {
+                    class: "secondary-btn",
+                    onclick: move |_| {
+                        if let Some(path) = open_tool_library_dialog() {
+                            let _ = state.write().cam.load_tool_library_file(&path);
+                        }
+                    },
+                    "Load Library"
                 }
             }
         }
