@@ -13,6 +13,7 @@ pub mod lifecycle;
 pub mod patch;
 pub mod payload;
 pub mod ptn;
+pub mod step_native;
 #[cfg(feature = "store")]
 pub mod store;
 pub mod units;
@@ -38,6 +39,9 @@ pub use ptn::{
     CurveKindDto, DisambiguationStageDto, EdgeSignatureDto, EntityAnchor, EntityKindDto,
     ExactRationalDto, FaceSignatureDto, LocalRoleDto, OriginFeatureDto, PersistentRefDto,
     PtnResolution, PtnResolver, SurfaceKindDto, TopoTagDto, VertexSignatureDto,
+};
+pub use step_native::{
+    HISTORY_TAG, decode_history, encode_history, history_comment, parse_history_comment,
 };
 #[cfg(feature = "store")]
 pub use store::{

@@ -52,4 +52,8 @@ pub enum FeatureError {
     /// Operation produced non-manifold, open, or empty topology.
     #[error("non-manifold topology: {0}")]
     NonManifold(String),
+
+    /// STEP text could not be read or written.
+    #[error("STEP error: {0}")]
+    Step(#[from] calibr_step::StepError),
 }

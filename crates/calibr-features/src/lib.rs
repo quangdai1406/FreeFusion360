@@ -10,6 +10,7 @@ pub mod kernel;
 pub mod pattern;
 pub mod sheet_metal;
 pub mod spec;
+pub mod step_file;
 
 pub use direct_edit::{DirectEditOp, apply_direct_edit};
 pub use error::FeatureError;
@@ -71,3 +72,4 @@ pub use spec::{
     SweepSurfaceSpec, Text3dSpec, ThickenSpec, ThreadClearancePreset, TorusSpec,
     VariableFilletSpec, VertexSelector, WedgeSpec, parse_entity_anchor, parse_feature_op,
 };
+pub use step_file::{Opened, open_step, save_step};

@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `calibr_features::open_step` and `save_step`: a STEP file holds its AP242 geometry plus one `CALIBR1` Part 21 comment with the Calibr document, keyed by the geometry hash. A file without a matching history opens as geometry only, with the reason.
 - A document can hold a STEP body. `step_payload "<id>" "<encoded STEP text>"` stores the text, and `feature "<name>" import body=<n> payload="<id>"` imports its closed solid into the body (loose surfaces stay as a surface body; two or more solids are refused). The import is cached by payload hash. `calibr_model::encode_payload` and `decode_payload` convert the text.
 - A Face operation in the app's CAM panel. It faces the stock from its top down to the part top.
 - `calibr.cam.generate` takes `tool_library_path` and `tool_id`. The library tool replaces the built-in endmill; its diameter and feed cannot be overridden in the same call.

@@ -260,7 +260,7 @@ pub(crate) fn pack_faces_into_open_shell_solid(
     Ok((ks, hist))
 }
 
-fn copy_body_faces_into_model(
+pub(crate) fn copy_body_faces_into_model(
     src: &KernelSolid,
     dst: &mut BrepModel,
     dst_shell: ShellId,
