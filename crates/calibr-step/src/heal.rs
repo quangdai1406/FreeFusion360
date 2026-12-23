@@ -12,6 +12,7 @@ use cadr::nurbs::{NurbsCurve2d, basis_funs, find_span};
 use crate::error::StepError;
 use crate::math::{cross3, dot3, norm3, sub3};
 use crate::model::StepImportConfig;
+use crate::seam::add_missing_seams;
 
 const EDGE_CHECK_SAMPLES: usize = 17;
 const LINE_UV_FIT_TOL: f64 = 1e-10;
@@ -71,6 +72,7 @@ pub fn heal_imported_faces(
     let mut collapsed_any_edge = false;
 
     if cfg.heal {
+        add_missing_seams(model, faces)?;
         for &fid in faces {
             if !model.faces.contains(fid) {
                 continue;

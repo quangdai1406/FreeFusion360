@@ -1,13 +1,73 @@
-//! Real faces must survive sliver removal.
+//! Round faces that a vendor file bounds with closed circles and no seam edge.
 
-use calibr_step::{StepImportConfig, import_step};
+use calibr_step::{StepBodyKind, StepImportConfig, import_step};
+
+fn assert_closed_solid(
+    text: &str,
+    genus: usize,
+    expected: f64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let document = import_step(text, &StepImportConfig::default())?;
+    let report = &document.report;
+    assert_eq!(report.removed_slivers, 0, "{report:?}");
+    assert_eq!(report.flipped_faces, 0, "{report:?}");
+    assert_eq!(document.bodies.len(), 1, "{report:?}");
+    let Some(StepBodyKind::ClosedSolid(solid)) = document.bodies.first().map(|b| &b.kind) else {
+        return Err(format!("not a closed solid: {report:?}").into());
+    };
+    let topology = document.model.check_manifold_and_euler(*solid)?;
+    assert_eq!(topology.genus, genus);
+    assert!(
+        (topology.volume - expected).abs() < 1e-3,
+        "volume {} expected {expected}",
+        topology.volume
+    );
+    Ok(())
+}
+
+fn assert_closed_tube(text: &str) -> Result<(), Box<dyn std::error::Error>> {
+    assert_closed_solid(text, 1, std::f64::consts::PI * (100.0 - 36.0) * 20.0)
+}
 
 #[test]
-fn a_tube_with_no_seam_edges_keeps_all_its_faces() -> Result<(), Box<dyn std::error::Error>> {
-    let text = include_str!("fixtures/seamless_tube.step");
-    let document = import_step(text, &StepImportConfig::default())?;
-    assert_eq!(document.report.removed_slivers, 0, "{:?}", document.report);
-    assert_eq!(document.model.faces.len(), 4);
-    assert_eq!(document.bodies.len(), 1);
-    Ok(())
+fn a_tube_with_no_seam_edges_imports_as_a_closed_solid() -> Result<(), Box<dyn std::error::Error>> {
+    assert_closed_tube(include_str!("fixtures/seamless_tube.step"))
+}
+
+#[test]
+fn a_tube_whose_circles_start_at_different_angles_imports_as_a_closed_solid()
+-> Result<(), Box<dyn std::error::Error>> {
+    assert_closed_tube(include_str!("fixtures/seamless_tube_turned.step"))
+}
+
+#[test]
+fn a_cone_tip_with_no_seam_edge_imports_as_a_closed_solid() -> Result<(), Box<dyn std::error::Error>>
+{
+    let volume = std::f64::consts::PI * 100.0 * 10.0 / 3.0;
+    assert_closed_solid(include_str!("fixtures/seamless_cone.step"), 0, volume)
+}
+
+#[test]
+fn a_sphere_cap_above_its_rim_imports_as_a_closed_solid() -> Result<(), Box<dyn std::error::Error>>
+{
+    let volume = 2.0 / 3.0 * std::f64::consts::PI * 1000.0;
+    assert_closed_solid(include_str!("fixtures/seamless_dome.step"), 0, volume)
+}
+
+#[test]
+fn a_sphere_cap_below_its_rim_imports_as_a_closed_solid() -> Result<(), Box<dyn std::error::Error>>
+{
+    let volume = 2.0 / 3.0 * std::f64::consts::PI * 1000.0;
+    assert_closed_solid(include_str!("fixtures/seamless_bowl.step"), 0, volume)
+}
+
+#[test]
+fn a_torus_round_between_two_circles_imports_as_a_closed_solid()
+-> Result<(), Box<dyn std::error::Error>> {
+    let volume = std::f64::consts::PI * (800.0 + 128.0 + 16.0 * std::f64::consts::PI + 16.0 / 3.0);
+    assert_closed_solid(
+        include_str!("fixtures/seamless_rounded_puck.step"),
+        0,
+        volume,
+    )
 }

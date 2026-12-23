@@ -1131,7 +1131,10 @@ impl<'a> Importer<'a> {
 
         if start == end {
             return match curve {
-                Curve::Circle { .. } | Curve::Ellipse { .. } => Ok((0.0, TAU)),
+                Curve::Circle { .. } | Curve::Ellipse { .. } => {
+                    let (t0, _) = curve.project(p_s)?;
+                    Ok((t0, t0 + TAU))
+                }
                 Curve::Nurbs(nc) => Ok(nc.domain()),
                 Curve::Line { .. } => Ok((0.0, 1e-12)),
             };
@@ -3069,20 +3072,17 @@ fn pick_largest_loop_index(model: &BrepModel, bounds: &[DecodedBound]) -> usize 
         let mut min_p = [f64::INFINITY; 3];
         let mut max_p = [f64::NEG_INFINITY; 3];
         for &(eid, _, _) in ces {
-            if let Some(e) = model.edges.get(eid) {
-                for vid in [e.start, e.end] {
-                    if let Some(v) = model.vertices.get(vid) {
-                        min_p = [
-                            min_p[0].min(v.point[0]),
-                            min_p[1].min(v.point[1]),
-                            min_p[2].min(v.point[2]),
-                        ];
-                        max_p = [
-                            max_p[0].max(v.point[0]),
-                            max_p[1].max(v.point[1]),
-                            max_p[2].max(v.point[2]),
-                        ];
-                    }
+            let Some(e) = model.edges.get(eid) else {
+                continue;
+            };
+            let (t0, t1) = e.t_range;
+            for k in 0..=8 {
+                let Ok(point) = e.curve.try_eval(t0 + (t1 - t0) * f64::from(k) / 8.0) else {
+                    continue;
+                };
+                for axis in 0..3 {
+                    min_p[axis] = min_p[axis].min(point[axis]);
+                    max_p[axis] = max_p[axis].max(point[axis]);
                 }
             }
         }

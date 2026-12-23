@@ -10,6 +10,7 @@ mod math;
 pub mod model;
 pub mod nurbs_norm;
 pub mod p21;
+mod seam;
 
 pub use anycad::{
     AnyCadFaceSignature, AnyCadRebindReport, NORMAL_CONSISTENCY_DOT_MIN,
