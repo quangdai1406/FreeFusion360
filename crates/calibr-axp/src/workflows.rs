@@ -42,9 +42,9 @@ use numr::runtime::cpu::{CpuClient, CpuDevice, CpuRuntime};
 use serde_json::{Value, json};
 
 use crate::engine::{
-    CadSessionEngine, HistoryEntry, STATE_URI_DOCUMENT_HISTORY, STATE_URI_DRAWING_REVIEW,
-    STATE_URI_PROJECT_SUMMARY, STATE_URI_WORKSPACE_FILES, StoredMate, check_expected_revision,
-    extract_inline_sketches,
+    AppToolLibrary, CadSessionEngine, HistoryEntry, STATE_URI_DOCUMENT_HISTORY,
+    STATE_URI_DRAWING_REVIEW, STATE_URI_PROJECT_SUMMARY, STATE_URI_WORKSPACE_FILES, StoredMate,
+    check_expected_revision, extract_inline_sketches,
 };
 use crate::error::CalibrAxpError;
 use crate::state_provider::{
@@ -1748,13 +1748,14 @@ impl CadSessionEngine {
         library: Option<(&Path, u32)>,
         emitter: Option<&axp_core::JobEmitter>,
     ) -> Result<Value, CalibrAxpError> {
-        let app_library = Arc::clone(&self.app_tool_library_loaded);
-        let refused = move |named: bool, loaded: bool| {
-            (loaded && !named)
+        let app_library = Arc::clone(&self.app_tool_library);
+        let at_entry = self.app_tool_library();
+        let named = library.is_some();
+        let refused = move |now: AppToolLibrary| {
+            (!named && (now.loaded || now.loads != at_entry.loads))
                 .then(|| CalibrAxpError::InvalidInput(CAM_LIBRARY_LOADED_REFUSAL.to_owned()))
         };
-        let named = library.is_some();
-        if let Some(err) = refused(named, self.app_tool_library_loaded()) {
+        if let Some(err) = refused(at_entry) {
             return Err(err);
         }
         let library_tool = library
@@ -1784,8 +1785,8 @@ impl CadSessionEngine {
                 library_tool,
             };
             let plan = compute_cam(&eval, &settings, path_opt.as_deref())?;
-            let loaded = app_library.lock().unwrap_or_else(PoisonError::into_inner);
-            match refused(named, *loaded) {
+            let now = app_library.lock().unwrap_or_else(PoisonError::into_inner);
+            match refused(*now) {
                 Some(err) => Err(err),
                 None => plan.write(),
             }

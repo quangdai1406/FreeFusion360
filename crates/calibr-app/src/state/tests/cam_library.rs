@@ -1,6 +1,7 @@
 //! Automation CAM generation against a tool library loaded in the app.
 
 use std::path::{Path, PathBuf};
+use std::task::{Context, Waker};
 
 use axp_proto::EnforcementTier;
 use calibr_axp::{CalibrAxpHost, StudioAction};
@@ -256,5 +257,56 @@ fn host_created_after_the_load_and_the_ui_thread_route_refuse() -> TestResult {
     scratch.load(&mut state)?;
     let (job, _) = state.run_axp_tool_and_read_state("calibr.cam.generate", json!({}), &[])?;
     assert_refusal(&job.to_string());
+    Ok(())
+}
+
+#[test]
+fn library_loaded_during_a_hosted_job_stops_the_write() -> TestResult {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .max_blocking_threads(1)
+        .build()?;
+    for (case, new_tab, named) in [
+        ("hosted_new_tab", true, false),
+        ("hosted_new_document", false, false),
+        ("hosted_named_tool", true, true),
+    ] {
+        let scratch = Scratch::new(case)?;
+        let out = scratch.file("out.nc");
+        std::fs::write(&out, OLD)?;
+        let library = scratch.file("tools.calibr-tools");
+        let mut state = bracket_state()?;
+        let host = state.ensure_axp_host()?;
+        let reply = runtime.block_on(async {
+            let (release, held) = std::sync::mpsc::channel::<()>();
+            let blocker = tokio::task::spawn_blocking(move || held.recv());
+            let tool = named.then_some((library.as_path(), 7));
+            let mut job =
+                Box::pin(
+                    host.engine()
+                        .generate_cam(None, None, None, Some(&out), tool, None),
+                );
+            let mut context = Context::from_waker(Waker::noop());
+            assert!(job.as_mut().poll(&mut context).is_pending());
+            scratch.load(&mut state)?;
+            if new_tab {
+                state.new_document_tab();
+            } else {
+                state.create_new_document_for_mode(crate::state::WorkspaceMode::Cam);
+            }
+            release.send(())?;
+            blocker.await??;
+            Ok::<_, Box<dyn std::error::Error>>(job.await)
+        })?;
+        if named {
+            reply?;
+            assert_ne!(std::fs::read_to_string(&out)?, OLD);
+        } else {
+            let Err(err) = reply else {
+                return Err(format!("{case}: job committed").into());
+            };
+            assert_refusal(&err.to_string());
+            assert_untouched(&scratch, &out)?;
+        }
+    }
     Ok(())
 }

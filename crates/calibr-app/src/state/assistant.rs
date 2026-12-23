@@ -124,7 +124,7 @@ impl StudioState {
     #[cfg(not(target_arch = "wasm32"))]
     fn tell_axp_host_tool_library(&self, host: &CalibrAxpHost) {
         host.engine()
-            .set_app_tool_library_loaded(self.cam.library_loaded);
+            .set_app_tool_library(self.cam.library_loaded, self.cam_library_loads);
     }
 
     /// Updates the app-hosted AXP engine after the active CAM workbench is loaded or replaced.
