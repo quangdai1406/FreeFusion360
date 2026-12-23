@@ -61,25 +61,44 @@ fn join_face(model: &mut BrepModel, fid: FaceId) -> Result<bool, StepError> {
         _ => return Ok(false),
     };
 
-    let start = loop_steps(model, first)?;
-    let Some(anchor) = start.first().copied() else {
+    for &lid in std::iter::once(&first).chain(second.iter()) {
+        if !agrees_with_neighbours(model, lid)? {
+            return Ok(false);
+        }
+    }
+    let Some(anchor) = loop_steps(model, first)?.first().copied() else {
         return Ok(false);
     };
-    let from = vertex_point(model, anchor.from)?;
-    let (u, v_from) = surface.uv_project(from)?;
+    let preferred = surface.uv_project(vertex_point(model, anchor.from)?)?.0;
+    let Some(u) = angle_clear_of_holes(model, &surface, &holes, preferred)? else {
+        return Ok(false);
+    };
+    let Some(start_vertex) = vertex_at_angle(model, &surface, first, u)? else {
+        return Ok(false);
+    };
+    let from = vertex_point(model, start_vertex)?;
+    let v_from = surface.uv_project(from)?.1;
     let rising = (turns_first > 0) == sense;
-    let (end_vertex, to) = match second {
+    let mut far = Vec::new();
+    let mut end_vertex = None;
+    let to = match second {
         Some(second) => {
             let Some(vertex) = vertex_at_angle(model, &surface, second, u)? else {
                 return Ok(false);
             };
-            (vertex, vertex_point(model, vertex)?)
+            far = loop_steps(model, second)?;
+            let Some(offset) = far.iter().position(|step| step.from == vertex) else {
+                return Ok(false);
+            };
+            far.rotate_left(offset);
+            end_vertex = Some(vertex);
+            vertex_point(model, vertex)?
         }
         None => {
             let Some(tip) = tip_point(&surface, rising) else {
                 return Ok(false);
             };
-            (model.add_vertex(tip)?, tip)
+            tip
         }
     };
     let v_to = match surface {
@@ -95,19 +114,20 @@ fn join_face(model: &mut BrepModel, fid: FaceId) -> Result<bool, StepError> {
     let Some((curve, range)) = seam_curve(&surface, from, to, u, [v_from, v_to], rising)? else {
         return Ok(false);
     };
-    let seam = model.add_edge(anchor.from, end_vertex, curve, range);
 
-    let start = loop_steps(model, first)?;
+    let mut start = loop_steps(model, first)?;
+    let Some(offset) = start.iter().position(|step| step.from == start_vertex) else {
+        return Ok(false);
+    };
+    start.rotate_left(offset);
+    let end_vertex = match end_vertex {
+        Some(vertex) => vertex,
+        None => model.add_vertex(to)?,
+    };
+    let seam = model.add_edge(start_vertex, end_vertex, curve, range);
     let mut bounds: Vec<Bound> = start.iter().map(|s| (s.edge, s.sense, None)).collect();
     bounds.push((seam, true, None));
-    if let Some(second) = second {
-        let mut far = loop_steps(model, second)?;
-        let Some(offset) = far.iter().position(|step| step.from == end_vertex) else {
-            return Ok(false);
-        };
-        far.rotate_left(offset);
-        bounds.extend(far.iter().map(|s| (s.edge, s.sense, None)));
-    }
+    bounds.extend(far.iter().map(|s| (s.edge, s.sense, None)));
     bounds.push((seam, false, None));
 
     let temporary = model.add_face_with_loops(shell, surface, sense, &bounds, &[])?;
@@ -134,6 +154,80 @@ fn join_face(model: &mut BrepModel, fid: FaceId) -> Result<bool, StepError> {
     }
     model.faces.remove(temporary);
     Ok(true)
+}
+
+/// Whether every edge of a loop is used the opposite way round by the face next to it.
+fn agrees_with_neighbours(model: &BrepModel, lid: LoopId) -> Result<bool, StepError> {
+    for id in model.loop_coedges(lid)? {
+        let Some(coedge) = model.coedges.get(id) else {
+            return Ok(false);
+        };
+        for other in model.edge_coedges(coedge.edge)? {
+            if other != id
+                && model
+                    .coedges
+                    .get(other)
+                    .is_some_and(|o| o.sense == coedge.sense)
+            {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(true)
+}
+
+/// `preferred` if no hole covers it, else the middle of the widest angle that no hole covers.
+fn angle_clear_of_holes(
+    model: &BrepModel,
+    surface: &Surface,
+    holes: &[LoopId],
+    preferred: f64,
+) -> Result<Option<f64>, StepError> {
+    let mut covered = Vec::with_capacity(holes.len());
+    for &lid in holes {
+        let mut angle: Option<f64> = None;
+        let (mut low, mut high) = (0.0_f64, 0.0_f64);
+        for step in loop_steps(model, lid)? {
+            let Some((t0, t1)) = model.edges.get(step.edge).map(|e| e.t_range) else {
+                return Ok(None);
+            };
+            for k in 0..=LOOP_SAMPLES {
+                let share = k as f64 / LOOP_SAMPLES as f64;
+                let share = if step.sense { share } else { 1.0 - share };
+                let next = edge_angle(model, surface, step.edge, t0 + share * (t1 - t0))?;
+                let next = angle.map_or(next, |last| last + short_way(next - last));
+                if angle.is_none() {
+                    (low, high) = (next, next);
+                }
+                (low, high) = (low.min(next), high.max(next));
+                angle = Some(next);
+            }
+        }
+        if angle.is_some() {
+            covered.push((low, high - low));
+        }
+    }
+    let clear = |u: f64| {
+        covered
+            .iter()
+            .all(|&(low, width)| (u - low).rem_euclid(TAU) > width + ANGLE_TOL)
+    };
+    if clear(preferred) {
+        return Ok(Some(preferred));
+    }
+    let mut best: Option<(f64, f64)> = None;
+    for &(low, width) in &covered {
+        let from = low + width;
+        let gap = covered
+            .iter()
+            .map(|&(next, _)| (next - from).rem_euclid(TAU))
+            .fold(TAU, f64::min);
+        let middle = short_way(from + 0.5 * gap);
+        if clear(middle) && best.is_none_or(|(widest, _)| gap > widest) {
+            best = Some((gap, middle));
+        }
+    }
+    Ok(best.map(|(_, middle)| middle))
 }
 
 /// The single point that closes a round face bounded by one circle: a cone apex or a sphere pole.

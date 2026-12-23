@@ -483,6 +483,16 @@ fn is_planar_or_degenerate_sliver(
     Ok(false)
 }
 
+/// Whether sampled loop points cover a whole turn of one parameter.
+fn goes_round(points: &[[f64; 2]], axis: usize) -> bool {
+    let low = points.iter().map(|p| p[axis]).fold(f64::INFINITY, f64::min);
+    let high = points
+        .iter()
+        .map(|p| p[axis])
+        .fold(f64::NEG_INFINITY, f64::max);
+    high - low >= TAU - 1e-6
+}
+
 /// The parameter direction in which a loop goes all the way round a periodic surface.
 fn wrapped_axis(surface: &Surface, span: [f64; 2]) -> Option<usize> {
     let (periodic_u, periodic_v) = surface_periodicity(surface);
@@ -530,28 +540,29 @@ fn is_curved_sliver(model: &BrepModel, fid: FaceId, area_tol: f64) -> Result<boo
     let span = [u_max - u_min, v_max - v_min];
     if let Some(wrapped) = wrapped_axis(&face.surface, span) {
         let across = 1 - wrapped;
-        if face.inner_loops.is_empty() {
-            if matches!(face.surface, Surface::Sphere { .. } | Surface::Cone { .. }) {
-                return Ok(false);
+        if face.inner_loops.is_empty()
+            && matches!(face.surface, Surface::Sphere { .. } | Surface::Cone { .. })
+        {
+            return Ok(false);
+        }
+        let mean = |points: &[[f64; 2]]| {
+            points.iter().map(|p| p[across]).sum::<f64>() / points.len() as f64
+        };
+        let outer_mean = mean(&uv_pts);
+        let mut band: Option<f64> = None;
+        let mut mid = [0.5 * (u_min + u_max), 0.5 * (v_min + v_max)];
+        for &lid in &face.inner_loops {
+            let points = sample_loop_uv_pts(model, &model.loop_coedges(lid)?)?;
+            if points.is_empty() || !goes_round(&points, wrapped) {
+                continue;
             }
-        } else {
-            let mean = |points: &[[f64; 2]]| {
-                points.iter().map(|p| p[across]).sum::<f64>() / points.len() as f64
-            };
-            let outer_mean = mean(&uv_pts);
-            let mut band = 0.0_f64;
-            let mut mid = [0.5 * (u_min + u_max), 0.5 * (v_min + v_max)];
-            for &lid in &face.inner_loops {
-                let points = sample_loop_uv_pts(model, &model.loop_coedges(lid)?)?;
-                if points.is_empty() {
-                    continue;
-                }
-                let other = mean(&points);
-                if (other - outer_mean).abs() > band {
-                    band = (other - outer_mean).abs();
-                    mid[across] = 0.5 * (other + outer_mean);
-                }
+            let other = mean(&points);
+            if (other - outer_mean).abs() >= band.unwrap_or(0.0) {
+                band = Some((other - outer_mean).abs());
+                mid[across] = 0.5 * (other + outer_mean);
             }
+        }
+        if let Some(band) = band {
             let jacobian = face
                 .surface
                 .derivatives(mid[0], mid[1])

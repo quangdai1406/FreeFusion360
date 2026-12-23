@@ -71,3 +71,40 @@ fn a_torus_round_between_two_circles_imports_as_a_closed_solid()
         volume,
     )
 }
+
+const SIDE_POCKET: f64 = std::f64::consts::PI * 100.0 * 20.0 - 0.3 * 36.0 * 10.0;
+
+#[test]
+fn a_seamed_cylinder_keeps_its_face_around_a_centred_pocket()
+-> Result<(), Box<dyn std::error::Error>> {
+    assert_closed_solid(include_str!("fixtures/pocket_seamed.step"), 0, SIDE_POCKET)
+}
+
+#[test]
+fn a_seamless_cylinder_keeps_its_face_around_a_centred_pocket()
+-> Result<(), Box<dyn std::error::Error>> {
+    assert_closed_solid(
+        include_str!("fixtures/pocket_seamless.step"),
+        0,
+        SIDE_POCKET,
+    )
+}
+
+#[test]
+fn a_new_seam_does_not_run_through_a_pocket() -> Result<(), Box<dyn std::error::Error>> {
+    let volume = std::f64::consts::PI * 100.0 * 20.0 - 0.3 * 36.0 * 6.0;
+    assert_closed_solid(include_str!("fixtures/pocket_across_seam.step"), 0, volume)
+}
+
+#[test]
+fn a_torus_face_with_reversed_loops_is_not_closed_as_the_other_patch()
+-> Result<(), Box<dyn std::error::Error>> {
+    let text = include_str!("fixtures/torus_loops_reversed.step");
+    let document = import_step(text, &StepImportConfig::default())?;
+    let closed = document
+        .bodies
+        .iter()
+        .any(|b| matches!(b.kind, StepBodyKind::ClosedSolid(_)));
+    assert!(!closed, "{:?}", document.report);
+    Ok(())
+}
