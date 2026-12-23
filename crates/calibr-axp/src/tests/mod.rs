@@ -9,3 +9,4 @@ mod optimize;
 mod step_import;
 mod studio_actions_and_sse;
 mod support;
+mod write_copies;

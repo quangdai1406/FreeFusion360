@@ -43,6 +43,8 @@ def test_regen_reports_why_a_step_file_opened_as_geometry(tmp_path):
     subprocess.run([CALIBR, "new", str(part)], check=True)
     step = tmp_path / "starter.step"
     subprocess.run([CALIBR, "convert", str(part), str(step)], check=True)
+    plain = "\n".join(line for line in step.read_text().splitlines() if "CALIBR1" not in line)
+    step.write_text(plain + "\n")
 
     report = calibr_py.regen(str(step))
 
