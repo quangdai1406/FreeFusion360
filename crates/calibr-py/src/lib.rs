@@ -10,20 +10,41 @@ use calibr::cam::{
     CamProgram, PostDialect, PostTemplate, ToolLibrary, lint_gcode_safety,
     post_process_with_template,
 };
-use calibr::features::{EvaluatorConfig, evaluate_document};
+use calibr::features::{EvaluatorConfig, Opened, evaluate_document, open_step};
 use calibr::model::CstDocument;
 use calibr::regen::build_regen_report;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
-fn regen_json(path: &Path) -> Result<String, String> {
+fn load_document(path: &Path) -> Result<(CstDocument, Option<String>), String> {
     let fail = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
     let raw = std::fs::read_to_string(path).map_err(|e| fail(&e))?;
-    let doc = CstDocument::parse(&raw).map_err(|e| fail(&e))?;
+    let is_step = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("step") || e.eq_ignore_ascii_case("stp"));
+    if !is_step {
+        return CstDocument::parse(&raw)
+            .map(|doc| (doc, None))
+            .map_err(|e| fail(&e));
+    }
+    match open_step(&raw).map_err(|e| fail(&e))? {
+        Opened::History(doc) => Ok((doc, None)),
+        Opened::GeometryOnly { doc, reason } => Ok((doc, Some(reason))),
+    }
+}
+
+fn regen_json(path: &Path) -> Result<String, String> {
+    let fail = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
+    let (doc, notice) = load_document(path)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())
         .map_err(|e| fail(&e))?;
-    serde_json::to_string(&build_regen_report(path, &eval)).map_err(|e| fail(&e))
+    let mut report = serde_json::to_value(build_regen_report(path, &eval)).map_err(|e| fail(&e))?;
+    if let Some(reason) = notice {
+        report["history_notice"] = serde_json::Value::from(reason);
+    }
+    serde_json::to_string(&report).map_err(|e| fail(&e))
 }
 
 /// Regenerates the part at `path` and returns the same fields as `calibr regen --json`.
