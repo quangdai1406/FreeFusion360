@@ -35,7 +35,7 @@ use crate::mesher::{AnalysisImprintMap, TetMesh};
 use crate::thermomech::ConvectionBc;
 
 /// Solves 3D linear static elasticity on a `Tet4` or `Tet10` mesh using `numr::Runtime`
-/// with the default [`StaticSolverConfig`] (`SparsePreconditioner::Jacobi`).
+/// with the default [`StaticSolverConfig`] (`SparsePreconditioner::Chebyshev`).
 pub fn solve_tet_static<R>(
     mesh: &TetMesh,
     material: &IsotropicMaterial,

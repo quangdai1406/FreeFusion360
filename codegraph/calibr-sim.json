@@ -3142,7 +3142,7 @@
       "layer": 2,
       "file": "crates/calibr-sim/src/fea/types.rs",
       "character": "const default solver configuration (preconditioned CG defaults)",
-      "what": "Returns the default static-solve settings: Jacobi preconditioner, relative tolerance 1e-10, maximum 4000 iterations, and no cancel flag.",
+      "what": "Returns the default static-solve settings: Chebyshev preconditioner, relative tolerance 1e-10, maximum 4000 iterations, and no cancel flag.",
       "why": "Fixed starting point for every static solve. The tolerance and iteration cap decide how far an iterative solve is pushed before the crate gives up; the source does not record how these values were chosen.",
       "ux": "Invisible unless a solve fails to converge, which surfaces as a solver error.",
       "when": "Called whenever a caller does not pass an explicit config.",
