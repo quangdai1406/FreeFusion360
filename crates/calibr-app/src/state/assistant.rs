@@ -328,6 +328,13 @@ impl StudioState {
         let prev_params = self.params.clone();
         let prev_last_eval = self.last_eval.clone();
         let prev_last_eval_digest = self.last_eval_digest;
+        let prev_scene = self.scene.clone();
+        let prev_bodies = self.bodies.clone();
+        let prev_hole_bodies = self.hole_bodies.clone();
+        let prev_mass_summary = self.mass_summary.clone();
+        let prev_exploded_offsets = self.exploded_offsets.clone();
+        let prev_exploded_base = self.exploded_base_positions.clone();
+        let prev_kinematic_base = self.kinematic_base_meshes.clone();
         let prev_configs = self.configs.clone();
         let prev_active_config = self.active_config.clone();
         let prev_active_config_id = self.active_config_id;
@@ -347,6 +354,14 @@ impl StudioState {
                 self.configs = prev_configs;
                 self.active_config = prev_active_config;
                 self.active_config_id = prev_active_config_id;
+                self.scene = prev_scene;
+                self.bodies = prev_bodies;
+                self.hole_bodies = prev_hole_bodies;
+                self.mass_summary = prev_mass_summary;
+                self.exploded_offsets = prev_exploded_offsets;
+                self.exploded_base_positions = prev_exploded_base;
+                self.kinematic_base_meshes = prev_kinematic_base;
+                self.bump_geometry_revision();
                 return Err(err);
             }
             let new_diag = bbox_diag(self.scene.bounding_box());
@@ -366,9 +381,7 @@ impl StudioState {
             }
         } else {
             self.features.clear();
-            self.bodies.clear();
-            self.scene.bodies.clear();
-            self.bump_geometry_revision();
+            self.discard_evaluated_geometry();
         }
         Ok(true)
     }

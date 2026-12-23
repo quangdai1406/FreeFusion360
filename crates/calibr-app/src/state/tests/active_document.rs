@@ -425,3 +425,140 @@ fn live_cam_refuses_after_a_failed_rebuild() -> TestResult {
     assert!(reply.is_err());
     Ok(())
 }
+
+fn export_stl(state: &mut StudioState, path: &std::path::Path) {
+    let action = StudioAction::ExportExecute {
+        format: "stl".into(),
+        path: path.display().to_string(),
+    };
+    let _ = state.dispatch_action(&action);
+}
+
+fn exported_width(
+    state: &mut StudioState,
+    scratch: &Scratch,
+    name: &str,
+) -> Result<Option<f32>, Box<dyn std::error::Error>> {
+    let out = scratch.0.join(name);
+    export_stl(state, &out);
+    let Ok(bytes) = std::fs::read(&out) else {
+        return Ok(None);
+    };
+    let _ = std::fs::remove_file(&out);
+    let mut max: Option<f32> = None;
+    for triangle in bytes.get(84..).unwrap_or_default().chunks_exact(50) {
+        for vertex in 0..3 {
+            let at = 12 + vertex * 12;
+            let x = f32::from_le_bytes([
+                triangle[at],
+                triangle[at + 1],
+                triangle[at + 2],
+                triangle[at + 3],
+            ]);
+            max = Some(max.map_or(x, |m| m.max(x)));
+        }
+    }
+    Ok(max)
+}
+
+fn assert_no_geometry(state: &mut StudioState, scratch: &Scratch, case: &str) -> TestResult {
+    assert!(state.scene.bodies.is_empty(), "{case}: scene bodies");
+    assert!(state.bodies.is_empty(), "{case}: body rows");
+    assert!(state.scene.drawing_sheet.is_none(), "{case}: drawing");
+    assert!(
+        state
+            .paper_sheets
+            .iter()
+            .all(|s| s.resolved_sheet.is_none() && s.cached_render.is_none()),
+        "{case}: cached sheets"
+    );
+    assert!(state.assembly_components.is_empty(), "{case}: components");
+    assert_eq!(exported_width(state, scratch, "g.stl")?, None, "{case}");
+    assert!(state.rebuild_active_drawing_sheet().is_err(), "{case}");
+    Ok(())
+}
+
+#[test]
+fn a_failed_or_empty_document_has_no_bodies_of_an_earlier_one() -> TestResult {
+    let scratch = Scratch::new("bodies")?;
+    let failing_path = scratch.0.join("failing.calibr");
+    std::fs::write(&failing_path, failing()?.to_canonical_text())?;
+    let blank_path = scratch.0.join("blank.calibr");
+    std::fs::write(
+        &blank_path,
+        crate::document::blank_cst_document().to_canonical_text(),
+    )?;
+    let drawn = || -> Result<StudioState, Box<dyn std::error::Error>> {
+        let mut state = StudioState::blank();
+        state.set_cst_document(big()?);
+        state.rebuild_active_drawing_sheet()?;
+        Ok(state)
+    };
+
+    let mut state = drawn()?;
+    assert_eq!(exported_width(&mut state, &scratch, "a.stl")?, Some(200.0));
+    state.set_cst_document(failing()?);
+    assert_no_geometry(&mut state, &scratch, "set failing")?;
+
+    for path in [&failing_path, &blank_path] {
+        let mut state = drawn()?;
+        let _ = state.open_file(path);
+        assert_no_geometry(&mut state, &scratch, "open")?;
+    }
+
+    let mut state = drawn()?;
+    let mut zero = state.history.doc.features()[0].clone();
+    zero.params.insert("distance".into(), "0 mm".into());
+    let id = zero.id;
+    let replace = CstPatch::new(vec![
+        PatchOp::RemoveFeature(id),
+        PatchOp::InsertFeature {
+            before: None,
+            feature: Box::new(zero),
+        },
+    ]);
+    assert!(state.apply_cst_patch(replace, "Break").is_err());
+    assert_no_geometry(&mut state, &scratch, "failed patch")?;
+    state.apply_cst_patch(CstPatch::single(PatchOp::RemoveFeature(id)), "Delete")?;
+    assert!(state.features.is_empty());
+    assert_no_geometry(&mut state, &scratch, "delete after failure")?;
+    Ok(())
+}
+
+#[test]
+fn a_replacement_drops_the_previous_components_and_meshes() -> TestResult {
+    let scratch = Scratch::new("parts")?;
+    let mesh_path = scratch.0.join("m.stl");
+    let mut source = StudioState::blank();
+    source.set_cst_document(big()?);
+    export_stl(&mut source, &mesh_path);
+
+    let mut state = StudioState::blank();
+    state.open_file(&mesh_path)?;
+    assert!(!state.mesh_bodies.is_empty());
+    state.set_cst_document(failing()?);
+    assert!(state.mesh_bodies.is_empty());
+    assert_no_geometry(&mut state, &scratch, "mesh then failing")?;
+
+    state.set_cst_document(big()?);
+    state.insert_hardware_fastener("ISO 4762 SHCS", "M8", 20.0)?;
+    assert!(!state.assembly_components.is_empty());
+    state.set_cst_document(failing()?);
+    assert_no_geometry(&mut state, &scratch, "component then failing")?;
+    Ok(())
+}
+
+#[test]
+fn a_rejected_assistant_edit_keeps_the_active_bodies() -> TestResult {
+    let scratch = Scratch::new("rollback")?;
+    let mut state = StudioState::blank();
+    state.set_cst_document(big()?);
+    assert!(
+        state
+            .sync_document_from_assistant_cst(&failing()?.to_canonical_text())
+            .is_err()
+    );
+    assert_eq!(state.bodies.len(), 1);
+    assert_eq!(exported_width(&mut state, &scratch, "r.stl")?, Some(200.0));
+    Ok(())
+}

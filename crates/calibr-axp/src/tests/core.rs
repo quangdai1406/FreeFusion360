@@ -2643,6 +2643,27 @@ async fn a_new_document_generation_replaces_all_engine_document_state() -> TestR
     engine.assembly_mate("a", "b", "coincident", None).await?;
     engine.generate_drawing(None, None, None).await?;
     let before = engine.revision().await;
+    let evaluation = calibr::features::evaluate_document(
+        &doc,
+        None,
+        &BTreeMap::new(),
+        &calibr::features::EvaluatorConfig::default(),
+    )?;
+    let mut failed = sync.clone();
+    failed.evaluation = Some(Arc::new(evaluation));
+    failed.eval_revision = 2;
+    engine.sync_from_live_state(failed.clone());
+    engine.generate_drawing(None, None, None).await?;
+    failed.evaluation = None;
+    failed.eval_revision = 3;
+    engine.sync_from_live_state(failed);
+    assert!(
+        engine.read_inner().drawing_sheet.is_none(),
+        "failed rebuild"
+    );
+    engine.apply_cst(SAMPLE_HOLE_DOC, false, None).await?;
+    engine.assign_material("aluminum", None).await?;
+    engine.generate_drawing(None, None, None).await?;
     sync.document_generation = 2;
     assert!(engine.sync_from_live_state(sync));
     assert!(engine.revision().await > before);

@@ -61,8 +61,7 @@ impl StudioState {
     pub fn evaluate_and_sync_scene(&mut self) -> Result<RegenCacheStats, AppError> {
         let regenerated = self.regenerate_scene();
         if regenerated.is_err() {
-            self.last_eval = None;
-            self.last_eval_digest = None;
+            self.discard_evaluated_geometry();
         }
         #[cfg(not(target_arch = "wasm32"))]
         self.sync_live_axp_engine();

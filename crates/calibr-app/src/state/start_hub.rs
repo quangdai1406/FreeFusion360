@@ -701,11 +701,8 @@ impl StudioState {
         self.material_library_modal = super::MaterialLibraryModalState::default();
         self.design_table_modal = super::DesignTableModalState::default();
         self.focused_semantic_id = None;
-        self.mesh_bodies.clear();
-        self.converted_brep_bodies.clear();
+        self.discard_previous_document_geometry();
         self.active_sketch = None;
-        self.scene.scalar_legend = None;
-        self.scene.drawing_sheet = None;
         self.scene.overlay_meshes.clear();
         self.overlay_3d_lines.clear();
         self.active_config_id = None;
@@ -713,8 +710,6 @@ impl StudioState {
         self.active_config = "Default".to_string();
         self.sync_configs_from_doc();
         self.params = self.history.extract_param_rows();
-        self.last_eval = None;
-        self.last_eval_digest = None;
         let _ = self.evaluate_and_sync_scene()?;
         self.restore_3d_camera();
         self.record_recent_file(self.doc_title.clone());

@@ -860,6 +860,8 @@ impl CadSessionEngine {
                     guard.solver_status.body_count = eval.bodies.len();
                 } else {
                     guard.solver_status.body_count = 0;
+                    guard.solver_status.last_fea = None;
+                    guard.drawing_sheet = None;
                 }
                 guard.evaluation = sync.evaluation;
             }
