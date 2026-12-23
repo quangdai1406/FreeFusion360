@@ -501,6 +501,13 @@ impl<'a> Importer<'a> {
                 owned_shells.insert(outer_id);
                 for &vid in &void_ids {
                     owned_shells.insert(vid);
+                    let wrapped = self.p21.entities.get(&vid).and_then(|ent| {
+                        ent.find_record("ORIENTED_CLOSED_SHELL")?
+                            .args
+                            .get(2)
+                            .and_then(P21Value::as_entity_ref)
+                    });
+                    owned_shells.extend(wrapped);
                 }
                 let final_name = resolve_body_name(&name, id, &rep_names);
                 specs.push(BodySpec {
