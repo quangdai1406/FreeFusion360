@@ -24,6 +24,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- With a tool library (`*.calibr-tools`) loaded in the app's CAM panel, no operation gets a tool on its own. An operation seeded or added after the load refuses to generate, naming it, until the user picks a tool for it. Loading a library, editing a tool or picking an operation's tool drops the generated program, simulation and posted G-code. Without a library, CAM behaves as before.
+- `calibr.cam.generate` with `tool_library_path` requires `tool_id`; it no longer defaults to tool 1.
+
 - The default static FEA preconditioner is Chebyshev (`StaticSolverConfig::default` and `calibr fea --preconditioner`), with the same 1e-10 tolerance and 4000-iteration cap. On the J3 bracket Jacobi failed at 4 mm and 2 mm while Chebyshev converged; on an 8 mm mesh Chebyshev is about 40% slower. Pass `--preconditioner jacobi` to restore the previous default.
 - The AXP export, G-code and drawing tools keep a copy of a `.step`, `.stp` or `.calibr` file they replace when the bytes differ.
 - The AXP `import_file` tool and `calibr_py.regen` open `.step` and `.stp` files through `open_step`: the Calibr history is used when it matches. A geometry-only open adds `history_notice` with the reason to the result. An assembly, or two or more closed solids, gives an error.
