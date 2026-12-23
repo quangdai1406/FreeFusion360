@@ -458,13 +458,15 @@ fn is_planar_or_degenerate_sliver(
     }
 
     if let Surface::Plane { normal, .. } = face.surface {
-        let outer_area = sample_loop_3d_area(model, &outer_ces, normal)?;
-        let mut net_area = outer_area.abs();
+        let mut largest = sample_loop_3d_area(model, &outer_ces, normal)?.abs();
+        let mut total = largest;
         for &in_lid in &face.inner_loops {
             let in_ces = model.loop_coedges(in_lid)?;
-            let in_area = sample_loop_3d_area(model, &in_ces, normal)?;
-            net_area -= in_area.abs();
+            let area = sample_loop_3d_area(model, &in_ces, normal)?.abs();
+            largest = largest.max(area);
+            total += area;
         }
+        let net_area = 2.0 * largest - total;
         if !net_area.is_finite() || net_area < area_tol {
             return Ok(true);
         }
@@ -477,6 +479,19 @@ fn is_planar_or_degenerate_sliver(
     }
 
     Ok(false)
+}
+
+/// The parameter direction in which a loop goes all the way round a periodic surface.
+fn wrapped_axis(surface: &Surface, span: [f64; 2]) -> Option<usize> {
+    let (periodic_u, periodic_v) = surface_periodicity(surface);
+    let full = |periodic: bool, length: f64| periodic && length >= TAU - 1e-6;
+    if full(periodic_u, span[0]) {
+        Some(0)
+    } else if full(periodic_v, span[1]) {
+        Some(1)
+    } else {
+        None
+    }
 }
 
 fn is_curved_sliver(model: &BrepModel, fid: FaceId, area_tol: f64) -> Result<bool, StepError> {
@@ -509,6 +524,38 @@ fn is_curved_sliver(model: &BrepModel, fid: FaceId, area_tol: f64) -> Result<boo
         u_max = u_max.max(a[0]);
         v_min = v_min.min(a[1]);
         v_max = v_max.max(a[1]);
+    }
+    let span = [u_max - u_min, v_max - v_min];
+    if let Some(wrapped) = wrapped_axis(&face.surface, span) {
+        let across = 1 - wrapped;
+        if face.inner_loops.is_empty() {
+            if matches!(face.surface, Surface::Sphere { .. } | Surface::Cone { .. }) {
+                return Ok(false);
+            }
+        } else {
+            let mean = |points: &[[f64; 2]]| {
+                points.iter().map(|p| p[across]).sum::<f64>() / points.len() as f64
+            };
+            let outer_mean = mean(&uv_pts);
+            let mut band = 0.0_f64;
+            let mut mid = [0.5 * (u_min + u_max), 0.5 * (v_min + v_max)];
+            for &lid in &face.inner_loops {
+                let points = sample_loop_uv_pts(model, &model.loop_coedges(lid)?)?;
+                if points.is_empty() {
+                    continue;
+                }
+                let other = mean(&points);
+                if (other - outer_mean).abs() > band {
+                    band = (other - outer_mean).abs();
+                    mid[across] = 0.5 * (other + outer_mean);
+                }
+            }
+            let jacobian = face
+                .surface
+                .derivatives(mid[0], mid[1])
+                .map_or(0.0, |d| norm3(cross3(d.du, d.dv)));
+            return Ok(span[wrapped] * band * jacobian < area_tol);
+        }
     }
     let uv_abs = uv_area.abs();
     if !uv_abs.is_finite() || uv_abs < 1e-14 {
