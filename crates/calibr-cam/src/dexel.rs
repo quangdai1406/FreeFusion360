@@ -39,6 +39,8 @@ pub struct DexelGrid {
     pub z_top: Vec<f64>,
     /// Mask (`1.0` inside initial stock footprint, `0.0` outside) per cell (`len == nx * ny`).
     pub active_mask: Vec<f64>,
+    move_start_top: Vec<f64>,
+    deepest_cut_mm: f64,
 }
 
 /// Result of comparing simulated dexel stock against a target B-Rep triangle mesh.
@@ -116,6 +118,8 @@ impl DexelGrid {
             initial_z_top,
             z_top,
             active_mask,
+            move_start_top: Vec::new(),
+            deepest_cut_mm: 0.0,
         })
     }
 
@@ -242,6 +246,8 @@ impl DexelGrid {
             initial_z_top,
             z_top,
             active_mask,
+            move_start_top: Vec::new(),
+            deepest_cut_mm: 0.0,
         })
     }
 
@@ -287,7 +293,9 @@ impl DexelGrid {
         let mut prev_pos: Option<[f64; 3]> = None;
         let mut prev_axis: Option<[f64; 3]> = None;
 
+        self.deepest_cut_mm = 0.0;
         for mv in &op.moves {
+            self.move_start_top.clone_from(&self.z_top);
             match *mv {
                 ToolMove::Rapid { target, axis } => {
                     prev_pos = Some(target);
@@ -605,11 +613,22 @@ impl DexelGrid {
         }
     }
 
+    /// Largest height of stock removed from one cell by a single move of the last simulated
+    /// operation.
+    pub fn deepest_cut_mm(&self) -> f64 {
+        self.deepest_cut_mm
+    }
+
     #[inline]
     fn cut_cell(&mut self, ix: usize, iy: usize, z_cut: f64) {
         let idx = iy * self.nx + ix;
         if z_cut < self.z_top[idx] {
             self.z_top[idx] = z_cut.max(self.z_bottom[idx]);
+            let depth = self
+                .move_start_top
+                .get(idx)
+                .map_or(0.0, |top| top - self.z_top[idx]);
+            self.deepest_cut_mm = self.deepest_cut_mm.max(depth);
         }
     }
 

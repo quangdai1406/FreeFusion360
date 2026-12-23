@@ -345,6 +345,8 @@ pub struct StepDocument {
     pub pmi_annotations: Vec<StepPmiAnnotation>,
     /// Opaque non-geometric metadata preserved across Part-21 import and export.
     pub opaque_metadata: Vec<StepOpaqueMetadata>,
+    /// Placements per body index from assembly leaves and geometric MAPPED_ITEMs; above one means instanced.
+    pub body_instance_counts: BTreeMap<usize, usize>,
     /// Summary of entity counts, healing repairs, and non-fatal warnings.
     pub report: StepImportReport,
 }

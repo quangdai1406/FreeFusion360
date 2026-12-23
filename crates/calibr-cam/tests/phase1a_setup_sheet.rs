@@ -272,3 +272,21 @@ fn setup_sheet_text_lists_tools_gates_and_unsigned_lines() -> Result<(), CamErro
     assert!(text.ends_with('\n'));
     Ok(())
 }
+
+#[test]
+fn setup_sheet_names_a_cut_deeper_than_the_flute() -> Result<(), CamError> {
+    let mut program = contour_program_with_tool(2, 15.0)?;
+    program.operations[0].tool.flute_length_mm = 1.0;
+    program.stock = StockSpec::BoxStock {
+        min_mm: [-8.0, -8.0, 0.0],
+        max_mm: [28.0, 28.0, 5.0],
+    };
+    let surface = box_surface([20.0, 20.0, 5.0])?;
+    let safety = run_safety_gates(&program, &surface, &config())?;
+    let text = build_setup_sheet(&program, &safety)?.to_text();
+    assert!(
+        text.contains("Cut deeper than flute length, SAFE_CONTOUR: FAILED"),
+        "{text}"
+    );
+    Ok(())
+}
