@@ -1908,7 +1908,7 @@ fn render_bodies_section(
 
 fn read_model_snapshot(app: &StudioState) -> ModelBrowserSnapshot {
     let trimmed = app.doc_title.trim();
-    let root_doc = trimmed.strip_suffix(".calibr").unwrap_or(trimmed).trim();
+    let root_doc = crate::document::strip_document_suffix(trimmed).trim();
     let root_doc_label = if root_doc.is_empty() {
         "Part".to_owned()
     } else {

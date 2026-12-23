@@ -236,7 +236,7 @@ pub fn TopBar() -> Element {
                         dispatch_open_file(state, bridge, PathBuf::from(entry), false, "");
                     } else {
                         let mut app = state.write();
-                        let stem = entry.strip_suffix(".calibr").unwrap_or(entry);
+                        let stem = crate::document::strip_document_suffix(entry);
                         if app.open_sample(stem).is_ok() {
                             sync_bridge(&bridge.read(), &app);
                             if let Some(ref slice) = live {

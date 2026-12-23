@@ -1154,6 +1154,7 @@ pub struct DocumentTabSummary {
 #[derive(Debug, Clone)]
 pub(crate) struct DocumentSessionSnapshot {
     pub(crate) doc_title: String,
+    pub(crate) view_only_source: Option<std::path::PathBuf>,
     pub(crate) lifecycle: LifecycleState,
     pub(crate) configs: Vec<String>,
     pub(crate) active_config: String,

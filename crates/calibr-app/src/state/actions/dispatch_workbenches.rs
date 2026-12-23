@@ -311,6 +311,11 @@ impl StudioState {
                 ),
                 None => None,
             };
+            if let Some(path) = confined_output.as_deref() {
+                let path = std::path::Path::new(path);
+                crate::document::refuse_view_only_target(path, self.view_only_source.as_deref())?;
+                crate::document::keep_copy_before_replace(path)?;
+            }
             let (input, stamp) = self
                 .prepare_render_job_input_stamped(confined_output)
                 .map_err(AppError::Render)?;
@@ -358,13 +363,17 @@ impl StudioState {
     ) -> Result<(String, Value), AppError> {
         let out = {
             let resolved = self.confine_workspace_write_path(path, actor)?;
-            let is_calibr = resolved
+            let is_document = resolved
                 .extension()
                 .and_then(|e| e.to_str())
-                .is_some_and(|e| e.eq_ignore_ascii_case("calibr"));
-            if !is_calibr {
+                .is_some_and(|e| {
+                    ["calibr", "step", "stp"]
+                        .iter()
+                        .any(|ext| e.eq_ignore_ascii_case(ext))
+                });
+            if !is_document {
                 return Err(AppError::Cli(format!(
-                    "doc_save requires a .calibr file extension, got '{}'",
+                    "doc_save requires a .calibr, .step or .stp file extension, got '{}'",
                     resolved.display()
                 )));
             }
@@ -947,12 +956,7 @@ impl StudioState {
                         ))
                     })?;
                 }
-                std::fs::write(&out_path, &bytes).map_err(|err| {
-                    AppError::Render(format!(
-                        "failed to write drawing `{}`: {err}",
-                        out_path.display()
-                    ))
-                })?;
+                self.write_user_output(&out_path, &bytes)?;
                 out_data["format"] = json!(fmt);
                 out_data["byte_len"] = json!(bytes.len());
                 out_data["path"] = json!(out_path.display().to_string());
@@ -981,6 +985,10 @@ impl StudioState {
                 Some(raw) => Some(self.confine_external_output_path(raw, actor)?),
                 None => None,
             };
+            if let Some(path) = confined.as_deref() {
+                crate::document::refuse_view_only_target(path, self.view_only_source.as_deref())?;
+                crate::document::keep_copy_before_replace(path)?;
+            }
             let eval = self.last_eval.as_deref().ok_or_else(|| {
                 AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())
             })?;

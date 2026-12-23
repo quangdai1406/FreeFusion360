@@ -342,9 +342,8 @@ pub fn StartHub() -> Element {
                                                     onclick: move |_| {
                                                         let pending_file = {
                                                             let mut app = state.write();
-                                                            let stem = entry_clone
-                                                                .strip_suffix(".calibr")
-                                                                .unwrap_or(&entry_clone);
+                                                            let stem =
+                                                                crate::document::strip_document_suffix(&entry_clone);
                                                             let next_file = if app.open_sample(stem).is_err() {
                                                                 let p = Path::new(&entry_clone);
                                                                 if p.is_file() {

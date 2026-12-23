@@ -130,6 +130,62 @@ pub fn save_step_file(path: &Path, doc: &CstDocument) -> Result<Option<String>, 
     Ok(saved.warning)
 }
 
+/// Plain AP242 geometry of the evaluated bodies of `doc`, with no Calibr history; fails when no solid evaluates.
+pub fn export_geometry_only(doc: &CstDocument, name: &str) -> Result<String, FeatureError> {
+    let eval = evaluate_document(doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    if eval.bodies.is_empty() {
+        return Err(FeatureError::InvalidParameter(
+            "the document has no solid bodies to export".to_string(),
+        ));
+    }
+    export_bodies(&eval, name)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Saves `doc` to `path` with [`save_step`], keeping a copy of the file already there when its bytes differ.
+pub fn save_step_file_with_copy(
+    path: &Path,
+    doc: &CstDocument,
+) -> Result<Option<String>, FeatureError> {
+    let saved = save_step(doc, step_name(path)?)?;
+    write_keeping_copy(path, saved.text.as_bytes())?;
+    Ok(saved.warning)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Writes `bytes` to `path` atomically, first copying the file already there when its bytes differ.
+pub fn write_keeping_copy(path: &Path, bytes: &[u8]) -> Result<(), FeatureError> {
+    if let Some(existing) = read_existing(path)?
+        && existing.as_slice() != bytes
+    {
+        write_backup(path, &existing)?;
+    }
+    write_atomic(path, bytes)?;
+    Ok(())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Writes STEP text that carries no history to `path`, keeping a copy of the file already there when its bytes differ.
+pub fn write_plain_step_file(path: &Path, text: &str) -> Result<(), FeatureError> {
+    write_keeping_copy(path, text.as_bytes())
+}
+
+/// `output` STEP text with the retired histories of `input` carried in as `CALIBR1-OLD` comments.
+pub fn carry_retired_history(input: &str, output: &str) -> Result<String, FeatureError> {
+    let (_, retired) = strip_calibr_comments(input);
+    if retired.is_empty() {
+        return Ok(output.to_string());
+    }
+    insert_comments(output, &retired)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn step_name(path: &Path) -> Result<&str, FeatureError> {
+    path.file_stem()
+        .and_then(|stem| stem.to_str())
+        .ok_or_else(|| FeatureError::InvalidParameter("STEP file name is not UTF-8".to_string()))
+}
+
 fn geometry_only(step: &str, reason: &str) -> Result<Opened, FeatureError> {
     let (plain, retired) = strip_calibr_comments(step);
     Ok(Opened::GeometryOnly {

@@ -451,7 +451,8 @@ fn write_png_file(
             )
         })?;
     }
-    std::fs::write(path, png_bytes)
+    crate::document::write_output_file(path, &png_bytes, None)
+        .map_err(|err| err.to_string())
         .map_err(|err| format!("failed to write PNG {}: {err}", path.display()))
 }
 

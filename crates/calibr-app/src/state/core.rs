@@ -845,6 +845,7 @@ impl StudioState {
     fn capture_active_tab_snapshot(&self) -> DocumentSessionSnapshot {
         DocumentSessionSnapshot {
             doc_title: self.doc_title.clone(),
+            view_only_source: self.view_only_source.clone(),
             lifecycle: self.lifecycle,
             configs: self.configs.clone(),
             active_config: self.active_config.clone(),
@@ -923,6 +924,7 @@ impl StudioState {
 
     fn restore_tab_snapshot(&mut self, snap: DocumentSessionSnapshot) {
         self.doc_title = snap.doc_title;
+        self.view_only_source = snap.view_only_source;
         self.lifecycle = snap.lifecycle;
         self.configs = snap.configs;
         self.active_config = snap.active_config;
@@ -1095,6 +1097,7 @@ impl StudioState {
         blank_scene.theme = self.theme;
         let fresh = DocumentSessionSnapshot {
             doc_title: new_title.clone(),
+            view_only_source: None,
             lifecycle: calibr::model::LifecycleState::InWork,
             configs: vec!["Default".to_string()],
             active_config: "Default".to_string(),

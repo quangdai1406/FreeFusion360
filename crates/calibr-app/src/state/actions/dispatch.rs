@@ -22,7 +22,7 @@ use super::helpers::{
 };
 use crate::automation::build_studio_automation_state;
 use crate::components::tool_strip::{execute_toolbar_action, resolve_toolbar_spec};
-use crate::document::export_scene_with_eval_and_meshes;
+use crate::document::export_scene_bytes_with_eval_and_meshes;
 use crate::error::AppError;
 
 impl StudioState {
@@ -412,7 +412,7 @@ impl StudioState {
             }
             StudioAction::DocReset => {
                 self.create_new_document_for_mode(WorkspaceMode::Part);
-                self.doc_title = "untitled.calibr".to_owned();
+                self.doc_title = "untitled.step".to_owned();
                 self.toast = Some((false, "Reset document to blank state".to_owned()));
                 let rev = self.geometry_revision;
                 let rev_tag = format!("rev-{rev}");
@@ -1117,9 +1117,10 @@ impl StudioState {
                         &self.paper_sheets,
                         &self.doc_title,
                         &out_path,
+                        self.view_only_source.as_deref(),
                     )?
                 } else {
-                    export_scene_with_eval_and_meshes(
+                    let encoded = export_scene_bytes_with_eval_and_meshes(
                         &self.scene,
                         self.last_eval.as_deref(),
                         &self.mesh_bodies,
@@ -1127,7 +1128,8 @@ impl StudioState {
                         fmt,
                         &self.unit_label,
                         &out_path,
-                    )?
+                    )?;
+                    self.write_user_output(&out_path, &encoded)?
                 };
                 self.inspector = InspectorPanel::Hidden;
                 self.toast = Some((false, format!("Exported {fmt} ({bytes} B) → {out_display}")));
