@@ -22,6 +22,34 @@ def test_regen_returns_digest_for_starter_part(tmp_path):
     assert report == json.loads(cli.stdout)
 
 
+def test_regen_opens_a_step_file(tmp_path):
+    import calibr_py
+
+    part = tmp_path / "starter.calibr"
+    subprocess.run([CALIBR, "new", str(part)], check=True)
+    step = tmp_path / "starter.step"
+    subprocess.run([CALIBR, "convert", str(part), str(step)], check=True)
+
+    report = calibr_py.regen(str(step))
+
+    assert report["digest"]
+    assert report.keys() - {"history_notice"} == calibr_py.regen(str(part)).keys()
+
+
+def test_regen_reports_why_a_step_file_opened_as_geometry(tmp_path):
+    import calibr_py
+
+    part = tmp_path / "starter.calibr"
+    subprocess.run([CALIBR, "new", str(part)], check=True)
+    step = tmp_path / "starter.step"
+    subprocess.run([CALIBR, "convert", str(part), str(step)], check=True)
+
+    report = calibr_py.regen(str(step))
+
+    assert report["history_notice"] == "no Calibr history in this file"
+    assert "history_notice" not in calibr_py.regen(str(part))
+
+
 def test_regen_raises_for_missing_file(tmp_path):
     import calibr_py
 

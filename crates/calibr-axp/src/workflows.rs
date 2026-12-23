@@ -25,14 +25,13 @@ use calibr::draw::{
     DrawingSheet, HlrFilter, OrthoDirection, PartMetadata as DrawPartMetadata, ProjectionStandard,
     SheetSize, ViewSpec, export_sheet_dxf, export_sheet_pdfa2b, export_sheet_svg, project_view,
 };
-use calibr::features::evaluate_document;
+use calibr::features::{Opened, evaluate_document, open_step};
 use calibr::io::{
     f3d_to_brep, fcstd_to_brep, import_3dm_bytes, import_3mf, import_f3d_bytes, import_fcstd_bytes,
     import_obj, import_stl,
 };
 use calibr::mbd::{JointMotorKind, JointMotorSpec, MbdSystem, RigidBodySpec, simulate_mbd};
 use calibr::model::{BodyId, CstDocument, CstPatch};
-use calibr::step::{StepImportConfig, import_step};
 use cfdr::{
     NetworkNode, PipeNetwork, PipeSegment, ThermalChannelConfig, WingPlanform,
     colebrook_white_friction_factor, solve_thermal_channel_lbm, solve_wing_vlm,
@@ -1758,24 +1757,35 @@ impl CadSessionEngine {
     /// Imports a CAD file (`.calibr`, `.step`, `.stp`, `.fcstd`, `.3dm`, `.f3d`, `.f3z`,
     /// `.stl`, `.obj`, `.3mf`) into the active document.
     pub async fn import_file(&self, path: &Path) -> Result<Value, CalibrAxpError> {
-        let (ext, cst, imported_bodies, imported_features) = parse_import_file_to_cst(path).await?;
-        let outcome = self.apply_cst(&cst, false, None).await?;
-        Ok(json!({
-            "format": ext,
+        let imported = parse_import_file_to_cst(path).await?;
+        let outcome = self.apply_cst(&imported.cst, false, None).await?;
+        let mut out = json!({
+            "format": imported.ext,
             "path": path.display().to_string(),
-            "imported_bodies": imported_bodies,
-            "imported_features": imported_features,
+            "imported_bodies": imported.imported_bodies,
+            "imported_features": imported.imported_features,
             "revision": outcome.get("revision").and_then(Value::as_u64).unwrap_or(0),
             "revision_tag": outcome.get("revision_tag").cloned().unwrap_or(Value::Null),
-        }))
+        });
+        if let Some(reason) = imported.notice {
+            out["history_notice"] = json!(reason);
+        }
+        Ok(out)
     }
 }
 
-/// Parses a CAD or mesh file on a blocking worker thread and returns
-/// `(ext, canonical_cst_source, imported_body_count, imported_feature_count)`.
-pub(crate) async fn parse_import_file_to_cst(
-    path: &Path,
-) -> Result<(String, String, usize, usize), CalibrAxpError> {
+/// A file read for import: its canonical CST source and counts for the caller's report.
+pub(crate) struct ImportedCad {
+    pub(crate) ext: String,
+    pub(crate) cst: String,
+    pub(crate) imported_bodies: usize,
+    pub(crate) imported_features: usize,
+    /// Why a STEP file opened as geometry only; `None` when its Calibr history was used.
+    pub(crate) notice: Option<String>,
+}
+
+/// Parses a CAD or mesh file into its canonical CST source. A STEP file goes through `open_step`.
+pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad, CalibrAxpError> {
     if !path.is_file() {
         return Err(CalibrAxpError::Filesystem(format!(
             "import file `{}` does not exist or is not a regular file",
@@ -1793,9 +1803,16 @@ pub(crate) async fn parse_import_file_to_cst(
             CalibrAxpError::Filesystem(format!("failed to read `{}`: {err}", path.display()))
         })?;
         let parsed = CstDocument::parse(&src)?;
-        let body_count = parsed.bodies().len();
-        let feature_count = parsed.features().len();
-        return Ok((ext, src, body_count, feature_count));
+        return Ok(ImportedCad {
+            ext,
+            cst: src,
+            imported_bodies: parsed.bodies().len(),
+            imported_features: parsed.features().len(),
+            notice: None,
+        });
+    }
+    if ext == "step" || ext == "stp" {
+        return parse_step_to_cst(path, ext).await;
     }
 
     type ImportedBodyList = (usize, Vec<(String, [f64; 3])>);
@@ -1832,22 +1849,6 @@ pub(crate) async fn parse_import_file_to_cst(
                 };
 
                 match ext_owned.as_str() {
-                    "step" | "stp" => {
-                        let text = String::from_utf8(bytes).map_err(|err| {
-                            CalibrAxpError::Filesystem(format!("STEP file is not UTF-8: {err}"))
-                        })?;
-                        let doc = import_step(&text, &StepImportConfig::default())?;
-                        let mut out = Vec::new();
-                        for (idx, body) in doc.bodies.iter().enumerate() {
-                            let label = if body.name.trim().is_empty() {
-                                format!("{stem}_{}", idx + 1)
-                            } else {
-                                body.name.clone()
-                            };
-                            out.push((label, [20.0, 20.0, 10.0]));
-                        }
-                        Ok((out.len().max(1), out))
-                    }
                     "fcstd" => {
                         let doc = import_fcstd_bytes(&bytes)?;
                         let (_model, solids) = fcstd_to_brep(&doc)?;
@@ -1955,7 +1956,40 @@ pub(crate) async fn parse_import_file_to_cst(
             ));
     }
 
-    Ok((ext, cst, imported_bodies, items.len()))
+    Ok(ImportedCad {
+        ext,
+        cst,
+        imported_bodies,
+        imported_features: items.len(),
+        notice: None,
+    })
+}
+
+/// Opens a STEP file with `open_step`: its Calibr history when the geometry still matches,
+/// otherwise the geometry as an import body with the reason.
+async fn parse_step_to_cst(path: &Path, ext: String) -> Result<ImportedCad, CalibrAxpError> {
+    let path_owned = path.to_path_buf();
+    let opened = tokio::task::spawn_blocking(move || -> Result<Opened, CalibrAxpError> {
+        let bytes = std::fs::read(&path_owned).map_err(|err| {
+            CalibrAxpError::Filesystem(format!("failed to read `{}`: {err}", path_owned.display()))
+        })?;
+        let text = String::from_utf8(bytes)
+            .map_err(|err| CalibrAxpError::Filesystem(format!("STEP file is not UTF-8: {err}")))?;
+        Ok(open_step(&text)?)
+    })
+    .await
+    .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
+    let (doc, notice) = match opened {
+        Opened::History(doc) => (doc, None),
+        Opened::GeometryOnly { doc, reason } => (doc, Some(reason)),
+    };
+    Ok(ImportedCad {
+        ext,
+        cst: doc.to_text(),
+        imported_bodies: doc.bodies().len(),
+        imported_features: doc.features().len(),
+        notice,
+    })
 }
 
 impl CadSessionEngine {

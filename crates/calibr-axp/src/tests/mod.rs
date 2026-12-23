@@ -6,5 +6,6 @@ mod cam_tool_library;
 mod core;
 mod harness_and_live;
 mod optimize;
+mod step_import;
 mod studio_actions_and_sse;
 mod support;
