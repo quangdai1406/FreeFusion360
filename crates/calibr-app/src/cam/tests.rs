@@ -283,3 +283,117 @@ fn picking_a_tool_records_that_tool_for_the_operation() -> Result<(), AppError> 
     assert!(state.cam.operations[0].picked_tool.is_none());
     Ok(())
 }
+
+const LIBRARY_BALL_ONE: &str = "format_version = 1
+
+[tool 1]
+kind = BallEndMill
+diameter_mm = 20
+flute_length_mm = 40
+corner_radius_mm = 10
+shank_diameter_mm = 20
+stickout_mm = 60
+holder_diameter_mm = 40
+rpm = 4000
+feed_mm_min = 4000
+plunge_mm_min = 1000
+";
+
+#[test]
+fn seeded_operations_keep_default_picks_without_a_library() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: PLATE.to_owned(),
+    })?;
+    state.sync_cam_from_eval(true);
+    assert!(!state.cam.operations.is_empty());
+    assert!(
+        state
+            .cam
+            .operations
+            .iter()
+            .all(|op| op.picked_tool.is_some())
+    );
+    state.generate_cam_workbench_program()?;
+    Ok(())
+}
+
+#[test]
+fn seeded_operations_get_no_tool_once_a_library_is_loaded() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.cam.load_tool_library_text(LIBRARY_BALL_ONE)?;
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: PLATE.to_owned(),
+    })?;
+    state.sync_cam_from_eval(true);
+    assert!(!state.cam.operations.is_empty());
+    assert!(
+        state
+            .cam
+            .operations
+            .iter()
+            .all(|op| op.picked_tool.is_none())
+    );
+    let message = generation_error(&mut state)?;
+    assert!(message.contains("has no tool"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn operations_added_after_a_library_load_get_no_tool() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.cam.load_tool_library_text(CHANGED_TOOL_ONE)?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Contour2d);
+    assert!(state.cam.operations[0].picked_tool.is_none());
+    let message = generation_error(&mut state)?;
+    assert!(message.contains("2D Contour"), "{message}");
+    assert!(message.contains("has no tool"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn picking_a_tool_after_a_library_load_lets_the_operation_generate() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.cam.load_tool_library_text(CHANGED_TOOL_ONE)?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Contour2d);
+    state.cam.pick_operation_tool(0, 1);
+    state.generate_cam_workbench_program()?;
+    assert!(state.cam.program.is_some());
+    Ok(())
+}
+
+#[test]
+fn library_flag_is_set_only_by_a_successful_load() -> Result<(), AppError> {
+    let mut cam = CamWorkbenchState::default();
+    assert!(!cam.library_loaded);
+    assert!(cam.load_tool_library_text("format_version = 2\n").is_err());
+    assert!(!cam.library_loaded);
+    cam.load_tool_library_text(CHANGED_TOOL_ONE)?;
+    assert!(cam.library_loaded);
+    Ok(())
+}
+
+#[test]
+fn editing_a_tool_clears_the_verified_program() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.generate_cam_workbench_program()?;
+    state.dispatch_action(&StudioAction::CamSimulateStock)?;
+    assert!(state.cam.dexel_grid.is_some());
+    assert!(state.cam.edit_tool(0).is_some());
+    assert!(state.cam.program.is_none());
+    assert!(state.cam.dexel_grid.is_none());
+    assert!(state.cam.gcode_text.is_empty());
+    assert!(!state.cam.is_verified_for_post());
+    Ok(())
+}
+
+#[test]
+fn picking_an_operation_tool_clears_the_program() -> Result<(), AppError> {
+    let mut state = plate_with_one_contour()?;
+    state.generate_cam_workbench_program()?;
+    state.cam.pick_operation_tool(0, 1);
+    assert!(state.cam.program.is_none());
+    Ok(())
+}

@@ -1700,6 +1700,13 @@ pub fn build_calibr_provider_with_options(
                                 )
                                 .into_axp_error());
                             }
+                            if tool_id.is_none() {
+                                return Err(CalibrAxpError::InvalidInput(
+                                    "tool_library_path needs tool_id: name the library tool to use"
+                                        .to_owned(),
+                                )
+                                .into_axp_error());
+                            }
                             let read_root = resolve_workspace_root(
                                 read_root_override.as_deref(),
                                 ctx.workspace.as_ref(),
@@ -1718,9 +1725,7 @@ pub fn build_calibr_provider_with_options(
                             None
                         }
                     };
-                    let library = library_path
-                        .as_deref()
-                        .map(|path| (path, tool_id.unwrap_or(1)));
+                    let library = library_path.as_deref().zip(tool_id);
                     let mut res = eng
                         .generate_cam(
                             tool_d,

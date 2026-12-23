@@ -60,6 +60,15 @@ const TOOL_KINDS: [(&str, ToolKind); 4] = [
     ("Twist Drill", ToolKind::TwistDrill),
 ];
 
+/// Returns the operation's label in the operation list, with its tool number or "no tool".
+fn op_list_label(op: &crate::cam::CamOpEntry) -> String {
+    if op.picked_tool.is_some() {
+        format!("{} (T{})", op.name, op.tool_id)
+    } else {
+        format!("{} (no tool)", op.name)
+    }
+}
+
 fn tool_kind_label(kind: ToolKind) -> &'static str {
     match kind {
         ToolKind::FlatEndMill => "Flat Endmill",
@@ -437,7 +446,7 @@ fn tools_tab(
                         on_select: move |raw: String| {
                             let mut app = state.write();
                             if let Some((_, kind)) = TOOL_KINDS.iter().find(|(lbl, _)| *lbl == raw)
-                                && let Some(t) = app.cam.tools.get_mut(sel_idx)
+                                && let Some(t) = app.cam.edit_tool(sel_idx)
                             {
                                 t.kind = *kind;
                                 match kind {
@@ -475,7 +484,7 @@ fn tools_tab(
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
                             Ok(v) if v > 0.05 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.diameter_mm = v;
                                     t.shank_diameter_mm = t.shank_diameter_mm.max(v);
                                     t.holder_diameter_mm = t.holder_diameter_mm.max(v);
@@ -499,7 +508,7 @@ fn tools_tab(
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
                             Ok(v) if v > 0.5 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.flute_length_mm = v;
                                     t.stickout_mm = t.stickout_mm.max(v);
                                 }
@@ -523,7 +532,7 @@ fn tools_tab(
                             Unit::Dimensionless,
                         ) {
                             Ok(v) if v >= 100.0 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.rpm = v;
                                 }
                             }
@@ -546,7 +555,7 @@ fn tools_tab(
                             Unit::Dimensionless,
                         ) {
                             Ok(v) if v > 1.0 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.feed_mm_min = v;
                                 }
                             }
@@ -569,7 +578,7 @@ fn tools_tab(
                             Unit::Dimensionless,
                         ) {
                             Ok(v) if v > 1.0 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.plunge_mm_min = v;
                                 }
                             }
@@ -651,7 +660,7 @@ fn operations_tab(
                             }
                             span {
                                 class: "checkbox-label",
-                                "{op.name} (T{op.tool_id})"
+                                {op_list_label(op)}
                             }
                         }
                         button {

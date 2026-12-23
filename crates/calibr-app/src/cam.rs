@@ -96,6 +96,9 @@ pub struct CamWorkbenchState {
     pub safe_z_mm: f64,
     /// Tool magazine / library available to operations.
     pub tools: Vec<ToolSpec>,
+    /// Whether a tool library file has been loaded. Once it has, no operation gets a tool on its own.
+    #[serde(default)]
+    pub library_loaded: bool,
     /// Zero-based selected tool index inside `tools`.
     pub selected_tool_idx: usize,
     /// Ordered CAM operation queue.
@@ -167,6 +170,7 @@ impl CamWorkbenchState {
             Ok(tools) => {
                 let count = tools.len();
                 self.tools = tools;
+                self.library_loaded = true;
                 self.selected_tool_idx = 0;
                 self.clear_generated_results();
                 self.error = None;
@@ -189,6 +193,24 @@ impl CamWorkbenchState {
             entry.tool_id = tool_id;
             entry.picked_tool = picked;
         }
+        self.clear_generated_results();
+    }
+
+    /// Tool number and picked tool for an operation the app seeds or adds on its own. With a
+    /// library loaded it is number 0 and nothing picked, so the user must pick a tool first.
+    fn seeded_tool(&self, number: u32) -> (u32, Option<ToolSpec>) {
+        if self.library_loaded {
+            (0, None)
+        } else {
+            (number, tool_with_id(&self.tools, number))
+        }
+    }
+
+    /// Returns tool `idx` for editing. Any edit makes the generated program stale, so the
+    /// generated results are dropped first.
+    pub fn edit_tool(&mut self, idx: usize) -> Option<&mut ToolSpec> {
+        self.clear_generated_results();
+        self.tools.get_mut(idx)
     }
 
     /// Drops the generated program, simulation, verification and posted G-code, which were
@@ -226,6 +248,12 @@ fn tool_with_id(tools: &[ToolSpec], id: u32) -> Option<ToolSpec> {
 /// Returns the tool an operation may use: the tool numbered like the operation, only if it is
 /// still the tool the user picked for that operation. No other tool is ever used.
 fn operation_tool(tools: &[ToolSpec], entry: &CamOpEntry) -> Result<ToolSpec, AppError> {
+    if entry.picked_tool.is_none() {
+        return Err(AppError::Render(format!(
+            "operation '{}' has no tool; pick or confirm a tool for it",
+            entry.name
+        )));
+    }
     let tool = tools
         .iter()
         .find(|tool| tool.id == entry.tool_id)
@@ -291,6 +319,7 @@ impl Default for CamWorkbenchState {
             wcs: WorkCoordinateSystem::default(),
             safe_z_mm: 30.0,
             tools: default_tool_library(),
+            library_loaded: false,
             selected_tool_idx: 0,
             operations: Vec::new(),
             selected_op_idx: 0,
@@ -796,8 +825,8 @@ impl StudioState {
                 id: next_id,
                 name: "2.5D Outer Contour".to_owned(),
                 kind: CamOpKind::Contour2d,
-                tool_id: 1,
-                picked_tool: tool_with_id(&self.cam.tools, 1),
+                tool_id: self.cam.seeded_tool(1).0,
+                picked_tool: self.cam.seeded_tool(1).1,
                 enabled: true,
                 stepdown_mm: 2.0,
                 stepover_mm: 2.4,
@@ -813,8 +842,8 @@ impl StudioState {
                     id: next_id,
                     name: "Adaptive Pocket".to_owned(),
                     kind: CamOpKind::AdaptivePocket,
-                    tool_id: 1,
-                    picked_tool: tool_with_id(&self.cam.tools, 1),
+                    tool_id: self.cam.seeded_tool(1).0,
+                    picked_tool: self.cam.seeded_tool(1).1,
                     enabled: true,
                     stepdown_mm: 2.0,
                     stepover_mm: 2.4,
@@ -831,8 +860,8 @@ impl StudioState {
                     id: next_id,
                     name: "Drill Holes".to_owned(),
                     kind: CamOpKind::Drill,
-                    tool_id: 3,
-                    picked_tool: tool_with_id(&self.cam.tools, 3),
+                    tool_id: self.cam.seeded_tool(3).0,
+                    picked_tool: self.cam.seeded_tool(3).1,
                     enabled: true,
                     stepdown_mm: 2.0,
                     stepover_mm: 2.0,
@@ -848,8 +877,8 @@ impl StudioState {
                 id: next_id,
                 name: "3-Axis Parallel Finish".to_owned(),
                 kind: CamOpKind::ParallelFinish,
-                tool_id: 2,
-                picked_tool: tool_with_id(&self.cam.tools, 2),
+                tool_id: self.cam.seeded_tool(2).0,
+                picked_tool: self.cam.seeded_tool(2).1,
                 enabled: true,
                 stepdown_mm: 2.0,
                 stepover_mm: 2.4,
@@ -871,7 +900,7 @@ impl StudioState {
     pub fn add_cam_operation(&mut self, kind: CamOpKind) {
         let id = self.cam.next_op_id;
         self.cam.next_op_id = self.cam.next_op_id.saturating_add(1);
-        let default_tool_id = match kind {
+        let number = match kind {
             CamOpKind::Face | CamOpKind::Contour2d | CamOpKind::AdaptivePocket => self
                 .cam
                 .tools
@@ -891,12 +920,13 @@ impl StudioState {
                 .find(|t| t.kind == ToolKind::BallEndMill)
                 .map_or(2, |t| t.id),
         };
+        let (tool_id, picked_tool) = self.cam.seeded_tool(number);
         let entry = CamOpEntry {
             id,
             name: format!("{} #{id}", kind.label()),
             kind,
-            tool_id: default_tool_id,
-            picked_tool: tool_with_id(&self.cam.tools, default_tool_id),
+            tool_id,
+            picked_tool,
             enabled: true,
             stepdown_mm: 2.0,
             stepover_mm: 2.4,
