@@ -375,16 +375,27 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if the save is refused, serialization fails, or writing fails.
     pub fn save_document(&mut self, path: &Path) -> Result<usize, AppError> {
+        let named = if path.extension().is_none() {
+            path.with_extension("step")
+        } else {
+            path.to_path_buf()
+        };
+        let path = named.as_path();
         if self.view_only_source.is_some() {
             let message = "this STEP file is shown as geometry only and cannot be saved as a document; export its geometry instead".to_owned();
             self.toast = Some((true, format!("Save refused: {message}")));
             return Err(AppError::Cli(message));
         }
+        if !crate::document::is_document_output(path) {
+            let message = format!(
+                "{} is not a document file; save as .calibr, .step or .stp, or export it instead",
+                path.display()
+            );
+            self.toast = Some((true, format!("Save refused: {message}")));
+            return Err(AppError::Cli(message));
+        }
         self.ensure_history_seeded();
-        let is_step = path
-            .extension()
-            .and_then(|ext| ext.to_str())
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("step") || ext.eq_ignore_ascii_case("stp"));
+        let is_step = crate::document::is_step_output(path);
         let (bytes, warning) = if is_step {
             let name = path
                 .file_stem()

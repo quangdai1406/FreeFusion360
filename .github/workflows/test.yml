@@ -105,6 +105,9 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
         run: python3 scripts/ci/check_no_comments.py "$BASE"
 
+      - name: Check unsafe is allowed only in calibr-py
+        run: python3 scripts/ci/check_unsafe_scope.py
+
       - name: Install maturin and pytest
         run: |
           python3 -m venv .venv

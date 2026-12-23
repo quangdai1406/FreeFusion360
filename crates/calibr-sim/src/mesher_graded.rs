@@ -764,7 +764,7 @@ fn try_imprint_single_region(
         *solid = new_solid;
 
         replace_face_in_map(host_face_subfaces, cand_fid, &new_sub_fids);
-        replace_face_in_prior_regions(prior_region_faces, cand_fid, &new_sub_fids, &inside_flags);
+        replace_face_in_map(prior_region_faces, cand_fid, &new_sub_fids);
         for (&sub_fid, &is_inside) in new_sub_fids.iter().zip(inside_flags.iter()) {
             if is_inside {
                 patch_fids.push(sub_fid);
@@ -775,28 +775,12 @@ fn try_imprint_single_region(
     Ok(patch_fids)
 }
 
-fn replace_face_in_map(
-    map: &mut BTreeMap<FaceId, Vec<FaceId>>,
+fn replace_face_in_map<K: Ord>(
+    map: &mut BTreeMap<K, Vec<FaceId>>,
     old_fid: FaceId,
     new_fids: &[FaceId],
 ) {
     for list in map.values_mut() {
-        if let Some(pos) = list.iter().position(|&f| f == old_fid) {
-            list.remove(pos);
-            for (offset, &nf) in new_fids.iter().enumerate() {
-                list.insert(pos + offset, nf);
-            }
-        }
-    }
-}
-
-fn replace_face_in_prior_regions(
-    prior: &mut BTreeMap<usize, Vec<FaceId>>,
-    old_fid: FaceId,
-    new_fids: &[FaceId],
-    _inside_flags: &[bool],
-) {
-    for list in prior.values_mut() {
         if let Some(pos) = list.iter().position(|&f| f == old_fid) {
             list.remove(pos);
             for (offset, &nf) in new_fids.iter().enumerate() {

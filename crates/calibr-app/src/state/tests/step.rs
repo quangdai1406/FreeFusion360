@@ -402,3 +402,121 @@ fn stl_export_over_a_step_keeps_a_copy() -> Result<(), AppError> {
     std::fs::remove_dir_all(&dir)?;
     Ok(())
 }
+
+#[test]
+fn document_save_refuses_suffixes_other_than_step_and_calibr() -> Result<(), AppError> {
+    let dir = scratch_dir("suffix")?;
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    for name in ["tri.stl", "notes.txt"] {
+        let target = dir.join(name);
+        assert!(state.save_document(&target).is_err(), "{name} was accepted");
+        assert!(!target.exists(), "{name} was written");
+    }
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn output_through_a_symlink_keeps_a_copy_of_the_real_file() -> Result<(), AppError> {
+    let dir = scratch_dir("symlink_copy")?;
+    let real = dir.join("real.step");
+    std::fs::write(&real, PLAIN_PUCK)?;
+    let link = dir.join("link.txt");
+    std::os::unix::fs::symlink(&real, &link)?;
+
+    crate::document::write_output_file(&link, b"new bytes", None)?;
+    assert_eq!(std::fs::read(&real)?, b"new bytes");
+    assert_eq!(
+        std::fs::read(dir.join("real.step.bak"))?,
+        PLAIN_PUCK.as_bytes()
+    );
+    assert!(std::fs::symlink_metadata(&link)?.file_type().is_symlink());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn save_without_an_extension_appends_step() -> Result<(), AppError> {
+    let dir = scratch_dir("no_extension")?;
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&dir.join("part"))?;
+    assert!(dir.join("part.step").is_file(), "part.step was not written");
+    assert!(
+        !dir.join("part").exists(),
+        "a file without extension was written"
+    );
+    assert_eq!(state.doc_title, "part.step");
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn export_through_a_step_named_link_keeps_a_copy_of_the_target() -> Result<(), AppError> {
+    let dir = scratch_dir("step_link_export")?;
+    let blob = dir.join("blob");
+    std::fs::write(&blob, PLAIN_PUCK)?;
+    let link = dir.join("part.step");
+    std::os::unix::fs::symlink(&blob, &link)?;
+
+    crate::document::write_output_file(&link, b"new bytes", None)?;
+    assert_eq!(std::fs::read(&blob)?, b"new bytes");
+    assert_eq!(std::fs::read(dir.join("blob.bak"))?, PLAIN_PUCK.as_bytes());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn save_through_a_step_named_link_writes_the_target_with_a_copy() -> Result<(), AppError> {
+    let dir = scratch_dir("step_link_save")?;
+    let blob = dir.join("blob");
+    std::fs::write(&blob, PLAIN_PUCK)?;
+    let link = dir.join("part.step");
+    std::os::unix::fs::symlink(&blob, &link)?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&link)?;
+    assert!(std::fs::read_to_string(&blob)?.starts_with("ISO-10303-21;"));
+    assert_eq!(std::fs::read(dir.join("blob.bak"))?, PLAIN_PUCK.as_bytes());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn save_through_a_txt_link_to_a_step_writes_the_step_with_a_copy() -> Result<(), AppError> {
+    let dir = scratch_dir("txt_link_save")?;
+    let real = dir.join("real.step");
+    std::fs::write(&real, PLAIN_PUCK)?;
+    let link = dir.join("link.txt");
+    std::os::unix::fs::symlink(&real, &link)?;
+
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.save_document(&link)?;
+    assert!(std::fs::read_to_string(&real)?.starts_with("ISO-10303-21;"));
+    assert_eq!(
+        std::fs::read(dir.join("real.step.bak"))?,
+        PLAIN_PUCK.as_bytes()
+    );
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+#[test]
+fn an_empty_part_saves_after_a_model_was_open() -> Result<(), AppError> {
+    let dir = scratch_dir("empty_after_model")?;
+    let mut state = StudioState::default();
+    state.open_sample("mounting-bracket")?;
+    state.create_new_document_for_mode(WorkspaceMode::Part);
+    let target = dir.join("empty.step");
+    state.save_document(&target)?;
+    assert!(target.is_file());
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
