@@ -613,13 +613,13 @@ impl DexelGrid {
         }
     }
 
-    #[inline]
     /// Largest height of stock removed from one cell by a single move of the last simulated
     /// operation.
     pub fn deepest_cut_mm(&self) -> f64 {
         self.deepest_cut_mm
     }
 
+    #[inline]
     fn cut_cell(&mut self, ix: usize, iy: usize, z_cut: f64) {
         let idx = iy * self.nx + ix;
         if z_cut < self.z_top[idx] {
