@@ -874,7 +874,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                 while let Some(env) = rx.recv().await {
                     let prep = {
                         let mut app = state.write();
-                        let prep = app.prepare_live_action(&env.action);
+                        let prep = app.prepare_live_envelope(env.started_on, &env.action);
                         sync_bridge(&bridge.read(), &app);
                         live_for_axp.reset_from_state(&app);
                         prep

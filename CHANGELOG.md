@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- App-hosted AXP tools see the active document after a tab switch, open or failed rebuild, and a call or assistant turn that started on an earlier document no longer writes into the new one.
+
 ### Added
 
 - The app opens and saves `.step` and `.stp` as the document: a file with Calibr history opens for editing, plain STEP opens as an editable import with the reason shown, and Save writes STEP through `save_step_file`. The default name of a new part ends in `.step`.
@@ -23,6 +27,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The CLI reads and writes STEP. `calibr` commands that read a document accept `.step` and `.stp`, `calibr new part.step` writes STEP, and `convert` and `heal` keep a file's Calibr history when they write STEP. A file that is not a Calibr document is copied to a backup before it is overwritten. `calibr export --geometry-only in.step out.step` writes the geometry with no history.
 
 ### Changed
+
+- With a tool library (`*.calibr-tools`) loaded in the app's CAM panel, no operation gets a tool on its own. An operation seeded or added after the load refuses to generate, naming it, until the user picks a tool for it. Loading a library, editing a tool or picking an operation's tool drops the generated program, simulation and posted G-code. Without a library, CAM behaves as before.
+- `calibr.cam.generate` with `tool_library_path` requires `tool_id`; it no longer defaults to tool 1.
 
 - The default static FEA preconditioner is Chebyshev (`StaticSolverConfig::default` and `calibr fea --preconditioner`), with the same 1e-10 tolerance and 4000-iteration cap. On the J3 bracket Jacobi failed at 4 mm and 2 mm while Chebyshev converged; on an 8 mm mesh Chebyshev is about 40% slower. Pass `--preconditioner jacobi` to restore the previous default.
 - The AXP export, G-code and drawing tools keep a copy of a `.step`, `.stp` or `.calibr` file they replace when the bytes differ.
@@ -51,6 +58,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- While the app has a tool library loaded, automation `cam_generate` and app-hosted `calibr.cam.generate` without `tool_library_path` refuse and write nothing; generate from the CAM panel. A queued CAM job now writes its file only when it is applied, and writes nothing if it is stale.
 - `calibr cam` runs the lint, gouge and collision safety gates on every non-indexed run, not only with `--setup-sheet`, and writes nothing when one fails. The gates now also fail an operation where one move cuts deeper than the flute length, and arc moves are sampled finely enough that a shank smaller than the cutter is no longer reported as a collision. Indexed output reports that the gates were not run.
 - STEP import no longer fails when a fitted pcurve needs more than three refinements, or bulges just past the edge of a NURBS surface.
 - STEP import no longer deletes real faces as slivers: round faces without a seam edge, and flat faces whose hole is listed first.

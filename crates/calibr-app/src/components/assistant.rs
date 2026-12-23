@@ -1657,7 +1657,7 @@ fn dispatch_assistant_turn(
         );
         app.sync_automation();
         let host_res = app.ensure_axp_host();
-        app.sync_live_axp_engine();
+        app.begin_assistant_turn();
         let (cfg, _) = app.copilot.settings.effective_llm_config();
         let doc_cst = app.history.doc.to_canonical_text();
         (
@@ -1680,6 +1680,7 @@ fn dispatch_assistant_turn(
         Ok(rt) => rt,
         Err(err) => {
             let mut app = state.write();
+            let _ = app.finish_assistant_turn(None);
             app.copilot.is_running = false;
             app.copilot.live_status_label = None;
             app.copilot.turn_started_at = None;
@@ -2006,6 +2007,7 @@ fn dispatch_assistant_turn(
 
         let sync = done_rx.await.ok();
         let mut app = state.write();
+        let finished = app.finish_assistant_turn(sync.as_ref().map(|s| s.updated_cst.as_str()));
         if let Some(sync) = sync {
             app.copilot.update_context_budget(
                 sync.budget.used_tokens,
@@ -2013,16 +2015,24 @@ fn dispatch_assistant_turn(
                 sync.budget.compacted_count,
             );
             let mut needs_redraw = false;
-            match app.sync_document_from_assistant_cst(&sync.updated_cst) {
-                Ok(true) => {
-                    needs_redraw = true;
+            let dropped = matches!(finished, Ok(crate::state::TurnOutcome::Dropped));
+            match finished {
+                Ok(crate::state::TurnOutcome::Applied(changed)) => {
+                    needs_redraw = changed;
                 }
-                Ok(false) => {}
+                Ok(crate::state::TurnOutcome::Dropped) => {
+                    app.toast = Some((
+                        true,
+                        "The document changed during this turn. The assistant's edits were not applied."
+                            .to_owned(),
+                    ));
+                }
                 Err(err) => {
                     app.toast = Some((true, format!("CAD sync failed: {err}")));
                 }
             }
-            if app.live_controller.is_none()
+            if !dropped
+                && app.live_controller.is_none()
                 && app.copilot.settings.allow_assistant_camera_control
                 && !sync.camera_commands.is_empty()
             {

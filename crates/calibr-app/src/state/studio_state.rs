@@ -192,6 +192,9 @@ pub struct StudioState {
     pub last_eval: Option<Arc<PartEvaluation>>,
     /// BLAKE3 digest of the last applied [`PartEvaluation`] (gates scene mesh & BVH rebuilds).
     pub last_eval_digest: Option<ContentHash>,
+    /// Raised on every change of the active document.
+    pub(crate) document_generation: u64,
+    pub(crate) assistant_turn: Option<super::assistant::AssistantTurn>,
     /// Real measured parametric rebuild duration in milliseconds from `evaluate_document_with_store`.
     pub last_regen_ms: Option<f64>,
     /// Cache hit/miss statistics recorded by the most recent `evaluate_document_with_store` call.
@@ -253,6 +256,8 @@ pub struct StudioState {
     pub print_preflight: crate::print_preflight::PrintPreflightState,
     /// Interactive CNC CAM Workbench state (stock, WCS, tool library, operations, dexel grid, G-code).
     pub cam: crate::cam::CamWorkbenchState,
+    /// Counts tool library loads, so a queued CAM job can see that one happened after it.
+    pub(crate) cam_library_loads: u64,
     /// Interactive Motion / MBD Workbench state (joints/drivers, solver config, trajectory, playback).
     pub motion: crate::motion::MotionWorkbenchState,
     /// Active 3D world-space overlay line segments (sketch, measure, and FEA load/support arrows).
@@ -477,6 +482,8 @@ impl Default for StudioState {
             cache_store_guard: None,
             last_eval: None,
             last_eval_digest: None,
+            document_generation: 0,
+            assistant_turn: None,
             last_regen_ms: None,
             last_cache_stats: None,
             dim_hud: None,
@@ -507,6 +514,7 @@ impl Default for StudioState {
             ergo: crate::ergo::ErgoPanelState::default(),
             print_preflight: crate::print_preflight::PrintPreflightState::default(),
             cam: crate::cam::CamWorkbenchState::default(),
+            cam_library_loads: 0,
             motion: crate::motion::MotionWorkbenchState::default(),
             overlay_3d_lines: Vec::new(),
             sim_mesh_wireframe_lines: Vec::new(),

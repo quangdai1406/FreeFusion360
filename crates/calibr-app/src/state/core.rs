@@ -988,6 +988,7 @@ impl StudioState {
         self.ergo = snap.ergo;
         self.print_preflight = snap.print_preflight;
         self.cam = snap.cam;
+        self.publish_tool_library();
         self.motion = snap.motion;
         self.active_measures = snap.active_measures;
         self.world_triad_anchor = snap.world_triad_anchor;
@@ -1026,6 +1027,7 @@ impl StudioState {
         self.pre_isolation_visibility.clear();
         self.bump_geometry_revision();
         self.bump_sketch_revision();
+        self.publish_new_document();
     }
 
     /// Returns ordered summaries of all open document tabs for the TopBar tab strip.

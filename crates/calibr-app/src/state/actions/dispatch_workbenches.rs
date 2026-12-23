@@ -977,6 +977,7 @@ impl StudioState {
         output_path: Option<&str>,
         actor: ActorKind,
     ) -> Result<(String, Value), AppError> {
+        self.refuse_automation_cam_with_library()?;
         let out = {
             if self.last_eval.is_none() && !self.history.doc.features().is_empty() {
                 let _ = self.evaluate_and_sync_scene()?;

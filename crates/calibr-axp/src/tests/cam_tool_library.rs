@@ -18,9 +18,16 @@ plunge_mm_min = 250
 ";
 
 async fn run(arguments: Value) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    run_with_library(LIBRARY, arguments).await
+}
+
+async fn run_with_library(
+    library: &str,
+    arguments: Value,
+) -> Result<Option<String>, Box<dyn std::error::Error>> {
     let host = CalibrAxpHost::new(CstDocument::parse(SAMPLE_HOLE_DOC)?, None)?;
     let dir = tempfile::tempdir()?;
-    std::fs::write(dir.path().join("shop.calibr-tools"), LIBRARY)?;
+    std::fs::write(dir.path().join("shop.calibr-tools"), library)?;
     let (sid, _token) = host
         .open_ai_session(dir.path(), EnforcementTier::DevNone, None)
         .await?;
@@ -58,6 +65,20 @@ async fn cam_generate_accepts_tool_id_from_library() -> TestResult {
     assert_eq!(changes.first(), Some(&"T03 M06"), "{changes:?}");
     assert!(code.contains("S9000 M03"));
     assert_eq!(changes.iter().filter(|line| **line == "T03 M06").count(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn cam_generate_with_library_refuses_a_default_tool_number() -> TestResult {
+    let library = format!(
+        "{LIBRARY}\n[tool 1]\nkind = FlatEndMill\ndiameter_mm = 6\nflute_length_mm = 20\ncorner_radius_mm = 0\nshank_diameter_mm = 6\nstickout_mm = 30\nholder_diameter_mm = 20\nrpm = 12000\nfeed_mm_min = 800\nplunge_mm_min = 280\n"
+    );
+    let code = run_with_library(
+        &library,
+        json!({ "tool_library_path": "shop.calibr-tools", "path": "out.nc" }),
+    )
+    .await?;
+    assert!(code.is_none(), "{code:?}");
     Ok(())
 }
 

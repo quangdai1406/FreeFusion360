@@ -2086,3 +2086,91 @@ fn made_up_cam_tools_never_share_a_tool_number() -> Result<(), AppError> {
     assert_ne!(face.tool.id, finish.tool.id);
     Ok(())
 }
+
+const FLAT_ONE_LIBRARY: &str = "format_version = 1
+
+[tool 1]
+kind = FlatEndMill
+diameter_mm = 8
+flute_length_mm = 20
+corner_radius_mm = 0
+shank_diameter_mm = 8
+stickout_mm = 30
+holder_diameter_mm = 20
+rpm = 9000
+feed_mm_min = 700
+plunge_mm_min = 250
+";
+
+#[test]
+fn parallel_finish_refuses_a_flat_tool_with_a_library() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "body 1 \"Plate\"\n",
+            "feature 1 box \"Base\" body=1 {\n",
+            "    width = 40 mm\n",
+            "    depth = 30 mm\n",
+            "    height = 10 mm\n",
+            "}\n",
+        )
+        .to_owned(),
+    })?;
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "cam".to_owned(),
+    })?;
+    state.cam.load_tool_library_text(FLAT_ONE_LIBRARY)?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::ParallelFinish);
+    state.cam.pick_operation_tool(0, 1);
+    let Err(err) = state.generate_cam_workbench_program() else {
+        return Err(AppError::Cli(
+            "a library flat tool must not make a ball".to_owned(),
+        ));
+    };
+    let message = err.to_string();
+    assert!(message.contains("Parallel Finish #"), "{message}");
+    assert!(message.contains("ball end mill"), "{message}");
+    assert!(message.contains("T1"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn drill_sized_to_a_hole_takes_a_flat_tool_without_a_library() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "body 1 \"FlangePlate\"\n",
+            "feature 1 cylinder \"Blank\" body=1 {\n",
+            "    radius = 20 mm\n",
+            "    height = 10 mm\n",
+            "}\n",
+            "feature 2 hole \"CenterBore\" body=1 deps=1 {\n",
+            "    diameter = 8 mm\n",
+            "    entry_point = (0 mm, 0 mm, 10 mm)\n",
+            "    direction = (0, 0, -1)\n",
+            "}\n",
+        )
+        .to_owned(),
+    })?;
+    state.dispatch_action(&StudioAction::WorkspaceSet {
+        workspace: "cam".to_owned(),
+    })?;
+    state.cam.operations.clear();
+    state.add_cam_operation(CamOpKind::Drill);
+    state.cam.pick_operation_tool(0, 1);
+    state.generate_cam_workbench_program()?;
+    let program = state
+        .cam
+        .program
+        .as_ref()
+        .ok_or_else(|| AppError::Cli("expected a CAM program".to_owned()))?;
+    assert_eq!(program.operations.len(), 1);
+    Ok(())
+}

@@ -5,9 +5,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use axp_core::{
-    Error as AxpError, InProcessOutput, InProcessProvider, Provider, RuntimeCapability,
+    CapabilityListing, Error as AxpError, ExecutionTrust, InProcessFuture, InProcessOutput,
+    InProcessProvider, InvocationContext, Provider, ResolvedCommand, RuntimeCapability,
 };
-use axp_proto::{ApprovalDecision, CapabilityAnnotations};
+use axp_proto::{ApprovalDecision, CapabilityAnnotations, CapabilityDetail};
 pub use axp_studio::{
     PathConfinement, resolve_workspace_input_path, resolve_workspace_output_path,
 };
@@ -1188,6 +1189,8 @@ pub fn build_calibr_provider_with_options(
                     let emitter = ctx.emitter.ok_or_else(|| AxpError::JobSpawn {
                         reason: "destructive reset requires an active approval emitter".to_owned(),
                     })?;
+                    let ctrl = eng.live_controller();
+                    let started_on = eng.document_generation();
                     let approval = emitter
                         .request_approval(
                             "Reset active Calibr document",
@@ -1197,7 +1200,7 @@ pub fn build_calibr_provider_with_options(
                         .await?;
                     match approval.decision {
                         ApprovalDecision::Approve => {
-                            if let Some(ctrl) = eng.live_controller() {
+                            if let Some(ctrl) = ctrl {
                                 let res = ctrl
                                     .dispatch(StudioAction::DocReset)
                                     .await
@@ -1210,6 +1213,11 @@ pub fn build_calibr_provider_with_options(
                                     }),
                                     &res,
                                 );
+                            }
+                            if eng.document_generation() != started_on {
+                                return Err(AxpError::JobSpawn {
+                                    reason: DOCUMENT_CHANGED.to_owned(),
+                                });
                             }
                             let (rev, rev_tag) = eng
                                 .reset_document()
@@ -1649,7 +1657,7 @@ pub fn build_calibr_provider_with_options(
             builder,
             "calibr.cam.generate",
             "Generate 2.5D roughing and 3-axis finishing CNC toolpaths and optional Fanuc G-code .nc output",
-            "calibr.cam.generate(tool_diameter_mm?: number, stepdown_mm?: number, feed_mm_min?: number, path?: string, tool_library_path?: string, tool_id?: integer): CamGenerateResult",
+            "calibr.cam.generate(tool_diameter_mm?: number, stepdown_mm?: number, feed_mm_min?: number, path?: string) | calibr.cam.generate(tool_library_path: string, tool_id: integer, path?: string): CamGenerateResult",
             json!({
                 "type": "object",
                 "properties": {
@@ -1700,6 +1708,13 @@ pub fn build_calibr_provider_with_options(
                                 )
                                 .into_axp_error());
                             }
+                            if tool_id.is_none() {
+                                return Err(CalibrAxpError::InvalidInput(
+                                    "tool_library_path needs tool_id: name the library tool to use"
+                                        .to_owned(),
+                                )
+                                .into_axp_error());
+                            }
                             let read_root = resolve_workspace_root(
                                 read_root_override.as_deref(),
                                 ctx.workspace.as_ref(),
@@ -1718,9 +1733,7 @@ pub fn build_calibr_provider_with_options(
                             None
                         }
                     };
-                    let library = library_path
-                        .as_deref()
-                        .map(|path| (path, tool_id.unwrap_or(1)));
+                    let library = library_path.as_deref().zip(tool_id);
                     let mut res = eng
                         .generate_cam(
                             tool_d,
@@ -1872,7 +1885,7 @@ pub fn build_calibr_provider_with_options(
 
     // 25. calibr.ui.action
     {
-        let eng = engine;
+        let eng = engine.clone();
         register_cap!(
             builder,
             "calibr.ui.action",
@@ -1915,7 +1928,67 @@ pub fn build_calibr_provider_with_options(
     }
 
     let provider = builder.build()?;
-    Ok(Arc::new(provider))
+    Ok(Arc::new(DocumentGate {
+        inner: Arc::new(provider),
+        engine,
+    }))
+}
+
+const DOCUMENT_CHANGED: &str =
+    "the active document changed after this turn started; nothing was written";
+
+/// Refuses every writing call of an assistant turn whose document is no longer active.
+struct DocumentGate {
+    inner: Arc<dyn Provider>,
+    engine: CadSessionEngine,
+}
+
+impl DocumentGate {
+    fn writes(&self, local_name: &str, params: &Value) -> bool {
+        let read_only = self
+            .inner
+            .describe(local_name)
+            .is_ok_and(|detail| detail.annotations.is_some_and(|ann| ann.read_only));
+        !read_only || params.get("export_step").and_then(Value::as_bool) == Some(true)
+    }
+}
+
+impl Provider for DocumentGate {
+    fn id(&self) -> &str {
+        self.inner.id()
+    }
+
+    fn index(&self) -> axp_core::Result<Vec<CapabilityListing>> {
+        self.inner.index()
+    }
+
+    fn describe(&self, local_name: &str) -> axp_core::Result<CapabilityDetail> {
+        self.inner.describe(local_name)
+    }
+
+    fn resolve(&self, local_name: &str, params: &Value) -> axp_core::Result<ResolvedCommand> {
+        self.inner.resolve(local_name, params)
+    }
+
+    fn trust(&self) -> ExecutionTrust {
+        self.inner.trust()
+    }
+
+    fn invoke_in_process<'a>(
+        &'a self,
+        local_name: &'a str,
+        params: &'a Value,
+        ctx: InvocationContext,
+    ) -> InProcessFuture<'a> {
+        if !ctx.dry_run && self.engine.turn_is_stale() && self.writes(local_name, params) {
+            return Box::pin(async {
+                Err(AxpError::JobSpawn {
+                    reason: DOCUMENT_CHANGED.to_owned(),
+                })
+            });
+        }
+        self.inner.invoke_in_process(local_name, params, ctx)
+    }
 }
 
 pub(crate) fn output_from_live_data(

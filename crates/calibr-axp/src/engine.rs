@@ -444,16 +444,26 @@ pub struct LiveEngineSync {
     pub scene_revision: u64,
     /// Optional serialized live FEA simulation study snapshot for `state://studio/sim_study`.
     pub sim_study: Option<Value>,
+    /// Raised by the app on every change of active document; a new value replaces all engine document state.
+    pub document_generation: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct LiveSyncStamp {
+    document_generation: u64,
     doc_hash: ContentHash,
     eval_digest: Option<ContentHash>,
     eval_revision: u64,
     scene_revision: u64,
     undo_depth: usize,
     redo_depth: usize,
+}
+
+/// What the hosting app last reported about its tool library.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct AppToolLibrary {
+    pub(crate) loaded: bool,
+    pub(crate) loads: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -489,9 +499,31 @@ pub(crate) struct SessionInner {
     pub(crate) live_redo_depth: Option<usize>,
     pub(crate) last_live_sync_stamp: Option<LiveSyncStamp>,
     pub(crate) sim_study: Option<Value>,
+    /// `None` until a hosting app syncs, so headless engines are never gated.
+    pub(crate) document_generation: Option<u64>,
+    pub(crate) turn_document: Option<u64>,
 }
 
 impl SessionInner {
+    fn discard_document_state(&mut self) {
+        self.sketches.clear();
+        self.evaluation = None;
+        self.drawing_sheet = None;
+        self.history.undo_stack.clear();
+        self.history.redo_stack.clear();
+        self.selection_summary = SelectionSummary::default();
+        self.solver_status = SolverStatus::default();
+        self.body_materials.clear();
+        self.assembly_mates.clear();
+        self.active_config = None;
+        self.doc_snapshots.clear();
+        self.doc_snapshot_total_bytes = 0;
+        self.live_undo_depth = None;
+        self.live_redo_depth = None;
+        self.last_live_sync_stamp = None;
+        self.sim_study = None;
+    }
+
     pub(crate) fn effective_undo_depth(&self) -> usize {
         self.live_undo_depth
             .unwrap_or_else(|| self.history.undo_len())
@@ -587,6 +619,7 @@ pub struct CadSessionEngine {
     pub(crate) inner: Arc<RwLock<SessionInner>>,
     pub(crate) camera_commands: Arc<std::sync::Mutex<Vec<CameraCommand>>>,
     pub(crate) live_controller: Arc<std::sync::Mutex<Option<LiveStudioController>>>,
+    pub(crate) app_tool_library: Arc<std::sync::Mutex<AppToolLibrary>>,
     pub(crate) state_store: HostStateStore,
 }
 
@@ -664,6 +697,8 @@ impl CadSessionEngine {
             live_redo_depth: None,
             last_live_sync_stamp: None,
             sim_study: None,
+            document_generation: None,
+            turn_document: None,
         }));
 
         state_store.register_provider(
@@ -675,6 +710,7 @@ impl CadSessionEngine {
             inner,
             camera_commands: Arc::new(std::sync::Mutex::new(Vec::new())),
             live_controller: Arc::new(std::sync::Mutex::new(None)),
+            app_tool_library: Arc::default(),
             state_store,
         })
     }
@@ -728,6 +764,8 @@ impl CadSessionEngine {
             live_redo_depth: None,
             last_live_sync_stamp: None,
             sim_study: None,
+            document_generation: None,
+            turn_document: None,
         }));
 
         state_store.register_provider(
@@ -739,6 +777,7 @@ impl CadSessionEngine {
             inner,
             camera_commands: Arc::new(std::sync::Mutex::new(Vec::new())),
             live_controller: Arc::new(std::sync::Mutex::new(None)),
+            app_tool_library: Arc::default(),
             state_store,
         }
     }
@@ -749,6 +788,7 @@ impl CadSessionEngine {
     pub fn sync_from_live_state(&self, sync: LiveEngineSync) -> bool {
         let new_eval_digest = sync.evaluation.as_ref().map(|e| e.digest);
         let new_stamp = LiveSyncStamp {
+            document_generation: sync.document_generation,
             doc_hash: sync.doc_hash,
             eval_digest: new_eval_digest,
             eval_revision: sync.eval_revision,
@@ -761,6 +801,19 @@ impl CadSessionEngine {
             let mut guard = self.write_inner();
             if guard.last_live_sync_stamp.as_ref() == Some(&new_stamp) {
                 return false;
+            }
+
+            let replaced = guard
+                .document_generation
+                .is_some_and(|held| held != sync.document_generation);
+            guard.document_generation = Some(sync.document_generation);
+            if replaced {
+                guard.discard_document_state();
+                guard.doc = sync.doc.clone();
+                guard.evaluation = sync.evaluation.clone();
+                guard.solver_status.body_count =
+                    guard.evaluation.as_ref().map_or(0, |e| e.bodies.len());
+                guard.revision = guard.revision.saturating_add(1);
             }
 
             let (doc_changed, eval_changed) = match &guard.last_live_sync_stamp {
@@ -783,7 +836,8 @@ impl CadSessionEngine {
                 || guard.live_redo_depth != Some(sync.redo_depth);
             let sim_study_changed = sync.sim_study.is_some() && guard.sim_study != sync.sim_study;
 
-            if !doc_changed
+            if !replaced
+                && !doc_changed
                 && !eval_changed
                 && !sketches_changed
                 && !drawing_changed
@@ -806,6 +860,8 @@ impl CadSessionEngine {
                     guard.solver_status.body_count = eval.bodies.len();
                 } else {
                     guard.solver_status.body_count = 0;
+                    guard.solver_status.last_fea = None;
+                    guard.drawing_sheet = None;
                 }
                 guard.evaluation = sync.evaluation;
             }
@@ -868,6 +924,9 @@ impl CadSessionEngine {
             }
             if sim_study_changed {
                 dirty.insert(STATE_URI_SIM_STUDY);
+            }
+            if replaced {
+                dirty.extend(RESET_MUTATION_URIS);
             }
             let uris: Vec<&str> = dirty.into_iter().collect();
             guard.uri_revs.bump_many(&uris)
@@ -972,6 +1031,21 @@ impl CadSessionEngine {
         guard.viewport = viewport;
     }
 
+    /// Records the hosting app's tool library state and load count; waits for a CAM write in progress.
+    pub fn set_app_tool_library(&self, loaded: bool, loads: u64) {
+        *self
+            .app_tool_library
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = AppToolLibrary { loaded, loads };
+    }
+
+    pub(crate) fn app_tool_library(&self) -> AppToolLibrary {
+        *self
+            .app_tool_library
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// Attaches or detaches a [`LiveStudioController`] for live GUI action forwarding.
     pub fn set_live_controller(&self, controller: Option<LiveStudioController>) {
         let mut guard = self
@@ -981,6 +1055,26 @@ impl CadSessionEngine {
         *guard = controller;
     }
 
+    /// Returns the hosting app's active document generation, or `None` when headless.
+    #[must_use]
+    pub fn document_generation(&self) -> Option<u64> {
+        self.read_inner().document_generation
+    }
+
+    /// Pins mutating calls to the document an assistant turn started on; `None` ends the pin.
+    pub fn set_turn_document(&self, generation: Option<u64>) {
+        self.write_inner().turn_document = generation;
+    }
+
+    /// Returns `true` when the document changed after the pinned assistant turn started.
+    #[must_use]
+    pub fn turn_is_stale(&self) -> bool {
+        let guard = self.read_inner();
+        guard
+            .turn_document
+            .is_some_and(|pinned| guard.document_generation != Some(pinned))
+    }
+
     /// Returns a cloned handle to the attached [`LiveStudioController`], if any.
     #[must_use]
     pub fn live_controller(&self) -> Option<LiveStudioController> {
@@ -988,7 +1082,9 @@ impl CadSessionEngine {
             .live_controller
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        guard.clone()
+        let inner = self.read_inner();
+        let started_on = inner.turn_document.or(inner.document_generation);
+        guard.clone().map(|ctrl| ctrl.started_on(started_on))
     }
 
     /// Drains and returns all queued [`CameraCommand`] items emitted by `calibr.view.camera`.

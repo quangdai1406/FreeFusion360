@@ -1224,12 +1224,15 @@ pub struct LiveActionEnvelope {
     pub action: StudioAction,
     /// One-shot reply sender resolved after the GUI finishes mutating and syncing state.
     pub reply_tx: oneshot::Sender<Result<StudioActionResult, String>>,
+    /// Document generation the calling tool started on, when an app-hosted engine made the call.
+    pub started_on: Option<u64>,
 }
 
 /// Cloneable async sender handle dispatching [`StudioAction`] requests onto the live Studio UI loop.
 #[derive(Clone, Debug)]
 pub struct LiveStudioController {
     tx: mpsc::UnboundedSender<LiveActionEnvelope>,
+    started_on: Option<u64>,
 }
 
 /// Receiving end consumed by the live Studio UI pump loop to execute incoming [`StudioAction`] requests.
@@ -1243,7 +1246,13 @@ impl LiveStudioController {
     #[must_use]
     pub fn channel() -> (Self, LiveActionReceiver) {
         let (tx, rx) = mpsc::unbounded_channel();
-        (Self { tx }, LiveActionReceiver { rx })
+        (
+            Self {
+                tx,
+                started_on: None,
+            },
+            LiveActionReceiver { rx },
+        )
     }
 
     /// Dispatches `action` to the live Studio receiver and awaits its execution result.
@@ -1255,11 +1264,20 @@ impl LiveStudioController {
     pub async fn dispatch(&self, action: StudioAction) -> Result<StudioActionResult, String> {
         let (reply_tx, reply_rx) = oneshot::channel();
         self.tx
-            .send(LiveActionEnvelope { action, reply_tx })
+            .send(LiveActionEnvelope {
+                action,
+                reply_tx,
+                started_on: self.started_on,
+            })
             .map_err(|_| "live studio controller receiver is closed".to_owned())?;
         reply_rx
             .await
             .map_err(|_| "live studio action handler dropped reply channel".to_owned())?
+    }
+
+    pub(crate) fn started_on(mut self, generation: Option<u64>) -> Self {
+        self.started_on = generation;
+        self
     }
 
     /// Returns `true` when the paired [`LiveActionReceiver`] has been dropped.

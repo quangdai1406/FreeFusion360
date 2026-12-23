@@ -8,7 +8,8 @@ use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
 use crate::cam::{
-    CamOpKind, CamWorkbenchState, parse_work_offset, post_dialect_label, work_offset_label,
+    CamOpKind, CamWorkbenchState, open_tool_library_dialog, parse_work_offset, post_dialect_label,
+    work_offset_label,
 };
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
@@ -58,6 +59,15 @@ const TOOL_KINDS: [(&str, ToolKind); 4] = [
     ("Bull Nose", ToolKind::BullNoseEndMill),
     ("Twist Drill", ToolKind::TwistDrill),
 ];
+
+/// Returns the operation's label in the operation list, with its tool number or "no tool".
+fn op_list_label(op: &crate::cam::CamOpEntry, library_loaded: bool) -> String {
+    if !library_loaded || op.picked_tool.is_some() {
+        format!("{} (T{})", op.name, op.tool_id)
+    } else {
+        format!("{} (no tool)", op.name)
+    }
+}
 
 fn tool_kind_label(kind: ToolKind) -> &'static str {
     match kind {
@@ -109,7 +119,7 @@ pub fn CamPanel() -> Element {
 
         match active_tab {
             "Setup" => setup_tab(state, bridge, &cam),
-            "Tools" => tools_tab(state, &cam),
+            "Tools" => tools_tab(state, bridge, &cam),
             "Operations" => operations_tab(state, bridge, &cam),
             _ => post_tab(state, bridge, &cam),
         }
@@ -334,7 +344,11 @@ fn setup_tab(
     }
 }
 
-fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element {
+fn tools_tab(
+    mut state: Signal<StudioState>,
+    bridge: CopyValue<SharedViewportBridge>,
+    cam: &CamWorkbenchState,
+) -> Element {
     let tool_options: Vec<SelectOption> = cam
         .tools
         .iter()
@@ -402,6 +416,18 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                     onclick: move |_| state.write().add_cam_tool(ToolKind::TwistDrill),
                     "+ Drill"
                 }
+                button {
+                    class: "secondary-btn",
+                    onclick: move |_| {
+                        if let Some(path) = open_tool_library_dialog() {
+                            let mut app = state.write();
+                            let _ = app.load_cam_tool_library(&path);
+                            app.refresh_cam_overlays();
+                            sync_bridge(&bridge.read(), &app);
+                        }
+                    },
+                    "Load Library"
+                }
             }
         }
 
@@ -420,7 +446,7 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                         on_select: move |raw: String| {
                             let mut app = state.write();
                             if let Some((_, kind)) = TOOL_KINDS.iter().find(|(lbl, _)| *lbl == raw)
-                                && let Some(t) = app.cam.tools.get_mut(sel_idx)
+                                && let Some(t) = app.cam.edit_tool(sel_idx)
                             {
                                 t.kind = *kind;
                                 match kind {
@@ -458,7 +484,7 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
                             Ok(v) if v > 0.05 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.diameter_mm = v;
                                     t.shank_diameter_mm = t.shank_diameter_mm.max(v);
                                     t.holder_diameter_mm = t.holder_diameter_mm.max(v);
@@ -482,7 +508,7 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
                             Ok(v) if v > 0.5 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.flute_length_mm = v;
                                     t.stickout_mm = t.stickout_mm.max(v);
                                 }
@@ -506,7 +532,7 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                             Unit::Dimensionless,
                         ) {
                             Ok(v) if v >= 100.0 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.rpm = v;
                                 }
                             }
@@ -529,7 +555,7 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                             Unit::Dimensionless,
                         ) {
                             Ok(v) if v > 1.0 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.feed_mm_min = v;
                                 }
                             }
@@ -552,7 +578,7 @@ fn tools_tab(mut state: Signal<StudioState>, cam: &CamWorkbenchState) -> Element
                             Unit::Dimensionless,
                         ) {
                             Ok(v) if v > 1.0 => {
-                                if let Some(t) = app.cam.tools.get_mut(sel_idx) {
+                                if let Some(t) = app.cam.edit_tool(sel_idx) {
                                     t.plunge_mm_min = v;
                                 }
                             }
@@ -634,7 +660,7 @@ fn operations_tab(
                             }
                             span {
                                 class: "checkbox-label",
-                                "{op.name} (T{op.tool_id})"
+                                {op_list_label(op, cam.library_loaded)}
                             }
                         }
                         button {
@@ -667,11 +693,16 @@ fn operations_tab(
                                 Unit::Dimensionless,
                             ) {
                                 let tid = v.round().max(1.0) as u32;
-                                if let Some(entry) = app.cam.operations.get_mut(sel_idx) {
-                                    entry.tool_id = tid;
-                                }
+                                app.cam.pick_operation_tool(sel_idx, tid);
                             }
                         },
+                    }
+                    if cam.library_loaded {
+                        button {
+                            class: "secondary-btn",
+                            onclick: move |_| state.write().cam.pick_operation_tool(sel_idx, op.tool_id),
+                            "Confirm tool"
+                        }
                     }
                 }
                 if matches!(

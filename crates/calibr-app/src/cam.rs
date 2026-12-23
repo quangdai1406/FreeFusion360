@@ -2,16 +2,18 @@
 //! dexel stock removal preview meshes, and G-code post-processing for Calibr Studio.
 
 use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use cadr::brep::TessellationLod;
 use calibr::cam::{
     AdaptivePocketConfig, BrepMachiningFeatures, CamProgram, CollisionReport, Contour2dConfig,
     ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig, GcodeLintReport, GcodeSummary,
-    GougeReport, MachiningPlane, ParallelFinishConfig, PostDialect, StockSpec, ToolKind, ToolMove,
-    ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem, WorkOffset,
-    check_toolpath_collisions, extract_brep_machining_features, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_face, generate_parallel_surface_finish,
-    lint_gcode_safety, post_process_gcode, validate_gcode, verify_toolpath_gouges,
+    GougeReport, MachiningPlane, ParallelFinishConfig, PostDialect, StockSpec, ToolKind,
+    ToolLibrary, ToolMove, ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem,
+    WorkOffset, check_toolpath_collisions, extract_brep_machining_features,
+    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_face,
+    generate_parallel_surface_finish, lint_gcode_safety, post_process_gcode, validate_gcode,
+    verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
 use serde::{Deserialize, Serialize};
@@ -73,6 +75,10 @@ pub struct CamOpEntry {
     pub peck_depth_mm: Option<f64>,
     /// Cutter compensation side for 2D contour operations.
     pub contour_side: ContourSide,
+    /// The tool the user last picked for this operation. Generation uses the tool number only
+    /// while the library still holds this same tool.
+    #[serde(default)]
+    pub picked_tool: Option<ToolSpec>,
 }
 
 /// Interactive CAM Workbench state stored on [`StudioState`].
@@ -90,6 +96,9 @@ pub struct CamWorkbenchState {
     pub safe_z_mm: f64,
     /// Tool magazine / library available to operations.
     pub tools: Vec<ToolSpec>,
+    /// Whether a tool library file has been loaded. Once it has, no operation gets a tool on its own.
+    #[serde(default)]
+    pub library_loaded: bool,
     /// Zero-based selected tool index inside `tools`.
     pub selected_tool_idx: usize,
     /// Ordered CAM operation queue.
@@ -143,6 +152,170 @@ impl CamWorkbenchState {
     }
 }
 
+impl CamWorkbenchState {
+    /// Replaces the tool list with the tools of a `*.calibr-tools` text and selects the first
+    /// tool. A text that does not parse, or has no tools, leaves the tool list unchanged and
+    /// sets [`Self::error`].
+    pub fn load_tool_library_text(&mut self, text: &str) -> Result<usize, AppError> {
+        let outcome = ToolLibrary::parse(text)
+            .map_err(|err| err.to_string())
+            .and_then(|library| {
+                if library.tools.is_empty() {
+                    Err("the tool library has no tools".to_owned())
+                } else {
+                    Ok(library.tools)
+                }
+            });
+        match outcome {
+            Ok(tools) => {
+                let count = tools.len();
+                if !self.library_loaded {
+                    for entry in &mut self.operations {
+                        entry.picked_tool = None;
+                    }
+                }
+                self.tools = tools;
+                self.library_loaded = true;
+                self.selected_tool_idx = 0;
+                self.clear_generated_results();
+                self.error = None;
+                self.status = Some(format!("Loaded {count} tool(s) from the tool library"));
+                Ok(count)
+            }
+            Err(message) => {
+                self.error = Some(message.clone());
+                Err(AppError::Render(message))
+            }
+        }
+    }
+
+    /// Points operation `op_idx` at tool number `tool_id` and records the library tool with that
+    /// number as the one the user picked for it. An unknown number records no tool, so the
+    /// operation refuses to generate.
+    pub fn pick_operation_tool(&mut self, op_idx: usize, tool_id: u32) {
+        let picked = tool_with_id(&self.tools, tool_id);
+        if let Some(entry) = self.operations.get_mut(op_idx) {
+            entry.tool_id = tool_id;
+            entry.picked_tool = picked;
+        }
+        if self.library_loaded {
+            self.clear_generated_results();
+        }
+    }
+
+    /// Tool number and picked tool for an operation the app seeds or adds on its own. With a
+    /// library loaded it is number 0 and nothing picked, so the user must pick a tool first.
+    fn seeded_tool(&self, number: u32) -> (u32, Option<ToolSpec>) {
+        if self.library_loaded {
+            (0, None)
+        } else {
+            (number, tool_with_id(&self.tools, number))
+        }
+    }
+
+    /// Returns tool `idx` for editing. Any edit makes the generated program stale, so the
+    /// generated results are dropped first.
+    pub fn edit_tool(&mut self, idx: usize) -> Option<&mut ToolSpec> {
+        if self.library_loaded {
+            self.clear_generated_results();
+        }
+        self.tools.get_mut(idx)
+    }
+
+    /// Drops the generated program, simulation, verification and posted G-code, which were
+    /// made with the previous tool list.
+    fn clear_generated_results(&mut self) {
+        self.program = None;
+        self.dexel_grid = None;
+        self.gouge_report = None;
+        self.collision_report = None;
+        self.gcode_text.clear();
+        self.gcode_summary = None;
+        self.gcode_lint = None;
+        self.toolpath_length_mm = 0.0;
+        self.cycle_time_min = 0.0;
+    }
+
+    /// Reads a `*.calibr-tools` file and loads it with [`Self::load_tool_library_text`].
+    pub fn load_tool_library_file(&mut self, path: &Path) -> Result<usize, AppError> {
+        match std::fs::read_to_string(path) {
+            Ok(text) => self.load_tool_library_text(&text),
+            Err(err) => {
+                let message = format!("cannot read {}: {err}", path.display());
+                self.error = Some(message.clone());
+                Err(AppError::Render(message))
+            }
+        }
+    }
+}
+
+/// Returns a copy of the library tool numbered `id`, if there is one.
+fn tool_with_id(tools: &[ToolSpec], id: u32) -> Option<ToolSpec> {
+    tools.iter().find(|tool| tool.id == id).cloned()
+}
+
+/// Returns the tool an operation may use: the tool numbered like the operation, only if it is
+/// still the tool the user picked for that operation. No other tool is ever used.
+fn operation_tool(tools: &[ToolSpec], entry: &CamOpEntry) -> Result<ToolSpec, AppError> {
+    if entry.picked_tool.is_none() {
+        return Err(AppError::Render(format!(
+            "operation '{}' has no tool; pick or confirm a tool for it",
+            entry.name
+        )));
+    }
+    let tool = tools
+        .iter()
+        .find(|tool| tool.id == entry.tool_id)
+        .ok_or_else(|| {
+            AppError::Render(format!(
+                "operation '{}' uses T{}, which is not in the tool library; pick a tool for it",
+                entry.name, entry.tool_id
+            ))
+        })?;
+    if entry.picked_tool.as_ref() != Some(tool) {
+        return Err(AppError::Render(format!(
+            "operation '{}' uses T{}, which changed since it was picked; pick the tool again",
+            entry.name, entry.tool_id
+        )));
+    }
+    Ok(tool.clone())
+}
+
+/// Refuses an operation whose tool is not of the kind it needs. No other tool is made in its
+/// place.
+fn require_tool_kind(op_name: &str, tool: &ToolSpec, kind: ToolKind) -> Result<(), AppError> {
+    if tool.kind == kind {
+        return Ok(());
+    }
+    Err(AppError::Render(format!(
+        "operation '{op_name}' needs a {}; T{} is not one",
+        tool_kind_name(kind),
+        tool.id
+    )))
+}
+
+/// Returns the name of `kind` used in messages.
+const fn tool_kind_name(kind: ToolKind) -> &'static str {
+    match kind {
+        ToolKind::TwistDrill => "twist drill",
+        ToolKind::BallEndMill => "ball end mill",
+        _ => "tool of another kind",
+    }
+}
+
+/// Opens a native file picker for `*.calibr-tools` files. Returns `None` when canceled or when
+/// no desktop display session is active.
+#[must_use]
+pub fn open_tool_library_dialog() -> Option<PathBuf> {
+    if !crate::document::has_native_file_dialog() {
+        return None;
+    }
+    rfd::FileDialog::new()
+        .set_title("Load CAM Tool Library")
+        .add_filter("Calibr tool library", &["calibr-tools"])
+        .pick_file()
+}
+
 impl Default for CamWorkbenchState {
     fn default() -> Self {
         Self {
@@ -155,6 +328,7 @@ impl Default for CamWorkbenchState {
             wcs: WorkCoordinateSystem::default(),
             safe_z_mm: 30.0,
             tools: default_tool_library(),
+            library_loaded: false,
             selected_tool_idx: 0,
             operations: Vec::new(),
             selected_op_idx: 0,
@@ -660,7 +834,8 @@ impl StudioState {
                 id: next_id,
                 name: "2.5D Outer Contour".to_owned(),
                 kind: CamOpKind::Contour2d,
-                tool_id: 1,
+                tool_id: self.cam.seeded_tool(1).0,
+                picked_tool: self.cam.seeded_tool(1).1,
                 enabled: true,
                 stepdown_mm: 2.0,
                 stepover_mm: 2.4,
@@ -676,7 +851,8 @@ impl StudioState {
                     id: next_id,
                     name: "Adaptive Pocket".to_owned(),
                     kind: CamOpKind::AdaptivePocket,
-                    tool_id: 1,
+                    tool_id: self.cam.seeded_tool(1).0,
+                    picked_tool: self.cam.seeded_tool(1).1,
                     enabled: true,
                     stepdown_mm: 2.0,
                     stepover_mm: 2.4,
@@ -693,7 +869,8 @@ impl StudioState {
                     id: next_id,
                     name: "Drill Holes".to_owned(),
                     kind: CamOpKind::Drill,
-                    tool_id: 3,
+                    tool_id: self.cam.seeded_tool(3).0,
+                    picked_tool: self.cam.seeded_tool(3).1,
                     enabled: true,
                     stepdown_mm: 2.0,
                     stepover_mm: 2.0,
@@ -709,7 +886,8 @@ impl StudioState {
                 id: next_id,
                 name: "3-Axis Parallel Finish".to_owned(),
                 kind: CamOpKind::ParallelFinish,
-                tool_id: 2,
+                tool_id: self.cam.seeded_tool(2).0,
+                picked_tool: self.cam.seeded_tool(2).1,
                 enabled: true,
                 stepdown_mm: 2.0,
                 stepover_mm: 2.4,
@@ -731,7 +909,7 @@ impl StudioState {
     pub fn add_cam_operation(&mut self, kind: CamOpKind) {
         let id = self.cam.next_op_id;
         self.cam.next_op_id = self.cam.next_op_id.saturating_add(1);
-        let default_tool_id = match kind {
+        let number = match kind {
             CamOpKind::Face | CamOpKind::Contour2d | CamOpKind::AdaptivePocket => self
                 .cam
                 .tools
@@ -751,11 +929,13 @@ impl StudioState {
                 .find(|t| t.kind == ToolKind::BallEndMill)
                 .map_or(2, |t| t.id),
         };
+        let (tool_id, picked_tool) = self.cam.seeded_tool(number);
         let entry = CamOpEntry {
             id,
             name: format!("{} #{id}", kind.label()),
             kind,
-            tool_id: default_tool_id,
+            tool_id,
+            picked_tool,
             enabled: true,
             stepdown_mm: 2.0,
             stepover_mm: 2.4,
@@ -812,6 +992,16 @@ impl StudioState {
         self.cam.selected_tool_idx = self.cam.tools.len().saturating_sub(1);
     }
 
+    /// Loads a tool library into the active tab's CAM workbench and tells the app-hosted AXP engine.
+    pub fn load_cam_tool_library(&mut self, path: &Path) -> Result<usize, AppError> {
+        let loaded = self.cam.load_tool_library_file(path);
+        if loaded.is_ok() {
+            self.cam_library_loads = self.cam_library_loads.wrapping_add(1);
+        }
+        self.publish_tool_library();
+        loaded
+    }
+
     /// Generates toolpaths for all enabled operations in [`CamWorkbenchState`], post-processes
     /// G-code using `self.cam.dialect`, and updates 3D viewport backplot overlays.
     ///
@@ -851,14 +1041,17 @@ impl StudioState {
             if !entry.enabled {
                 continue;
             }
-            let tool = self
-                .cam
-                .tools
-                .iter()
-                .find(|t| t.id == entry.tool_id)
-                .cloned()
-                .or_else(|| self.cam.tools.first().cloned())
-                .ok_or_else(|| AppError::Render("CAM tool library is empty".to_owned()))?;
+            let tool = if self.cam.library_loaded {
+                operation_tool(&self.cam.tools, entry)?
+            } else {
+                self.cam
+                    .tools
+                    .iter()
+                    .find(|t| t.id == entry.tool_id)
+                    .cloned()
+                    .or_else(|| self.cam.tools.first().cloned())
+                    .ok_or_else(|| AppError::Render("CAM tool library is empty".to_owned()))?
+            };
 
             match entry.kind {
                 CamOpKind::Face => {
@@ -982,6 +1175,9 @@ impl StudioState {
                             });
                     }
                     let count = groups.len();
+                    if self.cam.library_loaded && count > 0 {
+                        require_tool_kind(&entry.name, &tool, ToolKind::TwistDrill)?;
+                    }
                     for (diameter, holes) in groups.into_values() {
                         let drill_tool = if tool.kind == ToolKind::TwistDrill {
                             if diameter < tool.diameter_mm - 0.01 {
@@ -1020,6 +1216,9 @@ impl StudioState {
                     }
                 }
                 CamOpKind::ParallelFinish => {
+                    if self.cam.library_loaded {
+                        require_tool_kind(&entry.name, &tool, ToolKind::BallEndMill)?;
+                    }
                     let ball_tool = if tool.kind == ToolKind::BallEndMill {
                         tool
                     } else {
@@ -1288,3 +1487,6 @@ impl StudioState {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

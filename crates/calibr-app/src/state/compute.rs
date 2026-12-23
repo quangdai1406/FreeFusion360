@@ -88,6 +88,7 @@ pub(crate) enum PreparedComputeJob {
         stepdown_mm: Option<f64>,
         feed_mm_min: Option<f64>,
         output_path: Option<PathBuf>,
+        library_loads: u64,
         stamp: ComputeRevisionStamp,
     },
     SimRunCfd {
@@ -153,7 +154,8 @@ pub(crate) enum ComputeJobOutcome {
     },
     CamGenerate {
         stamp: ComputeRevisionStamp,
-        result: Result<serde_json::Value, AppError>,
+        library_loads: u64,
+        result: Result<calibr_axp::CamPlan, AppError>,
     },
     SimRunCfd {
         stamp: ComputeRevisionStamp,
@@ -211,6 +213,7 @@ pub(crate) fn execute_compute_job(job: PreparedComputeJob) -> ComputeJobOutcome 
             stepdown_mm,
             feed_mm_min,
             output_path,
+            library_loads,
             stamp,
         } => {
             let result = eval
@@ -221,7 +224,7 @@ pub(crate) fn execute_compute_job(job: PreparedComputeJob) -> ComputeJobOutcome 
                     )
                 })
                 .and_then(|ev| {
-                    calibr_axp::compute_cam_for_eval(
+                    calibr_axp::plan_cam_for_eval(
                         ev,
                         tool_diameter_mm,
                         stepdown_mm,
@@ -230,7 +233,11 @@ pub(crate) fn execute_compute_job(job: PreparedComputeJob) -> ComputeJobOutcome 
                     )
                     .map_err(|err| AppError::Render(err.to_string()))
                 });
-            ComputeJobOutcome::CamGenerate { stamp, result }
+            ComputeJobOutcome::CamGenerate {
+                stamp,
+                library_loads,
+                result,
+            }
         }
         PreparedComputeJob::SimRunCfd {
             eval,
@@ -385,6 +392,9 @@ impl StudioState {
                 feed_mm_min,
                 output_path,
             } => {
+                if let Err(err) = self.refuse_automation_cam_with_library() {
+                    return PreparedLiveAction::Immediate(Box::new(Err(err.to_string())));
+                }
                 if self.last_eval.is_none()
                     && !self.history.doc.features().is_empty()
                     && let Err(err) = self.evaluate_and_sync_scene()
@@ -413,6 +423,7 @@ impl StudioState {
                     stepdown_mm: *stepdown_mm,
                     feed_mm_min: *feed_mm_min,
                     output_path: confined,
+                    library_loads: self.cam_library_loads,
                     stamp,
                 }))
             }
@@ -530,6 +541,39 @@ impl StudioState {
                 self.dispatch_action(action).map_err(|err| err.to_string()),
             )),
         }
+    }
+
+    /// Refuses automation CAM generation, which picks its own tools, while a library is loaded.
+    pub(crate) fn refuse_automation_cam_with_library(&self) -> Result<(), AppError> {
+        if self.cam.library_loaded {
+            return Err(AppError::Render(
+                calibr_axp::CAM_LIBRARY_LOADED_REFUSAL.to_owned(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// Writes a finished CAM job unless a library was loaded or the document changed since it was
+    /// queued; `Ok(None)` means stale.
+    fn commit_cam_plan(
+        &self,
+        stamp: ComputeRevisionStamp,
+        library_loads: u64,
+        result: Result<calibr_axp::CamPlan, AppError>,
+    ) -> Result<Option<serde_json::Value>, AppError> {
+        let plan = result?;
+        self.refuse_automation_cam_with_library()?;
+        if self.cam_library_loads != library_loads {
+            return Err(AppError::Render(
+                calibr_axp::CAM_LIBRARY_LOADED_REFUSAL.to_owned(),
+            ));
+        }
+        if !self.is_compute_stamp_current(stamp) {
+            return Ok(None);
+        }
+        plan.write()
+            .map(Some)
+            .map_err(|err| AppError::Render(err.to_string()))
     }
 
     /// Clears active job flags for `handle` only if `handle`'s `job_id` still owns the slot.
@@ -671,18 +715,20 @@ impl StudioState {
                     }),
                 )
             }
-            ComputeJobOutcome::CamGenerate { stamp, result } => {
-                let data = match result {
-                    Ok(val) => val,
+            ComputeJobOutcome::CamGenerate {
+                stamp,
+                library_loads,
+                result,
+            } => {
+                let data = match self.commit_cam_plan(stamp, library_loads, result) {
+                    Ok(Some(data)) => data,
+                    Ok(None) => return self.reject_non_committed_compute(true),
                     Err(err) => {
                         self.sync_automation();
                         self.sync_live_axp_engine();
                         return Err(err);
                     }
                 };
-                if !self.is_compute_stamp_current(stamp) {
-                    return self.reject_non_committed_compute(true);
-                }
                 let (incomplete, summary) = cam_summary(&data);
                 self.toast = Some((incomplete, summary.clone()));
                 ("cam_generate", summary, data)
