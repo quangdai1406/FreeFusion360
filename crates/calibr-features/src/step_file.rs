@@ -1,16 +1,21 @@
 //! Native STEP document: AP242 geometry plus one `CALIBR1` Part 21 comment that holds the Calibr history.
 
 use std::collections::BTreeMap;
+#[cfg(not(target_arch = "wasm32"))]
 use std::fs;
+#[cfg(not(target_arch = "wasm32"))]
 use std::io::ErrorKind;
+#[cfg(not(target_arch = "wasm32"))]
 use std::path::{Path, PathBuf};
 
 use cadr::brep::BrepModel;
 use calibr_model::step_native::HISTORY_TAG;
 use calibr_model::{
     ContentHash, CstDocument, CstItem, FeatureId, decode_history, decode_payload, encode_history,
-    encode_payload, history_comment, parse_history_comment, write_atomic, write_atomic_str,
+    encode_payload, history_comment, parse_history_comment,
 };
+#[cfg(not(target_arch = "wasm32"))]
+use calibr_model::{write_atomic, write_atomic_str};
 use calibr_step::{
     P21Entity, P21File, P21Header, StepBody, StepBodyKind, StepError, StepExportConfig,
     StepPlacement, export_step, parse_p21, write_p21,
@@ -107,6 +112,7 @@ pub fn save_step(doc: &CstDocument, name: &str) -> Result<SavedStep, FeatureErro
     })
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 /// Saves `doc` to `path` with [`save_step`] atomically, first backing up a file Calibr did not write.
 pub fn save_step_file(path: &Path, doc: &CstDocument) -> Result<Option<String>, FeatureError> {
     let name = path
@@ -385,6 +391,7 @@ fn geometry_hash(entities: &BTreeMap<u64, P21Entity>) -> ContentHash {
     ContentHash::of_bytes(data.as_bytes())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn read_existing(path: &Path) -> Result<Option<Vec<u8>>, FeatureError> {
     match fs::read(path) {
         Ok(bytes) => Ok(Some(bytes)),
@@ -393,6 +400,7 @@ fn read_existing(path: &Path) -> Result<Option<Vec<u8>>, FeatureError> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn is_calibr_file(bytes: &[u8]) -> bool {
     let Ok(text) = std::str::from_utf8(bytes) else {
         return false;
@@ -400,6 +408,7 @@ fn is_calibr_file(bytes: &[u8]) -> bool {
     matches!(open_step(text), Ok(Opened::History(_)))
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn write_backup(path: &Path, bytes: &[u8]) -> Result<(), FeatureError> {
     let mut backup = backup_path(path, "");
     let mut number = 1u32;
@@ -411,6 +420,7 @@ fn write_backup(path: &Path, bytes: &[u8]) -> Result<(), FeatureError> {
     Ok(())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn backup_path(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.as_os_str().to_owned();
     name.push(".bak");
