@@ -170,7 +170,7 @@ A STEP file written by Calibr holds two things. The geometry is ordinary AP242 S
 - If another CAD saves the file, the comment is usually dropped, and the file opens as plain geometry, and the reason is reported. The history is not recovered from that file.
 - A STEP part that Calibr imported is stored with its original bytes, so the file is about twice the size of the STEP alone.
 - `.calibr` files still open.
-- The AXP `import_file` tool and `calibr_py.regen` open a `.step` or `.stp` file with its history, or as geometry with the reason.
+- The AXP `import_file` tool and `calibr_py.regen` open a `.step` or `.stp` file with its history when it matches. Otherwise the file opens as geometry, and the result has a `history_notice` key with the reason. A STEP file with an assembly, or with two or more closed solids, gives an error.
 
 ## Supported Formats
 
