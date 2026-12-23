@@ -386,7 +386,7 @@ pub enum CliBackend {
     Cpu,
     /// WebGPU runtime backend (requires `--features wgpu`).
     Wgpu,
-    /// CUDA runtime backend (requires `--features cuda`).
+    /// CUDA runtime backend (requires `--features cuda`); `fea` modal studies run on CPU.
     Cuda,
 }
 
@@ -1255,8 +1255,13 @@ pub fn cmd_fea(
         None
     };
 
+    let solve_backend = if cfg!(feature = "cuda") {
+        effective_fea_backend(backend, study)
+    } else {
+        backend
+    };
     let outcome = solve_fea_study_on_backend(
-        backend,
+        solve_backend,
         study,
         preconditioner.to_sparse_preconditioner(),
         &mesh,
@@ -1280,7 +1285,7 @@ pub fn cmd_fea(
 
     let report = FeaReport {
         input: input.display().to_string(),
-        backend: backend.as_str().to_string(),
+        backend: solve_backend.as_str().to_string(),
         study: study.as_str().to_string(),
         preconditioner: preconditioner.as_str().to_string(),
         body_id: body.id.0,
@@ -1972,6 +1977,14 @@ fn solve_fea_study_on_backend(
     }
 }
 
+/// Picks the runtime that runs an FEA study; modal on CUDA runs on CPU at every size.
+fn effective_fea_backend(requested: CliBackend, study: CliFeaStudy) -> CliBackend {
+    match (requested, study) {
+        (CliBackend::Cuda, CliFeaStudy::Modal) => CliBackend::Cpu,
+        _ => requested,
+    }
+}
+
 fn dfm_kind_str(kind: DfmFindingKind) -> &'static str {
     match kind {
         DfmFindingKind::SmallInternalRadius => "small_internal_radius",
@@ -2118,8 +2131,28 @@ mod tests {
     use clap::Parser;
 
     use super::*;
+
     use crate::commands::{Cli, CliUnit, cmd_new, dispatch};
 
+    #[test]
+    fn cuda_modal_runs_on_cpu_at_every_size() {
+        assert_eq!(
+            effective_fea_backend(CliBackend::Cuda, CliFeaStudy::Modal),
+            CliBackend::Cpu
+        );
+        assert_eq!(
+            effective_fea_backend(CliBackend::Cuda, CliFeaStudy::Static),
+            CliBackend::Cuda
+        );
+        assert_eq!(
+            effective_fea_backend(CliBackend::Wgpu, CliFeaStudy::Modal),
+            CliBackend::Wgpu
+        );
+        assert_eq!(
+            effective_fea_backend(CliBackend::Cpu, CliFeaStudy::Modal),
+            CliBackend::Cpu
+        );
+    }
     struct TempDirGuard(PathBuf);
 
     impl Drop for TempDirGuard {

@@ -120,17 +120,19 @@ fn resolve_anchors<'py>(
 
 /// Returns speed and feed from the caller's table rows, or `None` when no row matches.
 #[pyfunction]
+#[pyo3(signature = (rows, tool, flutes, material, max_rpm=None))]
 fn advise<'py>(
     py: Python<'py>,
     rows: &Bound<'py, PyList>,
     tool: &Bound<'py, PyDict>,
     flutes: u32,
     material: &str,
+    max_rpm: Option<f64>,
 ) -> PyResult<Bound<'py, PyAny>> {
     let json = py.import("json")?;
     let rows: String = json.call_method1("dumps", (rows,))?.extract()?;
     let tool: String = json.call_method1("dumps", (tool,))?.extract()?;
-    let text = py.detach(|| cam::advice_json(&rows, &tool, flutes, material));
+    let text = py.detach(|| cam::advice_json(&rows, &tool, flutes, material, max_rpm));
     loads(py, text)
 }
 

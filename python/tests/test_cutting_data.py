@@ -43,3 +43,12 @@ def test_advice_is_none_outside_the_table():
 
     assert calibr_py.advise([ROW], endmill(), 4, "UNKNOWN") is None
     assert calibr_py.advise([ROW], endmill(diameter=16.0), 4, "TEST") is None
+
+
+def test_advice_is_limited_to_the_spindle():
+    import calibr_py
+
+    advice = calibr_py.advise([ROW], endmill(), 4, "TEST", max_rpm=1000.0)
+
+    assert advice["rpm"] == pytest.approx(1000.0)
+    assert advice["feed_mm_min"] == pytest.approx(200.0, abs=0.1)
