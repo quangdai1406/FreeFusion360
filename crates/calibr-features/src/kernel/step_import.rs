@@ -106,17 +106,11 @@ fn tree_has_placement(nodes: &[StepAssemblyNode]) -> bool {
     })
 }
 
-/// True when a node has children or a body index already seen (an instance of one body).
+/// True when the tree branches or a body index appears on more than one node.
 fn tree_has_instances(nodes: &[StepAssemblyNode], seen: &mut BTreeSet<usize>) -> bool {
     nodes.iter().any(|node| {
-        if !node.children.is_empty() {
-            return true;
-        }
-        if let Some(index) = node.body_index
-            && !seen.insert(index)
-        {
-            return true;
-        }
-        false
+        node.children.len() > 1
+            || node.body_index.is_some_and(|index| !seen.insert(index))
+            || tree_has_instances(&node.children, seen)
     })
 }

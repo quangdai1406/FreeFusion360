@@ -929,6 +929,7 @@ impl<'a> Importer<'a> {
                 decoded_bounds
                     .iter()
                     .position(|(_, ces)| uses_an_edge_twice(ces))
+                    .filter(|_| !matches!(surface, Surface::Plane { .. }))
             })
             .unwrap_or_else(|| pick_largest_loop_index(&self.model, &decoded_bounds));
 

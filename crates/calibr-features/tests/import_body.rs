@@ -9,8 +9,8 @@ use calibr_features::{
 };
 use calibr_model::{CstDocument, ModelStore, encode_payload};
 use calibr_step::{
-    StepBody, StepBodyKind, StepExportConfig, StepImportConfig, StepLengthUnit, StepPlacement,
-    export_step, import_step,
+    StepAssemblyNode, StepBody, StepBodyKind, StepExportConfig, StepImportConfig, StepLengthUnit,
+    StepPlacement, export_step, export_step_assembly, import_step,
 };
 
 fn parametric_source(features: &str) -> String {
@@ -304,6 +304,42 @@ fn export_with_placements(
 
 fn translated(x: f64) -> StepPlacement {
     StepPlacement::from_axis2([x, 0.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0])
+}
+
+#[test]
+fn a_single_part_under_a_root_node_is_imported() -> Result<(), Box<dyn std::error::Error>> {
+    let eval = evaluate_source(&parametric_source(&box_feature(10.0, 10.0, 10.0)))?;
+    let body = eval
+        .bodies
+        .get(&calibr_model::BodyId(1))
+        .ok_or("missing body")?;
+    let bodies = [StepBody {
+        name: body.name.clone(),
+        kind: StepBodyKind::ClosedSolid(body.solid.solid),
+        color: None,
+        face_colors: BTreeMap::new(),
+        placement: StepPlacement::identity(),
+    }];
+    let tree = [StepAssemblyNode {
+        name: "Root".to_string(),
+        body_index: None,
+        placement: StepPlacement::identity(),
+        children: vec![StepAssemblyNode {
+            name: "Part".to_string(),
+            body_index: Some(0),
+            placement: StepPlacement::identity(),
+            children: Vec::new(),
+        }],
+    }];
+    let step = export_step_assembly(
+        &body.solid.model,
+        &bodies,
+        &tree,
+        &StepExportConfig::default(),
+    )?;
+    let imported = evaluate_source(&document_importing(&step))?;
+    assert!(imported.bodies.contains_key(&calibr_model::BodyId(1)));
+    Ok(())
 }
 
 #[test]
