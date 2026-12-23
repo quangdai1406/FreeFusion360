@@ -12,6 +12,7 @@ use crate::error::FeatureError;
 use crate::spec::{ConeSpec, SphereSpec, ThickenSpec, TorusSpec};
 
 use super::booleans::kernel_boolean;
+use super::cylinder_pcurves::snap_cylinder_pcurve_origins;
 use super::helpers::{
     HistoryRoleKind, add3, dot3, enrich_step_history, norm3, normalize3, scale3, sub3,
 };
@@ -35,6 +36,7 @@ pub fn kernel_offset_solid(
     }
     let mut model = target.model.clone();
     let (solid, hist) = offset_solid(&mut model, target.solid, distance)?;
+    snap_cylinder_pcurve_origins(&mut model, solid)?;
     let ks = KernelSolid::new(model, solid)?;
     ks.validate()?;
     Ok((ks, hist))

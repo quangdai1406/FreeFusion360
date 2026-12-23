@@ -1,6 +1,7 @@
 //! Strict kernel boundary isolating all `cadr::brep` arena, topology, and transform operations.
 
 mod booleans;
+mod cylinder_pcurves;
 mod helpers;
 mod offset_thicken;
 mod primitives;
