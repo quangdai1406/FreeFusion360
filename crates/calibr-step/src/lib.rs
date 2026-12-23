@@ -9,6 +9,7 @@ pub mod import;
 mod math;
 pub mod model;
 pub mod nurbs_norm;
+mod outline;
 pub mod p21;
 mod seam;
 
