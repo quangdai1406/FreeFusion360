@@ -421,7 +421,7 @@ fn tools_tab(
                     onclick: move |_| {
                         if let Some(path) = open_tool_library_dialog() {
                             let mut app = state.write();
-                            let _ = app.cam.load_tool_library_file(&path);
+                            let _ = app.load_cam_tool_library(&path);
                             app.refresh_cam_overlays();
                             sync_bridge(&bridge.read(), &app);
                         }

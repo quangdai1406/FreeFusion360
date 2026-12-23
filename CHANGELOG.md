@@ -54,6 +54,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- While the app has a tool library loaded, automation `cam_generate` and app-hosted `calibr.cam.generate` without `tool_library_path` refuse and write nothing; generate from the CAM panel. A queued CAM job now writes its file only when it is applied, and writes nothing if it is stale.
 - `calibr cam` runs the lint, gouge and collision safety gates on every non-indexed run, not only with `--setup-sheet`, and writes nothing when one fails. The gates now also fail an operation where one move cuts deeper than the flute length, and arc moves are sampled finely enough that a shank smaller than the cutter is no longer reported as a collision. Indexed output reports that the gates were not run.
 - STEP import no longer fails when a fitted pcurve needs more than three refinements, or bulges just past the edge of a NURBS surface.
 - STEP import no longer deletes real faces as slivers: round faces without a seam edge, and flat faces whose hole is listed first.

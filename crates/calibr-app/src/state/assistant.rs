@@ -120,8 +120,24 @@ impl StudioState {
         }
     }
 
+    /// The one place the app-hosted AXP engine learns whether the active tab has a tool library.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn tell_axp_host_tool_library(&self, host: &CalibrAxpHost) {
+        host.engine()
+            .set_app_tool_library_loaded(self.cam.library_loaded);
+    }
+
+    /// Updates the app-hosted AXP engine after the active CAM workbench is loaded or replaced.
+    pub(crate) fn publish_tool_library(&self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(host) = &self.axp_host {
+            self.tell_axp_host_tool_library(host);
+        }
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     fn sync_live_axp_engine_on(&self, host: &CalibrAxpHost) {
+        self.tell_axp_host_tool_library(host);
         if let Some(bridge) = &self.viewport_bridge {
             crate::viewport_bridge::sync_bridge(bridge, self);
             if let Ok(mut guard) = bridge.lock()

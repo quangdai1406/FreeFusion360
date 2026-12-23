@@ -587,6 +587,7 @@ pub struct CadSessionEngine {
     pub(crate) inner: Arc<RwLock<SessionInner>>,
     pub(crate) camera_commands: Arc<std::sync::Mutex<Vec<CameraCommand>>>,
     pub(crate) live_controller: Arc<std::sync::Mutex<Option<LiveStudioController>>>,
+    pub(crate) app_tool_library_loaded: Arc<std::sync::Mutex<bool>>,
     pub(crate) state_store: HostStateStore,
 }
 
@@ -675,6 +676,7 @@ impl CadSessionEngine {
             inner,
             camera_commands: Arc::new(std::sync::Mutex::new(Vec::new())),
             live_controller: Arc::new(std::sync::Mutex::new(None)),
+            app_tool_library_loaded: Arc::new(std::sync::Mutex::new(false)),
             state_store,
         })
     }
@@ -739,6 +741,7 @@ impl CadSessionEngine {
             inner,
             camera_commands: Arc::new(std::sync::Mutex::new(Vec::new())),
             live_controller: Arc::new(std::sync::Mutex::new(None)),
+            app_tool_library_loaded: Arc::new(std::sync::Mutex::new(false)),
             state_store,
         }
     }
@@ -970,6 +973,21 @@ impl CadSessionEngine {
     pub fn set_viewport(&self, viewport: Arc<dyn ViewportHost>) {
         let mut guard = self.write_inner();
         guard.viewport = viewport;
+    }
+
+    /// Records whether the hosting app has a tool library loaded; waits for a CAM write in progress.
+    pub fn set_app_tool_library_loaded(&self, loaded: bool) {
+        *self
+            .app_tool_library_loaded
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = loaded;
+    }
+
+    pub(crate) fn app_tool_library_loaded(&self) -> bool {
+        *self
+            .app_tool_library_loaded
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Attaches or detaches a [`LiveStudioController`] for live GUI action forwarding.

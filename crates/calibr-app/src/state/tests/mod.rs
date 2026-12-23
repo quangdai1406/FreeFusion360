@@ -3,6 +3,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 mod actions;
 mod assistant;
+mod cam_library;
 mod io;
 mod part;
 mod part_workbenches;

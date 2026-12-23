@@ -253,6 +253,8 @@ pub struct StudioState {
     pub print_preflight: crate::print_preflight::PrintPreflightState,
     /// Interactive CNC CAM Workbench state (stock, WCS, tool library, operations, dexel grid, G-code).
     pub cam: crate::cam::CamWorkbenchState,
+    /// Counts tool library loads, so a queued CAM job can see that one happened after it.
+    pub(crate) cam_library_loads: u64,
     /// Interactive Motion / MBD Workbench state (joints/drivers, solver config, trajectory, playback).
     pub motion: crate::motion::MotionWorkbenchState,
     /// Active 3D world-space overlay line segments (sketch, measure, and FEA load/support arrows).
@@ -507,6 +509,7 @@ impl Default for StudioState {
             ergo: crate::ergo::ErgoPanelState::default(),
             print_preflight: crate::print_preflight::PrintPreflightState::default(),
             cam: crate::cam::CamWorkbenchState::default(),
+            cam_library_loads: 0,
             motion: crate::motion::MotionWorkbenchState::default(),
             overlay_3d_lines: Vec::new(),
             sim_mesh_wireframe_lines: Vec::new(),

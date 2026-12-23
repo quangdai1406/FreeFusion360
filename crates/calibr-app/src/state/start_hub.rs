@@ -577,6 +577,7 @@ impl StudioState {
         self.kinematic_base_meshes.clear();
         self.clear_motion_runtime();
         self.cam = crate::cam::CamWorkbenchState::default();
+        self.publish_tool_library();
         self.isolated_body = None;
         self.isolated_instance = None;
         self.pre_isolation_visibility.clear();
@@ -664,6 +665,7 @@ impl StudioState {
         self.kinematic_base_meshes.clear();
         self.clear_motion_runtime();
         self.cam = crate::cam::CamWorkbenchState::default();
+        self.publish_tool_library();
         self.isolated_body = None;
         self.isolated_instance = None;
         self.pre_isolation_visibility.clear();
