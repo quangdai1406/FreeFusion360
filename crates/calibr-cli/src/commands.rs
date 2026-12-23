@@ -785,10 +785,7 @@ pub fn cmd_new(path: &Path, units: CliUnit, name: &str) -> Result<String, CliErr
     if step_io::is_step_path(path) {
         step_io::write_step_document(path, &doc)?;
     } else {
-        fs::write(path, content).map_err(|source| CliError::Io {
-            path: path.display().to_string(),
-            source,
-        })?;
+        step_io::write_with_copy_bytes(path, content.as_bytes())?;
     }
 
     Ok(format!(
@@ -2211,8 +2208,8 @@ fn read_bytes(path: &Path) -> Result<Vec<u8>, CliError> {
 }
 
 pub(crate) fn write_output_bytes(path: &Path, bytes: &[u8]) -> Result<usize, CliError> {
-    if step_io::is_step_path(path) {
-        return step_io::write_step_bytes(path, bytes);
+    if step_io::is_step_path(path) || step_io::is_calibr_path(path) {
+        return step_io::write_with_copy_bytes(path, bytes);
     }
     if let Some(parent) = path.parent()
         && !parent.as_os_str().is_empty()
