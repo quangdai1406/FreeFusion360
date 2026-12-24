@@ -67,7 +67,7 @@ pub fn cmd_convert(
     run_convert(input, output, &options)
 }
 
-/// [`cmd_convert`] with every option, including the one that writes a mismatched mesh.
+/// `cmd_convert` with every option, including the one that writes a mismatched mesh.
 pub fn run_convert(
     input: &Path,
     output: &Path,
