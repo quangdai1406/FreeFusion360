@@ -12,6 +12,7 @@ use calibr::model::BodyId;
 use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
+use crate::components::elide;
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::root::{HeadlessSyncCompute, LiveMountedNodes, register_mounted_node};
 use crate::components::widgets::{
@@ -596,7 +597,7 @@ pub fn SimBrowser() -> Element {
     let mounted_anchors =
         use_hook(|| Rc::new(RefCell::new(BTreeMap::<String, Rc<MountedData>>::new())));
 
-    let (sim_setup, open_popover_id, sim_body_rows) = {
+    let (sim_setup, open_popover_id, sim_body_rows, dock_w) = {
         let app = state.read();
         let body_list: Vec<(u64, String)> = app
             .scene
@@ -616,7 +617,12 @@ pub fn SimBrowser() -> Element {
         if bodies.is_empty() {
             bodies.push((1, "Body 1".to_owned()));
         }
-        (app.sim_setup.clone(), app.open_popover_id.clone(), bodies)
+        (
+            app.sim_setup.clone(),
+            app.open_popover_id.clone(),
+            bodies,
+            elide::sidebar_width_px(&app),
+        )
     };
 
     let selected_node = sim_setup.selected_node;
@@ -1311,7 +1317,7 @@ pub fn SimBrowser() -> Element {
                         span { class: "browser-row-icon",
                             CadIconSvg { icon: CadIcon::Sim, size: 16 }
                         }
-                        span { class: "browser-row-label", "{root_label}" }
+                        span { class: "browser-row-label", {elide::end(&root_label, dock_w - 90.0, 13.0)} }
                     }
 
                     if study_expanded {
@@ -1386,7 +1392,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon",
                                                     CadIconSvg { icon: CadIcon::Part, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", "{body_label}" }
+                                                span { class: "browser-row-label", {elide::end(body_label, dock_w - 109.0, 13.0)} }
                                             }
                                         }
                                     }
@@ -1527,7 +1533,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon",
                                                     CadIconSvg { icon: CadIcon::Material, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", "{mat_label}" }
+                                                span { class: "browser-row-label", {elide::end(mat_label, dock_w - 109.0, 13.0)} }
                                             }
                                         }
                                     }
@@ -1707,7 +1713,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon support",
                                                     CadIconSvg { icon: CadIcon::Support, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", "{name}" }
+                                                span { class: "browser-row-label", {elide::end(name, dock_w - 165.0, 13.0)} }
                                                 div { class: "browser-row-actions",
                                                     button {
                                                         id: "{eye_id}",
@@ -1965,7 +1971,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon load",
                                                     CadIconSvg { icon: CadIcon::Load, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", "{name}" }
+                                                span { class: "browser-row-label", {elide::end(name, dock_w - 165.0, 13.0)} }
                                                 div { class: "browser-row-actions",
                                                     button {
                                                         id: "{eye_id}",
@@ -2261,7 +2267,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon",
                                                     CadIconSvg { icon: CadIcon::Sim, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", "{mc_name}" }
+                                                span { class: "browser-row-label", {elide::end(mc_name, dock_w - 165.0, 13.0)} }
                                                 div { class: "browser-row-actions",
                                                     button {
                                                         id: "{more_id}",

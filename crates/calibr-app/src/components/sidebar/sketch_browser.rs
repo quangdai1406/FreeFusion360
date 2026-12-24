@@ -11,6 +11,7 @@ use calibr::sketch::{
 use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
+use crate::components::elide;
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::root::LiveMountedNodes;
 use crate::components::widgets::{OverlayPortalState, PopoverRegistry, SelectOption};
@@ -51,6 +52,7 @@ struct SketchConstraintItem {
 }
 
 struct SketchBrowserSnapshot {
+    dock_w: f32,
     sketch_title: String,
     has_active_sketch: bool,
     pending_plane_pick: bool,
@@ -413,6 +415,7 @@ fn read_sketch_snapshot(app: &StudioState) -> SketchBrowserSnapshot {
         app.selected_sketch_segments.is_empty() && app.selected_sketch_constraint.is_none();
 
     SketchBrowserSnapshot {
+        dock_w: elide::sidebar_width_px(app),
         sketch_title,
         has_active_sketch: app.active_sketch.is_some(),
         pending_plane_pick: app.pending_sketch_plane_pick,
@@ -709,7 +712,7 @@ pub(super) fn SketchBrowser() -> Element {
                         span {
                             class: "browser-row-label",
                             title: "{snap.sketch_title}",
-                            "{snap.sketch_title}"
+                            {elide::end(&snap.sketch_title, snap.dock_w - 140.0, 13.0)}
                         }
                         div {
                             class: if root_more_open {
@@ -827,7 +830,7 @@ pub(super) fn SketchBrowser() -> Element {
                                                     span {
                                                         class: "browser-row-label",
                                                         title: "{seg.label}",
-                                                        "{seg.label}"
+                                                        {elide::end(&seg.label, snap.dock_w - 185.0, 13.0)}
                                                     }
                                                     if seg.is_construction {
                                                         span { class: "virtual-tree-badge is-warn", "REF" }
@@ -968,7 +971,7 @@ pub(super) fn SketchBrowser() -> Element {
                                                     span {
                                                         class: "browser-row-label",
                                                         title: "{dim.label}",
-                                                        "{dim.label}"
+                                                        {elide::middle(&dim.label, snap.dock_w - 165.0, 13.0)}
                                                     }
                                                     div { class: "browser-row-actions is-hover-reveal",
                                                         button {
@@ -1094,7 +1097,7 @@ pub(super) fn SketchBrowser() -> Element {
                                                     span {
                                                         class: "browser-row-label",
                                                         title: "{con.label}",
-                                                        "{con.label}"
+                                                        {elide::middle(&con.label, snap.dock_w - 139.0, 13.0)}
                                                     }
                                                     div { class: "browser-row-actions is-hover-reveal",
                                                         button {

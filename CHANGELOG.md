@@ -9,10 +9,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Model, sketch and simulation tree names that do not fit end in "…" (sketch dimension and constraint rows keep both ends); rename, search and export use the full name.
 - The assistant panel shrinks to the window instead of covering the status bar.
 - Long model trees scroll instead of hiding feature rows.
 - A CAM operation with no tool shows "Pick a tool" instead of 0, without a Confirm button.
-- Surface, Sheet, Inspect, Direct, Drafting and Sim/CAM toolbars move commands into More on windows under 1600 px instead of running under the right panel.
+- Surface, Sheet, Inspect, Direct, Drafting and Sim/CAM toolbars move commands into More on narrow windows instead of running under the right panel.
 - A dimension added with the DIM command shows one label; the second callout is gone and no longer stays behind after the constraint is deleted.
 - A drawing dimension below a view no longer prints over the view label.
 - STL, 3MF, OBJ and GLB export asks first when a body's kernel volume and the triangles being written differ by more than 1 % or cannot be compared: the app and web download show the percent and offer export or cancel; automation, the slicer playbook and `calibr convert` stop unless the call sets `allow_volume_mismatch` (`--allow-volume-mismatch`; the playbook and trajectories cannot).

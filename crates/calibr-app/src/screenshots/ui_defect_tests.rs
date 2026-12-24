@@ -139,3 +139,86 @@ fn shrunk_assistant_panel_keeps_review_buttons_and_composer() -> Result<(), AppE
     assert!(bottom("assistant.review.discard")? <= popup);
     Ok(())
 }
+
+#[test]
+fn tree_names_fit_their_row_or_end_in_an_ellipsis() -> Result<(), AppError> {
+    let mut clipped = Vec::new();
+    for id in [
+        "A01_dark_bracket",
+        "A03_light_sketch",
+        "A07_light_configs",
+        "A10_dark_assembly",
+        "A12_dark_sheet_metal",
+        "A13_dark_sim_fea",
+        "C03_tree_long_names",
+    ] {
+        let state = scene(id)?;
+        for (width, height) in [(1280_u32, 800_u32), (1440, 900)] {
+            let (doc, ..) = build_settled_dioxus_document(&state, width, height, 1.0)?;
+            let inner = doc.inner.borrow();
+            let labels = inner
+                .query_selector_all(".browser-row-label, .virtual-tree-label")
+                .map_err(|_| AppError::Render("bad label selector".to_owned()))?;
+            assert!(!labels.is_empty(), "{id} has no tree labels");
+            for label in labels {
+                let Some(node) = inner.get_node(label) else {
+                    continue;
+                };
+                let Some(text) = node
+                    .element_data()
+                    .and_then(|element| element.inline_layout_data.as_ref())
+                else {
+                    continue;
+                };
+                let room = node.final_layout().size.width;
+                if room > 0.0 && text.layout.full_width() > room + 0.5 {
+                    clipped.push(format!(
+                        "{id} {width}: {:?} {:.0} > {room:.0}",
+                        text.text,
+                        text.layout.full_width()
+                    ));
+                }
+            }
+        }
+    }
+    assert!(clipped.is_empty(), "{clipped:#?}");
+    Ok(())
+}
+
+#[test]
+fn names_that_fit_are_not_shortened() -> Result<(), AppError> {
+    for (id, name) in [
+        ("A01_dark_bracket", "Machined Bracket"),
+        ("A01_dark_bracket", "Corner Rounds R4"),
+        ("A01_dark_bracket", "Shaft Bore D14"),
+        ("A10_dark_assembly", "Machined Bracket"),
+        ("A10_dark_assembly", "clamp_subassembly"),
+    ] {
+        let state = scene(id)?;
+        let (doc, ..) = build_settled_dioxus_document(&state, 1440, 900, 1.0)?;
+        let inner = doc.inner.borrow();
+        let shown = inner
+            .query_selector_all(".browser-row-label, .virtual-tree-label")
+            .map_err(|_| AppError::Render("bad label selector".to_owned()))?
+            .into_iter()
+            .filter_map(|label| inner.get_node(label))
+            .any(|node| node.text_content().trim() == name);
+        assert!(shown, "{id}: {name} is shortened or missing");
+    }
+    Ok(())
+}
+
+#[test]
+fn toolbars_that_fit_at_1440_keep_every_button() -> Result<(), AppError> {
+    let mut state = scene("C02_cam_tool_unpicked")?;
+    let ids = ["tool.export", "tool.design-study"];
+    assert_eq!(
+        inspect_rendered_dom_rects(&state, 1440, 900, 1.0, &ids)?.len(),
+        2
+    );
+    state.workspace = WorkspaceMode::Inspect;
+    let ids = ["tool.mold-draft", "tool.print-check"];
+    let rects = inspect_rendered_dom_rects(&state, 1440, 900, 1.0, &ids)?;
+    assert!(rects.values().filter(|[_, _, w, _]| *w > 0.0).count() == 2);
+    Ok(())
+}

@@ -13,6 +13,7 @@ use dioxus_native::prelude::dioxus_html::input_data::keyboard_types::{
 };
 use dioxus_native::prelude::*;
 
+use crate::components::elide;
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::root::LiveMountedNodes;
 use crate::components::widgets::{
@@ -53,6 +54,7 @@ pub(super) struct ModelBrowserSnapshot {
     params: Vec<ParamRow>,
     configs: Vec<String>,
     active_config: String,
+    pub(super) dock_w: f32,
     active_profile: WorkspaceProfile,
     hole_bodies: BTreeSet<u64>,
     open_popover_id: Option<String>,
@@ -802,6 +804,7 @@ fn render_configs_section(
     configs: &[String],
     active_config: &str,
     filter_q: &str,
+    dock_w: f32,
 ) -> Element {
     let is_filtering = !filter_q.is_empty();
     let matching_cfgs: Vec<String> = configs
@@ -841,7 +844,7 @@ fn render_configs_section(
             }
             span { class: "browser-row-label", "Configurations" }
             if has_multiple {
-                span { class: "virtual-tree-badge", "{active_config}" }
+                span { class: "virtual-tree-badge", {elide::end(active_config, dock_w - 200.0, 11.0)} }
             }
         }
 
@@ -875,7 +878,7 @@ fn render_configs_section(
                                     size: 14,
                                 }
                             }
-                            span { class: "browser-row-label", "{cfg}" }
+                            span { class: "browser-row-label", {elide::end(&cfg, dock_w - 140.0, 13.0)} }
                         }
                     }
                 }
@@ -1008,6 +1011,7 @@ fn render_features_section(
     feature_diff_badges: &DiffBadgeMap,
     open_popover_id: &Option<String>,
     filter_q: &str,
+    dock_w: f32,
 ) -> Element {
     let mut parent_deps: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
     let mut child_deps: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
@@ -1148,6 +1152,11 @@ fn render_features_section(
         features.iter().map(|f| (f.id, f.clone())).collect();
     let ordered_root_fids: Vec<u64> = features.iter().map(|f| f.id).collect();
     let rb_after_id = rollback_after_node_id.clone();
+    let badged_rows: BTreeSet<String> = feat_nodes
+        .iter()
+        .filter(|node| node.badge.is_some())
+        .map(|node| node.id.clone())
+        .collect();
 
     let mut feat_more_opts_map: BTreeMap<String, Vec<SelectOption>> = BTreeMap::new();
     for feat in features {
@@ -1395,7 +1404,10 @@ fn render_features_section(
                             span {
                                 class: "virtual-tree-label",
                                 title: "{feat.label}",
-                                "{feat.label}"
+                                {
+                                    let badge_w = if badged_rows.contains(&node_id) { 34.0 } else { 0.0 };
+                                    elide::end(&feat.label, dock_w - 151.0 - badge_w, 13.0)
+                                }
                             }
                         }
                     }),
@@ -1617,6 +1629,7 @@ fn render_bodies_section(
     body_diff_badges: &DiffBadgeMap,
     open_popover_id: &Option<String>,
     filter_q: &str,
+    dock_w: f32,
 ) -> Element {
     let is_filtering = !filter_q.is_empty();
     let filtered_bodies: Vec<BodyTreeRow> = bodies
@@ -1785,7 +1798,7 @@ fn render_bodies_section(
                             span {
                                 class: "virtual-tree-label",
                                 title: "{body.label}",
-                                "{body.label}"
+                                {elide::end(&body.label, dock_w - 147.0, 13.0)}
                             }
                         }
                     }),
@@ -2164,6 +2177,7 @@ fn read_model_snapshot(app: &StudioState) -> ModelBrowserSnapshot {
         params: app.params.clone(),
         configs: app.configs.clone(),
         active_config: app.active_config.clone(),
+        dock_w: elide::sidebar_width_px(app),
         active_profile: app.active_profile,
         hole_bodies: app.hole_bodies.clone(),
         open_popover_id: app.open_popover_id.clone(),
@@ -2393,7 +2407,7 @@ pub(super) fn ModelBrowser() -> Element {
                     span {
                         class: "browser-row-label",
                         title: "{snap.root_doc_label}",
-                        "{snap.root_doc_label}"
+                        {elide::end(&snap.root_doc_label, snap.dock_w - 112.0, 13.0)}
                     }
                     div {
                         class: if root_more_open {
@@ -2494,8 +2508,7 @@ pub(super) fn ModelBrowser() -> Element {
                         configs_open,
                         &snap.configs,
                         &snap.active_config,
-                        &filter_q,
-                    )}
+                        &filter_q, snap.dock_w,)}
                     if snap.workspace == WorkspaceMode::Assembly {
                         {render_assembly_sections(
                             state,
@@ -2534,8 +2547,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.cst_features,
                             &snap.feature_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q, snap.dock_w,)}
                         {render_bodies_section(
                             state,
                             bridge,
@@ -2550,8 +2562,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.hole_bodies,
                             &snap.body_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q, snap.dock_w,)}
                     } else if snap.workspace == WorkspaceMode::Surface {
                         {render_surface_sections(
                             state,
@@ -2581,8 +2592,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.cst_features,
                             &snap.feature_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q, snap.dock_w,)}
                         {render_bodies_section(
                             state,
                             bridge,
@@ -2597,8 +2607,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.hole_bodies,
                             &snap.body_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q, snap.dock_w,)}
                     }
                 }
             }

@@ -14,6 +14,7 @@ use super::model_browser::ModelBrowserSnapshot;
 use super::{
     close_sidebar_popovers, dispatch_sketch_start, matches_filter, register_mounted_node_opt,
 };
+use crate::components::elide;
 
 pub(super) struct RefGeomRow {
     pub(super) name: String,
@@ -393,7 +394,7 @@ pub(super) fn render_assembly_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon, size: 15 }
                                     }
-                                    span { class: "browser-row-label", "{comp_name}" }
+                                    span { class: "browser-row-label", {elide::end(&comp_name, snap.dock_w - 140.0, 13.0)} }
                                 }
                             }
                         }
@@ -477,7 +478,7 @@ pub(super) fn render_assembly_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon: CadIcon::Constraint, size: 14 }
                                     }
-                                    span { class: "browser-row-label", "{mate.name}" }
+                                    span { class: "browser-row-label", {elide::end(&mate.name, snap.dock_w - 140.0, 13.0)} }
                                 }
                             }
                         }
