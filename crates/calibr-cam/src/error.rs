@@ -14,6 +14,10 @@ pub enum CamError {
     #[error("invalid geometry: {0}")]
     InvalidGeometry(String),
 
+    /// The mesh of a solid is open or does not match the solid's volume.
+    #[error("{0}")]
+    MeshMismatch(String),
+
     /// Toolpath generation could not produce a valid cutting path.
     #[error("toolpath generation error: {0}")]
     Toolpath(String),

@@ -8,6 +8,7 @@ pub mod dexel;
 pub mod error;
 mod hole_features;
 pub mod indexed;
+mod mesh_check;
 mod path_bounds;
 mod pocket_clearance;
 pub mod post;

@@ -125,11 +125,7 @@ impl StudioState {
         self.motion.playback_step = 0;
         self.motion.result = None;
         self.motion.base_meshes.clear();
-        self.cam.program = None;
-        self.cam.gcode_text.clear();
-        self.cam.dexel_grid = None;
-        self.cam.gouge_report = None;
-        self.cam.collision_report = None;
+        self.cam.discard_results();
         if self.workspace == super::WorkspaceMode::Cam
             || self.inspector == super::InspectorPanel::CamSetup
         {
