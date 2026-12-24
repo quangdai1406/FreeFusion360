@@ -3,7 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cadr::brep::{BrepModel, EdgeId, ShellId, SolidId, TessellationLod, Vertex, VertexId};
-use calibr_features::{EvaluatorConfig, PartEvaluation, VolumeWarning, evaluate_document};
+use calibr_features::{
+    EvaluatorConfig, ExportMismatch, PartEvaluation, VolumeWarning, evaluate_document,
+};
 use calibr_io::{IgesConfig, IoColorRgba, IoMesh, export_iges, export_stl_binary};
 use calibr_model::{BodyId, CstDocument, CstItem, CstPatch, ParameterTable, PatchOp};
 use calibr_step::{StepBody, StepBodyKind, StepExportConfig, StepPlacement, StepRgb, export_step};
@@ -732,12 +734,55 @@ impl StudioCoreSession {
         Ok(export_iges(&merged, &IgesConfig::default())?)
     }
 
+    /// Visible solid bodies whose STL triangles disagree with their kernel volume.
+    #[must_use]
+    pub fn stl_mismatches(&self) -> Vec<ExportMismatch> {
+        self.scene
+            .bodies
+            .iter()
+            .filter(|(_, body)| body.visible)
+            .filter_map(|(bid, body)| {
+                let state = self.eval.bodies.get(bid)?;
+                if state.open_shell.is_some() {
+                    return None;
+                }
+                ExportMismatch::check(
+                    &body.name,
+                    state.mass.volume,
+                    &body.mesh.welded_positions,
+                    &body.mesh.welded_triangles,
+                )
+            })
+            .collect()
+    }
+
+    /// One line per body of [`Self::stl_mismatches`], empty when there is none.
+    #[must_use]
+    pub fn stl_volume_warning(&self) -> String {
+        let lines: Vec<String> = self
+            .stl_mismatches()
+            .iter()
+            .map(ExportMismatch::line)
+            .collect();
+        lines.join("\n")
+    }
+
     /// Exports all visible tessellated scene bodies as a little-endian binary STL byte buffer.
     ///
     /// # Errors
     ///
-    /// Returns [`StudioCoreError`] if no visible triangles exist or STL serialization fails.
-    pub fn export_stl_binary(&self) -> Result<Vec<u8>, StudioCoreError> {
+    /// Returns [`StudioCoreError`] if no visible triangles exist, STL serialization fails, or
+    /// [`Self::stl_mismatches`] is not empty and `allow_volume_mismatch` is `false`.
+    pub fn export_stl_binary(
+        &self,
+        allow_volume_mismatch: bool,
+    ) -> Result<Vec<u8>, StudioCoreError> {
+        let rows = self.stl_mismatches();
+        if !allow_volume_mismatch && !rows.is_empty() {
+            return Err(StudioCoreError::InvalidInput(ExportMismatch::summary(
+                &rows,
+            )));
+        }
         let merged = merge_scene_io_meshes(&self.scene)?;
         Ok(export_stl_binary(&merged)?)
     }
@@ -1292,7 +1337,8 @@ mod tests {
         assert!(iges.contains("S      1"));
         assert!(iges.contains("T      1"));
 
-        let stl = session.export_stl_binary()?;
+        let stl = session.export_stl_binary(false)?;
+        assert!(session.stl_volume_warning().is_empty());
         assert!(stl.len() >= 84);
         let tri_count = u32::from_le_bytes([stl[80], stl[81], stl[82], stl[83]]);
         assert!(

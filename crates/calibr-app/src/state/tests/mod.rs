@@ -6,6 +6,8 @@ mod actions;
 mod active_document;
 mod assistant;
 mod cam_library;
+#[cfg(not(target_arch = "wasm32"))]
+mod export_check;
 mod io;
 mod part;
 mod part_workbenches;

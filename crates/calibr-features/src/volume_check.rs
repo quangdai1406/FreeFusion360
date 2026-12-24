@@ -226,9 +226,9 @@ fn check_lod() -> TessellationLod {
     })
 }
 
-fn closed_mesh_volume(mesh: &TessellatedMesh) -> Option<f64> {
+fn edges_closed(triangles: &[[usize; 3]]) -> bool {
     let mut edges: BTreeMap<(usize, usize), i64> = BTreeMap::new();
-    for triangle in &mesh.welded_triangles {
+    for triangle in triangles {
         let [a, b, c] = *triangle;
         for (from, to) in [(a, b), (b, c), (c, a)] {
             if from != to {
@@ -237,7 +237,84 @@ fn closed_mesh_volume(mesh: &TessellatedMesh) -> Option<f64> {
             }
         }
     }
-    (!edges.is_empty() && edges.values().all(|&n| n == 0)).then(|| mesh.signed_volume())
+    !edges.is_empty() && edges.values().all(|&n| n == 0)
+}
+
+fn closed_mesh_volume(mesh: &TessellatedMesh) -> Option<f64> {
+    edges_closed(&mesh.welded_triangles).then(|| mesh.signed_volume())
+}
+
+fn closed_triangle_volume(positions: &[[f64; 3]], triangles: &[[usize; 3]]) -> Option<f64> {
+    if !edges_closed(triangles) {
+        return None;
+    }
+    let anchor = *positions.first()?;
+    let mut sum = 0.0_f64;
+    for triangle in triangles {
+        let mut corners = [[0.0_f64; 3]; 3];
+        for (corner, &index) in corners.iter_mut().zip(triangle) {
+            let point = positions.get(index)?;
+            *corner = [
+                point[0] - anchor[0],
+                point[1] - anchor[1],
+                point[2] - anchor[2],
+            ];
+        }
+        let [a, b, c] = corners;
+        sum += a[0] * (b[1] * c[2] - b[2] * c[1])
+            + a[1] * (b[2] * c[0] - b[0] * c[2])
+            + a[2] * (b[0] * c[1] - b[1] * c[0]);
+    }
+    Some(sum / 6.0)
+}
+
+/// A body whose triangles about to be exported disagree with its kernel volume.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ExportMismatch {
+    /// Body name.
+    pub body: String,
+    /// Difference in percent of the kernel volume; `None` when it cannot be compared.
+    pub percent: Option<f64>,
+}
+
+impl ExportMismatch {
+    /// Compares the triangles of one body, as written, with its kernel volume.
+    #[must_use]
+    pub fn check(
+        body: &str,
+        kernel_mm3: f64,
+        positions: &[[f64; 3]],
+        triangles: &[[usize; 3]],
+    ) -> Option<Self> {
+        let mesh = closed_triangle_volume(positions, triangles);
+        let percent = match compare_volumes(kernel_mm3, mesh) {
+            VolumeStatus::Reliable => return None,
+            VolumeStatus::NotReliable => {
+                mesh.map(|mesh| (kernel_mm3 - mesh).abs() / kernel_mm3 * 100.0)
+            }
+            VolumeStatus::NotChecked => None,
+        };
+        Some(Self {
+            body: body.to_owned(),
+            percent,
+        })
+    }
+
+    /// Body name and difference as one line.
+    #[must_use]
+    pub fn line(&self) -> String {
+        match self.percent {
+            Some(percent) => format!("{}: volumes differ by {percent:.1} %", self.body),
+            None => format!("{}: volume cannot be compared", self.body),
+        }
+    }
+
+    /// One line naming every listed body.
+    #[must_use]
+    pub fn summary(rows: &[Self]) -> String {
+        let lines: Vec<String> = rows.iter().map(Self::line).collect();
+        format!("kernel and mesh volume disagree ({})", lines.join("; "))
+    }
 }
 
 fn mesh_volume_mm3(solid: &KernelSolid) -> Option<f64> {

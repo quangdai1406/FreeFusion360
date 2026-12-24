@@ -533,6 +533,7 @@ pub(crate) fn studio_action_input_schema() -> Value {
             props(&[
                 ("format", json!({ "type": "string" })),
                 ("path", json!({ "type": "string" })),
+                ("allow_volume_mismatch", json!({ "type": "boolean" })),
             ]),
             &["format", "path"],
         ),

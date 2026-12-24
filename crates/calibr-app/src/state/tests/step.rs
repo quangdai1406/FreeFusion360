@@ -222,6 +222,7 @@ fn every_export_route_refuses_the_view_only_source() -> Result<(), AppError> {
     let action = StudioAction::ExportExecute {
         format: "STEP AP242".to_owned(),
         path: source.display().to_string(),
+        allow_volume_mismatch: false,
     };
     assert!(
         state.dispatch_human_action(&action).is_err(),
@@ -394,6 +395,7 @@ fn stl_export_over_a_step_keeps_a_copy() -> Result<(), AppError> {
     state.dispatch_human_action(&StudioAction::ExportExecute {
         format: "STL".to_owned(),
         path: target.display().to_string(),
+        allow_volume_mismatch: false,
     })?;
     assert_eq!(
         std::fs::read(dir.join("a.step.bak"))?,

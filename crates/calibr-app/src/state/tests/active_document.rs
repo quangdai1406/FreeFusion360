@@ -430,6 +430,7 @@ fn export_stl(state: &mut StudioState, path: &std::path::Path) {
     let action = StudioAction::ExportExecute {
         format: "stl".into(),
         path: path.display().to_string(),
+        allow_volume_mismatch: false,
     };
     let _ = state.dispatch_action(&action);
 }

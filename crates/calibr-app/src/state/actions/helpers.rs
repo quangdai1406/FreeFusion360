@@ -285,7 +285,7 @@ pub(in crate::state) fn parse_copilot_playbook(raw: &str) -> Result<CopilotPlayb
     }
 }
 
-pub(super) fn canonical_export_format(raw: &str) -> Result<&'static str, AppError> {
+pub(in crate::state) fn canonical_export_format(raw: &str) -> Result<&'static str, AppError> {
     match raw.trim().to_ascii_lowercase().as_str() {
         "step" | "stp" | "step ap242" | "step_ap242" | "step-ap242" => Ok("STEP AP242"),
         "iges" | "igs" => Ok("IGES"),

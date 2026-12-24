@@ -22,12 +22,12 @@ use calibr_axp::{ActivityBus, CalibrAxpHost, LiveStudioController};
 use super::{
     ActiveGizmoDrag, ActiveSketchDrag, AssemblyComponentRecord, BodyTreeRow, CommandPaletteState,
     ContextMenuState, CopilotState, DesignTableModalState, DimHudState, DockResizeTarget,
-    DocumentTabEntry, DrawingSheetConfig, ExplodeStepEntry, FeatureTreeRow, FilePromptState,
-    InspectorPanel, LEFT_DOCK_MAX_PX, LEFT_DOCK_MIN_PX, MassPropsCache, MaterialLibraryModalState,
-    OnboardingTutorial, ParamRow, PartCollectorTarget, PersistentAssistantRuntime,
-    RIGHT_INSPECTOR_MAX_PX, RIGHT_INSPECTOR_MIN_PX, SidebarDragItem, SimCollectorTarget,
-    SimSetupState, SketchDimEditState, SketchSessionState, WorkspaceMode, WorkspaceProfile,
-    WorldCallout,
+    DocumentTabEntry, DrawingSheetConfig, ExplodeStepEntry, ExportPrompt, FeatureTreeRow,
+    FilePromptState, InspectorPanel, LEFT_DOCK_MAX_PX, LEFT_DOCK_MIN_PX, MassPropsCache,
+    MaterialLibraryModalState, OnboardingTutorial, ParamRow, PartCollectorTarget,
+    PersistentAssistantRuntime, RIGHT_INSPECTOR_MAX_PX, RIGHT_INSPECTOR_MIN_PX, SidebarDragItem,
+    SimCollectorTarget, SimSetupState, SketchDimEditState, SketchSessionState, WorkspaceMode,
+    WorkspaceProfile, WorldCallout,
 };
 use crate::components::icons::CadIcon;
 use crate::document::{CommandHistory, ImportedFileResult, SessionCacheFileGuard};
@@ -44,6 +44,8 @@ pub struct StudioState {
     pub doc_title: String,
     /// STEP file shown as geometry only; saving over it is refused.
     pub(crate) view_only_source: Option<PathBuf>,
+    /// Mesh export waiting for the user to accept a volume mismatch.
+    pub export_prompt: Option<ExportPrompt>,
     /// Engineering release lifecycle state (`InWork`, `InReview`, `Released`, `Obsolete`).
     pub lifecycle: LifecycleState,
     /// Available `FamilyTable` configuration names.
@@ -401,6 +403,7 @@ impl Default for StudioState {
         Self {
             doc_title: "untitled.step".to_string(),
             view_only_source: None,
+            export_prompt: None,
             lifecycle: LifecycleState::InWork,
             configs: vec![
                 "Standard".to_string(),
@@ -608,6 +611,7 @@ impl StudioState {
         Self {
             doc_title: "untitled.step".to_string(),
             view_only_source: None,
+            export_prompt: None,
             configs: vec!["Default".to_string()],
             active_config: "Default".to_string(),
             active_config_id: None,

@@ -14,6 +14,7 @@ mod document_io;
 mod drafting;
 mod evaluate;
 mod explode;
+mod export_check;
 mod fea;
 mod fea_solve;
 mod features;
@@ -54,6 +55,7 @@ pub use copilot_types::{
     ConnectionStatus, CopilotFeaComparison, CopilotMessage, CopilotPendingPatch,
     CopilotPlaybookKind, CopilotState, CopilotTab, ToolTraceEntry, format_token_count,
 };
+pub use export_check::ExportPrompt;
 pub(crate) use fea::collect_coplanar_extremal_faces;
 pub(crate) use fea_solve::face_anchor_and_normal;
 #[cfg(test)]

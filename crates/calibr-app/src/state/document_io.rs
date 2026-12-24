@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use calibr::features::ExportMismatch;
 use calibr::model::{BodyId, CstDocument, CstPatch, FeatureDecl, ModelStore, PatchOp};
 
 use super::palette::profile_outer_points_cst;
@@ -26,6 +27,7 @@ impl StudioState {
             .map(|b| b.mesh.welded_triangles.len())
             .sum();
         let face_count = count_scene_faces(&self.scene);
+        self.export_prompt = None;
         self.inspector = InspectorPanel::ExportModal {
             active_format: "STEP AP242".to_string(),
             unit: self.unit_label.clone(),
@@ -34,6 +36,17 @@ impl StudioState {
             face_count,
             est_bytes: (tri_count * 50 + face_count * 512).max(2048),
         };
+    }
+
+    fn refuse_volume_mismatch(&self, format: &str) -> Result<(), AppError> {
+        let rows = self.export_mismatches(format);
+        if rows.is_empty() {
+            return Ok(());
+        }
+        Err(AppError::Cli(format!(
+            "export stopped, nothing was written: {}; use the Export dialog to choose",
+            ExportMismatch::summary(&rows)
+        )))
     }
 
     /// Writes the active export format to `path` on disk and reports exact written bytes.
@@ -50,6 +63,7 @@ impl StudioState {
             } => (active_format.clone(), unit.clone()),
             _ => ("STEP AP242".to_string(), self.unit_label.clone()),
         };
+        self.refuse_volume_mismatch(&fmt)?;
         let encoded = export_scene_bytes_with_eval_and_meshes(
             &self.scene,
             self.last_eval.as_deref(),
@@ -528,8 +542,13 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if bed drop or 3MF export fails.
     pub fn send_to_slicer_3mf(&mut self, path: &Path) -> Result<usize, AppError> {
+        self.refuse_volume_mismatch("3MF")?;
         if !self.history.doc.features().is_empty() {
             let _ = self.drop_to_workplane()?;
+            if let Err(err) = self.refuse_volume_mismatch("3MF") {
+                self.undo()?;
+                return Err(err);
+            }
         }
         let encoded = export_scene_bytes_with_eval_and_meshes(
             &self.scene,

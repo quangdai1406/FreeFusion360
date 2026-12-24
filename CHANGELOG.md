@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- STL, 3MF, OBJ and GLB export asks first when a body's kernel volume and the triangles being written differ by more than 1 % or cannot be compared: the app and web download show the percent and offer export or cancel; automation, the slicer playbook and `calibr convert` stop unless the call sets `allow_volume_mismatch` (`--allow-volume-mismatch`; the playbook and trajectories cannot).
 - Volumes and masses show "volume not reliable" with the mesh value beside the kernel value when the two differ by more than 1 %, and "volume not checked" when the surface mesh is open or missing. This covers the app inspectors, measure, BOM, diff, patch preview, optimizer and design study, AXP and MCP results, CLI reports and the web studio. Kernel values are unchanged; centre of mass and inertia are not checked.
 - An unknown material name is an error that lists the valid names, not a silent fallback to steel: headless and app-hosted optimize (body, study and `material` inputs), `calibr.material.assign` and the app's material actions. A non-string `material` in optimize is refused.
 - App-hosted AXP tools see the active document after a tab switch, open or failed rebuild, and a call or assistant turn that started on an earlier document no longer writes into the new one.

@@ -331,6 +331,9 @@ pub enum StudioAction {
         format: String,
         /// Output filesystem path.
         path: String,
+        /// Writes a mesh even when a body's kernel and mesh volume disagree.
+        #[serde(default)]
+        allow_volume_mismatch: bool,
     },
     /// Starts an interactive onboarding tutorial by `tutorial_id`.
     TutorialStart {

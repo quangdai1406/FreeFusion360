@@ -76,6 +76,25 @@ impl Default for CompileTrajectoryOptions {
     }
 }
 
+fn refuse_volume_mismatch_flag(trajectory: &Trajectory) -> Result<(), String> {
+    let allowed = trajectory.steps.iter().position(|step| {
+        matches!(
+            step.action,
+            StudioAction::ExportExecute {
+                allow_volume_mismatch: true,
+                ..
+            }
+        )
+    });
+    match allowed {
+        Some(idx) => Err(format!(
+            "step {} may not set allow_volume_mismatch in a trajectory",
+            idx + 1
+        )),
+        None => Ok(()),
+    }
+}
+
 /// Checks that `trajectory` drives every demo step through interactive UI controls rather than
 /// bypassing Studio workflows with headless shortcuts.
 ///
@@ -275,6 +294,7 @@ pub fn compile_trajectory(
     opts: &CompileTrajectoryOptions,
 ) -> Result<TrajectoryReport, String> {
     trajectory.validate()?;
+    refuse_volume_mismatch_flag(trajectory)?;
     if opts.strict_demo {
         validate_no_magic_demo_steps(trajectory)?;
     }

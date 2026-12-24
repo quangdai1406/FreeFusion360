@@ -662,6 +662,7 @@ fn studio_action_oneof_schema_bijection_and_validation() -> TestResult {
         StudioAction::ExportExecute {
             format: "STEP".to_owned(),
             path: "out.step".to_owned(),
+            allow_volume_mismatch: false,
         },
         StudioAction::TutorialStart {
             tutorial_id: "intro".to_owned(),

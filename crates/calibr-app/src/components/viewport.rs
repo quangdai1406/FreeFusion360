@@ -266,6 +266,7 @@ pub fn Viewport() -> Element {
         dirty_close_prompt,
         wal_count,
         export_path,
+        export_warning,
         pick_hits_len,
         isolated_body,
         workspace,
@@ -298,6 +299,13 @@ pub fn Viewport() -> Element {
             app.dirty_close_prompt,
             app.history.wal_recovery_patches.len(),
             app.export_path.clone(),
+            app.export_prompt.as_ref().map_or_else(Vec::new, |prompt| {
+                prompt
+                    .rows
+                    .iter()
+                    .map(calibr::features::ExportMismatch::line)
+                    .collect::<Vec<_>>()
+            }),
             app.last_pick_hits.len(),
             app.isolated_body,
             app.workspace,
@@ -2205,38 +2213,62 @@ pub fn Viewport() -> Element {
                                     span { class: "field-value", "{est_bytes} B" }
                                 }
                             }
+                            if !export_warning.is_empty() {
+                                div { class: "error-box",
+                                    div { class: "error-code", "Kernel and mesh volume disagree" }
+                                    for line in export_warning.iter() {
+                                        div { class: "error-detail", "{line}" }
+                                    }
+                                }
+                            }
                             div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 8px;",
                                 button {
                                     class: "secondary-btn",
                                     onclick: move |_| {
                                         let mut app = state.write();
-                                        app.inspector = InspectorPanel::Hidden;
+                                        app.cancel_export();
                                         app.text_input_focused = false;
                                     },
                                     "Cancel"
                                 }
-                                button {
-                                    class: "primary-btn",
-                                    onclick: move |_| {
-                                        let mut app = state.write();
-                                        let out_path = app.export_path.clone();
-                                        let fmt = match &app.inspector {
-                                            InspectorPanel::ExportModal { active_format, .. } => {
-                                                active_format.clone()
+                                if export_warning.is_empty() {
+                                    button {
+                                        class: "primary-btn",
+                                        onclick: move |_| {
+                                            let mut app = state.write();
+                                            let out_path = app.export_path.clone();
+                                            let fmt = match &app.inspector {
+                                                InspectorPanel::ExportModal { active_format, .. } => {
+                                                    active_format.clone()
+                                                }
+                                                _ => "STEP AP242".to_owned(),
+                                            };
+                                            if let Err(err) = app.dispatch_human_action(
+                                                &calibr_axp::StudioAction::ExportExecute {
+                                                    format: fmt,
+                                                    path: out_path,
+                                                    allow_volume_mismatch: false,
+                                                },
+                                            ) {
+                                                app.toast = Some((true, format!("Export failed: {err}")));
                                             }
-                                            _ => "STEP AP242".to_owned(),
-                                        };
-                                        if let Err(err) = app.dispatch_human_action(
-                                            &calibr_axp::StudioAction::ExportExecute {
-                                                format: fmt,
-                                                path: out_path,
-                                            },
-                                        ) {
-                                            app.toast = Some((true, format!("Export failed: {err}")));
-                                        }
-                                        sync_bridge(&bridge.read(), &app);
-                                    },
-                                    "Export"
+                                            sync_bridge(&bridge.read(), &app);
+                                        },
+                                        "Export"
+                                    }
+                                } else {
+                                    button {
+                                        id: "export.anyway",
+                                        class: "primary-btn",
+                                        onclick: move |_| {
+                                            let mut app = state.write();
+                                            if let Err(err) = app.confirm_export() {
+                                                app.toast = Some((true, format!("Export failed: {err}")));
+                                            }
+                                            sync_bridge(&bridge.read(), &app);
+                                        },
+                                        "Export anyway"
+                                    }
                                 }
                             }
                         }

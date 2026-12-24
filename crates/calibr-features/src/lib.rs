@@ -81,6 +81,6 @@ pub use step_file::{
     save_step_file, save_step_file_with_copy, write_keeping_copy, write_plain_step_file,
 };
 pub use volume_check::{
-    NOT_CHECKED, NOT_RELIABLE, NOT_RELIABLE_REASON, VOLUME_TOLERANCE, VolumeCheck, VolumeStatus,
-    VolumeWarning, compare_volumes,
+    ExportMismatch, NOT_CHECKED, NOT_RELIABLE, NOT_RELIABLE_REASON, VOLUME_TOLERANCE, VolumeCheck,
+    VolumeStatus, VolumeWarning, compare_volumes,
 };

@@ -1277,6 +1277,7 @@ fn g2_1_multi_sheet_drawing_iso_first_angle_title_block_and_pdfa2b() -> Result<(
     let _ = state.dispatch_human_action(&StudioAction::ExportExecute {
         format: "PDF/A-2b".to_string(),
         path: pdf_path.display().to_string(),
+        allow_volume_mismatch: false,
     })?;
     let pdf_bytes = std::fs::read(&pdf_path)
         .map_err(|e| AppError::Cli(format!("failed to read exported pdf: {e}")))?;

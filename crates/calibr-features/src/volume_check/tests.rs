@@ -144,3 +144,24 @@ fn a_delta_keeps_the_warning_and_subtracts_mesh_values() {
     assert_eq!(delta.mesh_mass_kg, Some(1.0));
     assert!(VolumeCheck::delta(new, new).is_reliable());
 }
+
+#[test]
+fn written_triangles_give_the_percent_or_cannot_be_compared() {
+    let positions = [
+        [0.0, 0.0, 0.0],
+        [6.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+    ];
+    let closed = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
+    assert_eq!(ExportMismatch::check("a", 1.0, &positions, &closed), None);
+    let bad = ExportMismatch::check("a", 2.0, &positions, &closed);
+    assert_eq!(bad.and_then(|row| row.percent), Some(50.0));
+    let open = ExportMismatch::check("a", 1.0, &positions, &closed[..3]);
+    assert_eq!(
+        open.map(|row| row.line()),
+        Some("a: volume cannot be compared".to_owned())
+    );
+    let no_kernel_volume = ExportMismatch::check("a", 0.0, &positions, &closed);
+    assert!(no_kernel_volume.is_some_and(|row| row.percent.is_none()));
+}
