@@ -146,3 +146,55 @@ fn export_inp_rejects_loads_it_cannot_write() -> Result<(), Box<dyn std::error::
     ));
     Ok(())
 }
+
+#[test]
+fn export_inp_requests_node_displacement_and_element_stress()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mesh = generate_tet_mesh_from_box(
+        [0.0, 0.0, 0.0],
+        [20.0, 5.0, 5.0],
+        2,
+        1,
+        1,
+        ElementOrder::Tet10Straight,
+    )?;
+    let fixed = mesh.named_sets.get("x_min").ok_or("missing x_min")?.clone();
+    let bcs = vec![DirichletBc {
+        nodes: fixed,
+        fix_xyz: [true, true, true],
+        prescribed_mm: [0.0; 3],
+    }];
+    let inp = export_inp(&mesh, &IsotropicMaterial::steel(), &bcs, &[])?;
+    let step = inp.find("*STEP").ok_or("missing *STEP")?;
+    let end = inp.find("*END STEP").ok_or("missing *END STEP")?;
+    let node_file = inp.find("*NODE FILE\nU\n").ok_or("missing *NODE FILE U")?;
+    let el_file = inp.find("*EL FILE\nS\n").ok_or("missing *EL FILE S")?;
+    assert!(node_file > step && el_file > step && node_file < end && el_file < end);
+    Ok(())
+}
+
+#[test]
+fn export_inp_tet4_without_loads_still_requests_displacement_and_stress()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mesh = generate_tet_mesh_from_box(
+        [0.0, 0.0, 0.0],
+        [20.0, 5.0, 5.0],
+        2,
+        1,
+        1,
+        ElementOrder::Tet4,
+    )?;
+    let fixed = mesh.named_sets.get("x_min").ok_or("missing x_min")?.clone();
+    let bcs = vec![DirichletBc {
+        nodes: fixed,
+        fix_xyz: [true, true, true],
+        prescribed_mm: [0.0; 3],
+    }];
+    let inp = export_inp(&mesh, &IsotropicMaterial::steel(), &bcs, &[])?;
+    let step = inp.find("*STEP").ok_or("missing *STEP")?;
+    let end = inp.find("*END STEP").ok_or("missing *END STEP")?;
+    let node_file = inp.find("*NODE FILE\nU\n").ok_or("missing *NODE FILE U")?;
+    let el_file = inp.find("*EL FILE\nS\n").ok_or("missing *EL FILE S")?;
+    assert!(node_file > step && el_file > step && node_file < end && el_file < end);
+    Ok(())
+}

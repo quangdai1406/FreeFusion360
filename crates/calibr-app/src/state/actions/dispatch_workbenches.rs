@@ -39,8 +39,9 @@ impl StudioState {
                 .sim_setup
                 .apply_matlr_preset_for_body(target_body, first_body, slug)
             {
-                return Err(AppError::Render(format!(
-                    "unknown matlr material preset '{slug}'"
+                return Err(AppError::Render(calibr_axp::unknown_material_message(
+                    slug,
+                    &[],
                 )));
             }
             let applied = target_body.map_or_else(
