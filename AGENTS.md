@@ -33,6 +33,7 @@ Workspace rules for `calibr` — pure-Rust parametric 3D CAD, assembly, drawing,
 
 ## Before and after a change
 
+- Before the done card, map the code: find every route the rule touches by search.
 - Before code, write a done card: the rule that must hold, every code site found by search, the cases including hostile ones, what is out of scope, and the stop rule.
 - A reviewer lists the attack cases before the implementer starts. The same list judges the result. A new finding outside it is a new item unless it is a safety or data-loss risk.
 - After a second failed check on one change, stop. Redesign or park it and ask.
@@ -43,4 +44,7 @@ Workspace rules for `calibr` — pure-Rust parametric 3D CAD, assembly, drawing,
 - The done card names the one place where the rule is enforced, and a test that fails if a new site goes around it. If there is no such place, make it first.
 - Tests and screenshots drive real actions and never set state by hand. Show the test failing before the fix.
 - Report DONE only when every card item is met. Otherwise report PARTIAL and list what is left. Read deviations before review.
+- Number the cases `C1.`, `N1.`, `U1.`. The implementer reports one row for each: `| C1 | test name or command | PASS |`, `FAIL` or `NOT RUN`.
+- Run `python3 scripts/ci/check_cases.py <cases.md> <report.md>` before review. A report it rejects goes back to the implementer and does not use the fix round.
+- The reviewer grades each finding blocker or minor. A blocker is a safety fault, lost data, a good output now refused or changed, or a false message. Only a blocker fails the change. Record the minor items.
 - A plan is finished only after the code graph and `docs/CODE_INDEX.md` are updated once, `python3 scripts/ci/check_codegraph.py` passes, and the progress file is saved.
