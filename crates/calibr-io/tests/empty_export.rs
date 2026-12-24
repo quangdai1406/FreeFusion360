@@ -284,3 +284,27 @@ fn an_empty_part_beside_a_real_one_still_exports() -> TestResult {
     )])?;
     Ok(())
 }
+
+#[test]
+fn an_empty_frame_link_beside_a_real_one_still_exports() -> TestResult {
+    let link = |name: &str,
+                triangles: Vec<[usize; 3]>|
+     -> Result<UrdfLinkSpec, Box<dyn std::error::Error>> {
+        Ok(UrdfLinkSpec {
+            name: name.to_string(),
+            mesh_filename: format!("{name}.stl"),
+            mass_props_mm: mass()?,
+            visual_mesh: mesh(triangles),
+            color: None,
+        })
+    };
+    let links = [link("frame", Vec::new())?, link("arm", vec![[0, 1, 2]])?];
+    let bundle = export_urdf_robot("r", IoUnit::Millimetre, &links, &[])?;
+    assert_eq!(bundle.meshes.keys().collect::<Vec<_>>(), ["arm.stl"]);
+    assert_eq!(bundle.urdf_xml.matches("<link name=").count(), 2);
+    assert_eq!(bundle.urdf_xml.matches("<visual>").count(), 1);
+    assert_eq!(bundle.urdf_xml.matches("<collision>").count(), 1);
+    assert_eq!(bundle.urdf_xml.matches("<inertial>").count(), 2);
+    assert!(!bundle.urdf_xml.contains("frame.stl"));
+    Ok(())
+}

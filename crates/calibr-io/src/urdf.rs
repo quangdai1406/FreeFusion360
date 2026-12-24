@@ -145,6 +145,10 @@ pub fn export_urdf_robot(
         validate_mass_props(&link.name, &link.mass_props_mm)?;
         link.visual_mesh.validate()?;
 
+        if link.visual_mesh.triangles.is_empty() {
+            continue;
+        }
+
         let mut scaled_mesh = link.visual_mesh.clone();
         for p in &mut scaled_mesh.positions {
             p[0] *= s;
@@ -205,6 +209,11 @@ pub fn export_urdf_robot(
             fmt_f64(izz)
         ));
         xml.push_str("    </inertial>\n");
+
+        if link.visual_mesh.triangles.is_empty() {
+            xml.push_str("  </link>\n");
+            continue;
+        }
 
         xml.push_str("    <visual>\n");
         xml.push_str("      <origin xyz=\"0 0 0\" rpy=\"0 0 0\"/>\n");

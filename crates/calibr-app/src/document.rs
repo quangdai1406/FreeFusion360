@@ -936,9 +936,9 @@ fn build_combined_brep_for_export(
                 &body_state.solid.model,
                 Some(body_state.solid.solid),
                 is_open,
-                &body_state.name,
-                color,
+                (&body_state.name, color),
                 &mut step_bodies,
+                false,
             )?;
         }
     }
@@ -961,9 +961,9 @@ fn build_combined_brep_for_export(
                 brep_model,
                 *solid_opt,
                 solid_opt.is_none(),
-                &name,
-                color,
+                (&name, color),
                 &mut step_bodies,
+                true,
             )?;
         }
     }
@@ -988,9 +988,9 @@ fn build_combined_brep_for_export(
                 &brep_model,
                 solid_opt,
                 solid_opt.is_none(),
-                &name,
-                color,
+                (&name, color),
                 &mut step_bodies,
+                true,
             )?;
         }
     }
@@ -1013,9 +1013,9 @@ fn build_combined_brep_for_export(
                 &brep_model,
                 solid_opt,
                 solid_opt.is_none(),
-                &sb.name,
-                color,
+                (&sb.name, color),
                 &mut step_bodies,
+                true,
             )?;
             let _ = bid;
         }
@@ -1029,10 +1029,11 @@ fn append_brep_into_model(
     src: &BrepModel,
     primary_solid: Option<SolidId>,
     treat_as_open_shell: bool,
-    body_name: &str,
-    color: Option<StepRgb>,
+    label: (&str, Option<StepRgb>),
     step_bodies: &mut Vec<StepBody>,
+    every_face: bool,
 ) -> Result<(), AppError> {
+    let (body_name, color) = label;
     let mut v_map: BTreeMap<VertexId, VertexId> = BTreeMap::new();
     for (old_vid, v) in src.vertices.iter() {
         let new_vid = dst.vertices.insert(Vertex {
@@ -1120,6 +1121,23 @@ fn append_brep_into_model(
         }
     }
 
+    if every_face {
+        let filled: BTreeSet<ShellId> = sh_map
+            .values()
+            .copied()
+            .filter(|&sh| dst.faces.iter().any(|(_, face)| face.shell == sh))
+            .collect();
+        let primary = primary_solid
+            .and_then(|sid| created_solids.get(&sid))
+            .and_then(|&sid| dst.solids.get(sid))
+            .map(|solid| solid.outer_shell);
+        let only_primary = filled.len() == 1 && primary.is_some_and(|sh| filled.contains(&sh));
+        if !only_primary {
+            push_every_shell(dst, &created_solids, filled, body_name, color, step_bodies);
+            return Ok(());
+        }
+    }
+
     if treat_as_open_shell {
         let target_shell = primary_solid
             .and_then(|sid| src.solids.get(sid))
@@ -1177,6 +1195,44 @@ fn append_brep_into_model(
 
     let _ = solid_shells;
     Ok(())
+}
+
+/// One STEP body for each closed solid of a fitted mesh and one for each other shell that has faces.
+fn push_every_shell(
+    model: &BrepModel,
+    solids: &BTreeMap<SolidId, SolidId>,
+    mut filled: BTreeSet<ShellId>,
+    body_name: &str,
+    color: Option<StepRgb>,
+    step_bodies: &mut Vec<StepBody>,
+) {
+    let mut kinds = Vec::new();
+    for &sid in solids.values() {
+        let Some(solid) = model.solids.get(sid) else {
+            continue;
+        };
+        if filled.contains(&solid.outer_shell) && model.check_manifold_and_euler(sid).is_ok() {
+            filled.remove(&solid.outer_shell);
+            for inner in &solid.inner_shells {
+                filled.remove(inner);
+            }
+            kinds.push(StepBodyKind::ClosedSolid(sid));
+        }
+    }
+    kinds.extend(filled.into_iter().map(StepBodyKind::OpenSurface));
+    for (idx, kind) in kinds.into_iter().enumerate() {
+        step_bodies.push(StepBody {
+            name: if idx == 0 {
+                body_name.to_string()
+            } else {
+                format!("{body_name}_{}", idx + 1)
+            },
+            kind,
+            color,
+            face_colors: BTreeMap::new(),
+            placement: StepPlacement::identity(),
+        });
+    }
 }
 
 /// Converts a `cadr` [`TessellatedMesh`] into an editable [`HalfEdgeMesh`].
@@ -2078,9 +2134,9 @@ fn collect_combined_drawing_model(
             &transformed.model,
             Some(transformed.solid),
             false,
-            name,
-            None,
+            (name, None),
             &mut tmp_step,
+            false,
         )?;
         if let Some(sb) = tmp_step.get(prev_len)
             && let StepBodyKind::ClosedSolid(new_sid) = sb.kind
