@@ -20,6 +20,10 @@ use super::showcase_a2::{
     shot_a06_dark_direct_edit, shot_a07_light_configs, shot_a08_dark_zebra,
     shot_a09_dark_section_measure,
 };
+use super::ui_states::{
+    shot_c01_cam_no_library, shot_c02_cam_tool_unpicked, shot_c03_tree_long_names,
+    shot_c04_error_message, shot_c05_empty_document,
+};
 use super::verify_export::{
     shot_b16_export_modal, shot_b17_contrast_matrix, shot_b18_check_store_drawer,
 };
@@ -123,6 +127,11 @@ pub fn all_shots() -> Result<Vec<ShotSpec>, AppError> {
             "verify/B17_contrast_matrix_light.png",
         )?,
         shot_b18_check_store_drawer()?,
+        shot_c01_cam_no_library()?,
+        shot_c02_cam_tool_unpicked()?,
+        shot_c03_tree_long_names()?,
+        shot_c04_error_message()?,
+        shot_c05_empty_document()?,
     ])
 }
 
