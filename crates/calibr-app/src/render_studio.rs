@@ -81,6 +81,9 @@ fn clamp_display_material_bsdf(mat: &mut DisplayMaterial) {
     };
 }
 
+/// Render-only preset slugs accepted by [`resolve_render_material_appearance`].
+pub const RENDER_PRESET_SLUGS: &[&str] = &["clear-glass", "car-paint-red"];
+
 /// Returns the optical [`PbrAppearance`] for built-in Render Studio showcase presets
 /// (`"clear-glass"`, `"car-paint-red"`) or `matlr` registry slugs.
 #[must_use]
@@ -1354,6 +1357,16 @@ mod tests {
         )?;
         state.fit_all()?;
         Ok(state)
+    }
+
+    #[test]
+    fn render_preset_slugs_all_resolve() {
+        for slug in super::RENDER_PRESET_SLUGS {
+            assert!(
+                super::resolve_render_material_appearance(slug).is_some(),
+                "{slug}"
+            );
+        }
     }
 
     #[test]

@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- An unknown material name is an error that lists the valid names, not a silent fallback to steel: headless and app-hosted optimize (body, study and `material` inputs), `calibr.material.assign` and the app's material actions. A non-string `material` in optimize is refused.
 - App-hosted AXP tools see the active document after a tab switch, open or failed rebuild, and a call or assistant turn that started on an earlier document no longer writes into the new one.
 
 ### Added

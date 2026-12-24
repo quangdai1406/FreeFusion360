@@ -725,7 +725,10 @@ impl StudioState {
                             solid.map_or_else(|| trimmed.to_owned(), |m| m.id.as_str().to_owned());
                         (disp, app, density, cid)
                     } else {
-                        return Err(AppError::Cli(format!("unknown material preset '{preset}'")));
+                        return Err(AppError::Cli(calibr_axp::unknown_material_message(
+                            trimmed,
+                            crate::render_studio::RENDER_PRESET_SLUGS,
+                        )));
                     };
                 let mat = crate::render_studio::display_material_from_matlr(&appearance);
                 let swatch = [

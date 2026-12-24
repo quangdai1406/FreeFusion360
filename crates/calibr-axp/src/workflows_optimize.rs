@@ -27,7 +27,9 @@ use crate::controller::StudioAction;
 use crate::engine::{CadSessionEngine, extract_inline_sketches};
 use crate::error::CalibrAxpError;
 use crate::provider::output_from_live_data;
-use crate::workflows::{active_model_bounds_mm, resolve_solid_material_alias};
+use crate::workflows::{
+    active_model_bounds_mm, resolve_solid_material_alias, unknown_material_message,
+};
 
 const DEFAULT_HEADLESS_LOAD_NEWTONS: f64 = 1000.0;
 const DEFAULT_STEEL_YIELD_MPA: f64 = 530.0;
@@ -50,6 +52,16 @@ fn opt_str(params: &Value, key: &str) -> Option<String> {
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
+}
+
+fn opt_material(params: &Value) -> Result<Option<String>, AxpError> {
+    match params.get("material") {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(_)) => Ok(opt_str(params, "material")),
+        Some(_) => Err(AxpError::InvalidParams {
+            reason: "parameter `material` must be a string".to_owned(),
+        }),
+    }
 }
 
 fn opt_f64(params: &Value, key: &str) -> Option<f64> {
@@ -104,7 +116,7 @@ fn parse_optimize_request(params: &Value) -> Result<OptimizeRequest, AxpError> {
         goal,
         target_param,
         max_iters,
-        material: opt_str(params, "material"),
+        material: opt_material(params)?,
         load_newtons: opt_f64(params, "load_newtons"),
         fixed_set: opt_str(params, "fixed_set"),
         load_set: opt_str(params, "load_set"),
@@ -123,13 +135,23 @@ fn resolve_headless_material(
         let mat = registry
             .solid_by_str(slug)
             .or_else(|| registry.solid_by_str(&canonical))
-            .ok_or_else(|| {
-                CalibrAxpError::InvalidInput(format!("unknown material preset `{slug}`"))
-            })?;
+            .ok_or_else(|| CalibrAxpError::InvalidInput(unknown_material_message(slug, &[])))?;
         return Ok(extract_matlr_elastic_yield(mat));
     }
 
     if let Some(study) = sim_study {
+        if let Some(id) = study
+            .get("material_id")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+            && registry.solid_by_str(id).is_none()
+        {
+            return Err(CalibrAxpError::InvalidInput(unknown_material_message(
+                id,
+                &[],
+            )));
+        }
         let e = study.get("youngs_modulus_mpa").and_then(Value::as_f64);
         let nu = study.get("poissons_ratio").and_then(Value::as_f64);
         let y = study.get("yield_mpa").and_then(Value::as_f64);
@@ -157,11 +179,11 @@ fn resolve_headless_material(
         }
     }
 
-    if let Some(mat_id) = body_materials.values().next()
-        && let Some(mat) = registry
+    if let Some(mat_id) = body_materials.values().next() {
+        let mat = registry
             .solid_by_str(mat_id)
             .or_else(|| registry.solid_by_str(&resolve_solid_material_alias(mat_id)))
-    {
+            .ok_or_else(|| CalibrAxpError::InvalidInput(unknown_material_message(mat_id, &[])))?;
         return Ok(extract_matlr_elastic_yield(mat));
     }
 
@@ -965,6 +987,97 @@ mod tests {
         assert!(tractions_fb.is_empty());
         assert!(!loads_fb.is_empty());
         Ok(())
+    }
+
+    fn material_err(
+        explicit: Option<&str>,
+        study: Option<&Value>,
+        bodies: &BTreeMap<u64, String>,
+    ) -> String {
+        match resolve_headless_material(explicit, study, bodies) {
+            Ok(_) => String::new(),
+            Err(CalibrAxpError::InvalidInput(msg)) => msg,
+            Err(other) => other.to_string(),
+        }
+    }
+
+    #[test]
+    fn headless_material_unknown_explicit_names_it_and_lists_valid() {
+        let msg = material_err(Some("unobtainium"), None, &BTreeMap::new());
+        assert!(msg.contains("unobtainium"), "{msg}");
+        assert!(msg.contains("valid names"), "{msg}");
+        assert!(msg.contains("steel_1045"), "{msg}");
+        assert!(msg.contains("pla_fdm"), "{msg}");
+    }
+
+    #[test]
+    fn unknown_material_message_lists_registry_and_extra_names() {
+        let msg = crate::workflows::unknown_material_message("nope", &["clear-glass"]);
+        assert!(msg.contains("`nope`"), "{msg}");
+        assert!(msg.contains("steel_1045"), "{msg}");
+        assert!(msg.contains("clear-glass"), "{msg}");
+    }
+
+    #[test]
+    fn headless_material_known_names_resolve() {
+        assert!(resolve_headless_material(Some("Aluminum"), None, &BTreeMap::new()).is_ok());
+        assert!(resolve_headless_material(Some(" PLA "), None, &BTreeMap::new()).is_ok());
+    }
+
+    #[test]
+    fn headless_material_unknown_body_material_is_an_error() {
+        let bodies = BTreeMap::from([(1_u64, "unobtainium".to_owned())]);
+        let msg = material_err(None, None, &bodies);
+        assert!(msg.contains("unobtainium"), "{msg}");
+        assert!(msg.contains("valid names"), "{msg}");
+    }
+
+    #[test]
+    fn headless_material_empty_body_material_is_an_error() {
+        let bodies = BTreeMap::from([(1_u64, String::new())]);
+        assert!(!material_err(None, None, &bodies).is_empty());
+    }
+
+    #[test]
+    fn headless_material_unknown_study_id_is_an_error_with_or_without_properties() {
+        let full = json!({
+            "material_id": "unobtainium",
+            "youngs_modulus_mpa": 70000.0,
+            "poissons_ratio": 0.33,
+            "yield_mpa": 300.0,
+        });
+        let bare = json!({ "material_id": "unobtainium" });
+        for study in [&full, &bare] {
+            let msg = material_err(None, Some(study), &BTreeMap::new());
+            assert!(msg.contains("unobtainium"), "{msg}");
+            assert!(msg.contains("valid names"), "{msg}");
+        }
+    }
+
+    #[test]
+    fn headless_material_default_is_steel_when_nothing_supplied() {
+        let yield_mpa =
+            resolve_headless_material(None, None, &BTreeMap::new()).map_or(f64::NAN, |(_, y)| y);
+        assert!(
+            (yield_mpa - DEFAULT_STEEL_YIELD_MPA).abs() < 1e-9,
+            "{yield_mpa}"
+        );
+    }
+
+    #[test]
+    fn optimize_request_material_must_be_a_string_when_present() {
+        let rejected = parse_optimize_request(&json!({ "material": 5 }));
+        assert!(matches!(
+            rejected,
+            Err(AxpError::InvalidParams { ref reason }) if reason.contains("material")
+        ));
+    }
+
+    #[test]
+    fn optimize_request_empty_or_null_material_is_not_supplied() {
+        for params in [json!({ "material": "" }), json!({ "material": null })] {
+            assert!(parse_optimize_request(&params).is_ok_and(|req| req.material.is_none()));
+        }
     }
 
     #[test]
