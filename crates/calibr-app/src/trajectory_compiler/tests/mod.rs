@@ -1495,3 +1495,47 @@ impl Drop for TempDirGuard {
         let _ = fs::remove_dir_all(&self.0);
     }
 }
+
+#[test]
+fn a_trajectory_cannot_allow_a_volume_mismatch() -> Result<(), String> {
+    use calibr_axp::{TRAJECTORY_SCHEMA_VERSION, TrajectoryStep};
+
+    let traj = Trajectory {
+        schema_version: TRAJECTORY_SCHEMA_VERSION,
+        id: "allow_flag".to_owned(),
+        title: "Allow flag".to_owned(),
+        description: "A trajectory may not carry the allow flag.".to_owned(),
+        resolution: None,
+        ui_scale: None,
+        motion_fps: None,
+        pace_wpm: None,
+        theme: None,
+        tempo: None,
+        doc_title: None,
+        initial_cst: None,
+        steps: vec![TrajectoryStep {
+            chapter: "One".to_owned(),
+            title: "Export".to_owned(),
+            narration: "Export.".to_owned(),
+            action: StudioAction::ExportExecute {
+                format: "stl".to_owned(),
+                path: "part.stl".to_owned(),
+                allow_volume_mismatch: true,
+            },
+            target_semantic_id: None,
+            camera: None,
+            duration_ms: 800,
+            motion: None,
+            transition: None,
+            assert: None,
+        }],
+    };
+    let opts = CompileTrajectoryOptions {
+        strict_demo: false,
+        ..CompileTrajectoryOptions::default()
+    };
+    match compile_trajectory(&traj, &opts) {
+        Err(err) if err.contains("allow_volume_mismatch") => Ok(()),
+        other => Err(format!("expected a refusal, got {other:?}")),
+    }
+}

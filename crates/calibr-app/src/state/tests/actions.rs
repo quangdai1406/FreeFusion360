@@ -757,6 +757,7 @@ fn closing_unit1_sidebar_status_overlays_tutorials_and_assistant_actions_work()
     let step_res = state.dispatch_action(&StudioAction::ExportExecute {
         format: "STEP".to_owned(),
         path: step_path.display().to_string(),
+        allow_volume_mismatch: false,
     })?;
     assert!(step_path.is_file(), "STEP export file should exist");
     assert!(
@@ -768,6 +769,7 @@ fn closing_unit1_sidebar_status_overlays_tutorials_and_assistant_actions_work()
     let stl_res = state.dispatch_action(&StudioAction::ExportExecute {
         format: "STL".to_owned(),
         path: stl_path.display().to_string(),
+        allow_volume_mismatch: false,
     })?;
     assert!(stl_path.is_file(), "STL export file should exist");
     assert!(
@@ -1094,6 +1096,7 @@ fn external_export_and_render_actions_reject_path_traversal_and_escape()
     let traversal = state.dispatch_action(&StudioAction::ExportExecute {
         format: "STEP".to_owned(),
         path: "../../etc/calibr_escape.step".to_owned(),
+        allow_volume_mismatch: false,
     });
     assert!(
         traversal.is_err(),
@@ -1103,6 +1106,7 @@ fn external_export_and_render_actions_reject_path_traversal_and_escape()
     let outside = state.dispatch_action(&StudioAction::ExportExecute {
         format: "STL".to_owned(),
         path: "/etc/calibr_forbidden.stl".to_owned(),
+        allow_volume_mismatch: false,
     });
     assert!(
         outside.is_err(),

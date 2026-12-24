@@ -4,6 +4,7 @@ mod cam_holes;
 mod cam_pockets;
 mod cam_tool_library;
 mod core;
+mod export_check;
 mod harness_and_live;
 mod optimize;
 mod step_import;

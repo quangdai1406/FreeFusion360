@@ -391,13 +391,22 @@ impl WebStudioHandle {
         self.session.export_step().map_err(|e| e.to_string())
     }
 
+    /// Text to confirm before an STL download, or an empty string when no body disagrees.
+    #[must_use]
+    pub fn stl_volume_warning(&self) -> String {
+        self.session.stl_volume_warning()
+    }
+
     /// Exports all visible scene meshes as a little-endian binary STL byte buffer.
     ///
     /// # Errors
     ///
-    /// Returns a formatted error string if export fails.
-    pub fn export_stl(&self) -> Result<Vec<u8>, String> {
-        self.session.export_stl_binary().map_err(|e| e.to_string())
+    /// Returns a formatted error string if export fails, or a body's volumes disagree and
+    /// `allow_volume_mismatch` is `false`.
+    pub fn export_stl(&self, allow_volume_mismatch: bool) -> Result<Vec<u8>, String> {
+        self.session
+            .export_stl_binary(allow_volume_mismatch)
+            .map_err(|e| e.to_string())
     }
 
     /// Exports all evaluated B-Rep bodies as an IGES 5.3 string.
@@ -551,7 +560,7 @@ mod tests {
         assert!(step.contains("ISO-10303-21;"));
         let iges = handle.export_iges()?;
         assert!(iges.contains("S      1"));
-        let stl = handle.export_stl()?;
+        let stl = handle.export_stl(false)?;
         assert!(stl.len() >= 84);
 
         let custom_cst = concat!(

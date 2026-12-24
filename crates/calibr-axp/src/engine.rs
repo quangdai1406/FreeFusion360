@@ -13,8 +13,8 @@ use calibr::ai::{
 };
 use calibr::draw::DrawingSheet;
 use calibr::features::{
-    EvaluatorConfig, FeatureOp, PartEvaluation, ProfileHoleSpec, ProfileSource, evaluate_document,
-    parse_feature_op,
+    EvaluatorConfig, ExportMismatch, FeatureOp, PartEvaluation, ProfileHoleSpec, ProfileSource,
+    evaluate_document, parse_feature_op,
 };
 use calibr::io::{IoMesh, ThreeMfConfig, export_3mf, export_obj, export_stl_binary};
 use calibr::model::{
@@ -103,6 +103,9 @@ pub struct ExportSummary {
     pub lod: String,
     /// Whether all exported solid bodies passed B-Rep manifold/watertight validation.
     pub watertight: Option<bool>,
+    /// Bodies written although their kernel and mesh volume disagree.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub volume_mismatch: Vec<ExportMismatch>,
 }
 
 /// Active viewport or feature-tree selection snapshot.
@@ -2064,6 +2067,7 @@ impl CadSessionEngine {
         format: &str,
         output_path: &Path,
         body_id: Option<u64>,
+        allow_volume_mismatch: bool,
     ) -> Result<ExportSummary, CalibrAxpError> {
         let body_states: Vec<_> = {
             let guard = self.read_inner();
@@ -2099,7 +2103,8 @@ impl CadSessionEngine {
         let body_count = body_states.len();
         let summary =
             tokio::task::spawn_blocking(move || -> Result<ExportSummary, CalibrAxpError> {
-                let tessellate_all = || -> Result<Vec<IoMesh>, CalibrAxpError> {
+                let mut volume_mismatch = Vec::new();
+                let mut tessellate_all = || -> Result<Vec<IoMesh>, CalibrAxpError> {
                     let mut meshes = Vec::with_capacity(body_states.len());
                     for bs in &body_states {
                         meshes.push(IoMesh::from_solid(
@@ -2109,6 +2114,25 @@ impl CadSessionEngine {
                             TessellationLod::Fine,
                             None,
                         )?);
+                    }
+                    volume_mismatch = body_states
+                        .iter()
+                        .zip(&meshes)
+                        .filter(|(bs, _)| bs.open_shell.is_none())
+                        .filter_map(|(bs, mesh)| {
+                            ExportMismatch::check(
+                                &bs.name,
+                                bs.mass.volume,
+                                &mesh.positions,
+                                &mesh.triangles,
+                            )
+                        })
+                        .collect();
+                    if !allow_volume_mismatch && !volume_mismatch.is_empty() {
+                        return Err(CalibrAxpError::InvalidInput(format!(
+                            "export stopped, nothing was written: {}; pass allow_volume_mismatch to write it anyway",
+                            ExportMismatch::summary(&volume_mismatch)
+                        )));
                     }
                     Ok(meshes)
                 };
@@ -2252,6 +2276,7 @@ impl CadSessionEngine {
                     bbox_mm,
                     lod,
                     watertight,
+                    volume_mismatch,
                 })
             })
             .await

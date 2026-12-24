@@ -1098,7 +1098,7 @@ pub fn build_calibr_provider_with_options(
             builder,
             "calibr.io.export",
             "Export all evaluated solid bodies (or a specific body_id) to STL, OBJ, 3MF, or STEP inside workspace",
-            "calibr.io.export(format: string, path: string, body_id?: integer): ExportResult",
+            "calibr.io.export(format: string, path: string, body_id?: integer, allow_volume_mismatch?: boolean): ExportResult",
             json!({
                 "type": "object",
                 "properties": {
@@ -1107,7 +1107,11 @@ pub fn build_calibr_provider_with_options(
                         "enum": ["stl", "obj", "3mf", "step", "STL", "OBJ", "3MF", "STEP"]
                     },
                     "path": { "type": "string" },
-                    "body_id": { "type": "integer", "minimum": 1 }
+                    "body_id": { "type": "integer", "minimum": 1 },
+                    "allow_volume_mismatch": {
+                        "type": "boolean",
+                        "description": "Write a mesh even when a body's kernel and mesh volume disagree"
+                    }
                 },
                 "required": ["format", "path"],
                 "additionalProperties": false
@@ -1122,6 +1126,8 @@ pub fn build_calibr_provider_with_options(
                     let format = required_string(&params_owned, "format")?.to_owned();
                     let raw_path = required_string(&params_owned, "path")?.to_owned();
                     let body_id = optional_u64(&params_owned, "body_id");
+                    let allow =
+                        optional_bool(&params_owned, "allow_volume_mismatch")?.unwrap_or(false);
                     let write_root = resolve_workspace_root(
                         write_root_override.as_deref(),
                         ctx.workspace.as_ref(),
@@ -1129,7 +1135,7 @@ pub fn build_calibr_provider_with_options(
                     let output_path = resolve_workspace_output_path(&write_root, &raw_path)?;
                     require_fs_grant(enforce_fs_grants, &ctx, &output_path, true)?;
                     let summary = eng
-                        .export_file(&format, &output_path, body_id)
+                        .export_file(&format, &output_path, body_id, allow)
                         .await
                         .map_err(CalibrAxpError::into_axp_error)?;
                     let mut payload = json!({
@@ -1143,6 +1149,9 @@ pub fn build_calibr_provider_with_options(
                         "lod": summary.lod,
                         "watertight": summary.watertight,
                     });
+                    if !summary.volume_mismatch.is_empty() {
+                        payload["volume_mismatch"] = json!(summary.volume_mismatch);
+                    }
                     if let Some(ref emitter) = ctx.emitter
                         && let Ok(bytes) = std::fs::read(&output_path)
                     {

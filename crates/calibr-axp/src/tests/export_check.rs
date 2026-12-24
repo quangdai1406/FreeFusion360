@@ -1,0 +1,55 @@
+use super::support::*;
+
+const BAD_DOC: &str = "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Bad\"\n\
+feature 1 cylinder \"F1\" body=1 {\n    radius = 5 mm\n    height = 10 mm\n}\n\
+feature 2 shell \"F2\" body=1 deps=1 {\n    thickness = 1 mm\n}\n";
+
+#[tokio::test]
+async fn export_of_a_mismatched_body_writes_only_when_allowed() -> TestResult {
+    let host = CalibrAxpHost::new(CstDocument::parse(BAD_DOC)?, None)?;
+    let dir = tempfile::tempdir()?;
+    std::fs::write(dir.path().join("part.stl"), "old")?;
+    let (sid, _token) = host
+        .open_ai_session(dir.path(), EnforcementTier::DevNone, None)
+        .await?;
+
+    for (format, path) in [
+        ("stl", "part.stl"),
+        ("obj", "new/part.obj"),
+        ("3mf", "part.3mf"),
+    ] {
+        let stopped = host
+            .run_tool(
+                &sid,
+                "calibr.io.export",
+                json!({ "format": format, "path": path }),
+                false,
+                None,
+                Some(20_000),
+            )
+            .await;
+        let text = match stopped {
+            Ok(response) => format!("{response:?}"),
+            Err(err) => err.to_string(),
+        };
+        assert!(text.contains("Bad: volumes differ by "), "{text}");
+    }
+    assert_eq!(std::fs::read(dir.path().join("part.stl"))?, b"old");
+    assert!(!dir.path().join("new").exists());
+    assert!(!dir.path().join("part.3mf").exists());
+
+    let done = host
+        .run_tool(
+            &sid,
+            "calibr.io.export",
+            json!({ "format": "stl", "path": "part.stl", "allow_volume_mismatch": true }),
+            false,
+            None,
+            Some(20_000),
+        )
+        .await?;
+    let result = done.result.ok_or("missing export result")?;
+    assert_eq!(result["volume_mismatch"][0]["body"], json!("Bad"));
+    assert!(std::fs::read(dir.path().join("part.stl"))?.len() > 84);
+    Ok(())
+}

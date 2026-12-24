@@ -1,5 +1,10 @@
 //! Command definitions, JSON projections, and handlers for the `calibr` CLI.
 
+mod convert;
+#[cfg(test)]
+pub use convert::cmd_convert;
+pub use convert::{ConvertOptions, run_convert};
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -138,6 +143,9 @@ pub enum Command {
         /// Optional uniform linear scale factor (`> 0`) applied to mesh inputs before conversion.
         #[arg(long)]
         scale: Option<f64>,
+        /// Write a mesh even when a body's kernel and mesh volume disagree.
+        #[arg(long)]
+        allow_volume_mismatch: bool,
         /// Emit machine-readable JSON output.
         #[arg(long)]
         json: bool,
@@ -566,7 +574,7 @@ pub struct CheckReport {
 }
 
 /// JSON report emitted by `calibr convert`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ConvertReport {
     /// Source file path.
     pub input: String,
@@ -580,6 +588,9 @@ pub struct ConvertReport {
     pub triangles: usize,
     /// Total bytes written to `output`.
     pub bytes_written: usize,
+    /// Bodies written although their kernel and mesh volume disagree.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub volume_mismatch: Vec<calibr::features::ExportMismatch>,
 }
 
 /// JSON report emitted by `calibr heal`.
@@ -628,8 +639,20 @@ pub fn dispatch(cli: Cli) -> Result<String, CliError> {
             lod,
             decimate_ratio,
             scale,
+            allow_volume_mismatch,
             json,
-        } => cmd_convert(&input, &output, config, lod, decimate_ratio, scale, json),
+        } => run_convert(
+            &input,
+            &output,
+            &ConvertOptions {
+                config,
+                lod,
+                decimate_ratio,
+                scale,
+                allow_volume_mismatch,
+                json,
+            },
+        ),
         Command::Heal {
             input,
             output,
@@ -1200,330 +1223,6 @@ impl ConvertFormat {
     }
 }
 
-/// Converts between `.calibr`, STEP (`.step`/`.stp`), IGES (`.igs`/`.iges`), `.FCStd`, `.3dm`,
-/// `.f3d`/`.f3z`, and mesh formats (`.stl`/`.obj`/`.glb`/`.3mf`), including scan-to-CAD
-/// reconstruction.
-pub fn cmd_convert(
-    input: &Path,
-    output: &Path,
-    config: Option<u64>,
-    lod: CliLod,
-    decimate_ratio: Option<f64>,
-    scale: Option<f64>,
-    json: bool,
-) -> Result<String, CliError> {
-    let in_fmt = ConvertFormat::from_path(input)?;
-    let out_fmt = ConvertFormat::from_path(output)?;
-
-    if let Some(ratio) = decimate_ratio
-        && (!ratio.is_finite() || ratio <= 0.0 || ratio > 1.0)
-    {
-        return Err(CliError::InvalidArgs(format!(
-            "decimate-ratio must be finite and in (0.0, 1.0], got {ratio}"
-        )));
-    }
-    if let Some(s) = scale
-        && (!s.is_finite() || s <= 0.0)
-    {
-        return Err(CliError::InvalidArgs(format!(
-            "scale must be finite and positive, got {s}"
-        )));
-    }
-
-    let allowed = match in_fmt {
-        ConvertFormat::Calibr | ConvertFormat::Iges => out_fmt.is_cad() || out_fmt.is_mesh(),
-        ConvertFormat::Step => {
-            out_fmt.is_cad() || out_fmt.is_mesh() || out_fmt == ConvertFormat::Calibr
-        }
-        ConvertFormat::Fcstd | ConvertFormat::ThreeDm | ConvertFormat::F3d => {
-            out_fmt == ConvertFormat::Calibr || out_fmt.is_cad() || out_fmt.is_mesh()
-        }
-        ConvertFormat::Stl | ConvertFormat::Obj | ConvertFormat::Glb | ConvertFormat::ThreeMf => {
-            out_fmt.is_mesh() || out_fmt.is_cad()
-        }
-    };
-    if !allowed {
-        return Err(CliError::InvalidArgs(format!(
-            "conversion from {} to {} is not supported",
-            in_fmt.as_str(),
-            out_fmt.as_str()
-        )));
-    }
-
-    let (bodies, triangles, bytes_written) = match in_fmt {
-        ConvertFormat::Calibr => {
-            let doc = read_and_parse(input)?;
-            let eval_cfg = EvaluatorConfig::default();
-            let eval = evaluate_document(&doc, config.map(ConfigId), &BTreeMap::new(), &eval_cfg)?;
-            if eval.bodies.is_empty() {
-                return Err(CliError::CheckFailed(
-                    "document produced zero evaluated solid bodies".to_string(),
-                ));
-            }
-            if out_fmt == ConvertFormat::Step {
-                if config.is_some() {
-                    return Err(CliError::InvalidArgs(
-                        "--config cannot be used with STEP output; the STEP file keeps the document's active configuration"
-                            .to_string(),
-                    ));
-                }
-                let written = step_io::write_step_document(output, &doc)?;
-                (eval.bodies.len(), 0, written)
-            } else if out_fmt == ConvertFormat::Iges {
-                let iges_text = export_evaluation_to_iges(&eval, &stem_or_default(output))?;
-                let written = write_output_bytes(output, iges_text.as_bytes())?;
-                (eval.bodies.len(), 0, written)
-            } else {
-                let mut meshes = Vec::with_capacity(eval.bodies.len());
-                let tess_lod = lod.to_tessellation_lod();
-                for body in eval.bodies.values() {
-                    meshes.push(IoMesh::from_solid(
-                        &body.name,
-                        &body.solid.model,
-                        body.solid.solid,
-                        tess_lod,
-                        None,
-                    )?);
-                }
-                export_meshes(&meshes, output, out_fmt)?
-            }
-        }
-        ConvertFormat::Step => {
-            let raw = read_text(input)?;
-            let step_doc = import_step(&raw, &StepImportConfig::default())?;
-            if step_doc.bodies.is_empty() {
-                return Err(CliError::CheckFailed(
-                    "STEP input produced zero bodies".to_string(),
-                ));
-            }
-            if out_fmt == ConvertFormat::Calibr {
-                let doc = step_io::read_step_document(input)?;
-                let written = write_output_bytes(output, doc.to_text().as_bytes())?;
-                (doc.bodies().len(), 0, written)
-            } else if out_fmt == ConvertFormat::Step {
-                let export_cfg = StepExportConfig {
-                    name: stem_or_default(output),
-                    ..StepExportConfig::default()
-                };
-                let written = match step_io::read_step_history(input)? {
-                    Some(doc) => step_io::write_step_document(output, &doc)?,
-                    None => {
-                        let step_text =
-                            export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
-                        step_io::write_step_text_from(&raw, output, &step_text)?
-                    }
-                };
-                (step_doc.bodies.len(), 0, written)
-            } else if out_fmt == ConvertFormat::Iges {
-                let iges_cfg = IgesConfig {
-                    product_name: stem_or_default(output),
-                    ..IgesConfig::default()
-                };
-                let iges_text = export_iges(&step_doc.model, &iges_cfg)?;
-                let written = write_output_bytes(output, iges_text.as_bytes())?;
-                (step_doc.bodies.len(), 0, written)
-            } else {
-                let tess_lod = lod.to_tessellation_lod();
-                let mut meshes = Vec::with_capacity(step_doc.bodies.len());
-                for body in &step_doc.bodies {
-                    let solid_id = match body.kind {
-                        StepBodyKind::ClosedSolid(sid) => sid,
-                        StepBodyKind::OpenSurface(_) => {
-                            return Err(CliError::InvalidArgs(format!(
-                                "body '{}' is an open surface and cannot be tessellated as a closed solid; run `calibr heal` first",
-                                body.name
-                            )));
-                        }
-                    };
-                    let color = body.color.map(step_rgb_to_rgba);
-                    let mut mesh =
-                        IoMesh::from_solid(&body.name, &step_doc.model, solid_id, tess_lod, color)?;
-                    if !body.placement.is_identity(1e-12) {
-                        apply_placement_to_mesh(&mut mesh, &body.placement);
-                    }
-                    meshes.push(mesh);
-                }
-                export_meshes(&meshes, output, out_fmt)?
-            }
-        }
-        ConvertFormat::Iges => {
-            let raw = read_text(input)?;
-            let iges_report = import_iges(&raw)?;
-            let total_bodies = iges_report.solids.len() + iges_report.open_shells.len();
-            if total_bodies == 0 {
-                return Err(CliError::CheckFailed(
-                    "IGES input produced zero solids or open shells".to_string(),
-                ));
-            }
-            if out_fmt == ConvertFormat::Iges {
-                let iges_cfg = IgesConfig {
-                    product_name: stem_or_default(output),
-                    ..IgesConfig::default()
-                };
-                let iges_text = export_iges(&iges_report.model, &iges_cfg)?;
-                let written = write_output_bytes(output, iges_text.as_bytes())?;
-                (total_bodies, 0, written)
-            } else if out_fmt == ConvertFormat::Step {
-                let mut step_bodies = Vec::with_capacity(total_bodies);
-                for (idx, &sid) in iges_report.solids.iter().enumerate() {
-                    step_bodies.push(StepBody {
-                        name: format!("Solid_{}", idx + 1),
-                        kind: StepBodyKind::ClosedSolid(sid),
-                        color: None,
-                        face_colors: BTreeMap::new(),
-                        placement: StepPlacement::identity(),
-                    });
-                }
-                for (idx, &sh_id) in iges_report.open_shells.iter().enumerate() {
-                    step_bodies.push(StepBody {
-                        name: format!("Shell_{}", idx + 1),
-                        kind: StepBodyKind::OpenSurface(sh_id),
-                        color: None,
-                        face_colors: BTreeMap::new(),
-                        placement: StepPlacement::identity(),
-                    });
-                }
-                let export_cfg = StepExportConfig {
-                    protocol: StepProtocol::Ap242,
-                    unit: StepLengthUnit::Millimetre,
-                    name: stem_or_default(output),
-                    ..StepExportConfig::default()
-                };
-                let step_text = export_step(&iges_report.model, &step_bodies, &export_cfg)?;
-                let written = step_io::write_step_text(output, &step_text)?;
-                (total_bodies, 0, written)
-            } else {
-                if iges_report.solids.is_empty() {
-                    return Err(CliError::InvalidArgs(
-                        "IGES input contains only open surfaces and no closed solids to tessellate"
-                            .to_string(),
-                    ));
-                }
-                let tess_lod = lod.to_tessellation_lod();
-                let mut meshes = Vec::with_capacity(iges_report.solids.len());
-                for (idx, &sid) in iges_report.solids.iter().enumerate() {
-                    meshes.push(IoMesh::from_solid(
-                        format!("Solid_{}", idx + 1),
-                        &iges_report.model,
-                        sid,
-                        tess_lod,
-                        None,
-                    )?);
-                }
-                export_meshes(&meshes, output, out_fmt)?
-            }
-        }
-        ConvertFormat::Fcstd => {
-            let bytes = read_bytes(input)?;
-            let fcstd_doc = import_fcstd_bytes(&bytes)?;
-            if out_fmt == ConvertFormat::Calibr {
-                let cst = fcstd_doc.to_calibr_cst();
-                let written = write_output_bytes(output, cst.as_bytes())?;
-                (1, 0, written)
-            } else {
-                let (model, solids) = fcstd_to_brep(&fcstd_doc)?;
-                if solids.is_empty() {
-                    return Err(CliError::CheckFailed(
-                        ".FCStd input produced zero B-Rep solids".to_string(),
-                    ));
-                }
-                export_brep_solids(&model, &solids, output, out_fmt, lod)?
-            }
-        }
-        ConvertFormat::ThreeDm => {
-            let bytes = read_bytes(input)?;
-            let three_dm_doc = import_3dm_bytes(&bytes)?;
-            if out_fmt == ConvertFormat::Calibr {
-                let cst = three_dm_to_calibr_cst(&three_dm_doc, &stem_or_default(output))?;
-                let written = write_output_bytes(output, cst.as_bytes())?;
-                (1, 0, written)
-            } else {
-                let mut meshes = three_dm_to_meshes(&three_dm_doc)?;
-                if out_fmt.is_cad() {
-                    convert_meshes_to_cad(&meshes, output, out_fmt, decimate_ratio, scale)?
-                } else {
-                    if let Some(s) = scale
-                        && (s - 1.0).abs() > 1e-12
-                    {
-                        for mesh in &mut meshes {
-                            for p in &mut mesh.positions {
-                                p[0] *= s;
-                                p[1] *= s;
-                                p[2] *= s;
-                            }
-                        }
-                    }
-                    export_meshes(&meshes, output, out_fmt)?
-                }
-            }
-        }
-        ConvertFormat::F3d => {
-            let bytes = read_bytes(input)?;
-            let f3d_doc = import_f3d_bytes(&bytes)?;
-            if out_fmt == ConvertFormat::Calibr {
-                let cst = f3d_doc.to_calibr_cst();
-                let written = write_output_bytes(output, cst.as_bytes())?;
-                (1, 0, written)
-            } else {
-                let (model, solids) = f3d_to_brep(&f3d_doc, Some(&bytes))?;
-                if solids.is_empty() {
-                    return Err(CliError::CheckFailed(
-                        ".f3d/.f3z input produced zero B-Rep solids".to_string(),
-                    ));
-                }
-                export_brep_solids(&model, &solids, output, out_fmt, lod)?
-            }
-        }
-        ConvertFormat::Stl | ConvertFormat::Obj | ConvertFormat::Glb | ConvertFormat::ThreeMf => {
-            let mut meshes = import_meshes(input, in_fmt)?;
-            if meshes.is_empty() {
-                return Err(CliError::CheckFailed(
-                    "mesh input produced zero meshes".to_string(),
-                ));
-            }
-            if out_fmt.is_cad() {
-                convert_meshes_to_cad(&meshes, output, out_fmt, decimate_ratio, scale)?
-            } else {
-                if let Some(s) = scale
-                    && (s - 1.0).abs() > 1e-12
-                {
-                    for mesh in &mut meshes {
-                        for p in &mut mesh.positions {
-                            p[0] *= s;
-                            p[1] *= s;
-                            p[2] *= s;
-                        }
-                    }
-                }
-                export_meshes(&meshes, output, out_fmt)?
-            }
-        }
-    };
-
-    let report = ConvertReport {
-        input: input.display().to_string(),
-        output: output.display().to_string(),
-        format: out_fmt.as_str().to_string(),
-        bodies,
-        triangles,
-        bytes_written,
-    };
-
-    if json {
-        return Ok(format!("{}\n", serde_json::to_string_pretty(&report)?));
-    }
-
-    Ok(format!(
-        "converted {} -> {} (format={}, bodies={}, triangles={}, bytes_written={})\n",
-        report.input,
-        report.output,
-        report.format,
-        report.bodies,
-        report.triangles,
-        report.bytes_written
-    ))
-}
-
 /// Imports a STEP file with tolerant healing, re-exports AP242 STEP to `output`, and reports repairs.
 pub fn cmd_heal(
     input: &Path,
@@ -1888,57 +1587,6 @@ fn import_meshes(input: &Path, fmt: ConvertFormat) -> Result<Vec<IoMesh>, CliErr
             "{} is not a mesh format",
             fmt.as_str()
         ))),
-    }
-}
-
-fn export_brep_solids(
-    model: &BrepModel,
-    solids: &[SolidId],
-    output: &Path,
-    out_fmt: ConvertFormat,
-    lod: CliLod,
-) -> Result<(usize, usize, usize), CliError> {
-    if out_fmt == ConvertFormat::Step {
-        let mut step_bodies = Vec::with_capacity(solids.len());
-        for (idx, &sid) in solids.iter().enumerate() {
-            step_bodies.push(StepBody {
-                name: format!("Solid_{}", idx + 1),
-                kind: StepBodyKind::ClosedSolid(sid),
-                color: None,
-                face_colors: BTreeMap::new(),
-                placement: StepPlacement::identity(),
-            });
-        }
-        let export_cfg = StepExportConfig {
-            protocol: StepProtocol::Ap242,
-            unit: StepLengthUnit::Millimetre,
-            name: stem_or_default(output),
-            ..StepExportConfig::default()
-        };
-        let step_text = export_step(model, &step_bodies, &export_cfg)?;
-        let written = step_io::write_step_text(output, &step_text)?;
-        Ok((solids.len(), 0, written))
-    } else if out_fmt == ConvertFormat::Iges {
-        let iges_cfg = IgesConfig {
-            product_name: stem_or_default(output),
-            ..IgesConfig::default()
-        };
-        let iges_text = export_iges(model, &iges_cfg)?;
-        let written = write_output_bytes(output, iges_text.as_bytes())?;
-        Ok((solids.len(), 0, written))
-    } else {
-        let tess_lod = lod.to_tessellation_lod();
-        let mut meshes = Vec::with_capacity(solids.len());
-        for (idx, &sid) in solids.iter().enumerate() {
-            meshes.push(IoMesh::from_solid(
-                format!("Solid_{}", idx + 1),
-                model,
-                sid,
-                tess_lod,
-                None,
-            )?);
-        }
-        export_meshes(&meshes, output, out_fmt)
     }
 }
 

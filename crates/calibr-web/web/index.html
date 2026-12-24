@@ -1601,7 +1601,9 @@
     document.getElementById("btn-stl").addEventListener("click", () => {
       try {
         const stem = sampleSelect.value || "calibr_part";
-        const bytes = new Uint8Array(studio.export_stl());
+        const warning = studio.stl_volume_warning();
+        if (warning && !window.confirm(`Kernel and mesh volume disagree:\n${warning}\n\nExport the STL anyway?`)) return;
+        const bytes = new Uint8Array(studio.export_stl(Boolean(warning)));
         downloadBlob(`${stem}.stl`, new Blob([bytes], { type: "application/octet-stream" }));
       } catch (err) {
         setStatus(String(err), true);

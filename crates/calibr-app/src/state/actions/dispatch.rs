@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use calibr::features::ExportMismatch;
 use calibr::model::{BodyId, CstPatch, FeatureDecl, FeatureId, PatchOp};
 use calibr::sim::{RemoteCoupling, TorqueCoupling};
 use calibr::sketch::SketchConstraint;
@@ -1111,46 +1112,74 @@ impl StudioState {
                     }),
                 )
             }
-            StudioAction::ExportExecute { format, path } => {
+            StudioAction::ExportExecute {
+                format,
+                path,
+                allow_volume_mismatch,
+            } => {
                 let fmt = canonical_export_format(format)?;
                 let out_path = self.confine_external_output_path(path, actor)?;
                 let out_display = out_path.display().to_string();
                 self.export_path = out_display.clone();
-                let bytes = if fmt == "PDF/A-2b" {
-                    if self.last_eval.is_none() && !self.history.doc.features().is_empty() {
-                        let _ = self.evaluate_and_sync_scene()?;
+                let rows = self.export_mismatches(fmt);
+                if !rows.is_empty() && !*allow_volume_mismatch {
+                    if actor != ActorKind::Human {
+                        return Err(AppError::Cli(format!(
+                            "export stopped, nothing was written: {}; set allow_volume_mismatch to write it anyway",
+                            ExportMismatch::summary(&rows)
+                        )));
                     }
-                    crate::document::export_drawing_sheets_pdfa2b_to_path(
-                        self.last_eval.as_deref(),
-                        &self.assembly_components,
-                        &self.assembly_instance_transforms,
-                        &self.paper_sheets,
-                        &self.doc_title,
-                        &out_path,
-                        self.view_only_source.as_deref(),
-                    )?
+                    let message =
+                        format!("Waiting for a choice: {}", ExportMismatch::summary(&rows));
+                    let prompt = self.prepare_export_prompt(fmt, &out_display, rows)?;
+                    let data = json!({
+                        "format": fmt,
+                        "volume_mismatch": prompt.rows,
+                        "bytes_written": 0,
+                    });
+                    self.show_export_prompt(prompt);
+                    (message, data)
                 } else {
-                    let encoded = export_scene_bytes_with_eval_and_meshes(
-                        &self.scene,
-                        self.last_eval.as_deref(),
-                        &self.mesh_bodies,
-                        &self.converted_brep_bodies,
-                        fmt,
-                        &self.unit_label,
-                        &out_path,
-                    )?;
-                    self.write_user_output(&out_path, &encoded)?
-                };
-                self.inspector = InspectorPanel::Hidden;
-                self.toast = Some((false, format!("Exported {fmt} ({bytes} B) → {out_display}")));
-                (
-                    format!("Exported {fmt} ({bytes} B)"),
-                    json!({
+                    let bytes = if fmt == "PDF/A-2b" {
+                        if self.last_eval.is_none() && !self.history.doc.features().is_empty() {
+                            let _ = self.evaluate_and_sync_scene()?;
+                        }
+                        crate::document::export_drawing_sheets_pdfa2b_to_path(
+                            self.last_eval.as_deref(),
+                            &self.assembly_components,
+                            &self.assembly_instance_transforms,
+                            &self.paper_sheets,
+                            &self.doc_title,
+                            &out_path,
+                            self.view_only_source.as_deref(),
+                        )?
+                    } else {
+                        let encoded = export_scene_bytes_with_eval_and_meshes(
+                            &self.scene,
+                            self.last_eval.as_deref(),
+                            &self.mesh_bodies,
+                            &self.converted_brep_bodies,
+                            fmt,
+                            &self.unit_label,
+                            &out_path,
+                        )?;
+                        self.write_user_output(&out_path, &encoded)?
+                    };
+                    self.inspector = InspectorPanel::Hidden;
+                    self.toast =
+                        Some((false, format!("Exported {fmt} ({bytes} B) → {out_display}")));
+                    let mut summary = format!("Exported {fmt} ({bytes} B)");
+                    let mut data = json!({
                         "format": fmt,
                         "exported_path": out_display,
                         "bytes_written": bytes,
-                    }),
-                )
+                    });
+                    if !rows.is_empty() {
+                        summary = format!("{summary}; {}", ExportMismatch::summary(&rows));
+                        data["volume_mismatch"] = json!(rows);
+                    }
+                    (summary, data)
+                }
             }
             StudioAction::TutorialStart { tutorial_id } => {
                 if !self.start_tutorial(tutorial_id) {
