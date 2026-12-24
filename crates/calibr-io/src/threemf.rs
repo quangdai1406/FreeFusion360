@@ -7,6 +7,8 @@ use flate2::Compression;
 use flate2::read::DeflateDecoder;
 use flate2::write::DeflateEncoder;
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::math::{canon_f64, cross3, dot3, fmt_f64, xml_escape, xml_unescape};
 use crate::model::{IoColorRgba, IoMesh, IoUnit};
@@ -93,6 +95,7 @@ pub(crate) fn export_3mf_with_compression(
     for mesh in meshes {
         mesh.validate()?;
     }
+    require_geometry(meshes.iter().map(|m| m.triangles.len()).sum(), "3MF")?;
 
     let model_xml = build_3dmodel_xml(meshes, cfg)?;
     let content_types_xml = "\

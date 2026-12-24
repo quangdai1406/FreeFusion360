@@ -538,4 +538,31 @@ feature 1 cylinder \"F1\" body=1 {\n    radius = 0.3 mm\n    height = 1 mm\n}\n"
         std::fs::remove_dir_all(&dir)?;
         Ok(())
     }
+
+    #[test]
+    fn convert_without_geometry_keeps_the_target() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = std::env::temp_dir().join(format!("calibr_convert_empty_{}", std::process::id()));
+        std::fs::create_dir_all(&dir)?;
+        let blank = dir.join("blank.calibr");
+        std::fs::write(&blank, "calibr 1\nunits mm\nlifecycle in_work\n")?;
+        let stl = dir.join("zero.stl");
+        std::fs::write(&stl, [0_u8; 84])?;
+        let obj = dir.join("points.obj");
+        std::fs::write(&obj, "v 0 0 0\nv 1 0 0\nv 0 1 0\n")?;
+        let mut wrong = Vec::new();
+        for input in [&blank, &stl, &obj] {
+            for ext in ["stl", "obj", "glb", "3mf", "step", "igs"] {
+                let output = dir.join(format!("out.{ext}"));
+                std::fs::write(&output, "old")?;
+                let result = run_convert(input, &output, &options(true));
+                if result.is_ok() || std::fs::read(&output)? != b"old" {
+                    wrong.push(format!("{} to {ext}: {result:?}", input.display()));
+                }
+            }
+        }
+        let backup = dir.join("out.step.bak").exists();
+        std::fs::remove_dir_all(&dir)?;
+        assert!(wrong.is_empty() && !backup, "{wrong:#?} backup={backup}");
+        Ok(())
+    }
 }

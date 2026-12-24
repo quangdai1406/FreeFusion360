@@ -25,7 +25,7 @@ feature 1 cylinder \"Cyl A\" body=1 {\n    plane = xy\n    center = [0 mm, 0 mm]
 feature 2 cylinder \"Cyl B\" body=2 {\n    plane = xy\n    center = [30 mm, 0 mm]\n    radius = 5 mm\n    height = 10 mm\n}\n";
 
 /// Two closed solids written by Calibr's own exporter, with the Calibr history comment removed.
-fn two_solid_step_text() -> Result<String, AppError> {
+pub(super) fn two_solid_step_text() -> Result<String, AppError> {
     let doc = CstDocument::parse(TWO_SOLIDS)?;
     let text = save_step(&doc, "pair")?.text;
     let plain: String = text

@@ -4,6 +4,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::math::{
     canon_f32, canon_f64, cross3, fmt_f64, norm3, sanitize_token, sub3, triangle_face_normal,
@@ -39,6 +41,7 @@ pub enum StlFormat {
 /// Exports `mesh` as a little-endian binary STL byte buffer.
 pub fn export_stl_binary(mesh: &IoMesh) -> Result<Vec<u8>, IoError> {
     mesh.validate()?;
+    require_geometry(mesh.triangles.len(), "STL")?;
     let tri_count = u32::try_from(mesh.triangles.len()).map_err(|_| {
         IoError::InvalidInput(format!(
             "STL triangle count {} exceeds u32::MAX",
@@ -93,6 +96,7 @@ pub fn export_stl_binary(mesh: &IoMesh) -> Result<Vec<u8>, IoError> {
 /// Exports `mesh` as a deterministic ASCII STL string.
 pub fn export_stl_ascii(mesh: &IoMesh) -> Result<String, IoError> {
     mesh.validate()?;
+    require_geometry(mesh.triangles.len(), "STL")?;
     let solid_name = sanitize_token(&mesh.name, "calibr_mesh");
     let mut out =
         String::with_capacity(64usize.saturating_add(mesh.triangles.len().saturating_mul(192)));

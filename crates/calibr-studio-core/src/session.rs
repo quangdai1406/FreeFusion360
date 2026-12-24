@@ -1258,6 +1258,16 @@ mod tests {
     }
 
     #[test]
+    fn a_session_without_bodies_returns_no_export_bytes() -> Result<(), StudioCoreError> {
+        let session = StudioCoreSession::from_cst("calibr 1\nunits mm\nlifecycle in_work\n")?;
+        assert!(session.export_step().is_err());
+        assert!(session.export_iges().is_err());
+        assert!(session.export_stl_binary(false).is_err());
+        assert!(session.export_stl_binary(true).is_err());
+        Ok(())
+    }
+
+    #[test]
     fn studio_core_param_edit_undo_redo_render_and_export_bytes() -> Result<(), StudioCoreError> {
         let mut session = StudioCoreSession::new_bracket()?;
         assert_eq!(session.revision(), 1);

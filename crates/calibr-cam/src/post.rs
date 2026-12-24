@@ -553,8 +553,8 @@ pub fn lint_gcode_safety(
                     z_val = Some(val);
                 }
                 'R' => r_val = Some(val),
-                'A' | 'B' | 'C' => has_rotary = true,
-                'I' | 'J' | 'K' => has_arc_ijk = true,
+                'A'..='C' => has_rotary = true,
+                'I'..='K' => has_arc_ijk = true,
                 _ => {}
             }
         }

@@ -17,7 +17,7 @@ pub use anycad::{
     AnyCadFaceSignature, AnyCadRebindReport, NORMAL_CONSISTENCY_DOT_MIN,
     extract_solid_face_signatures, rebind_external_step_solids,
 };
-pub use error::StepError;
+pub use error::{NoGeometry, StepError, require_geometry};
 pub use export::{export_solid_step, export_step, export_step_assembly};
 pub use heal::{HealResult, heal_imported_faces};
 pub use import::import_step;

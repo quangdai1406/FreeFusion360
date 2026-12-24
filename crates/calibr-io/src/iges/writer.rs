@@ -11,6 +11,8 @@ use cadr::brep::{
 use cadr::nurbs::{NurbsCurve, NurbsSurface};
 use calibr_step::slice_nurbs_curve_to_range;
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::iges::{
     IGES_DATA_WIDTH, IGES_PARAM_WIDTH, IgesConfig, format_hollerith, format_iges_f64,
@@ -42,11 +44,8 @@ pub fn export_iges(model: &BrepModel, config: &IgesConfig) -> Result<String, IoE
         .filter(|id| !solid_shells.contains(id))
         .collect();
 
-    if solids.is_empty() && open_shells.is_empty() {
-        return Err(IoError::InvalidInput(
-            "cannot export IGES from a BrepModel with no solids or shells".to_string(),
-        ));
-    }
+    let written: BTreeSet<ShellId> = solid_shells.iter().chain(&open_shells).copied().collect();
+    require_geometry(face_count(model, &written), "IGES")?;
 
     let mut writer = IgesWriter::new(model, config);
     let total_bodies = solids.len() + open_shells.len();
@@ -88,9 +87,24 @@ pub fn export_solid_iges(
             "solid {solid:?} does not exist in BrepModel"
         )));
     }
+    let shells: BTreeSet<ShellId> = model
+        .solids
+        .get(solid)
+        .into_iter()
+        .flat_map(|s| std::iter::once(s.outer_shell).chain(s.inner_shells.iter().copied()))
+        .collect();
+    require_geometry(face_count(model, &shells), "IGES")?;
     let mut writer = IgesWriter::new(model, config);
     writer.emit_solid(solid, false)?;
     Ok(writer.finish())
+}
+
+fn face_count(model: &BrepModel, shells: &BTreeSet<ShellId>) -> usize {
+    model
+        .faces
+        .iter()
+        .filter(|(_, face)| shells.contains(&face.shell))
+        .count()
 }
 
 fn validate_config(config: &IgesConfig) -> Result<(), IoError> {

@@ -5,14 +5,16 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use calibr::features::ExportMismatch;
+use calibr::io::IoError;
 use calibr::model::{BodyId, CstDocument, CstPatch, FeatureDecl, ModelStore, PatchOp};
+use calibr::step::require_geometry;
 
 use super::palette::profile_outer_points_cst;
 use super::{BodyTreeRow, InspectorPanel, StudioState, shared_axp_tokio_rt};
 use crate::document::{
     CommandHistory, ImportedFileResult, count_scene_faces, default_material_for_index,
-    export_scene_bytes_with_eval_and_meshes, import_file_from_disk, tessellated_to_half_edge,
-    write_output_file,
+    export_scene_bytes_with_eval_and_meshes, import_file_from_disk, scene_to_io_meshes,
+    tessellated_to_half_edge, write_output_file,
 };
 use crate::error::AppError;
 
@@ -539,6 +541,11 @@ impl StudioState {
     ///
     /// Returns [`AppError`] if bed drop or 3MF export fails.
     pub fn send_to_slicer_3mf(&mut self, path: &Path) -> Result<usize, AppError> {
+        let triangles = scene_to_io_meshes(&self.scene)
+            .iter()
+            .map(|m| m.triangles.len())
+            .sum();
+        require_geometry(triangles, "3MF").map_err(IoError::from)?;
         self.refuse_volume_mismatch("3MF")?;
         if !self.history.doc.features().is_empty() {
             let _ = self.drop_to_workplane()?;

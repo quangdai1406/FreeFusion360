@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::math::{
     canon_f32, canon_f64, compute_smooth_vertex_normals, cross3, dot3, normalize_or_default,
@@ -506,8 +508,8 @@ impl GlbBuilder {
         }
 
         let mesh_idx = match &node.mesh {
-            Some(m) => Some(self.append_mesh(m)?),
-            None => None,
+            Some(m) if !m.triangles.is_empty() => Some(self.append_mesh(m)?),
+            _ => None,
         };
 
         // Reserve parent slot before recursing so root indices stay deterministic.
@@ -590,15 +592,11 @@ impl GlbBuilder {
 /// Exports `meshes` as a glTF 2.0 binary (`.glb`) payload with `POSITION`, `NORMAL`,
 /// optional `TEXCOORD_0`, `UNSIGNED_INT` indices, and PBR `pbrMetallicRoughness` materials.
 pub fn export_glb(meshes: &[IoMesh]) -> Result<Vec<u8>, IoError> {
-    if meshes.is_empty() {
-        return Err(IoError::InvalidInput(
-            "cannot export GLB with zero meshes".to_string(),
-        ));
-    }
+    require_geometry(meshes.iter().map(|m| m.triangles.len()).sum(), "GLB")?;
 
     let mut builder = GlbBuilder::new();
     let mut scene_nodes = Vec::with_capacity(meshes.len());
-    for mesh in meshes {
+    for mesh in meshes.iter().filter(|m| !m.triangles.is_empty()) {
         let mesh_idx = builder.append_mesh(mesh)?;
         let node_idx = builder.nodes.len();
         builder.nodes.push(GltfNode {
@@ -618,11 +616,7 @@ pub fn export_glb(meshes: &[IoMesh]) -> Result<Vec<u8>, IoError> {
 /// Exports a multi-node hierarchical scene graph as a glTF 2.0 binary (`.glb`) payload
 /// with per-body `PbrMaterial`, `TEXCOORD_0`, and TRS node transforms.
 pub fn export_glb_scene(roots: &[GltfSceneNode]) -> Result<Vec<u8>, IoError> {
-    if roots.is_empty() {
-        return Err(IoError::InvalidInput(
-            "cannot export GLB scene with zero root nodes".to_string(),
-        ));
-    }
+    require_geometry(roots.iter().map(scene_triangle_count).sum(), "GLB")?;
 
     let mut builder = GlbBuilder::new();
     let mut scene_nodes = Vec::with_capacity(roots.len());
@@ -630,6 +624,15 @@ pub fn export_glb_scene(roots: &[GltfSceneNode]) -> Result<Vec<u8>, IoError> {
         scene_nodes.push(builder.append_scene_node(root)?);
     }
     builder.finish(scene_nodes)
+}
+
+fn scene_triangle_count(node: &GltfSceneNode) -> usize {
+    let own = node.mesh.as_ref().map_or(0, |m| m.triangles.len());
+    own + node
+        .children
+        .iter()
+        .map(scene_triangle_count)
+        .sum::<usize>()
 }
 
 /// Imports a glTF 2.0 binary (`.glb`) payload, validating header/chunk bounds and applying node transforms.
