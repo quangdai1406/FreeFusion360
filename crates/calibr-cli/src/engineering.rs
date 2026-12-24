@@ -12,7 +12,7 @@ use calibr::draw::{
     export_sheet_dxf, export_sheet_pdfa2b, export_sheet_svg, project_view,
     recommended_ortho_origin_mm,
 };
-use calibr::features::{EvaluatorConfig, evaluate_document};
+use calibr::features::EvaluatorConfig;
 use calibr::model::CstDocument;
 use calibr::sim::{
     ContactPlane, DfmConfig, DfmFindingKind, DfmReport, DirichletBc, ElementOrder,
@@ -851,7 +851,7 @@ pub fn cmd_draw(
     };
 
     let doc = read_and_parse(input)?;
-    let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    let eval = crate::commands::evaluate(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
     if eval.bodies.is_empty() {
         return Err(CliError::CheckFailed(
             "document produced zero evaluated solid bodies".to_string(),
@@ -1081,7 +1081,7 @@ pub fn cmd_dfm(
     }
 
     let doc = read_and_parse(input)?;
-    let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    let eval = crate::commands::evaluate(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
     if eval.bodies.is_empty() {
         return Err(CliError::CheckFailed(
             "document produced zero evaluated solid bodies".to_string(),
@@ -1221,7 +1221,7 @@ pub fn cmd_fea(
 
     let resolved_mat = resolve_fea_material(material, build_axis)?;
     let doc = read_and_parse(input)?;
-    let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    let eval = crate::commands::evaluate(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
     let body = eval.bodies.values().next().ok_or_else(|| {
         CliError::CheckFailed("document produced zero evaluated solid bodies".to_string())
     })?;

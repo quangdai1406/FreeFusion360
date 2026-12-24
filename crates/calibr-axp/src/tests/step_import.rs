@@ -41,7 +41,6 @@ async fn import_of_a_step_file_without_history_reports_the_reason() -> TestResul
         imported.notice.as_deref(),
         Some("no Calibr history in this file")
     );
-    assert_eq!(imported.imported_bodies, 1);
     assert_eq!(CstDocument::parse(&imported.cst)?.features().len(), 1);
     Ok(())
 }

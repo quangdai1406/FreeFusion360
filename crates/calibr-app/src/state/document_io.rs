@@ -193,6 +193,14 @@ impl StudioState {
         applied
     }
 
+    /// Import warnings of the current evaluation.
+    pub(super) fn import_warnings(&self) -> Vec<String> {
+        self.last_eval
+            .as_ref()
+            .map(|eval| eval.warnings.clone())
+            .unwrap_or_default()
+    }
+
     fn replace_with_imported(
         &mut self,
         path: &Path,
@@ -249,10 +257,12 @@ impl StudioState {
                 } else if !bodies.is_empty() {
                     self.replace_scene_bodies(bodies)?;
                 }
-                self.toast = Some(match notice {
-                    Some(reason) => (false, format!("Opened {file_name}: {reason}")),
-                    None => (false, format!("Opened {file_name}")),
-                });
+                let text = match notice {
+                    Some(reason) => format!("Opened {file_name}: {reason}"),
+                    None => format!("Opened {file_name}"),
+                };
+                let warnings = self.import_warnings();
+                self.toast = Some(with_warnings(text, &warnings));
             }
             ImportedFileResult::Step {
                 report,
@@ -569,5 +579,14 @@ impl StudioState {
             format!("Sent to Slicer (3MF, {bytes} B) → {}", path.display()),
         ));
         Ok(bytes)
+    }
+}
+
+/// Toast for `text`, flagged and extended when there are import warnings.
+pub(super) fn with_warnings(text: String, warnings: &[String]) -> (bool, String) {
+    if warnings.is_empty() {
+        (false, text)
+    } else {
+        (true, format!("{text}. Warning: {}", warnings.join("; ")))
     }
 }

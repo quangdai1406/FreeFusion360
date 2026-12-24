@@ -196,6 +196,7 @@ pub fn diff_evaluations(
 fn empty_part_evaluation(doc: &CstDocument) -> PartEvaluation {
     let hash = doc.content_hash();
     PartEvaluation {
+        warnings: Vec::new(),
         doc_hash: hash,
         active_config: None,
         bodies: BTreeMap::new(),
