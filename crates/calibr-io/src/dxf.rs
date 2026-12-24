@@ -8,6 +8,8 @@ use cadr::brep::{Profile2d, ProfileLoop2d, ProfileSegment2d};
 use cadr::nurbs::NurbsCurve2d;
 use serde::{Deserialize, Serialize};
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::math::{canon_f64, fmt_f64};
 use crate::model::IoUnit;
@@ -184,6 +186,14 @@ impl Default for DxfDocument {
 /// Exports a full structured [`DxfDocument`] with `LTYPE`, `LAYER`, `BLOCKS`, `ENTITIES`,
 /// `INSERT`, and bulged `LWPOLYLINE` support.
 pub fn export_dxf_document(doc: &DxfDocument) -> Result<String, IoError> {
+    let placed: usize = doc
+        .inserts
+        .iter()
+        .filter_map(|insert| doc.blocks.get(&insert.block_name))
+        .map(|block| drawn_count(&block.entities))
+        .sum();
+    require_geometry(drawn_count(&doc.entities) + placed, "DXF")?;
+
     let (insunits, measurement) = match doc.unit {
         IoUnit::Millimetre => (4, 1),
         IoUnit::Metre => (6, 1),
@@ -863,11 +873,28 @@ impl Default for DxfExportConfig {
     }
 }
 
+fn drawn_count(entities: &[DxfEntity]) -> usize {
+    entities
+        .iter()
+        .filter(|e| !matches!(e, DxfEntity::LwPolyline { vertices, .. } if vertices.len() < 2))
+        .count()
+}
+
+/// Number of segments in the outer loops and holes of `profiles`.
+pub(crate) fn segment_count(profiles: &[Profile2d]) -> usize {
+    profiles
+        .iter()
+        .flat_map(|p| std::iter::once(&p.outer).chain(p.holes.iter()))
+        .map(|l| l.segments.len())
+        .sum()
+}
+
 /// Exports 2D [`Profile2d`] boundaries as true-arc ASCII DXF entities (`LINE`, `CIRCLE`, `ARC`, `SPLINE`).
 pub fn export_dxf_profiles(
     profiles: &[Profile2d],
     cfg: &DxfExportConfig,
 ) -> Result<String, IoError> {
+    require_geometry(segment_count(profiles), "DXF")?;
     let layer = sanitize_dxf_layer(&cfg.layer);
     let (insunits, measurement) = match cfg.unit {
         IoUnit::Millimetre => (4, 1),

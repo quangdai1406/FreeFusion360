@@ -383,7 +383,7 @@ fn last_good_geometry(doc: &CstDocument, name: &str) -> Result<String, FeatureEr
         else {
             continue;
         };
-        if !eval.bodies.is_empty() {
+        if has_faces(&eval) {
             return export_bodies(&eval, name);
         }
     }
@@ -405,10 +405,16 @@ fn with_rollback(doc: &CstDocument, feature: FeatureId) -> Result<CstDocument, F
 }
 
 fn export_or_empty(eval: &PartEvaluation, name: &str) -> Result<String, FeatureError> {
-    if eval.bodies.is_empty() {
+    if !has_faces(eval) {
         return Ok(empty_step(name));
     }
     export_bodies(eval, name)
+}
+
+fn has_faces(eval: &PartEvaluation) -> bool {
+    eval.bodies
+        .values()
+        .any(|b| !b.solid.model.faces.is_empty())
 }
 
 fn empty_step(name: &str) -> String {

@@ -2,6 +2,19 @@
 
 use thiserror::Error;
 
+/// Refusal of a geometry export that would hold no triangle, face or curve.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+#[error("nothing to export: there is no geometry for {0}; nothing was written")]
+pub struct NoGeometry(pub &'static str);
+
+/// The one empty-export check: every public geometry writer passes it the count of what it would write.
+pub fn require_geometry(count: usize, format: &'static str) -> Result<(), NoGeometry> {
+    if count == 0 {
+        return Err(NoGeometry(format));
+    }
+    Ok(())
+}
+
 /// Errors returned during STEP parsing, decoding, healing, or export.
 #[derive(Debug, Error)]
 pub enum StepError {
@@ -39,6 +52,9 @@ pub enum StepError {
     /// Vendor geometry healing pipeline failure.
     #[error("STEP healing error: {0}")]
     Healing(String),
+    /// An export with no geometry to write.
+    #[error(transparent)]
+    NoGeometry(#[from] NoGeometry),
     /// STEP export failure.
     #[error("STEP export error: {0}")]
     Export(String),
