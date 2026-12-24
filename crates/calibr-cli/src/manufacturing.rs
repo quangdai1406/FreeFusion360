@@ -925,6 +925,36 @@ mod tests {
     }
 
     #[test]
+    fn cli_cam_refuses_a_cross_drilled_cylinder() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_mesh")?;
+        let part_path = guard.0.join("cross.calibr");
+        fs::write(
+            &part_path,
+            "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"P\"\nfeature 1 cylinder \"c\" body=1 {\n    radius = 10 mm\n    height = 20 mm\n}\nfeature 2 hole \"h\" body=1 deps=1 {\n    entry_point = [-10 mm, 0 mm, 10 mm]\n    direction = +x\n    diameter = 3 mm\n    depth = 40 mm\n}\n",
+        )?;
+        let nc_path = guard.0.join("cross.nc");
+        let sheet_path = guard.0.join("sheet.txt");
+        let part = part_path.display().to_string();
+        let nc = nc_path.display().to_string();
+        let sheet = sheet_path.display().to_string();
+        for extra in [
+            vec!["--setup-sheet", sheet.as_str()],
+            vec!["--indexed", "--tilt-b", "-10.0"],
+        ] {
+            let mut args = vec!["calibr", "cam", &part, "--output", &nc];
+            args.extend(extra);
+            let message = dispatch(Cli::try_parse_from(args)?)
+                .err()
+                .map(|e| e.to_string())
+                .ok_or("CAM should have refused")?;
+            assert!(message.contains("differ by"), "{message}");
+            assert!(!nc_path.exists());
+            assert!(!sheet_path.exists());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn cli_cam_writes_plain_text_setup_sheet() -> Result<(), Box<dyn std::error::Error>> {
         let guard = make_temp_dir("cam_sheet")?;
         let part_path = guard.0.join("block.calibr");

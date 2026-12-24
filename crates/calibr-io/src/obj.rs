@@ -2,6 +2,8 @@
 
 use std::collections::BTreeMap;
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::math::{
     canon_f64, compute_smooth_vertex_normals, fmt_f64, normalize_or_default, sanitize_token,
@@ -13,6 +15,7 @@ pub fn export_obj(meshes: &[IoMesh]) -> Result<String, IoError> {
     for mesh in meshes {
         mesh.validate()?;
     }
+    require_geometry(meshes.iter().map(|m| m.triangles.len()).sum(), "OBJ")?;
 
     let mut out = String::from("# calibr-io Wavefront OBJ\n");
     let mut v_offset = 1usize;

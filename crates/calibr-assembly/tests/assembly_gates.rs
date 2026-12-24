@@ -1089,3 +1089,9 @@ fn simplify_solid_shrinkwrap_bounding_obb_and_convex_prism()
     }
     Ok(())
 }
+
+#[test]
+fn an_assembly_with_no_instances_exports_no_urdf() {
+    let result = export_assembly_urdf(&AssemblyScene::new(), "empty", TessellationLod::Fine);
+    assert!(result.is_err());
+}

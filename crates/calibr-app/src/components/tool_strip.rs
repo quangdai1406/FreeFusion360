@@ -1448,7 +1448,9 @@ pub fn execute_toolbar_action(
         "CAM Setup" => {
             app.cam.tab = "Setup".to_owned();
             app.open_cam_setup();
-            app.toast = Some((false, "Opened CAM Setup".to_owned()));
+            if app.cam.error.is_none() {
+                app.toast = Some((false, "Opened CAM Setup".to_owned()));
+            }
         }
         "Add Tool" => {
             app.open_cam_setup();

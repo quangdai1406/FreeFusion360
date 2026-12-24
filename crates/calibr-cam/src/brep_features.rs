@@ -4,13 +4,12 @@
 use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
-use cadr::brep::{
-    BrepModel, Curve, FaceId, LoopId, SolidId, Surface, TessellationLod, tessellate_solid,
-};
+use cadr::brep::{BrepModel, Curve, FaceId, LoopId, SolidId, Surface, TessellationLod};
 use serde::{Deserialize, Serialize};
 
 use crate::error::CamError;
 use crate::hole_features::CylinderFaces;
+use crate::mesh_check::checked_solid_mesh;
 use crate::pocket_clearance::{is_obstructed, sticks_out};
 use crate::toolpath::TriangleSurface;
 
@@ -93,6 +92,7 @@ pub fn extract_brep_machining_features(
             "B-Rep solid contains no faces for CAM feature extraction".to_owned(),
         ));
     }
+    let mesh = checked_solid_mesh(model, solid_id, TessellationLod::Fine)?;
 
     let mut z_min = f64::INFINITY;
     let mut z_max = f64::NEG_INFINITY;
@@ -302,8 +302,8 @@ pub fn extract_brep_machining_features(
         }
     }
 
-    let mesh = tessellate_solid(model, solid_id, TessellationLod::Fine)?;
-    let surface = TriangleSurface::from_cadr_mesh(&mesh)?;
+    let surface =
+        TriangleSurface::new(mesh.welded_positions.clone(), mesh.welded_triangles.clone())?;
     for pocket in &mut pockets {
         pocket.obstructed = is_obstructed(&surface, &pocket.boundary_xy, pocket.bottom_z_mm);
     }
