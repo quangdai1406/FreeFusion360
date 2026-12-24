@@ -1197,6 +1197,7 @@ fn build_open_shell_body_state(
         history: slot.history,
         flat_pattern,
         tapped_holes,
+        mesh_volume: Default::default(),
     })
 }
 
@@ -1242,6 +1243,7 @@ fn build_body_state(
         history: slot.history,
         flat_pattern,
         tapped_holes,
+        mesh_volume: Default::default(),
     })
 }
 

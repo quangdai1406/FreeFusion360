@@ -79,7 +79,10 @@ pub fn Inspector() -> Element {
         if sim_body_rows.is_empty() {
             sim_body_rows.push((1, "Body 1".to_owned()));
         }
-        let measure_mass = app.active_measure_mass_properties();
+        let measure_mass = app.active_measure_mass_properties().map(|mass| {
+            let check = app.active_measure_volume_check();
+            (mass, check.and_then(|c| c.warning()))
+        });
         let mut sketch_names: Vec<String> = app
             .active_sketches_map()
             .keys()

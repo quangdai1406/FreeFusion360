@@ -14,6 +14,8 @@ use crate::components::widgets::{GridColumnSpec, GridRowData, UnitExprInput, Vir
 use crate::state::StudioState;
 use crate::study::{DesignStudyState, StudyMethodKind, has_configured_fea};
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
+use crate::volume_notice::suffix;
+use calibr::study::CandidateMetrics;
 use calibr_axp::StudioAction;
 
 fn flat_section_head(title: &str) -> Element {
@@ -557,6 +559,14 @@ fn objectives_and_actions_card(
     }
 }
 
+fn mass_cell(metrics: &CandidateMetrics) -> String {
+    let warning = metrics.volume_check.warning();
+    let note = suffix(warning.as_ref(), |w| {
+        w.mesh_mass_kg.map(|m| format!("mesh {m:.3}"))
+    });
+    format!("{:.3}{note}", metrics.mass_kg)
+}
+
 fn results_section(
     mut state: Signal<StudioState>,
     bridge: CopyValue<SharedViewportBridge>,
@@ -574,7 +584,15 @@ fn results_section(
         GridColumnSpec {
             key: "mass".to_owned(),
             title: "kg".to_owned(),
-            width_px: 54.0,
+            width_px: if res
+                .pareto_front
+                .iter()
+                .any(|c| c.metrics.is_some_and(|m| !m.volume_check.is_reliable()))
+            {
+                260.0
+            } else {
+                54.0
+            },
             editable: false,
             numeric: true,
         },
@@ -617,7 +635,7 @@ fn results_section(
                 |m| {
                     vec![
                         cand.id.to_string(),
-                        format!("{:.3}", m.mass_kg),
+                        mass_cell(&m),
                         format!("{:.1}", m.max_von_mises_mpa),
                         format!("{:.3}", m.max_displacement_mm),
                         format!("{:.2}", m.min_fos),

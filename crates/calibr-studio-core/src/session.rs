@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cadr::brep::{BrepModel, EdgeId, ShellId, SolidId, TessellationLod, Vertex, VertexId};
-use calibr_features::{EvaluatorConfig, PartEvaluation, evaluate_document};
+use calibr_features::{EvaluatorConfig, PartEvaluation, VolumeWarning, evaluate_document};
 use calibr_io::{IgesConfig, IoColorRgba, IoMesh, export_iges, export_stl_binary};
 use calibr_model::{BodyId, CstDocument, CstItem, CstPatch, ParameterTable, PatchOp};
 use calibr_step::{StepBody, StepBodyKind, StepExportConfig, StepPlacement, StepRgb, export_step};
@@ -67,6 +67,9 @@ pub struct SessionSummary {
     pub surface_area_mm2: f64,
     /// Combined mass in kilograms.
     pub mass_kg: f64,
+    /// Set when the combined volume and mass must not be trusted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
     /// Whether an undo transaction is available.
     pub can_undo: bool,
     /// Whether a redo transaction is available.
@@ -795,6 +798,7 @@ impl StudioCoreSession {
             volume_mm3,
             surface_area_mm2,
             mass_kg,
+            volume_warning: self.eval.volume_check().warning(),
             can_undo: self.history.can_undo(),
             can_redo: self.history.can_redo(),
             undo_len: self.history.undo_len(),

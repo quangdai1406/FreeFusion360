@@ -5,6 +5,7 @@ use std::f64::consts::{PI, TAU};
 use cadr::brep::{Curve, EdgeId, FaceId, MassProperties, Surface};
 use calibr::ai::diff_documents;
 use calibr::features::EvaluatorConfig;
+use calibr::features::{BodyState, PartEvaluation, VolumeCheck};
 use calibr::model::BodyId;
 use calibr::sim::{DfmConfig, DfmReport, MoldToolingReport, analyze_mold_tooling, run_dfm_check};
 use calibr::view::{
@@ -17,6 +18,7 @@ use numr::runtime::cpu::{CpuClient, CpuDevice, CpuRuntime};
 use super::fea_solve::mesh_aabb;
 use super::{InspectorPanel, StudioState};
 use crate::error::AppError;
+use crate::volume_notice::suffix;
 
 #[inline]
 fn dot3(a: [f64; 3], b: [f64; 3]) -> f64 {
@@ -116,20 +118,41 @@ impl StudioState {
     #[must_use]
     pub fn active_measure_mass_properties(&self) -> Option<MassProperties> {
         let eval = self.last_eval.as_ref()?;
-        if self.scene.selection.selected_bodies.len() == 1
-            && let Some(&bid) = self.scene.selection.selected_bodies.iter().next()
-            && let Some(b) = eval.bodies.get(&bid)
-        {
-            return Some(b.mass.clone());
-        }
-        if eval.bodies.len() == 1 {
-            return eval.bodies.values().next().map(|b| b.mass.clone());
+        if let Some(body) = self.measured_body(eval) {
+            return Some(body.mass.clone());
         }
         eval.combined_mass.clone().or_else(|| {
             eval.bodies
                 .get(&self.active_body_id())
                 .map(|b| b.mass.clone())
         })
+    }
+
+    /// Volume cross-check for the values of [`Self::active_measure_mass_properties`].
+    #[must_use]
+    pub fn active_measure_volume_check(&self) -> Option<VolumeCheck> {
+        let eval = self.last_eval.as_ref()?;
+        if let Some(body) = self.measured_body(eval) {
+            return Some(body.volume_check());
+        }
+        if eval.combined_mass.is_some() {
+            return Some(eval.volume_check());
+        }
+        eval.bodies
+            .get(&self.active_body_id())
+            .map(BodyState::volume_check)
+    }
+
+    fn measured_body<'a>(&self, eval: &'a PartEvaluation) -> Option<&'a BodyState> {
+        if self.scene.selection.selected_bodies.len() == 1
+            && let Some(bid) = self.scene.selection.selected_bodies.iter().next()
+            && let Some(body) = eval.bodies.get(bid)
+        {
+            return Some(body);
+        }
+        (eval.bodies.len() == 1)
+            .then(|| eval.bodies.values().next())
+            .flatten()
     }
 
     fn face_world_triangles(&self, bid: BodyId, fid: FaceId) -> Vec<[[f64; 3]; 3]> {
@@ -616,13 +639,19 @@ impl StudioState {
                     new_lines,
                     volume_delta_mm3: diff.summary.volume_delta_mm3,
                     mass_delta_g: diff.summary.mass_delta_kg * 1000.0,
+                    volume_warning: diff.summary.volume_warning.clone(),
                 };
                 self.toast = Some((
                     false,
                     format!(
-                        "CST Diff: ΔV {:+.1} mm³ · Δm {:+.2} g",
+                        "CST Diff: ΔV {:+.1} mm³ · Δm {:+.2} g{}",
                         diff.summary.volume_delta_mm3,
-                        diff.summary.mass_delta_kg * 1000.0
+                        diff.summary.mass_delta_kg * 1000.0,
+                        suffix(diff.summary.volume_warning.as_ref(), |w| {
+                            w.mesh_volume_mm3.zip(w.mesh_mass_kg).map(|(v, m)| {
+                                format!("mesh ΔV {v:+.1} mm³ · Δm {:+.2} g", m * 1000.0)
+                            })
+                        })
                     ),
                 ));
             }

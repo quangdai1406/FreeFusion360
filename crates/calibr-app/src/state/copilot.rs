@@ -383,6 +383,7 @@ impl StudioState {
             patch,
             volume_delta_mm3: diff.summary.volume_delta_mm3,
             mass_delta_g: diff.summary.mass_delta_kg * 1000.0,
+            volume_warning: diff.summary.volume_warning.clone(),
             dfm_delta: dfm_delta.into(),
             sf_delta: sf_delta.into(),
             fea_comparison: None,
@@ -431,6 +432,7 @@ impl StudioState {
         )?;
         pending.volume_delta_mm3 = diff.summary.volume_delta_mm3;
         pending.mass_delta_g = diff.summary.mass_delta_kg * 1000.0;
+        pending.volume_warning = diff.summary.volume_warning.clone();
         pending.doc_revision = self.scene_revision;
         pending.expected_doc_hash = self.pending_patch_revision_key();
         pending.revision_conflict = false;

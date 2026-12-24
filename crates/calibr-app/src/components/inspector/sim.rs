@@ -9,6 +9,7 @@ use calibr::view::FeaPlotMode;
 use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
+use super::part::{at_density, volume_warning_rows};
 use super::sim_sections::{
     SimLoadDraftBar, SimStudyTypeSelector, SimSupportDraftBar, commit_sim_item_edit,
     render_bolt_preload_inspector, render_contact_inspector, render_design_studies_inspector,
@@ -24,6 +25,7 @@ use crate::state::{
     StudioState,
 };
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
+use crate::volume_notice::kernel_label;
 
 /// Computes the header `(icon, title)` for the active Simulation selection.
 #[must_use]
@@ -1936,15 +1938,20 @@ fn render_geometry_body_inspector(
         .find(|(id, _)| *id == body_id)
         .map_or_else(|| format!("Body {body_id}"), |(_, n)| n.clone());
     let mat = sim_setup.effective_material_for_body(bid);
-    let body_mass = {
+    let (body_mass, warning) = {
         let app = state.read();
-        app.last_eval.as_ref().and_then(|eval| {
-            eval.bodies.get(&bid).map(|b| b.mass.clone()).or_else(|| {
+        let body = app.last_eval.as_ref().and_then(|eval| {
+            eval.bodies.get(&bid).or_else(|| {
                 (sim_body_rows.len() <= 1)
-                    .then(|| eval.bodies.values().next().map(|b| b.mass.clone()))
+                    .then(|| eval.bodies.values().next())
                     .flatten()
             })
-        })
+        });
+        (
+            body.map(|b| b.mass.clone()),
+            body.and_then(|b| b.volume_check().warning())
+                .map(|w| at_density(w, mat.density_kg_m3)),
+        )
     };
     let (vol_str, mass_str, area_str) = body_mass.map_or_else(
         || ("—".to_owned(), "—".to_owned(), "—".to_owned()),
@@ -1970,8 +1977,9 @@ fn render_geometry_body_inspector(
             {flat_readout_row("Body", body_name, false)}
             {flat_readout_row("Role", "Included solid".to_owned(), false)}
             {flat_readout_row("Material", mat.material_name, false)}
-            {flat_readout_row("Volume", vol_str, true)}
-            {flat_readout_row("Mass", mass_str, true)}
+            {flat_readout_row(kernel_label(warning.as_ref(), "Volume", "Volume (kernel)"), vol_str, true)}
+            {flat_readout_row(kernel_label(warning.as_ref(), "Mass", "Mass (kernel)"), mass_str, true)}
+            {volume_warning_rows(warning.as_ref(), |v| format!("{:.2} cm³", v / 1000.0), |m| format!("{:.1} g", m * 1000.0))}
             {flat_readout_row("Surface area", area_str, true)}
         }
     }

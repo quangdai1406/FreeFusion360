@@ -3,6 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cadr::brep::{EvolutionHistory, FaceId, MassProperties};
+
+use crate::volume_check::MeshVolumeCache;
 use calibr_model::{BodyId, ConfigId, ContentHash, FeatureId};
 use calibr_sketch::Sketch2d;
 use serde::{Deserialize, Serialize};
@@ -127,6 +129,8 @@ pub struct BodyState {
     pub flat_pattern: Option<FlatPattern>,
     /// Thread metadata recorded for tapped holes drilled into this body.
     pub tapped_holes: Vec<TappedHoleMetadata>,
+    /// Lazily computed mesh volume used by [`Self::volume_check`].
+    pub mesh_volume: MeshVolumeCache,
 }
 
 /// Complete deterministic result returned by regenerating a parametric Calibr document.

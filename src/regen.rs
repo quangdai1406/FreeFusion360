@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde::Serialize;
 
-use crate::features::PartEvaluation;
+use crate::features::{PartEvaluation, VolumeWarning};
 
 /// Per-body summary emitted by `calibr regen`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -21,6 +21,9 @@ pub struct RegenBodySummary {
     pub faces: usize,
     /// Enclosed volume in mm^3.
     pub volume_mm3: f64,
+    /// Set when the kernel volume must not be trusted.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
 }
 
 /// JSON report emitted by `calibr regen`.
@@ -54,6 +57,7 @@ pub fn build_regen_report(path: &Path, eval: &PartEvaluation) -> RegenReport {
                 edges: e,
                 faces: f,
                 volume_mm3: b.mass.volume,
+                volume_warning: b.volume_check().warning(),
             }
         })
         .collect();

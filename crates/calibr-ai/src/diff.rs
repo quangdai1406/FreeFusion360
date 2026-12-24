@@ -3,8 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use calibr_features::{
-    EvaluatorConfig, FeatureError, FeatureOp, PartEvaluation, ProfileHoleSpec, ProfileSource,
-    evaluate_document, parse_feature_op,
+    BodyState, EvaluatorConfig, FeatureError, FeatureOp, PartEvaluation, ProfileHoleSpec,
+    ProfileSource, VolumeCheck, VolumeWarning, evaluate_document, parse_feature_op,
 };
 use calibr_model::{
     BodyId, ConfigId, ContentHash, CstDocument, CstPatch, FamilyTable, FeatureDecl, FeatureId,
@@ -72,6 +72,9 @@ pub struct BodyDiff {
     pub mass_delta_kg: f64,
     /// Centroid shift vector (`new - old`) in millimeters (`[0.0, 0.0, 0.0]` when added or removed).
     pub centroid_shift_mm: [f64; 3],
+    /// Set when either side of this body is flagged; its mesh values are mesh deltas.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
 }
 
 /// High-level summary of feature-tree changes and aggregate 3D volume/mass impact.
@@ -87,6 +90,9 @@ pub struct DiffSummary {
     pub volume_delta_mm3: f64,
     /// Signed total solid mass delta (`new - old`) in kilograms.
     pub mass_delta_kg: f64,
+    /// Set when a body on either side is flagged; its mesh values are mesh deltas.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
 }
 
 /// Complete deterministic semantic and 3D B-Rep comparison between two [`CstDocument`] revisions.
@@ -173,6 +179,8 @@ pub fn diff_evaluations(
         modified_features,
         volume_delta_mm3: clean_zero(new_vol - old_vol),
         mass_delta_kg: clean_zero(new_mass - old_mass),
+        volume_warning: VolumeCheck::delta(old_ev.volume_check(), new_eval.volume_check())
+            .warning(),
     };
 
     Ok(ModelDiff {
@@ -327,6 +335,12 @@ fn diff_bodies(
     let mut out = Vec::with_capacity(all_ids.len());
 
     for id in all_ids {
+        let check = |eval: &PartEvaluation| {
+            eval.bodies
+                .get(&id)
+                .map_or_else(VolumeCheck::none, BodyState::volume_check)
+        };
+        let volume_warning = VolumeCheck::delta(check(old_eval), check(new_eval)).warning();
         let entry = match (old_eval.bodies.get(&id), new_eval.bodies.get(&id)) {
             (Some(old_b), Some(new_b)) => {
                 let same_solid = old_b.solid.canonical_hash(density_mm)?
@@ -340,6 +354,7 @@ fn diff_bodies(
                         surface_area_delta_mm2: 0.0,
                         mass_delta_kg: 0.0,
                         centroid_shift_mm: [0.0, 0.0, 0.0],
+                        volume_warning,
                     }
                 } else {
                     BodyDiff {
@@ -356,6 +371,7 @@ fn diff_bodies(
                             clean_zero(new_b.mass.centroid[1] - old_b.mass.centroid[1]),
                             clean_zero(new_b.mass.centroid[2] - old_b.mass.centroid[2]),
                         ],
+                        volume_warning,
                     }
                 }
             }
@@ -367,6 +383,7 @@ fn diff_bodies(
                 surface_area_delta_mm2: clean_zero(new_b.mass.surface_area),
                 mass_delta_kg: clean_zero(new_b.mass.mass),
                 centroid_shift_mm: [0.0, 0.0, 0.0],
+                volume_warning,
             },
             (Some(old_b), None) => BodyDiff {
                 id,
@@ -376,6 +393,7 @@ fn diff_bodies(
                 surface_area_delta_mm2: clean_zero(-old_b.mass.surface_area),
                 mass_delta_kg: clean_zero(-old_b.mass.mass),
                 centroid_shift_mm: [0.0, 0.0, 0.0],
+                volume_warning,
             },
             (None, None) => continue,
         };

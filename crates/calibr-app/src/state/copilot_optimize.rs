@@ -1,5 +1,6 @@
 //! Closed-loop FP64 CAD-FEA design optimization driver on [`StudioState`].
 
+use calibr::ai::FeaMetricSnapshot;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::sync::Arc;
@@ -221,10 +222,11 @@ pub fn execute_design_optimize_job(job: PreparedOptimizeJob) -> Result<ClosedLoo
 
 fn format_optimize_message(outcome: &OptimizeOutcome, goal_summary: &str) -> String {
     let mut msg = String::new();
+    let baseline_note = FeaMetricSnapshot::mass_note(&outcome.before, &outcome.before);
     if outcome.already_satisfied {
         let _ = write!(
             msg,
-            "Current design already satisfies {goal_summary} (Min FOS {:.2}, Peak VM {:.1} MPa, Max Disp {:.3} mm, Mass {:.1} g). No geometry edit needed.",
+            "Current design already satisfies {goal_summary} (Min FOS {:.2}, Peak VM {:.1} MPa, Max Disp {:.3} mm, Mass {:.1} g{baseline_note}). No geometry edit needed.",
             outcome.before.min_fos,
             outcome.before.peak_vm_mpa,
             outcome.before.max_disp_mm,
@@ -266,7 +268,7 @@ fn format_optimize_message(outcome: &OptimizeOutcome, goal_summary: &str) -> Str
     } else {
         let _ = write!(
             msg,
-            "Optimization did not converge for {goal_summary} within {} eval(s) (baseline Min FOS {:.2}, Peak VM {:.1} MPa, Max Disp {:.3} mm, Mass {:.1} g).",
+            "Optimization did not converge for {goal_summary} within {} eval(s) (baseline Min FOS {:.2}, Peak VM {:.1} MPa, Max Disp {:.3} mm, Mass {:.1} g{baseline_note}).",
             outcome.iterations,
             outcome.before.min_fos,
             outcome.before.peak_vm_mpa,

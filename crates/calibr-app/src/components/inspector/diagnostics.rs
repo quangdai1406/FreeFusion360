@@ -1,17 +1,19 @@
 use cadr::brep::MassProperties;
+use calibr::features::VolumeWarning;
 use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
-use super::part::{flat_readout_row, flat_section_head};
+use super::part::{flat_readout_row, flat_section_head, volume_warning_rows};
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::state::{InspectorPanel, StudioState};
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
+use crate::volume_notice::kernel_label;
 
 pub(super) fn render_diagnostics(
     mut state: Signal<StudioState>,
     bridge: CopyValue<SharedViewportBridge>,
     panel: InspectorPanel,
-    measure_mass: Option<MassProperties>,
+    measure_mass: Option<(MassProperties, Option<VolumeWarning>)>,
 ) -> Element {
     match panel {
         InspectorPanel::DirectEdit {
@@ -93,7 +95,7 @@ pub(super) fn render_diagnostics(
                     {flat_readout_row("Length B", format!("{lb:.3} mm"), true)}
                 }
             }
-            if let Some(mp) = measure_mass {
+            if let Some((mp, warning)) = measure_mass {
                 {
                     let vol_cm3 = mp.volume / 1000.0;
                     let area_cm2 = mp.surface_area / 100.0;
@@ -103,9 +105,10 @@ pub(super) fn render_diagnostics(
                     rsx! {
                         div { class: "inspector-flat-section",
                             {flat_section_head("Mass Properties")}
-                            {flat_readout_row("Volume", format!("{vol_cm3:.3} cm³"), true)}
+                            {flat_readout_row(kernel_label(warning.as_ref(), "Volume", "Volume (kernel)"), format!("{vol_cm3:.3} cm³"), true)}
                             {flat_readout_row("Surface Area", format!("{area_cm2:.3} cm²"), true)}
-                            {flat_readout_row("Mass", format!("{mass_g:.2} g ({:.4} kg)", mp.mass), true)}
+                            {flat_readout_row(kernel_label(warning.as_ref(), "Mass", "Mass (kernel)"), format!("{mass_g:.2} g ({:.4} kg)", mp.mass), true)}
+                            {volume_warning_rows(warning.as_ref(), |v| format!("{:.3} cm³", v / 1000.0), |m| format!("{:.2} g ({m:.4} kg)", m * 1000.0))}
                             div { class: "readout-row field-stacked",
                                 span { class: "field-label", "CG [X, Y, Z]" }
                                 span {
@@ -144,11 +147,13 @@ pub(super) fn render_diagnostics(
             new_lines,
             volume_delta_mm3,
             mass_delta_g,
+            volume_warning,
         } => rsx! {
             div { class: "inspector-flat-section", style: "border-top: none;",
                 {flat_section_head("CST Diff")}
                 {flat_readout_row("Volume Δ", format!("{volume_delta_mm3:+.1} mm³"), true)}
                 {flat_readout_row("Mass Δ", format!("{mass_delta_g:+.2} g"), true)}
+                {volume_warning_rows(volume_warning.as_ref(), |v| format!("{v:+.1} mm³ Δ"), |m| format!("{:+.2} g Δ", m * 1000.0))}
             }
             div { class: "inspector-flat-section",
                 {flat_section_head("Delta Lines")}

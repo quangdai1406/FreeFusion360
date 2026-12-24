@@ -3,13 +3,14 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use calibr_features::{VolumeCheck, VolumeWarning};
 use calibr_model::ContentHash;
 use serde::{Deserialize, Serialize};
 
 use crate::error::AssemblyError;
 use crate::ids::{ComponentId, InstanceId};
 use crate::math::canon_f64;
-use crate::scene::AssemblyScene;
+use crate::scene::{AssemblyScene, ComponentDef};
 
 /// Bill-of-materials organizational view (`Engineering` vs `Manufacturing`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -54,6 +55,9 @@ pub struct BomLine {
     pub vendor_sku: Option<String>,
     /// Sorted list of active instance identifiers summed into this line.
     pub instance_ids: Vec<InstanceId>,
+    /// Set when the line mass comes from a flagged solid; its mesh values cover the whole line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
 }
 
 /// Deterministic content-addressed bill of materials with Git-diffable canonical text output.
@@ -65,6 +69,9 @@ pub struct BomTable {
     pub lines: Vec<BomLine>,
     /// Total assembly mass summed across all lines in kilograms.
     pub total_mass_kg: f64,
+    /// Set when any line is flagged; its mesh values cover the whole assembly.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
     /// BLAKE3 digest of [`Self::to_canonical_text`].
     pub digest: ContentHash,
 }
@@ -106,6 +113,9 @@ impl BomTable {
                 sanitize_bom_field(sku),
                 ids_str,
             );
+            if let Some(warning) = &line.volume_warning {
+                let _ = writeln!(out, "WARN|{}|{}", line.item_no, warning.line());
+            }
         }
         out
     }
@@ -189,12 +199,33 @@ pub fn diff_boms(old: &BomTable, new: &BomTable) -> BomDiff {
     }
 }
 
+fn component_mass(comp: &ComponentDef) -> Result<(f64, VolumeCheck), AssemblyError> {
+    if let Some(over) = &comp.cots_mass_override {
+        let mass = comp.local_mass_properties()?.mass;
+        let check = VolumeCheck {
+            mesh_volume_mm3: Some(0.0),
+            mesh_mass_kg: Some(over.mass_kg),
+            ..VolumeCheck::none()
+        };
+        return Ok((mass, check));
+    }
+    let Some(solid) = &comp.solid else {
+        return Ok((0.0, VolumeCheck::none()));
+    };
+    let props = comp.local_mass_properties()?;
+    Ok((
+        props.mass,
+        VolumeCheck::of_solid(solid, props.volume, props.mass),
+    ))
+}
+
 struct BomAccum<'a> {
     part_number: String,
     name: &'a str,
     revision: &'a str,
     material: &'a str,
     unit_mass_kg: f64,
+    unit_check: VolumeCheck,
     is_buy_cots: bool,
     vendor_sku: Option<&'a str>,
     instance_ids: Vec<InstanceId>,
@@ -203,7 +234,7 @@ struct BomAccum<'a> {
 fn build_bom(scene: &AssemblyScene, kind: BomKind) -> Result<BomTable, AssemblyError> {
     let worlds = scene.world_transforms()?;
 
-    let mut unit_mass_cache: BTreeMap<ComponentId, f64> = BTreeMap::new();
+    let mut unit_mass_cache: BTreeMap<ComponentId, (f64, VolumeCheck)> = BTreeMap::new();
     let mut groups: BTreeMap<String, BomAccum<'_>> = BTreeMap::new();
 
     for &id in worlds.keys() {
@@ -226,14 +257,10 @@ fn build_bom(scene: &AssemblyScene, kind: BomKind) -> Result<BomTable, AssemblyE
             )));
         }
 
-        let unit_mass_kg = if let Some(&m) = unit_mass_cache.get(&comp.id) {
+        let (unit_mass_kg, unit_check) = if let Some(&m) = unit_mass_cache.get(&comp.id) {
             m
         } else {
-            let m = if comp.solid.is_some() || comp.cots_mass_override.is_some() {
-                comp.local_mass_properties()?.mass
-            } else {
-                0.0
-            };
+            let m = component_mass(comp)?;
             unit_mass_cache.insert(comp.id, m);
             m
         };
@@ -260,6 +287,7 @@ fn build_bom(scene: &AssemblyScene, kind: BomKind) -> Result<BomTable, AssemblyE
                     revision: &comp.meta.revision,
                     material: &comp.meta.material,
                     unit_mass_kg,
+                    unit_check,
                     is_buy_cots: comp.meta.is_buy_cots,
                     vendor_sku: comp.meta.vendor_sku.as_deref(),
                     instance_ids: vec![id],
@@ -285,6 +313,7 @@ fn build_bom(scene: &AssemblyScene, kind: BomKind) -> Result<BomTable, AssemblyE
 
     let mut lines = Vec::with_capacity(entries.len());
     let mut total_mass_kg = 0.0_f64;
+    let mut line_checks = Vec::with_capacity(entries.len());
 
     for (idx, mut acc) in entries.into_iter().enumerate() {
         acc.instance_ids.sort();
@@ -294,6 +323,8 @@ fn build_bom(scene: &AssemblyScene, kind: BomKind) -> Result<BomTable, AssemblyE
             .map_err(|_| AssemblyError::BomError("BOM line quantity overflows u32".to_string()))?;
         let line_mass = (qty as f64) * acc.unit_mass_kg;
         total_mass_kg += line_mass;
+        let line_check = acc.unit_check.times(qty);
+        line_checks.push(line_check);
         lines.push(BomLine {
             item_no,
             part_number: acc.part_number,
@@ -306,6 +337,7 @@ fn build_bom(scene: &AssemblyScene, kind: BomKind) -> Result<BomTable, AssemblyE
             is_buy_cots: acc.is_buy_cots,
             vendor_sku: acc.vendor_sku.map(str::to_string),
             instance_ids: acc.instance_ids,
+            volume_warning: line_check.warning(),
         });
     }
 
@@ -313,6 +345,7 @@ fn build_bom(scene: &AssemblyScene, kind: BomKind) -> Result<BomTable, AssemblyE
         kind,
         lines,
         total_mass_kg,
+        volume_warning: VolumeCheck::combine(line_checks).warning(),
         digest: ContentHash::ZERO,
     };
     let canonical = table.to_canonical_text();

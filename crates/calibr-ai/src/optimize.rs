@@ -5,6 +5,7 @@
 
 use std::fmt::Write as _;
 
+use calibr_features::VolumeCheck;
 use calibr_model::CstPatch;
 use serde::{Deserialize, Serialize};
 
@@ -152,9 +153,34 @@ pub struct FeaMetricSnapshot {
     pub mass_g: f64,
     /// Evaluated solid volume in cubic millimeters (`mm^3`).
     pub volume_mm3: f64,
+    /// Volume check of the evaluated solids.
+    #[serde(default, skip_serializing_if = "VolumeCheck::is_reliable")]
+    pub volume_check: VolumeCheck,
 }
 
 impl FeaMetricSnapshot {
+    /// Text to append to a mass transition, empty when both sides are reliable.
+    #[must_use]
+    pub fn mass_note(before: &Self, after: &Self) -> String {
+        let either = VolumeCheck::combine([before.volume_check, after.volume_check]);
+        let Some(warning) = either.warning() else {
+            return String::new();
+        };
+        let mut note = format!(" · {}", warning.message());
+        if let (Some(b), Some(a)) = (
+            before.volume_check.mesh_mass_kg,
+            after.volume_check.mesh_mass_kg,
+        ) {
+            let _ = write!(
+                note,
+                " (mesh mass {:.1} -> {:.1} g)",
+                b * 1000.0,
+                a * 1000.0
+            );
+        }
+        note
+    }
+
     /// Returns `true` when every field in the snapshot is finite.
     #[must_use]
     pub fn is_finite(&self) -> bool {
@@ -238,6 +264,7 @@ impl OptimizeOutcome {
             self.before.mass_g,
             self.after.mass_g,
         );
+        out.push_str(&FeaMetricSnapshot::mass_note(&self.before, &self.after));
         out
     }
 }
@@ -805,6 +832,7 @@ mod tests {
             max_disp_mm: 0.3,
             mass_g: 100.0,
             volume_mm3: 37_000.0,
+            volume_check: Default::default(),
         };
         let chk_fail = goal.check(&fail_fos);
         assert!(!chk_fail.feasible);
@@ -818,6 +846,7 @@ mod tests {
             max_disp_mm: 0.2,
             mass_g: 140.0,
             volume_mm3: 51_000.0,
+            volume_check: Default::default(),
         };
         let chk_ok = goal.check(&ok);
         assert!(chk_ok.feasible);

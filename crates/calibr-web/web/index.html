@@ -1105,6 +1105,20 @@
       metricVolumeEl.textContent = `${volCm3.toFixed(2)} cm³`;
       const massG = Number(summary.mass_kg) * 1000.0;
       metricMassEl.textContent = `${massG.toFixed(1)} g`;
+      const warning = summary.volume_warning;
+      if (warning) {
+        const note = `${warning.label}${warning.detail ? `: ${warning.detail}` : ""}`;
+        const meshVol = warning.mesh_volume_mm3;
+        const meshMass = warning.mesh_mass_kg;
+        if (meshVol != null) {
+          metricVolumeEl.textContent += ` kernel · ${(meshVol / 1000.0).toFixed(2)} cm³ mesh`;
+        }
+        if (meshMass != null) {
+          metricMassEl.textContent += ` kernel · ${(meshMass * 1000.0).toFixed(1)} g mesh`;
+        }
+        metricVolumeEl.textContent += ` · ${note}`;
+        metricMassEl.textContent += ` · ${warning.label}`;
+      }
 
       undoBtn.disabled = !summary.can_undo;
       redoBtn.disabled = !summary.can_redo;

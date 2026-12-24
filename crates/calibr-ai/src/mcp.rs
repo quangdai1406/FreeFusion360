@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use calibr_features::{EvaluatorConfig, evaluate_document};
+use calibr_features::{EvaluatorConfig, VolumeWarning, evaluate_document};
 use calibr_model::{
     BodyId, ConfigId, Configuration, ContentHash, CstDocument, CstPatch, Dimension, FamilyTable,
     Unit, parse_unit, to_unit,
@@ -46,10 +46,13 @@ pub struct MassPropertiesDto {
     pub bounding_box_mm: ([f64; 3], [f64; 3]),
     /// Principal moments of inertia `[I1, I2, I3]` in `kg*mm^2`.
     pub principal_moments_kg_mm2: [f64; 3],
+    /// Set when the kernel volume and mass must not be trusted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
 }
 
 macro_rules! mass_dto {
-    ($mp:expr) => {{
+    ($mp:expr, $check:expr) => {{
         let mp = $mp;
         MassPropertiesDto {
             volume_mm3: mp.volume,
@@ -59,6 +62,7 @@ macro_rules! mass_dto {
             centroid_mm: mp.centroid,
             bounding_box_mm: mp.bounding_box,
             principal_moments_kg_mm2: mp.principal_moments,
+            volume_warning: $check.warning(),
         }
     }};
 }
@@ -501,11 +505,14 @@ impl McpServer {
             .map(|(&id, b)| BodyMassReport {
                 id,
                 name: b.name.clone(),
-                mass: mass_dto!(&b.mass),
+                mass: mass_dto!(&b.mass, b.volume_check()),
             })
             .collect();
 
-        let combined_mass = eval.combined_mass.as_ref().map(|m| mass_dto!(m));
+        let combined_mass = eval
+            .combined_mass
+            .as_ref()
+            .map(|m| mass_dto!(m, eval.volume_check()));
 
         let report = ComputeMassReport {
             doc_hash: eval.doc_hash,

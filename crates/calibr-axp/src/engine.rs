@@ -1397,14 +1397,19 @@ impl CadSessionEngine {
                     })
                     .await
                     .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
-                return Ok(json!({
+                let diff_warning = diff.summary.volume_warning.clone();
+                let mut preview = json!({
                     "dry_run": true,
                     "action": "undo",
                     "target_undo_token": entry.undo_token,
                     "mass_delta_kg": diff.summary.mass_delta_kg,
                     "volume_delta_mm3": diff.summary.volume_delta_mm3,
                     "diff": diff,
-                }));
+                });
+                if let Some(warning) = &diff_warning {
+                    preview["volume_warning"] = json!(warning);
+                }
+                return Ok(preview);
             }
             let preview = self
                 .preview_patch(entry.inverse_patch, expected_revision)
@@ -1550,14 +1555,19 @@ impl CadSessionEngine {
                     })
                     .await
                     .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
-                return Ok(json!({
+                let diff_warning = diff.summary.volume_warning.clone();
+                let mut preview = json!({
                     "dry_run": true,
                     "action": "redo",
                     "target_undo_token": entry.undo_token,
                     "mass_delta_kg": diff.summary.mass_delta_kg,
                     "volume_delta_mm3": diff.summary.volume_delta_mm3,
                     "diff": diff,
-                }));
+                });
+                if let Some(warning) = &diff_warning {
+                    preview["volume_warning"] = json!(warning);
+                }
+                return Ok(preview);
             }
             let preview = self
                 .preview_patch(entry.inverse_patch, expected_revision)

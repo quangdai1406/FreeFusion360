@@ -1,5 +1,6 @@
 //! Assistant (copilot) UI state types and persistent runtime handle.
 
+use calibr::features::VolumeWarning;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -92,6 +93,8 @@ pub struct CopilotPendingPatch {
     pub volume_delta_mm3: f64,
     /// Signed mass delta in grams (`g`) computed by `preview_patch_diff`.
     pub mass_delta_g: f64,
+    /// Set when either side has a flagged body; its mesh values are mesh deltas.
+    pub volume_warning: Option<VolumeWarning>,
     /// DFM impact summary string.
     pub dfm_delta: String,
     /// Structural safety factor impact summary string.

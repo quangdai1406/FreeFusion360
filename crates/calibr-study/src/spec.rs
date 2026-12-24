@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use calibr_features::VolumeCheck;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -284,6 +285,9 @@ pub struct CandidateMetrics {
     pub volume_mm3: f64,
     /// Total solid surface area in square millimeters.
     pub surface_area_mm2: f64,
+    /// Volume check of the evaluated solids.
+    #[serde(default, skip_serializing_if = "VolumeCheck::is_reliable")]
+    pub volume_check: VolumeCheck,
 }
 
 impl CandidateMetrics {

@@ -1,5 +1,6 @@
 //! Part A showcase scenes A01 through A05: bracket, housing, sketch, CST diff, and STEP heal.
 
+use calibr::features::VolumeCheck;
 use std::collections::{BTreeMap, BTreeSet};
 
 use cadr::brep::{BrepModel, Curve, EdgeId, Surface, TessellationLod, VertexId};
@@ -541,6 +542,8 @@ pub(super) fn shot_a04_dark_cst_diff() -> Result<ShotSpec, AppError> {
             ],
             volume_delta_mm3: vol_new - vol_old,
             mass_delta_g: mass_new_g - mass_old_g,
+            volume_warning: VolumeCheck::delta(eval_old.volume_check(), eval_new.volume_check())
+                .warning(),
         },
         features: vec![
             FeatureTreeRow {

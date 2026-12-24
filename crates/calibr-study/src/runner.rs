@@ -676,6 +676,7 @@ mod tests {
                 min_fos,
                 volume_mm3,
                 surface_area_mm2,
+                volume_check: Default::default(),
             })
         }
     }

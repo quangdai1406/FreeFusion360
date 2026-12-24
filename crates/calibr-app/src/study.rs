@@ -754,6 +754,7 @@ mod tests {
                 min_fos: 6.57,
                 volume_mm3: 36_540.0,
                 surface_area_mm2: 8_266.0,
+                volume_check: Default::default(),
             }),
             status: CandidateStatus::Feasible,
             pareto_rank: Some(0),

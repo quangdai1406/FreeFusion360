@@ -59,6 +59,7 @@ pub(super) fn shot_a18_dark_assistant_chat() -> Result<ShotSpec, AppError> {
         patch: upsert_param_patch("height", "18 mm"),
         volume_delta_mm3: 6420.5,
         mass_delta_g: 17.34,
+        volume_warning: None,
         dfm_delta: "0 warnings · min wall 4.0 mm".to_owned(),
         sf_delta: "SF 2.4 → 3.1 (+29%)".to_owned(),
         fea_comparison: None,

@@ -16,6 +16,7 @@ use super::{
 };
 use crate::document::compute_scene_mass_props;
 use crate::error::AppError;
+use crate::volume_notice::suffix;
 
 pub(crate) fn pixel_pick_tolerance_for(
     camera: &OrbitCamera,
@@ -457,10 +458,18 @@ impl StudioState {
             let vol_cm3 = mp.volume / 1000.0;
             let area_cm2 = mp.surface_area / 100.0;
             let mass_g = mp.mass * 1000.0;
+            let warning = self
+                .active_measure_volume_check()
+                .and_then(|check| check.warning());
+            let note = suffix(warning.as_ref(), |w| {
+                w.mesh_volume_mm3
+                    .zip(w.mesh_mass_kg)
+                    .map(|(v, m)| format!("mesh {:.2} cm³ · {:.1} g", v / 1000.0, m * 1000.0))
+            });
             if vol_cm3 > 1e-6 {
-                format!("Vol {vol_cm3:.2} cm³ · {mass_g:.1} g · {area_cm2:.1} cm²")
+                format!("Vol {vol_cm3:.2} cm³ · {mass_g:.1} g · {area_cm2:.1} cm²{note}")
             } else {
-                format!("Area {area_cm2:.1} cm² · Open Shell")
+                format!("Area {area_cm2:.1} cm² · Open Shell{note}")
             }
         } else {
             let (vol_cm3, area_cm2, mass_g) = compute_scene_mass_props(&self.scene);

@@ -1,5 +1,6 @@
 //! Workspace modes, profiles, layout metrics, inspector panels, and drag/prompt state.
 
+use calibr::features::VolumeWarning;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -763,6 +764,8 @@ pub enum InspectorPanel {
         volume_delta_mm3: f64,
         /// Signed part mass delta in grams (`g`).
         mass_delta_g: f64,
+        /// Set when either side has a flagged body; its mesh values are mesh deltas.
+        volume_warning: Option<VolumeWarning>,
     },
     /// Structured error inspector for PTN resolution, unhealable faces, or parameter cycles.
     ErrorDetail {
