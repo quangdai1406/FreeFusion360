@@ -24,6 +24,7 @@ use crate::automation::build_studio_automation_state;
 use crate::components::tool_strip::{execute_toolbar_action, resolve_toolbar_spec};
 use crate::document::export_scene_bytes_with_eval_and_meshes;
 use crate::error::AppError;
+use crate::volume_notice::{mesh_mass_note, suffix};
 
 impl StudioState {
     /// Dispatches a [`StudioAction`] on behalf of an external/AXP controller, synchronizing
@@ -733,6 +734,7 @@ impl StudioState {
                     (mat.base_rgb[1].clamp(0.0, 1.0) * 255.0 + 0.5) as u8,
                     (mat.base_rgb[2].clamp(0.0, 1.0) * 255.0 + 0.5) as u8,
                 ];
+                let mut volume_warning = None;
                 if let Some(bid) = *body_id {
                     if let Some(body) = self.scene.bodies.get_mut(&BodyId(bid)) {
                         body.material = mat;
@@ -744,6 +746,7 @@ impl StudioState {
                         let eval = Arc::make_mut(eval_arc);
                         if let Some(body) = eval.bodies.get_mut(&BodyId(bid)) {
                             body.mass.mass = body.mass.volume * 1e-9 * density_kg_m3;
+                            volume_warning = body.volume_check().warning();
                         }
                         let total_mass: f64 = eval.bodies.values().map(|b| b.mass.mass).sum();
                         if let Some(combined) = eval.combined_mass.as_mut() {
@@ -759,13 +762,13 @@ impl StudioState {
                     }
                 }
                 self.render_studio.active_material_slug = canonical_id.clone();
-                self.toast = Some((false, format!("Assigned material {display_name}")));
+                let note = suffix(volume_warning.as_ref(), mesh_mass_note);
+                self.toast = Some((false, format!("Assigned material {display_name}{note}")));
                 self.bump_scene_revision();
                 let rev = self.geometry_revision;
                 let rev_tag = format!("rev-{rev}");
-                (
-                    format!("Assigned material {display_name}"),
-                    json!({
+                (format!("Assigned material {display_name}{note}"), {
+                    let mut value = json!({
                         "preset": canonical_id,
                         "body_id": body_id,
                         "density_kg_m3": density_kg_m3,
@@ -775,8 +778,12 @@ impl StudioState {
                         "redo_depth": self.history.undo_stack.redo_len(),
                         "body_count": self.bodies.len(),
                         "feature_count": self.features.len(),
-                    }),
-                )
+                    });
+                    if let Some(warning) = volume_warning {
+                        value["volume_warning"] = json!(warning);
+                    }
+                    value
+                })
             }
             StudioAction::HubOpen => {
                 self.open_start_hub();

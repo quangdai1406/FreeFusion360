@@ -23,6 +23,7 @@ pub mod trajectory_compiler;
 pub mod vault;
 pub mod viewport_bridge;
 pub mod viewport_capture;
+mod volume_notice;
 
 pub use assembly_diag::{
     CONFLICT_RED_RGBA, OVERCONSTRAINED_AMBER_RGBA, build_assembly_diagnostic_overlays,

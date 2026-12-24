@@ -1165,8 +1165,9 @@ impl CadSessionEngine {
         let mass_delta_kg = diff.summary.mass_delta_kg;
         let volume_delta_mm3 = diff.summary.volume_delta_mm3;
 
+        let volume_warning = diff.summary.volume_warning.clone();
         if dry_run {
-            return Ok(json!({
+            let mut val = json!({
                 "dry_run": true,
                 "current_revision": base_revision,
                 "revision_tag": Self::format_revision(base_revision),
@@ -1175,7 +1176,11 @@ impl CadSessionEngine {
                 "mass_delta_kg": mass_delta_kg,
                 "volume_delta_mm3": volume_delta_mm3,
                 "diff": diff,
-            }));
+            });
+            if let Some(warning) = volume_warning {
+                val["volume_warning"] = json!(warning);
+            }
+            return Ok(val);
         }
 
         let (result, changes) = {
@@ -1212,7 +1217,7 @@ impl CadSessionEngine {
                 Some(previous_doc),
             );
             let rev_tag = Self::format_revision(new_revision);
-            let val = json!({
+            let mut val = json!({
                 "dry_run": false,
                 "revision": new_revision,
                 "revision_tag": rev_tag,
@@ -1223,6 +1228,9 @@ impl CadSessionEngine {
                 "volume_delta_mm3": volume_delta_mm3,
                 "diff": diff,
             });
+            if let Some(warning) = volume_warning {
+                val["volume_warning"] = json!(warning);
+            }
             let changes = guard.uri_revs.bump_many(DOC_MUTATION_URIS);
             (val, changes)
         };
@@ -1324,6 +1332,7 @@ impl CadSessionEngine {
 
             guard.config.density_kg_m3 = mat.density_kg_m3;
             let mut updated_mass_kg = 0.0_f64;
+            let mut volume_check = None;
             if let Some(bid) = target_bid {
                 guard.body_materials.insert(bid, mat.id.as_str().to_owned());
                 if let Some(eval_arc) = guard.evaluation.as_mut() {
@@ -1331,6 +1340,7 @@ impl CadSessionEngine {
                     if let Some(body) = eval.bodies.get_mut(&BodyId(bid)) {
                         body.mass.mass = body.mass.volume * 1e-9 * mat.density_kg_m3;
                         updated_mass_kg = body.mass.mass;
+                        volume_check = Some(body.volume_check());
                     }
                     let total_mass: f64 = eval.bodies.values().map(|b| b.mass.mass).sum();
                     if let Some(combined) = eval.combined_mass.as_mut() {
@@ -1343,7 +1353,7 @@ impl CadSessionEngine {
             guard.revision = new_revision;
             let rev_tag = Self::format_revision(new_revision);
 
-            let val = json!({
+            let mut val = json!({
                 "preset": mat.id.as_str(),
                 "name": mat.name,
                 "category": format!("{:?}", mat.category),
@@ -1356,6 +1366,9 @@ impl CadSessionEngine {
                 "revision": new_revision,
                 "revision_tag": rev_tag,
             });
+            if let Some(check) = volume_check {
+                check.annotate(&mut val);
+            }
             let changes = guard
                 .uri_revs
                 .bump_many(&[STATE_URI_PROJECT_SUMMARY, STATE_URI_DOCUMENT_HISTORY]);

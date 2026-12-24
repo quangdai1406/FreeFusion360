@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use cadr::brep::{BrepModel, EdgeId, ShellId, SolidId, TessellationLod, VertexId};
 use cadr::mesh::{FitConfig, HalfEdgeMesh, MeshError, mesh_to_brep_analytic, qem_decimate};
 use calibr::features::rayon::ThreadPoolBuilder;
-use calibr::features::{EvaluatorConfig, PartEvaluation, evaluate_document};
+use calibr::features::{EvaluatorConfig, PartEvaluation, VolumeWarning, evaluate_document};
 use calibr::io::{
     IgesConfig, IoColorRgba, IoMesh, IoUnit, ThreeDmDocument, ThreeMfConfig, export_3mf,
     export_glb, export_iges, export_obj, export_stl_binary, f3d_to_brep, fcstd_to_brep,
@@ -452,6 +452,9 @@ pub struct MassPropsSummary {
     pub bbox_min_mm: [f64; 3],
     /// Maximum bounding box corner `[max_x, max_y, max_z]` in mm.
     pub bbox_max_mm: [f64; 3],
+    /// Set when the kernel volume and mass must not be trusted.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub volume_warning: Option<VolumeWarning>,
 }
 
 /// Per-body mass report entry emitted by `calibr mass`.
@@ -510,6 +513,12 @@ pub struct BodyMassDelta {
     pub old_mass_kg: Option<f64>,
     /// New mass in kg.
     pub new_mass_kg: Option<f64>,
+    /// Set when the previous volume and mass must not be trusted.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub old_volume_warning: Option<VolumeWarning>,
+    /// Set when the new volume and mass must not be trusted.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub new_volume_warning: Option<VolumeWarning>,
 }
 
 /// JSON report emitted by `calibr diff`.
@@ -825,8 +834,15 @@ pub fn cmd_regen(
             "  body {} \"{}\": V={} E={} F={} vol={:.6} mm^3\n",
             b.id, b.name, b.vertices, b.edges, b.faces, b.volume_mm3
         ));
+        push_volume_warning(&mut out, "volume", b.volume_warning.as_ref());
     }
     Ok(out)
+}
+
+fn push_volume_warning(out: &mut String, scope: &str, warning: Option<&VolumeWarning>) {
+    if let Some(warning) = warning {
+        out.push_str(&format!("    {scope}: {}\n", warning.line()));
+    }
 }
 
 /// Evaluates the document at `path` and formats exact per-body and combined mass properties.
@@ -848,7 +864,7 @@ pub fn cmd_mass(
     }
     let eval = evaluate_document(&doc, config.map(ConfigId), &BTreeMap::new(), &cfg)?;
     macro_rules! summarize_mass {
-        ($m:expr) => {{
+        ($m:expr, $check:expr) => {{
             let m = $m;
             MassPropsSummary {
                 volume_mm3: m.volume,
@@ -859,6 +875,7 @@ pub fn cmd_mass(
                 principal_moments: m.principal_moments,
                 bbox_min_mm: m.bounding_box.0,
                 bbox_max_mm: m.bounding_box.1,
+                volume_warning: $check.warning(),
             }
         }};
     }
@@ -872,10 +889,13 @@ pub fn cmd_mass(
             .map(|b| BodyMassReport {
                 id: b.id.0,
                 name: b.name.clone(),
-                properties: summarize_mass!(&b.mass),
+                properties: summarize_mass!(&b.mass, b.volume_check()),
             })
             .collect(),
-        combined: eval.combined_mass.as_ref().map(|m| summarize_mass!(m)),
+        combined: eval
+            .combined_mass
+            .as_ref()
+            .map(|m| summarize_mass!(m, eval.volume_check())),
     };
 
     if json {
@@ -899,6 +919,7 @@ pub fn cmd_mass(
             p.centroid_mm[1],
             p.centroid_mm[2]
         ));
+        push_volume_warning(&mut out, "volume", p.volume_warning.as_ref());
     }
     if let Some(c) = &report.combined {
         out.push_str(&format!(
@@ -913,6 +934,7 @@ pub fn cmd_mass(
             c.bbox_max_mm[1],
             c.bbox_max_mm[2]
         ));
+        push_volume_warning(&mut out, "combined", c.volume_warning.as_ref());
     }
     Ok(out)
 }
@@ -979,6 +1001,8 @@ pub fn cmd_diff(old_path: &Path, new_path: &Path, json: bool) -> Result<String, 
                 new_volume_mm3: Some(nb.mass.volume),
                 old_mass_kg: None,
                 new_mass_kg: Some(nb.mass.mass),
+                old_volume_warning: None,
+                new_volume_warning: nb.volume_check().warning(),
             }),
             (Some(ob), None) => body_deltas.push(BodyMassDelta {
                 id: bid.0,
@@ -988,6 +1012,8 @@ pub fn cmd_diff(old_path: &Path, new_path: &Path, json: bool) -> Result<String, 
                 new_volume_mm3: None,
                 old_mass_kg: Some(ob.mass.mass),
                 new_mass_kg: None,
+                old_volume_warning: ob.volume_check().warning(),
+                new_volume_warning: None,
             }),
             (Some(ob), Some(nb)) => {
                 let dv = (nb.mass.volume - ob.mass.volume).abs();
@@ -1004,6 +1030,8 @@ pub fn cmd_diff(old_path: &Path, new_path: &Path, json: bool) -> Result<String, 
                     new_volume_mm3: Some(nb.mass.volume),
                     old_mass_kg: Some(ob.mass.mass),
                     new_mass_kg: Some(nb.mass.mass),
+                    old_volume_warning: ob.volume_check().warning(),
+                    new_volume_warning: nb.volume_check().warning(),
                 });
             }
             (None, None) => {}
@@ -1047,6 +1075,8 @@ pub fn cmd_diff(old_path: &Path, new_path: &Path, json: bool) -> Result<String, 
             "  body {} \"{}\" [{}]: vol {:?} -> {:?} mm^3\n",
             bd.id, bd.name, bd.status, bd.old_volume_mm3, bd.new_volume_mm3
         ));
+        push_volume_warning(&mut out, "old", bd.old_volume_warning.as_ref());
+        push_volume_warning(&mut out, "new", bd.new_volume_warning.as_ref());
     }
     Ok(out)
 }

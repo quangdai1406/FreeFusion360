@@ -203,6 +203,7 @@ impl<'a> CadFeaEvaluator<'a> {
         let eval = evaluate_document(&cloned, self.config_id, self.sketches, &self.eval_config)
             .map_err(|e| format!("CAD regeneration failed: {e}"))?;
 
+        let volume_check = eval.volume_check();
         let Some(mass_props) = eval.combined_mass else {
             return Err("CAD regeneration produced no solid geometry".to_string());
         };
@@ -272,6 +273,7 @@ impl<'a> CadFeaEvaluator<'a> {
             min_fos,
             volume_mm3: mass_props.volume,
             surface_area_mm2: mass_props.surface_area,
+            volume_check,
         };
         if !metrics.is_finite() {
             return Err("evaluated metrics contain non-finite values".to_string());

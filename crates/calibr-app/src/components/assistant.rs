@@ -22,6 +22,8 @@ use crate::state::{
     PopupDragMode, PopupDragState, StudioState, ToolTraceEntry, format_token_count,
 };
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
+use crate::volume_notice::warning_rows;
+use calibr::ai::FeaMetricSnapshot;
 
 const TOKENS_CSS: &str = include_str!("../../assets/tokens.css");
 const LAYOUT_CSS: &str = include_str!("../../assets/layout.css");
@@ -2739,6 +2741,19 @@ fn build_inline_review_snapshot(
             is_delta: false,
         });
     }
+    acc.rows.extend(
+        warning_rows(
+            pending.volume_warning.as_ref(),
+            |v| format!("{v:+.1} mm³ Δ"),
+            |m| format!("{:+.2} g Δ", m * 1000.0),
+        )
+        .into_iter()
+        .map(|(label, value)| ReviewDiffRow {
+            label: label.to_owned(),
+            value,
+            is_delta: false,
+        }),
+    );
     let dfm = pending.dfm_delta.trim().replace("->", "\u{2192}");
     if !dfm.is_empty() {
         acc.rows.push(ReviewDiffRow {
@@ -2831,7 +2846,12 @@ fn build_inline_review_snapshot(
             },
             InlineFeaRow {
                 label: "Mass",
-                transition: format!("{:.1} → {:.1} g", cmp.before.mass_g, cmp.after.mass_g),
+                transition: format!(
+                    "{:.1} → {:.1} g{}",
+                    cmp.before.mass_g,
+                    cmp.after.mass_g,
+                    FeaMetricSnapshot::mass_note(&cmp.before, &cmp.after)
+                ),
             },
         ];
         InlineFeaComparison { status_label, rows }

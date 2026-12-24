@@ -982,6 +982,7 @@ fn snapshot_from_candidate(m: &CandidateMetrics) -> FeaMetricSnapshot {
         max_disp_mm: m.max_displacement_mm,
         mass_g: m.mass_kg * 1000.0,
         volume_mm3: m.volume_mm3,
+        volume_check: m.volume_check,
     }
 }
 

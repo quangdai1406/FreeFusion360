@@ -11,6 +11,7 @@ pub mod pattern;
 pub mod sheet_metal;
 pub mod spec;
 pub mod step_file;
+pub mod volume_check;
 
 pub use direct_edit::{DirectEditOp, apply_direct_edit};
 pub use error::FeatureError;
@@ -78,4 +79,8 @@ pub use step_file::{
 #[cfg(not(target_arch = "wasm32"))]
 pub use step_file::{
     save_step_file, save_step_file_with_copy, write_keeping_copy, write_plain_step_file,
+};
+pub use volume_check::{
+    NOT_CHECKED, NOT_RELIABLE, NOT_RELIABLE_REASON, VOLUME_TOLERANCE, VolumeCheck, VolumeStatus,
+    VolumeWarning, compare_volumes,
 };

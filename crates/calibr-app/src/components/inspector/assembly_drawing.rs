@@ -6,6 +6,7 @@ use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
 use super::collectors::{plain_opt, strip_matching_unit_suffix};
+use super::part::volume_warning_rows;
 use super::part::{flat_readout_row, flat_row_class, flat_section_head, flat_select_row};
 use crate::components::widgets::{
     GridColumnSpec, GridRowData, NumericSlider, PopoverSelect, SelectOption, UnitExprInput,
@@ -16,6 +17,7 @@ use crate::state::{
     explode_axis_label,
 };
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
+use crate::volume_notice::{kernel_label, mesh_mass_note, suffix};
 
 pub(super) fn render_mold_tooling(
     mut state: Signal<StudioState>,
@@ -525,7 +527,14 @@ pub(super) fn render_assembly_bom(
         GridColumnSpec {
             key: "mass".to_owned(),
             title: "Mass (kg)".to_owned(),
-            width_px: 64.0,
+            width_px: if assembly_last_bom
+                .as_ref()
+                .is_some_and(|b| b.volume_warning.is_some())
+            {
+                280.0
+            } else {
+                64.0
+            },
             editable: false,
             numeric: true,
         },
@@ -541,7 +550,11 @@ pub(super) fn render_assembly_bom(
                         l.item_no.to_string(),
                         l.part_number.clone(),
                         l.qty.to_string(),
-                        format!("{:.3}", l.total_mass_kg),
+                        format!(
+                            "{:.3}{}",
+                            l.total_mass_kg,
+                            suffix(l.volume_warning.as_ref(), mesh_mass_note)
+                        ),
                     ],
                 })
                 .collect()
@@ -549,6 +562,9 @@ pub(super) fn render_assembly_bom(
         .unwrap_or_default();
     let line_count = bom_rows.len();
     let total_mass = assembly_last_bom.as_ref().map_or(0.0, |b| b.total_mass_kg);
+    let bom_warning = assembly_last_bom
+        .as_ref()
+        .and_then(|b| b.volume_warning.clone());
     let grid_h = ((line_count.min(10) as f32) * 24.0).max(56.0);
     rsx! {
         div { class: "inspector-flat-section", style: "border-top: none;",
@@ -571,7 +587,8 @@ pub(super) fn render_assembly_bom(
                 }),
             )}
             {flat_readout_row("Line Items", line_count.to_string(), true)}
-            {flat_readout_row("Total Mass", format!("{total_mass:.3} kg"), true)}
+            {flat_readout_row(kernel_label(bom_warning.as_ref(), "Total Mass", "Total Mass (kernel)"), format!("{total_mass:.3} kg"), true)}
+            {volume_warning_rows(bom_warning.as_ref(), |v| format!("{v:.1} mm³"), |m| format!("{m:.3} kg"))}
             if !bom_rows.is_empty() {
                 VirtualDataGrid {
                     id: "assembly.bom.grid".to_owned(),

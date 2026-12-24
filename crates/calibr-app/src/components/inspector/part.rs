@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use cadr::brep::MassProperties;
 use calibr::features::BodyRole;
+use calibr::features::VolumeWarning;
 use calibr::model::BodyId;
 use calibr::sketch::{
     ConflictKind, Sketch2d, SketchConstraint, SketchPlane, analyze_sketch, extract_profiles,
@@ -24,6 +25,7 @@ use crate::state::{
     StudioState,
 };
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
+use crate::volume_notice::{kernel_label, warning_rows};
 
 /// Renders a flat sentence-case inspector section heading with a collapse-style chevron glyph.
 pub(super) fn flat_section_head(title: &'static str) -> Element {
@@ -55,6 +57,29 @@ pub(super) fn flat_readout_row(label: &'static str, value: String, mono: bool) -
         div { class: "inspector-flat-row readout-row",
             span { class: "field-label", "{label}" }
             span { class: "{val_cls}", style: "{val_style}", "{value}" }
+        }
+    }
+}
+
+/// Restates the mesh mass of `warning` at the material density the inspector shows.
+pub(super) fn at_density(mut warning: VolumeWarning, density_kg_m3: f64) -> VolumeWarning {
+    warning.mesh_mass_kg = warning.mesh_volume_mm3.map(|v| v * 1e-9 * density_kg_m3);
+    warning
+}
+
+/// Rows that follow a kernel volume and mass when the mesh cross-check flagged them.
+pub(super) fn volume_warning_rows(
+    warning: Option<&VolumeWarning>,
+    volume: impl Fn(f64) -> String,
+    mass: impl Fn(f64) -> String,
+) -> Element {
+    let rows = warning_rows(warning, volume, mass);
+    rsx! {
+        for (label, value) in rows {
+            div { class: "readout-row field-stacked",
+                span { class: "field-label", "{label}" }
+                span { class: "field-value mono", "{value}" }
+            }
         }
     }
 }
@@ -201,7 +226,7 @@ pub(super) fn render_body_inspector(
     _mounted_nodes: LiveMountedNodes,
     body_id: u64,
 ) -> Element {
-    let (body_type, mat_slug, mat_density, is_visible, bounds, mass_props) = {
+    let (body_type, mat_slug, mat_density, is_visible, bounds, mass_props, warning) = {
         let app = state.read();
         let bid = BodyId(body_id);
         let row = app.bodies.iter().find(|r| r.id == body_id);
@@ -254,6 +279,9 @@ pub(super) fn render_body_inspector(
                 any.then_some((bmin, bmax)).and_then(valid_bounds)
             });
         let mass_props: Option<MassProperties> = eval_body.map(|b| b.mass.clone());
+        let warning = eval_body
+            .and_then(|b| b.volume_check().warning())
+            .map(|w| at_density(w, mat.density_kg_m3));
         (
             body_type,
             mat.material_id,
@@ -261,6 +289,7 @@ pub(super) fn render_body_inspector(
             is_visible,
             bounds,
             mass_props,
+            warning,
         )
     };
 
@@ -359,8 +388,9 @@ pub(super) fn render_body_inspector(
 
         div { class: "inspector-flat-section",
             {flat_section_head("Physical properties")}
-            {flat_readout_row("Volume", vol_str, true)}
-            {flat_readout_row("Mass", mass_str, true)}
+            {flat_readout_row(kernel_label(warning.as_ref(), "Volume", "Volume (kernel)"), vol_str, true)}
+            {flat_readout_row(kernel_label(warning.as_ref(), "Mass", "Mass (kernel)"), mass_str, true)}
+            {volume_warning_rows(warning.as_ref(), |v| format!("{:.2} cm³", v / 1000.0), |m| format!("{:.2} g", m * 1000.0))}
         }
     }
 }

@@ -295,7 +295,7 @@ impl StateProvider for CadEngineStateProvider {
                     .as_ref()
                     .and_then(|e| e.combined_mass.as_ref())
                     .map_or(0.0, |m| m.volume);
-                let val = json!({
+                let mut val = json!({
                     "revision": doc_rev,
                     "revision_tag": CadSessionEngine::format_revision(doc_rev),
                     "doc_hash": doc_hash,
@@ -309,6 +309,9 @@ impl StateProvider for CadEngineStateProvider {
                     "undo_depth": undo_depth,
                     "redo_depth": redo_depth,
                 });
+                if let Some(e) = eval.as_ref() {
+                    e.volume_check().annotate(&mut val);
+                }
                 (JSON_CONTENT_TYPE, rev, val)
             }
             STATE_URI_SELECTION_ACTIVE => {
@@ -577,15 +580,18 @@ pub(crate) fn build_document_history_from_parts(
         .into_iter()
         .map(|b| {
             let mat = body_materials.get(&b.id.0).cloned();
-            let mass_kg = evaluation
-                .and_then(|e| e.bodies.get(&b.id))
-                .map(|bs| bs.mass.mass);
-            json!({
+            let body = evaluation.and_then(|e| e.bodies.get(&b.id));
+            let mass_kg = body.map(|bs| bs.mass.mass);
+            let mut entry = json!({
                 "id": b.id.0,
                 "name": b.name,
                 "material": mat,
                 "mass_kg": mass_kg,
-            })
+            });
+            if let Some(bs) = body {
+                bs.volume_check().annotate(&mut entry);
+            }
+            entry
         })
         .collect();
 

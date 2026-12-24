@@ -26,6 +26,7 @@ use super::fea_solve::mesh_aabb;
 use super::{AssemblyComponentRecord, BodyTreeRow, InspectorPanel, StudioState, ToolSetupState};
 use crate::document::default_material_for_index;
 use crate::error::AppError;
+use crate::volume_notice::{mesh_mass_note, suffix};
 
 const STEEL_DENSITY_KG_M3: f64 = 7_850.0;
 
@@ -1409,9 +1410,10 @@ impl StudioState {
         }
         .map_err(|e| AppError::Render(format!("BOM generation failed: {e}")))?;
         let summary = format!(
-            "BOM: {} items · {:.3} kg",
+            "BOM: {} items · {:.3} kg{}",
             bom.lines.len(),
-            bom.total_mass_kg
+            bom.total_mass_kg,
+            suffix(bom.volume_warning.as_ref(), mesh_mass_note)
         );
         self.assembly_last_bom = Some(bom.clone());
         self.sketch_dof_label = summary.clone();
