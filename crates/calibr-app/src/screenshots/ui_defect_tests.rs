@@ -1,6 +1,6 @@
 //! Layout tests for on-screen defects, measured on the headless rendered DOM.
 
-use super::inspect_rendered_dom_rects;
+use super::{build_settled_dioxus_document, inspect_rendered_dom_rects};
 use crate::automation::ui_semantic_slug;
 use crate::components::tool_strip::tools_for_profile_and_workspace;
 use crate::error::AppError;
@@ -56,5 +56,29 @@ fn toolbar_buttons_stay_left_of_the_right_panel() -> Result<(), AppError> {
         }
     }
     assert!(hidden.is_empty(), "{hidden:#?}");
+    Ok(())
+}
+
+fn text_of(state: &StudioState, id: &str) -> Result<String, AppError> {
+    let (doc, ..) = build_settled_dioxus_document(state, 1440, 900, 1.0)?;
+    let inner = doc.inner.borrow();
+    inner
+        .get_element_by_id(id)
+        .and_then(|node| inner.get_node(node))
+        .map(|node| node.text_content().trim().to_owned())
+        .ok_or_else(|| AppError::Render(format!("no element {id}")))
+}
+
+#[test]
+fn unpicked_cam_tool_asks_for_a_tool_and_offers_no_confirm() -> Result<(), AppError> {
+    let mut state = scene("C02_cam_tool_unpicked")?;
+    assert!(text_of(&state, "cam.op_tool")?.starts_with("Pick a tool"));
+    let ids = ["cam.confirm_tool"];
+    assert!(inspect_rendered_dom_rects(&state, 1440, 900, 1.0, &ids)?.is_empty());
+    state.cam.pick_operation_tool(0, 1);
+    assert_eq!(
+        inspect_rendered_dom_rects(&state, 1440, 900, 1.0, &ids)?.len(),
+        1
+    );
     Ok(())
 }

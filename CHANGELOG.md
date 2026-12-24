@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A CAM operation with no tool shows "Pick a tool" instead of 0, without a Confirm button.
 - Surface, Sheet, Inspect, Direct, Drafting and Sim/CAM toolbars move commands into More on windows under 1600 px instead of running under the right panel.
 - A dimension added with the DIM command shows one label; the second callout is gone and no longer stays behind after the constraint is deleted.
 - A drawing dimension below a view no longer prints over the view label.

@@ -682,7 +682,12 @@ fn operations_tab(
                         id: "cam.op_tool".to_owned(),
                         label: String::new(),
                         options: tool_options,
-                        selected: op.tool_id.to_string(),
+                        selected: if op.tool_id == 0 {
+                            String::new()
+                        } else {
+                            op.tool_id.to_string()
+                        },
+                        placeholder: "Pick a tool".to_owned(),
                         compact: true,
                         preferred_width: Some(140.0),
                         on_select: move |raw: String| {
@@ -697,8 +702,9 @@ fn operations_tab(
                             }
                         },
                     }
-                    if cam.library_loaded {
+                    if cam.library_loaded && op.tool_id != 0 {
                         button {
+                            id: "cam.confirm_tool",
                             class: "secondary-btn",
                             onclick: move |_| state.write().cam.pick_operation_tool(sel_idx, op.tool_id),
                             "Confirm tool"
