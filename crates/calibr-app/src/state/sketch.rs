@@ -622,8 +622,7 @@ impl StudioState {
         Ok(())
     }
 
-    /// Appends a real dimensional constraint (`Distance` or `Radius`) to the latest sketch entity
-    /// and adds a world-space dimension callout.
+    /// Appends a real dimensional constraint (`Distance` or `Radius`) to the latest sketch entity.
     ///
     /// # Errors
     ///
@@ -636,44 +635,23 @@ impl StudioState {
         {
             self.sketch_add_line(30.0)?;
         }
-        let callout = {
-            let sketch = self.ensure_active_sketch();
-            let last_seg = sketch.segments.values().next_back().cloned();
-            if let Some(seg) = last_seg {
-                match seg.kind {
-                    SketchSegmentKind::Circle { center, radius }
-                    | SketchSegmentKind::Arc { center, radius, .. } => {
-                        let _ = sketch.add_constraint(SketchConstraint::Radius(seg.id, radius));
-                        let p0 = sketch.plane.lift_point(center);
-                        let p1 = sketch.plane.lift_point([center[0] + radius, center[1]]);
-                        let pt = sketch
-                            .plane
-                            .lift_point([center[0] + radius * 0.5, center[1] + 4.0]);
-                        Some((p0, p1, pt, format!("R{radius:.1} mm")))
-                    }
-                    SketchSegmentKind::Line { start, end } => {
-                        let len = (end[0] - start[0]).hypot(end[1] - start[1]).max(1.0);
-                        let _ = sketch.add_constraint(SketchConstraint::Distance(
-                            PointHandle::SegmentStart(seg.id),
-                            PointHandle::SegmentEnd(seg.id),
-                            len,
-                        ));
-                        let p0 = sketch.plane.lift_point(start);
-                        let p1 = sketch.plane.lift_point(end);
-                        let pt = sketch.plane.lift_point([
-                            0.5 * (start[0] + end[0]),
-                            0.5 * (start[1] + end[1]) + 4.0,
-                        ]);
-                        Some((p0, p1, pt, format!("{len:.1} mm")))
-                    }
-                    _ => None,
+        let sketch = self.ensure_active_sketch();
+        if let Some(seg) = sketch.segments.values().next_back().cloned() {
+            match seg.kind {
+                SketchSegmentKind::Circle { radius, .. }
+                | SketchSegmentKind::Arc { radius, .. } => {
+                    let _ = sketch.add_constraint(SketchConstraint::Radius(seg.id, radius));
                 }
-            } else {
-                None
+                SketchSegmentKind::Line { start, end } => {
+                    let len = (end[0] - start[0]).hypot(end[1] - start[1]).max(1.0);
+                    let _ = sketch.add_constraint(SketchConstraint::Distance(
+                        PointHandle::SegmentStart(seg.id),
+                        PointHandle::SegmentEnd(seg.id),
+                        len,
+                    ));
+                }
+                _ => {}
             }
-        };
-        if let Some(c) = callout {
-            self.world_callouts.push(c);
         }
         self.refresh_sketch_dof();
         self.toast = Some((false, "Sketch: added driving dimension".to_string()));

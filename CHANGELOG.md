@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A dimension added with the DIM command shows one label; the second callout is gone and no longer stays behind after the constraint is deleted.
 - A drawing dimension below a view no longer prints over the view label.
 - STL, 3MF, OBJ and GLB export asks first when a body's kernel volume and the triangles being written differ by more than 1 % or cannot be compared: the app and web download show the percent and offer export or cancel; automation, the slicer playbook and `calibr convert` stop unless the call sets `allow_volume_mismatch` (`--allow-volume-mismatch`; the playbook and trajectories cannot).
 - Volumes and masses show "volume not reliable" with the mesh value beside the kernel value when the two differ by more than 1 %, and "volume not checked" when the surface mesh is open or missing. This covers the app inspectors, measure, BOM, diff, patch preview, optimizer and design study, AXP and MCP results, CLI reports and the web studio. Kernel values are unchanged; centre of mass and inertia are not checked.
