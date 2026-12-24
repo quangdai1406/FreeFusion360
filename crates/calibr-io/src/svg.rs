@@ -5,7 +5,9 @@ use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, PI, TAU};
 use cadr::brep::{Profile2d, ProfileLoop2d, ProfileSegment2d};
 use cadr::nurbs::NurbsCurve2d;
 
-use crate::dxf::build_nested_profiles;
+use calibr_step::require_geometry;
+
+use crate::dxf::{build_nested_profiles, segment_count};
 use crate::error::IoError;
 use crate::math::{canon_f64, fmt_f64, xml_escape};
 
@@ -45,11 +47,7 @@ pub fn export_svg_profiles(
     profiles: &[Profile2d],
     cfg: &SvgExportConfig,
 ) -> Result<String, IoError> {
-    if profiles.is_empty() {
-        return Err(IoError::InvalidInput(
-            "cannot export SVG with zero profiles".to_string(),
-        ));
-    }
+    require_geometry(segment_count(profiles), "SVG")?;
     if !cfg.stroke_width_mm.is_finite() || cfg.stroke_width_mm < 0.0 {
         return Err(IoError::InvalidInput(format!(
             "SVG stroke_width_mm must be finite and non-negative, got {}",

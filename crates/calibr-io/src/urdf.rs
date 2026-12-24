@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use cadr::brep::MassProperties;
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::math::{fmt_f64, norm3, normalize_or_default, xml_escape};
 use crate::model::{IoColorRgba, IoMesh, IoUnit};
@@ -109,6 +111,11 @@ pub fn export_urdf_robot(
             "URDF robot must contain at least one link".to_string(),
         ));
     }
+
+    require_geometry(
+        links.iter().map(|l| l.visual_mesh.triangles.len()).sum(),
+        "URDF",
+    )?;
 
     let s = source_unit.scale_to_m();
     let s3 = s * s * s;

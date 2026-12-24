@@ -1,11 +1,11 @@
 //! Deterministic AP214/AP242 ISO 10303-21 Part-21 STEP exporter.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use cadr::brep::{BrepModel, Curve, EdgeId, FaceId, LoopId, ShellId, SolidId, Surface, VertexId};
 use cadr::nurbs::{NurbsCurve, NurbsSurface};
 
-use crate::error::StepError;
+use crate::error::{StepError, require_geometry};
 use crate::model::{
     StepAssemblyNode, StepBody, StepBodyKind, StepExportConfig, StepLengthUnit, StepOpaqueMetadata,
     StepPlacement, StepPmiAnnotation, StepPmiKind, StepProtocol, StepRgb,
@@ -14,6 +14,28 @@ use crate::nurbs_norm::{compress_knots_to_step, slice_nurbs_curve_to_range};
 use crate::p21::{P21Entity, P21File, P21Header, P21Record, P21Value, parse_p21_record, write_p21};
 
 type EmittedBody = (u64, bool, BTreeMap<FaceId, u64>, Vec<u64>);
+
+fn body_face_count(model: &BrepModel, bodies: &[StepBody]) -> usize {
+    let mut shells = BTreeSet::new();
+    for body in bodies {
+        match body.kind {
+            StepBodyKind::ClosedSolid(sid) => {
+                if let Some(solid) = model.solids.get(sid) {
+                    shells.insert(solid.outer_shell);
+                    shells.extend(solid.inner_shells.iter().copied());
+                }
+            }
+            StepBodyKind::OpenSurface(shell) => {
+                shells.insert(shell);
+            }
+        }
+    }
+    model
+        .faces
+        .iter()
+        .filter(|(_, face)| shells.contains(&face.shell))
+        .count()
+}
 
 /// Exports a single closed `solid` from `model` as an ISO 10303-21 STEP AP214/AP242 string.
 pub fn export_solid_step(
@@ -42,11 +64,7 @@ pub fn export_step(
     bodies: &[StepBody],
     cfg: &StepExportConfig,
 ) -> Result<String, StepError> {
-    if bodies.is_empty() {
-        return Err(StepError::Export(
-            "cannot export STEP with zero bodies".to_string(),
-        ));
-    }
+    require_geometry(body_face_count(model, bodies), "STEP")?;
 
     let mut exp = Exporter::new(model, cfg);
     let (prod_ctx_id, pd_ctx_id, geom_ctx_id, len_unit_id) = exp.emit_header_contexts();
@@ -232,11 +250,7 @@ pub fn export_step_assembly(
     assembly: &[StepAssemblyNode],
     cfg: &StepExportConfig,
 ) -> Result<String, StepError> {
-    if bodies.is_empty() {
-        return Err(StepError::Export(
-            "cannot export STEP with zero bodies".to_string(),
-        ));
-    }
+    require_geometry(body_face_count(model, bodies), "STEP")?;
     if assembly.is_empty() {
         return export_step(model, bodies, cfg);
     }

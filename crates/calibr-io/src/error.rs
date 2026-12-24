@@ -8,6 +8,9 @@ pub enum IoError {
     /// Underlying STEP codec error.
     #[error("STEP error: {0}")]
     Step(#[from] calibr_step::StepError),
+    /// An export with no geometry to write.
+    #[error(transparent)]
+    NoGeometry(#[from] calibr_step::NoGeometry),
     /// Underlying B-Rep kernel geometry or topology error.
     #[error("B-Rep geometry error: {0}")]
     Geometry(#[from] cadr::brep::BrepError),

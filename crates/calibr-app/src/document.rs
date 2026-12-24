@@ -24,11 +24,11 @@ use calibr::features::{
     EvaluatorConfig, KernelSolid, PartEvaluation, evaluate_document, transform_solid,
 };
 use calibr::io::{
-    DxfExportConfig, IgesConfig, IoColorRgba, IoMesh, IoUnit, SvgExportConfig, ThreeMfConfig,
-    export_3mf, export_dxf_profiles, export_glb, export_iges, export_obj, export_stl_binary,
-    export_svg_profiles, f3d_to_brep, fcstd_to_brep, import_3dm_bytes, import_3mf,
-    import_dxf_profiles, import_dxf_sketch, import_f3d_bytes, import_fcstd_bytes, import_glb,
-    import_iges, import_kicad_pcb, import_obj, import_stl, import_svg_profiles,
+    DxfExportConfig, IgesConfig, IoColorRgba, IoError, IoMesh, IoUnit, SvgExportConfig,
+    ThreeMfConfig, export_3mf, export_dxf_profiles, export_glb, export_iges, export_obj,
+    export_stl_binary, export_svg_profiles, f3d_to_brep, fcstd_to_brep, import_3dm_bytes,
+    import_3mf, import_dxf_profiles, import_dxf_sketch, import_f3d_bytes, import_fcstd_bytes,
+    import_glb, import_iges, import_kicad_pcb, import_obj, import_stl, import_svg_profiles,
     kicad_board_to_brep,
 };
 use calibr::model::{
@@ -36,8 +36,8 @@ use calibr::model::{
     ModelStore, ParameterTable, PatchOp, Quantity, UndoEntry, UndoStack, Unit, to_unit,
 };
 use calibr::step::{
-    StepBody, StepBodyKind, StepExportConfig, StepImportConfig, StepImportReport, StepPlacement,
-    StepRgb, export_step, import_step,
+    NoGeometry, StepBody, StepBodyKind, StepExportConfig, StepImportConfig, StepImportReport,
+    StepPlacement, StepRgb, export_step, import_step, require_geometry,
 };
 use calibr::view::{
     CadScene, DisplayMaterial, DrawingBalloon, DrawingBomTable, DrawingDim2d, DrawingSectionMarker,
@@ -843,9 +843,7 @@ pub fn export_scene_bytes_with_eval_and_meshes(
             }
         }
         "PDF/A-2B" | "PDF" | "PDFA" | "PDFA2B" => {
-            let ev = eval.ok_or_else(|| {
-                AppError::Render("no evaluated solid for PDF/A-2b drawing export".to_string())
-            })?;
+            let ev = eval.ok_or(NoGeometry("drawing")).map_err(IoError::from)?;
             let sheet = build_hlr_drawing_sheet_from_eval(ev, "Calibr Part")?;
             export_sheet_pdfa2b(&sheet).map_err(|e| AppError::Render(e.to_string()))?
         }
@@ -1021,12 +1019,6 @@ fn build_combined_brep_for_export(
             )?;
             let _ = bid;
         }
-    }
-
-    if step_bodies.is_empty() {
-        return Err(AppError::Render(
-            "no B-Rep solids, open shells, or convertible meshes available to export".to_string(),
-        ));
     }
 
     Ok((merged, step_bodies))
@@ -1246,7 +1238,7 @@ fn scene_bounding_profiles(scene: &CadScene) -> Result<Vec<Profile2d>, AppError>
     let mut bmin = [f64::INFINITY; 3];
     let mut bmax = [f64::NEG_INFINITY; 3];
     for body in scene.bodies.values() {
-        if !body.visible {
+        if !body.visible || body.mesh.welded_triangles.is_empty() {
             continue;
         }
         for p in &body.mesh.welded_positions {
@@ -1256,11 +1248,9 @@ fn scene_bounding_profiles(scene: &CadScene) -> Result<Vec<Profile2d>, AppError>
             }
         }
     }
-    let (bmin, bmax) = if bmin[0].is_finite() && bmax[0].is_finite() {
-        (bmin, bmax)
-    } else {
-        ([0.0, 0.0, 0.0], [40.0, 30.0, 10.0])
-    };
+    if !(bmin[0].is_finite() && bmax[0].is_finite()) {
+        return Ok(Vec::new());
+    }
     let dx = (bmax[0] - bmin[0]).max(1.0);
     let dy = (bmax[1] - bmin[1]).max(1.0);
     let outer = ProfileLoop2d::from_segments(vec![
@@ -2131,11 +2121,7 @@ fn collect_combined_drawing_model(
         )?;
     }
 
-    if solid_ids.is_empty() {
-        return Err(AppError::Render(
-            "no evaluated solid bodies for HLR drawing".to_string(),
-        ));
-    }
+    require_geometry(merged.faces.len(), "drawing").map_err(IoError::from)?;
     let bbox = if min_pt[0].is_finite() && max_pt[0].is_finite() {
         (min_pt, max_pt)
     } else {
@@ -2343,6 +2329,8 @@ pub fn export_drawing_sheets_pdfa2b_to_path(
     path: &Path,
     view_only: Option<&Path>,
 ) -> Result<usize, AppError> {
+    let bodies = eval.map_or(0, |ev| ev.bodies.len()) + assembly_components.len();
+    require_geometry(bodies, "drawing").map_err(IoError::from)?;
     let mut built_sheets = Vec::with_capacity(sheets.len().max(1));
     if sheets.is_empty() {
         let default_cfg = DrawingSheetConfig::with_name("Sheet 1");

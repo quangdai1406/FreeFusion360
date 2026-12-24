@@ -6,6 +6,8 @@ use cadr::brep::TessellatedMesh;
 use cadr::nurbs::{NurbsCurve, NurbsSurface};
 use serde::{Deserialize, Serialize};
 
+use calibr_step::require_geometry;
+
 use crate::error::IoError;
 use crate::math::{canon_f64, triangle_face_normal};
 
@@ -169,6 +171,9 @@ pub fn export_minimal_3dm(
             "unsupported .3dm export version {version} (expected 50, 60, 70, or 80)"
         )));
     }
+
+    let triangles: usize = meshes.iter().map(|m| m.welded_triangles.len()).sum();
+    require_geometry(curves.len() + surfaces.len() + triangles, ".3dm")?;
 
     let mut out = Vec::with_capacity(256);
     out.extend_from_slice(MAGIC_PREFIX);

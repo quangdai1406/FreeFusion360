@@ -1,6 +1,9 @@
 //! `StudioState` 2D drafting and drawing-sheet actions.
 
 use super::{DrawingSheetConfig, InspectorPanel, StudioState};
+use calibr::io::IoError;
+use calibr::step::NoGeometry;
+
 use crate::components::icons::CadIcon;
 use crate::document::{build_drawing_sheet_render_configured, build_hlr_drawing_sheet_configured};
 use crate::error::AppError;
@@ -267,9 +270,7 @@ impl StudioState {
         let cfg = self.paper_sheets[idx].clone();
         let eval_ref = self.last_eval.as_deref();
         if eval_ref.is_none() && self.assembly_components.is_empty() {
-            return Err(AppError::Render(
-                "no evaluated solid for drawing sheet".to_string(),
-            ));
+            return Err(IoError::from(NoGeometry("drawing")).into());
         }
 
         let render = build_drawing_sheet_render_configured(
