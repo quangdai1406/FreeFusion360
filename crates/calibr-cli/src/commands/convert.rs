@@ -196,7 +196,11 @@ pub fn run_convert(
             if out_fmt == ConvertFormat::Calibr {
                 let doc = step_io::read_step_document(input)?;
                 let written = write_output_bytes(output, doc.to_text().as_bytes())?;
-                (evaluated_body_count(&doc, step_doc.bodies.len()), 0, written)
+                (
+                    evaluated_body_count(&doc, step_doc.bodies.len()),
+                    0,
+                    written,
+                )
             } else if out_fmt == ConvertFormat::Step {
                 let export_cfg = StepExportConfig {
                     name: stem_or_default(output),

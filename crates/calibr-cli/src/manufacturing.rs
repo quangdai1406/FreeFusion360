@@ -249,7 +249,8 @@ pub fn cmd_cam(
         .map_or(tool_dia, |tool| tool.diameter_mm);
 
     let doc = read_and_parse(input)?;
-    let eval = crate::commands::evaluate(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    let eval =
+        crate::commands::evaluate(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
     let Some(body) = eval.bodies.values().next() else {
         return Err(CliError::CheckFailed(
             "document produced zero evaluated solid bodies".to_string(),

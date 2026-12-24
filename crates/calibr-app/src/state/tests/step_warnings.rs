@@ -104,7 +104,10 @@ fn inserting_into_an_assembly_shows_the_warning() -> TestResult {
     Ok(())
 }
 
-async fn live_import(step: &str, name: &str) -> Result<(Value, String), Box<dyn std::error::Error>> {
+async fn live_import(
+    step: &str,
+    name: &str,
+) -> Result<(Value, String), Box<dyn std::error::Error>> {
     let dir = Scratch::new(name)?;
     dir.file("part.step", step)?;
     let (controller, mut rx) = LiveStudioController::channel();

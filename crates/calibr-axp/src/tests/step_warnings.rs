@@ -2,8 +2,7 @@ use super::support::*;
 
 const BOX_AND_FACE: &str =
     include_str!("../../../calibr-step/tests/fixtures/box_and_open_face.step");
-const PUCK: &str =
-    include_str!("../../../calibr-step/tests/fixtures/seamless_rounded_puck.step");
+const PUCK: &str = include_str!("../../../calibr-step/tests/fixtures/seamless_rounded_puck.step");
 const TWO_BOXES: &str = include_str!("../../../calibr-step/tests/fixtures/two_boxes.step");
 
 async fn import(step: &str) -> Result<(Value, String, String), Box<dyn std::error::Error>> {
@@ -32,9 +31,7 @@ async fn import(step: &str) -> Result<(Value, String, String), Box<dyn std::erro
 }
 
 fn mentions_open_shell(out: &Value) -> bool {
-    out["warnings"]
-        .to_string()
-        .contains("open/unclosed shell")
+    out["warnings"].to_string().contains("open/unclosed shell")
 }
 
 #[tokio::test]
