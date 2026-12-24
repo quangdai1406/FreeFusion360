@@ -38,4 +38,9 @@ Workspace rules for `calibr` — pure-Rust parametric 3D CAD, assembly, drawing,
 - After a second failed check on one change, stop. Redesign or park it and ask.
 - Do not patch `cadr` output in Calibr. Reproduce the fault, then report, warn or refuse.
 - Keep at most two changes open, or one when it touches machine safety.
-- Run every CI lint step locally before pushing.
+- Run `scripts/ci/local_lint.sh` before pushing. Only its result counts as a local lint pass.
+- Do not start an implementer until the reviewer's case list is saved to a file. Put its path in the implementer's prompt. This covers UI and test changes too.
+- The done card names the one place where the rule is enforced, and a test that fails if a new site goes around it. If there is no such place, make it first.
+- Tests and screenshots drive real actions and never set state by hand. Show the test failing before the fix.
+- Report DONE only when every card item is met. Otherwise report PARTIAL and list what is left. Read deviations before review.
+- A plan is finished only after the code graph and `docs/CODE_INDEX.md` are updated once, `python3 scripts/ci/check_codegraph.py` passes, and the progress file is saved.
