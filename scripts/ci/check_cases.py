@@ -2,11 +2,12 @@
 import re
 import sys
 
-CASE = re.compile(r"^(?:[-*] )?([CNU]\d+)\.")
-LOOSE_CASE = re.compile(r"^\s*(?:(?:[>#|+*\-`_~(]|\d+[.)]|\[[ xX]?\])\s*)*[CNU]\d+[a-z]?(?![A-Za-z0-9])")
-ID = re.compile(r"^[CNU]\d+$")
-LEADING_ID = re.compile(r"^[CNU]\d+(?![A-Za-z0-9])")
-FENCE = re.compile(r"^\s*(```|~~~)")
+CASE = re.compile(r"(?:- )?([CNU]\d+)\. \S.*")
+HEADING = re.compile(r"#{1,6} .*")
+ANY_ID = re.compile(r"(?<![A-Za-z0-9])[CNU]\d+(?![A-Za-z0-9])")
+HEADER = re.compile(r"\| Case \| Evidence \| Result \|")
+RULE = re.compile(r"\|(?: ?:?-{3,}:? ?\|){3}")
+ROW = re.compile(r"\| ([CNU]\d+) \| (.*) \| (PASS|FAIL|NOT RUN) \|")
 RESULTS = ("PASS", "FAIL", "NOT RUN")
 
 
@@ -15,73 +16,54 @@ def read(path):
         return handle.read().splitlines()
 
 
-def visible(lines):
-    text = re.sub(r"<!--.*?(-->|\Z)", "", "\n".join(lines), flags=re.DOTALL)
-    fence = None
-    for line in text.split("\n"):
-        mark = FENCE.match(line)
-        if fence:
-            if mark and mark.group(1) == fence:
-                fence = None
-        elif mark:
-            fence = mark.group(1)
-        else:
-            yield line
-
-
-def plain(cell):
-    return cell.strip().strip("*_`").strip()
+def recognised(line):
+    return not line or (HEADING.fullmatch(line) and not ANY_ID.search(line))
 
 
 def read_cases(lines):
     cases, found = [], []
     for number, line in enumerate(lines, 1):
-        match = CASE.match(line)
+        line = line.rstrip()
+        match = CASE.fullmatch(line)
         if match:
             cases.append(match.group(1))
-        elif LOOSE_CASE.match(line):
-            found.append(f"case file line {number}: write a case as `C1. text`: {line.strip()[:60]}")
+        elif not recognised(line):
+            found.append(f"case file line {number}: not a case `C1. text`, a heading or blank: {line[:60]}")
     return cases, found
 
 
 def read_rows(lines):
     rows, found = {}, []
-    for line in visible(lines):
-        line = line.strip()
-        if not line.startswith("|"):
+    for number, line in enumerate(lines, 1):
+        line = line.rstrip()
+        match = ROW.fullmatch(line)
+        if not match:
+            if not (recognised(line) or HEADER.fullmatch(line) or RULE.fullmatch(line)):
+                found.append(f"report line {number}: not a row `| C1 | evidence | PASS |`: {line[:60]}")
             continue
-        cells = line[1:].removesuffix("|").split("|")
-        case = plain(cells[0]).rstrip(".")
-        if not ID.match(case):
-            if LEADING_ID.match(case):
-                found.append(f"{case}: write the first cell as the case id alone")
-            continue
+        case, evidence, result = match.groups()
         if case in rows:
             found.append(f"{case}: reported twice")
-        rows[case] = [plain(cell) for cell in cells[1:]]
+        if not evidence.strip(" -"):
+            found.append(f"{case}: no evidence (test name or command)")
+        if any(part.strip(" *_`") in RESULTS for part in evidence.split("|")):
+            found.append(f"{case}: more than one result in the row")
+        rows[case] = result
     return rows, found
 
 
 def problems(case_lines, report_lines):
     cases, found = read_cases(case_lines)
-    if not cases:
-        return found + ["the case file lists no case (lines must start like `C1.`)"]
-    found += [f"{c}: listed twice in the case file" for c in sorted(set(cases)) if cases.count(c) > 1]
     rows, row_problems = read_rows(report_lines)
     found += row_problems
+    if not cases:
+        found.append("the case file lists no case")
+    found += [f"{c}: listed twice in the case file" for c in sorted(set(cases)) if cases.count(c) > 1]
     for case in dict.fromkeys(cases):
-        cells = rows.get(case)
-        if cells is None:
+        if case not in rows:
             found.append(f"{case}: no row in the report")
-            continue
-        if len(cells) < 2 or not cells[0]:
-            found.append(f"{case}: no evidence (test name or command)")
-        elif any(cell in RESULTS for cell in cells[:-1]):
-            found.append(f"{case}: more than one result in the row")
-        elif cells[-1] not in RESULTS:
-            found.append(f"{case}: the last cell must be PASS, FAIL or NOT RUN, not `{cells[-1]}`")
-        elif cells[-1] != "PASS":
-            found.append(f"{case}: {cells[-1]}")
+        elif rows[case] != "PASS":
+            found.append(f"{case}: {rows[case]}")
     found += [f"{case}: not in the case file" for case in rows if case not in cases]
     return found
 
