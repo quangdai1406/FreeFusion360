@@ -82,3 +82,17 @@ fn unpicked_cam_tool_asks_for_a_tool_and_offers_no_confirm() -> Result<(), AppEr
     );
     Ok(())
 }
+
+#[test]
+fn model_tree_shows_every_listed_feature_row() -> Result<(), AppError> {
+    let state = scene("A14_light_maker")?;
+    assert_eq!(state.features.len(), 4);
+    let ids = ["sidebar.features.tree"];
+    let rects = inspect_rendered_dom_rects(&state, 1440, 900, 1.0, &ids)?;
+    let [_, _, _, height] = rects
+        .get(ids[0])
+        .copied()
+        .ok_or_else(|| AppError::Render("no feature tree".to_owned()))?;
+    assert!(height >= 4.0 * 26.0, "feature tree is {height} px tall");
+    Ok(())
+}

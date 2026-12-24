@@ -5906,6 +5906,10 @@
   gap: 2px;
 }
 
+.browser-tree > * {
+  flex-shrink: 0;
+}
+
 .browser-row {
   display: flex;
   flex-direction: row;
