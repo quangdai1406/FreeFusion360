@@ -76,6 +76,23 @@ pub fn resolve_solid_material_alias(raw: &str) -> String {
     }
 }
 
+/// Error text for a material name that matches no preset; lists the valid names.
+#[must_use]
+pub fn unknown_material_message(name: &str, extra_names: &[&str]) -> String {
+    let mut names: Vec<String> = MaterialRegistry::with_builtin_presets()
+        .solids()
+        .keys()
+        .map(|id| id.as_str().to_owned())
+        .collect();
+    names.extend(extra_names.iter().map(|n| (*n).to_owned()));
+    names.sort();
+    names.dedup();
+    format!(
+        "unknown material preset `{name}`; valid names: {}",
+        names.join(", ")
+    )
+}
+
 fn resolve_fluid_alias(raw: &str) -> String {
     let key = raw.trim().to_ascii_lowercase();
     match key.as_str() {

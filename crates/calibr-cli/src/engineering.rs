@@ -114,7 +114,12 @@ struct ResolvedFeaMaterial {
     hyperelastic: HyperelasticModel,
 }
 
-fn resolve_fea_material(material_id: &str, build_axis: CliBuildAxis) -> ResolvedFeaMaterial {
+const LEGACY_FEA_MATERIALS: [&str; 3] = ["steel", "aluminum", "titanium"];
+
+fn resolve_fea_material(
+    material_id: &str,
+    build_axis: CliBuildAxis,
+) -> Result<ResolvedFeaMaterial, CliError> {
     let normalized = material_id.trim().to_ascii_lowercase();
     let orientation_q = build_axis.orientation_matrix();
     let registry = MaterialRegistry::with_builtin_presets();
@@ -199,14 +204,14 @@ fn resolve_fea_material(material_id: &str, build_axis: CliBuildAxis) -> Resolved
             None => neo_hookean_from_isotropic(&isotropic),
         };
 
-        return ResolvedFeaMaterial {
+        return Ok(ResolvedFeaMaterial {
             name: solid.id.as_str().to_string(),
             isotropic,
             yield_strength_mpa,
             cte_per_k: solid.thermal.thermal_expansion_1_k,
             orthotropic,
             hyperelastic,
-        };
+        });
     }
 
     let (name, isotropic, yield_strength_mpa, cte_per_k) = match normalized.as_str() {
@@ -232,24 +237,38 @@ fn resolve_fea_material(material_id: &str, build_axis: CliBuildAxis) -> Resolved
             880.0,
             8.6e-6,
         ),
-        _ => (
+        "steel" => (
             "steel".to_string(),
             IsotropicMaterial::steel(),
             250.0,
             12.0e-6,
         ),
+        _ => {
+            let mut valid: Vec<String> = registry
+                .solids()
+                .keys()
+                .map(|id| id.as_str().to_string())
+                .collect();
+            valid.extend(LEGACY_FEA_MATERIALS.iter().map(|m| (*m).to_string()));
+            valid.sort();
+            valid.dedup();
+            return Err(CliError::InvalidArgs(format!(
+                "unknown material `{material_id}`; valid names: {}",
+                valid.join(", ")
+            )));
+        }
     };
 
     let orthotropic = orthotropic_from_isotropic(&isotropic, yield_strength_mpa, orientation_q);
     let hyperelastic = neo_hookean_from_isotropic(&isotropic);
-    ResolvedFeaMaterial {
+    Ok(ResolvedFeaMaterial {
         name,
         isotropic,
         yield_strength_mpa,
         cte_per_k,
         orthotropic,
         hyperelastic,
-    }
+    })
 }
 
 fn neo_hookean_from_isotropic(mat: &IsotropicMaterial) -> HyperelasticModel {
@@ -1200,6 +1219,7 @@ pub fn cmd_fea(
         )));
     }
 
+    let resolved_mat = resolve_fea_material(material, build_axis)?;
     let doc = read_and_parse(input)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
     let body = eval.bodies.values().next().ok_or_else(|| {
@@ -1227,7 +1247,6 @@ pub fn cmd_fea(
     mesh.named_sets
         .insert(loaded_name.to_string(), load_nodes.clone());
 
-    let resolved_mat = resolve_fea_material(material, build_axis);
     let mat = resolved_mat.isotropic;
     let yield_mpa = resolved_mat.yield_strength_mpa;
     let bcs = vec![DirichletBc {
@@ -2250,6 +2269,35 @@ mod tests {
         assert!(pdf_bytes.starts_with(b"%PDF-1.7"));
         assert!(pdf_bytes.len() > 256);
         Ok(())
+    }
+
+    #[test]
+    fn fea_material_rejects_unknown_name_with_valid_list() {
+        let err = resolve_fea_material("pla", CliBuildAxis::Z)
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default();
+        assert!(err.contains("unknown material `pla`"), "{err}");
+        assert!(err.contains("pla_fdm"), "{err}");
+        assert!(err.contains("steel"), "{err}");
+        assert!(err.contains("aluminum"), "{err}");
+    }
+
+    #[test]
+    fn fea_material_accepts_presets_and_legacy_aliases() {
+        for name in [
+            "steel",
+            "STEEL ",
+            "aluminum",
+            "titanium",
+            "steel_1045",
+            "pla_fdm",
+        ] {
+            assert!(
+                resolve_fea_material(name, CliBuildAxis::Z).is_ok(),
+                "{name}"
+            );
+        }
     }
 
     #[test]

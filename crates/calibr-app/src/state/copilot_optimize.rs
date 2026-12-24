@@ -408,7 +408,7 @@ impl StudioState {
                             &canonical,
                         );
                 if !applied {
-                    return Err(format!("unknown material preset `{trimmed}`"));
+                    return Err(calibr_axp::unknown_material_message(trimmed, &[]));
                 }
             }
         }
