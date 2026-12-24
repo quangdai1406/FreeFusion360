@@ -44,7 +44,7 @@ def read_rows(lines):
         case, evidence, result = match.groups()
         if case in rows:
             found.append(f"{case}: reported twice")
-        if not evidence.strip(" -"):
+        if not evidence.strip(" -|"):
             found.append(f"{case}: no evidence (test name or command)")
         if any(part.strip(" *_`") in RESULTS for part in evidence.split("|")):
             found.append(f"{case}: more than one result in the row")
