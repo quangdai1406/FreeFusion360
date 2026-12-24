@@ -676,6 +676,9 @@ pub(crate) fn unpremultiply_rgba8(rgba: &mut [u8]) {
 }
 
 #[cfg(test)]
+mod ui_defect_tests;
+
+#[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
 

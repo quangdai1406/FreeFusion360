@@ -388,6 +388,28 @@ pub fn is_part_secondary_tool(label: &str) -> bool {
     matches!(label, "Mirror" | "Direct Edit" | "Export")
 }
 
+/// Returns the labels a non-Sketch ribbon moves into `tool.part-more` on compact viewports.
+#[must_use]
+pub fn ribbon_secondary_labels(
+    profile: WorkspaceProfile,
+    workspace: WorkspaceMode,
+    has_mesh_bodies: bool,
+) -> &'static [&'static str] {
+    match (workspace, profile) {
+        (WorkspaceMode::Surface, _) => &["Knit to Solid", "Thicken", "Zebra", "Curvature", "Combs"],
+        (WorkspaceMode::SheetMetal, _) => &["Hem", "Jog", "Cutout", "Flat Pattern", "Export DXF"],
+        (WorkspaceMode::Inspect, _) => &["Mold Draft", "Ergonomics", "Print Check"],
+        (WorkspaceMode::Part, _) if has_mesh_bodies => &[],
+        (WorkspaceMode::Part, WorkspaceProfile::Mcad) => &["Mirror", "Direct Edit", "Export"],
+        (WorkspaceMode::Part, WorkspaceProfile::Direct) => &["Delete + Heal", "Draft"],
+        (WorkspaceMode::Part, WorkspaceProfile::Drafting2d) => {
+            &["Layers", "Block", "XREF", "Export DXF/SVG"]
+        }
+        (WorkspaceMode::Part, WorkspaceProfile::SimCam) => &["Design Study", "Export"],
+        _ => &[],
+    }
+}
+
 /// Returns `true` when the Sketch ribbon must hide draw tools and show the plane-pick prompt.
 #[must_use]
 pub const fn is_sketch_ribbon_gated(
@@ -1834,10 +1856,8 @@ pub fn ToolStrip() -> Element {
     }
 
     let groups = active_tool_groups(active_profile, workspace, has_mesh_bodies);
-    let use_part_more = !in_sketch
-        && workspace == WorkspaceMode::Part
-        && active_profile == WorkspaceProfile::Mcad
-        && !has_mesh_bodies;
+    let secondary = ribbon_secondary_labels(active_profile, workspace, has_mesh_bodies);
+    let use_part_more = !in_sketch && !secondary.is_empty();
     let left_groups: Vec<&'static [ToolSpec]> = if in_sketch {
         groups
             .iter()
@@ -1922,11 +1942,13 @@ pub fn ToolStrip() -> Element {
         dispatch_toolbar_tool(state, bridge, tool_label);
     });
 
-    let part_more_options = vec![
-        SelectOption::new("Mirror", "Mirror").with_semantic_id("tool.more.mirror"),
-        SelectOption::new("Direct Edit", "Direct Edit").with_semantic_id("tool.more.direct-edit"),
-        SelectOption::new("Export", "Export").with_semantic_id("tool.more.export"),
-    ];
+    let part_more_options: Vec<SelectOption> = secondary
+        .iter()
+        .map(|label| {
+            SelectOption::new(*label, *label)
+                .with_semantic_id(format!("tool.more.{}", ui_semantic_slug(label)))
+        })
+        .collect();
     let part_more_select = Callback::new(move |tool_label: String| {
         dispatch_toolbar_tool(state, bridge, tool_label);
     });
@@ -1996,10 +2018,12 @@ pub fn ToolStrip() -> Element {
                     | CadIcon::Fillet2d
             )
         );
-    let part_more_active = matches!(
-        active_tool,
-        Some(CadIcon::Mirror | CadIcon::OffsetFace | CadIcon::Export)
-    );
+    let part_more_active = active_tool.is_some_and(|icon| {
+        left_groups
+            .iter()
+            .flat_map(|group| group.iter())
+            .any(|tool| tool.icon == icon && secondary.contains(&tool.label))
+    });
 
     let groups_view = rsx! {
         for (g_idx, group) in left_groups.iter().enumerate() {
@@ -2007,7 +2031,7 @@ pub fn ToolStrip() -> Element {
                 let group_all_secondary = if in_sketch {
                     group.iter().all(|t| is_sketch_secondary_tool(t.label))
                 } else if use_part_more {
-                    group.iter().all(|t| is_part_secondary_tool(t.label))
+                    group.iter().all(|t| secondary.contains(&t.label))
                 } else {
                     false
                 };
@@ -2044,7 +2068,7 @@ pub fn ToolStrip() -> Element {
                                     pattern_options.clone(),
                                     156.0,
                                     pattern_select,
-                                    if use_part_more && is_part_secondary_tool(tool.label) {
+                                    if secondary.contains(&tool.label) {
                                         "tool-btn-secondary"
                                     } else {
                                         ""
@@ -2057,7 +2081,7 @@ pub fn ToolStrip() -> Element {
                                     let is_active = active_tool == Some(tool.icon)
                                         || (tool.label == "Construction" && sketch_construction_mode);
                                     let is_secondary = (in_sketch && is_sketch_secondary_tool(tool.label))
-                                        || (use_part_more && is_part_secondary_tool(tool.label));
+                                        || (!in_sketch && secondary.contains(&tool.label));
                                     let btn_cls = match (is_active, is_secondary) {
                                         (true, true) => "tool-btn active tool-btn-secondary",
                                         (true, false) => "tool-btn active",
@@ -2236,10 +2260,17 @@ pub fn ToolStrip() -> Element {
             }
         }
     } else {
-        let strip_cls = if use_part_more {
-            "tool-strip part-ribbon"
-        } else {
-            "tool-strip"
+        let fits_at_1440 = !has_mesh_bodies
+            && (workspace == WorkspaceMode::Inspect
+                || (workspace == WorkspaceMode::Part
+                    && matches!(
+                        active_profile,
+                        WorkspaceProfile::Direct | WorkspaceProfile::SimCam
+                    )));
+        let strip_cls = match (use_part_more, fits_at_1440) {
+            (true, true) => "tool-strip narrow-ribbon",
+            (true, false) => "tool-strip part-ribbon",
+            (false, _) => "tool-strip",
         };
         rsx! {
             div { class: "{strip_cls}",

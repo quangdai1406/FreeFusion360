@@ -6509,6 +6509,21 @@
   }
 }
 
+.tool-strip.narrow-ribbon .tool-btn.tool-part-more-btn {
+  display: none;
+}
+
+@media (max-width: 1439px) {
+  .studio-body-3col .tool-strip.narrow-ribbon .tool-btn.tool-btn-secondary,
+  .studio-body-3col .tool-strip.narrow-ribbon .tool-group.tool-group-secondary {
+    display: none;
+  }
+
+  .studio-body-3col .tool-strip.narrow-ribbon .tool-btn.tool-part-more-btn {
+    display: inline-flex;
+  }
+}
+
 @media (max-width: 1279px) {
   .tool-strip.sketch-ribbon .tool-btn,
   .tool-strip.part-ribbon .tool-btn {

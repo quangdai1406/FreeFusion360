@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Surface, Sheet, Inspect, Direct, Drafting and Sim/CAM toolbars move commands into More on windows under 1600 px instead of running under the right panel.
 - A dimension added with the DIM command shows one label; the second callout is gone and no longer stays behind after the constraint is deleted.
 - A drawing dimension below a view no longer prints over the view label.
 - STL, 3MF, OBJ and GLB export asks first when a body's kernel volume and the triangles being written differ by more than 1 % or cannot be compared: the app and web download show the percent and offer export or cancel; automation, the slicer playbook and `calibr convert` stop unless the call sets `allow_volume_mismatch` (`--allow-volume-mismatch`; the playbook and trajectories cannot).
