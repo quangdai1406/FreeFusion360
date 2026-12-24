@@ -217,13 +217,20 @@ fn AssistantSurface(props: AssistantSurfaceProps) -> Element {
         String::new()
     } else if popup.docked_right {
         format!(
-            "right: 12px; top: {:.0}px; width: {:.0}px; height: {:.0}px;",
-            popup.y, popup.width, popup.height
+            "right: 12px; top: {:.0}px; width: {:.0}px; height: {:.0}px; max-height: calc(100% - {:.0}px);",
+            popup.y,
+            popup.width,
+            popup.height,
+            popup.y + 8.0
         )
     } else {
         format!(
-            "left: {:.0}px; top: {:.0}px; width: {:.0}px; height: {:.0}px;",
-            popup.x, popup.y, popup.width, popup.height
+            "left: {:.0}px; top: {:.0}px; width: {:.0}px; height: {:.0}px; max-height: calc(100% - {:.0}px);",
+            popup.x,
+            popup.y,
+            popup.width,
+            popup.height,
+            popup.y + 8.0
         )
     };
 
@@ -251,6 +258,7 @@ fn AssistantSurface(props: AssistantSurfaceProps) -> Element {
 
     rsx! {
         aside {
+            id: "assistant.popup",
             class: "{container_class}",
             style: "{container_style}",
             onmousedown: move |evt| {

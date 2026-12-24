@@ -6676,6 +6676,21 @@
   flex-shrink: 0;
 }
 
+.assistant-popup .assistant-review-card {
+  flex-shrink: 1;
+  min-height: 0;
+}
+
+.assistant-popup .assistant-review-card > * {
+  flex-shrink: 0;
+}
+
+.assistant-popup .assistant-review-card > .assistant-review-body {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .assistant-review-header {
   display: flex;
   flex-direction: row;

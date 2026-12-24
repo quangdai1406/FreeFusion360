@@ -96,3 +96,46 @@ fn model_tree_shows_every_listed_feature_row() -> Result<(), AppError> {
     assert!(height >= 4.0 * 26.0, "feature tree is {height} px tall");
     Ok(())
 }
+
+#[test]
+fn assistant_panel_ends_above_the_status_bar() -> Result<(), AppError> {
+    for id in ["A18_dark_assistant_chat", "A19_dark_assistant_settings"] {
+        let state = scene(id)?;
+        for (width, height) in [(1280_u32, 800_u32), (1440, 900)] {
+            let metrics = compute_layout(&state, width, height);
+            let status_top = (height - metrics.bottom_bar_px) as f32;
+            let [_, y, _, h] =
+                inspect_rendered_dom_rects(&state, width, height, 1.0, &["assistant.popup"])?
+                    .get("assistant.popup")
+                    .copied()
+                    .ok_or_else(|| AppError::Render("no assistant popup".to_owned()))?;
+            assert!(
+                y + h <= status_top,
+                "{id} {width}: {} > {status_top}",
+                y + h
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn shrunk_assistant_panel_keeps_review_buttons_and_composer() -> Result<(), AppError> {
+    let state = scene("A18_dark_assistant_chat")?;
+    let ids = [
+        "assistant.popup",
+        "assistant.input",
+        "assistant.review.discard",
+    ];
+    let rects = inspect_rendered_dom_rects(&state, 1280, 800, 1.0, &ids)?;
+    let bottom = |id: &str| {
+        rects
+            .get(id)
+            .map(|[_, y, _, h]| y + h)
+            .ok_or_else(|| AppError::Render(format!("no {id}")))
+    };
+    let popup = bottom("assistant.popup")?;
+    assert!(bottom("assistant.input")? <= popup);
+    assert!(bottom("assistant.review.discard")? <= popup);
+    Ok(())
+}

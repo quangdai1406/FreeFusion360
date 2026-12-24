@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The assistant panel shrinks to the window instead of covering the status bar.
 - Long model trees scroll instead of hiding feature rows.
 - A CAM operation with no tool shows "Pick a tool" instead of 0, without a Confirm button.
 - Surface, Sheet, Inspect, Direct, Drafting and Sim/CAM toolbars move commands into More on windows under 1600 px instead of running under the right panel.
