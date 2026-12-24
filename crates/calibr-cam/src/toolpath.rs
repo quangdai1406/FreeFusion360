@@ -2,13 +2,14 @@
 
 use std::f64::consts::PI;
 
-use cadr::brep::{BrepModel, SolidId, TessellatedMesh, TessellationLod, tessellate_solid};
+use cadr::brep::{BrepModel, SolidId, TessellationLod};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{
     CamError, add3, check_finite, check_non_negative, check_positive, check_vec3_finite, cross3,
     dot3, norm3, normalize3, scale3, sub3,
 };
+use crate::mesh_check::checked_solid_mesh;
 use crate::path_bounds::{check_inside, check_outside};
 use crate::tools::{StockSpec, ToolKind, ToolSpec, WorkCoordinateSystem};
 
@@ -413,19 +414,16 @@ impl TriangleSurface {
         })
     }
 
-    /// Converts a `cadr` [`TessellatedMesh`] into a [`TriangleSurface`].
-    pub fn from_cadr_mesh(mesh: &TessellatedMesh) -> Result<Self, CamError> {
-        Self::new(mesh.welded_positions.clone(), mesh.welded_triangles.clone())
-    }
-
     /// Tessellates a `cadr` B-Rep solid at the requested level of detail into a [`TriangleSurface`].
+    ///
+    /// Refuses with [`CamError::MeshMismatch`] when a solid's mesh does not match the solid.
     pub fn from_brep_solid(
         model: &BrepModel,
         solid: SolidId,
         lod: TessellationLod,
     ) -> Result<Self, CamError> {
-        let mesh = tessellate_solid(model, solid, lod)?;
-        Self::from_cadr_mesh(&mesh)
+        let mesh = checked_solid_mesh(model, solid, lod)?;
+        Self::new(mesh.welded_positions, mesh.welded_triangles)
     }
 
     /// Computes the axis-aligned bounding box `(min_mm, max_mm)` of the surface vertices.

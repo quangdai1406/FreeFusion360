@@ -6,6 +6,7 @@ mod actions;
 mod active_document;
 mod assistant;
 mod cam_library;
+mod cam_mesh;
 #[cfg(not(target_arch = "wasm32"))]
 mod export_check;
 mod io;

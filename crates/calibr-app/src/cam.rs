@@ -143,6 +143,21 @@ pub struct CamWorkbenchState {
 pub const CAM_POST_VERIFY_GATE_MSG: &str = "Run Simulate & Verify (0 gouges) before posting G-Code";
 
 impl CamWorkbenchState {
+    /// Drops everything computed from the part: program, G-code, reports and features.
+    pub(crate) fn discard_results(&mut self) {
+        self.program = None;
+        self.gcode_text.clear();
+        self.gcode_summary = None;
+        self.gcode_lint = None;
+        self.dexel_grid = None;
+        self.gouge_report = None;
+        self.collision_report = None;
+        self.toolpath_length_mm = 0.0;
+        self.cycle_time_min = 0.0;
+        self.extracted_features = None;
+        self.status = None;
+    }
+
     /// Returns `true` when dexel stock simulation has run with zero gouges and zero collisions.
     #[must_use]
     pub fn is_verified_for_post(&self) -> bool {
@@ -812,12 +827,23 @@ impl StudioState {
             self.cam.extracted_features = None;
             return;
         };
-        let Ok(features) =
-            extract_brep_machining_features(&body_state.solid.model, body_state.solid.solid)
-        else {
-            self.cam.extracted_features = None;
-            return;
+        let features = match extract_brep_machining_features(
+            &body_state.solid.model,
+            body_state.solid.solid,
+        ) {
+            Ok(features) => features,
+            Err(err) => {
+                let message = err.to_string();
+                self.cam.discard_results();
+                self.cam.error = Some(message.clone());
+                self.toast = Some((true, message));
+                self.refresh_cam_overlays();
+                return;
+            }
         };
+        if self.cam.extracted_features.is_none() {
+            self.cam.error = None;
+        }
         let (bmin, bmax) = body_state.mass.bounding_box;
         if !self.cam.stock_manual {
             self.cam.stock = StockSpec::BoxStock {
@@ -1010,8 +1036,8 @@ impl StudioState {
     /// Returns [`AppError`] if no 3D body is evaluated, no operations are enabled, or CAM
     /// generation fails.
     pub fn generate_cam_workbench_program(&mut self) -> Result<(), AppError> {
-        self.cam.program = None;
-        self.cam.gcode_text.clear();
+        self.cam.discard_results();
+        self.refresh_cam_overlays();
         self.sync_cam_from_eval(false);
         let eval = self.last_eval.as_deref().ok_or_else(|| {
             AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())

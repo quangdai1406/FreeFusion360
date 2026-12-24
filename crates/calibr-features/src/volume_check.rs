@@ -1,18 +1,18 @@
 //! Cross-check of kernel volumes against the volume of each body's surface mesh.
 
-use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use std::sync::{Arc, OnceLock};
 
 use cadr::brep::{TessellatedMesh, TessellationConfig, TessellationLod};
+use calibr_model::{closed_triangle_volume, edges_closed};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+
+pub use calibr_model::{VOLUME_TOLERANCE, VolumeStatus, compare_volumes};
 
 use crate::evaluator::{BodyState, PartEvaluation};
 use crate::kernel::KernelSolid;
 
-/// Largest accepted kernel-to-mesh difference, as a fraction of the kernel volume.
-pub const VOLUME_TOLERANCE: f64 = 0.01;
 /// Label of a volume whose kernel and mesh values differ.
 pub const NOT_RELIABLE: &str = "volume not reliable";
 /// Explanation shown with [`NOT_RELIABLE`].
@@ -20,38 +20,6 @@ pub const NOT_RELIABLE_REASON: &str =
     "kernel and mesh volume differ; the volume or the exported mesh is wrong";
 /// Label of a volume that has no mesh value to compare with.
 pub const NOT_CHECKED: &str = "volume not checked";
-
-/// Outcome of comparing a kernel volume with a mesh volume.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub enum VolumeStatus {
-    /// Both volumes agree within [`VOLUME_TOLERANCE`].
-    #[default]
-    #[serde(rename = "reliable")]
-    Reliable,
-    /// The volumes differ by more than [`VOLUME_TOLERANCE`].
-    #[serde(rename = "volume not reliable")]
-    NotReliable,
-    /// No comparison was possible.
-    #[serde(rename = "volume not checked")]
-    NotChecked,
-}
-
-/// The only comparison of a kernel volume with a mesh volume.
-#[must_use]
-pub fn compare_volumes(kernel_mm3: f64, mesh_mm3: Option<f64>) -> VolumeStatus {
-    match mesh_mm3 {
-        Some(mesh)
-            if kernel_mm3.is_finite() && kernel_mm3 > 0.0 && mesh.is_finite() && mesh > 0.0 =>
-        {
-            if (kernel_mm3 - mesh).abs() > VOLUME_TOLERANCE * kernel_mm3 {
-                VolumeStatus::NotReliable
-            } else {
-                VolumeStatus::Reliable
-            }
-        }
-        _ => VolumeStatus::NotChecked,
-    }
-}
 
 /// Check result for one body or for a total over several bodies.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -226,46 +194,8 @@ fn check_lod() -> TessellationLod {
     })
 }
 
-fn edges_closed(triangles: &[[usize; 3]]) -> bool {
-    let mut edges: BTreeMap<(usize, usize), i64> = BTreeMap::new();
-    for triangle in triangles {
-        let [a, b, c] = *triangle;
-        for (from, to) in [(a, b), (b, c), (c, a)] {
-            if from != to {
-                *edges.entry((from.min(to), from.max(to))).or_default() +=
-                    if from < to { 1 } else { -1 };
-            }
-        }
-    }
-    !edges.is_empty() && edges.values().all(|&n| n == 0)
-}
-
 fn closed_mesh_volume(mesh: &TessellatedMesh) -> Option<f64> {
     edges_closed(&mesh.welded_triangles).then(|| mesh.signed_volume())
-}
-
-fn closed_triangle_volume(positions: &[[f64; 3]], triangles: &[[usize; 3]]) -> Option<f64> {
-    if !edges_closed(triangles) {
-        return None;
-    }
-    let anchor = *positions.first()?;
-    let mut sum = 0.0_f64;
-    for triangle in triangles {
-        let mut corners = [[0.0_f64; 3]; 3];
-        for (corner, &index) in corners.iter_mut().zip(triangle) {
-            let point = positions.get(index)?;
-            *corner = [
-                point[0] - anchor[0],
-                point[1] - anchor[1],
-                point[2] - anchor[2],
-            ];
-        }
-        let [a, b, c] = corners;
-        sum += a[0] * (b[1] * c[2] - b[2] * c[1])
-            + a[1] * (b[2] * c[0] - b[0] * c[2])
-            + a[2] * (b[0] * c[1] - b[1] * c[0]);
-    }
-    Some(sum / 6.0)
 }
 
 /// A body whose triangles about to be exported disagree with its kernel volume.

@@ -17,6 +17,7 @@ pub mod step_native;
 #[cfg(feature = "store")]
 pub mod store;
 pub mod units;
+pub mod volume;
 
 pub use config::{Configuration, FamilyTable, ResolvedModelState};
 pub use cst::{
@@ -48,3 +49,6 @@ pub use store::{
     CheckpointEntry, CheckpointKey, ModelStore, ModelStoreConfig, UndoEntry, UndoStack,
 };
 pub use units::{Dimension, Quantity, Unit, parse_unit, to_unit};
+pub use volume::{
+    VOLUME_TOLERANCE, VolumeStatus, closed_triangle_volume, compare_volumes, edges_closed,
+};

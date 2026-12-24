@@ -131,11 +131,7 @@ impl StudioState {
         self.exploded_base_positions.clear();
         self.kinematic_base_meshes.clear();
         self.clear_motion_runtime();
-        self.cam.program = None;
-        self.cam.gcode_text.clear();
-        self.cam.dexel_grid = None;
-        self.cam.gouge_report = None;
-        self.cam.collision_report = None;
+        self.cam.discard_results();
         if self.workspace == super::WorkspaceMode::Cam || self.inspector == InspectorPanel::CamSetup
         {
             self.overlay_3d_lines.clear();

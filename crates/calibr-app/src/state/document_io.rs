@@ -201,10 +201,7 @@ impl StudioState {
         self.explode_steps.clear();
         self.kinematic_base_meshes.clear();
         self.clear_motion_runtime();
-        self.cam.program = None;
-        self.cam.dexel_grid = None;
-        self.cam.gouge_report = None;
-        self.cam.collision_report = None;
+        self.cam.discard_results();
         if self.workspace == super::WorkspaceMode::Cam
             || self.inspector == super::InspectorPanel::CamSetup
         {
