@@ -1,5 +1,6 @@
 //! Windowed [`VirtualList`] and [`VirtualTree`] Blitz primitives with pure slice calculation.
 
+use crate::components::elide::TreeLabel;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
@@ -376,7 +377,7 @@ pub fn VirtualTree(props: VirtualTreeProps) -> Element {
                                 if let Some(ref render_label) = props.render_label {
                                     {render_label.call(node_id_label)}
                                 } else {
-                                    span { class: "virtual-tree-label", "{node.label}" }
+                                    TreeLabel { text: node.label.to_string(), reserve: 151.0, in_virtual_tree: true }
                                 }
                                 if let Some(ref badge) = node.badge {
                                     span { class: "{badge_cls}", "{badge}" }

@@ -1,5 +1,6 @@
 //! Multi-physics collection renderers and helpers for [`super::SimBrowser`].
 
+use crate::components::elide::{self, TreeLabel};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -481,9 +482,7 @@ pub(super) fn render_thermal_bcs(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Folder, size: 16 }
             }
-            span { class: "browser-row-label",
-                {format!("Thermal BCs ({total_count})")}
-            }
+            TreeLabel { text: format!("Thermal BCs ({total_count})"), reserve: elide::row_reserve(1, 1) }
             div { class: "browser-row-actions",
                 button {
                     id: "sim.browser.thermal_bcs.add",
@@ -570,7 +569,7 @@ pub(super) fn render_thermal_bcs(
                             span { class: "browser-row-icon",
                                 CadIconSvg { icon: CadIcon::Sim, size: 16 }
                             }
-                            span { class: "browser-row-label", "{name}" }
+                            TreeLabel { text: name.to_string(), reserve: elide::row_reserve(2, 2) }
                             div { class: "browser-row-actions",
                                 button {
                                     id: "{eye_id}",
@@ -679,9 +678,7 @@ pub(super) fn render_contacts(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Folder, size: 16 }
             }
-            span { class: "browser-row-label",
-                {format!("Contacts ({total_count})")}
-            }
+            TreeLabel { text: format!("Contacts ({total_count})"), reserve: elide::row_reserve(1, 1) }
             div { class: "browser-row-actions",
                 button {
                     id: "sim.browser.contacts.add",
@@ -768,7 +765,7 @@ pub(super) fn render_contacts(
                             span { class: "browser-row-icon",
                                 CadIconSvg { icon: CadIcon::Sim, size: 16 }
                             }
-                            span { class: "browser-row-label", "{name}" }
+                            TreeLabel { text: name.to_string(), reserve: elide::row_reserve(2, 2) }
                             div { class: "browser-row-actions",
                                 button {
                                     id: "{eye_id}",
@@ -877,9 +874,7 @@ pub(super) fn render_bolt_preloads(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Folder, size: 16 }
             }
-            span { class: "browser-row-label",
-                {format!("Bolt Preloads ({total_count})")}
-            }
+            TreeLabel { text: format!("Bolt Preloads ({total_count})"), reserve: elide::row_reserve(1, 1) }
             div { class: "browser-row-actions",
                 button {
                     id: "sim.browser.bolt_preloads.add",
@@ -966,7 +961,7 @@ pub(super) fn render_bolt_preloads(
                             span { class: "browser-row-icon",
                                 CadIconSvg { icon: CadIcon::Bolt, size: 16 }
                             }
-                            span { class: "browser-row-label", "{name}" }
+                            TreeLabel { text: name.to_string(), reserve: elide::row_reserve(2, 2) }
                             div { class: "browser-row-actions",
                                 button {
                                     id: "{eye_id}",
@@ -1074,7 +1069,7 @@ pub(super) fn render_design_studies(ctx: &PhysicsRenderCtx) -> Element {
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Chart, size: 16 }
             }
-            span { class: "browser-row-label", "Design Studies" }
+            TreeLabel { text: "Design Studies".to_owned(), reserve: elide::row_reserve(1, 0) }
         }
     }
 }

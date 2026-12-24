@@ -9,7 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Model, sketch and simulation tree names that do not fit end in "…" (sketch dimension and constraint rows keep both ends); rename, search and export use the full name.
+- Names in every browser tree that do not fit end in "…" (sketch dimension and constraint rows keep both ends); rename, search and export use the full name.
 - The assistant panel shrinks to the window instead of covering the status bar.
 - Long model trees scroll instead of hiding feature rows.
 - A CAM operation with no tool shows "Pick a tool" instead of 0, without a Confirm button.

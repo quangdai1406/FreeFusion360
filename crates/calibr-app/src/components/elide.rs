@@ -1,10 +1,14 @@
 //! Shortens sidebar names with "…" because the UI engine has no `text-overflow: ellipsis`.
 
+use dioxus_native::prelude::*;
+
 use crate::state::{StudioState, responsive_dock_widths, scale_chrome_px};
 
 const ELLIPSIS: char = '…';
 /// Kerning makes shaped runs slightly narrower than the summed advances.
 const KERNING_SLACK_PX: f32 = 2.0;
+/// A selected row uses weight 500, about 3 % wider than the advances above.
+const MEDIUM_WEIGHT_FIT: f32 = 0.97;
 /// Advances of `' '..='~'` in the bundled Orlo Sans at weight 400, in thousandths of an em.
 const ASCII_ADVANCES: [u16; 95] = [
     250, 221, 369, 478, 648, 950, 620, 186, 290, 290, 436, 671, 207, 425, 207, 480, 671, 384, 619,
@@ -72,7 +76,7 @@ pub(crate) fn end(text: &str, max_px: f32, font_px: f32) -> String {
     if text_px(text, font_px) <= max_px + KERNING_SLACK_PX {
         return text.to_owned();
     }
-    let budget = max_px - char_px(ELLIPSIS, font_px);
+    let budget = max_px * MEDIUM_WEIGHT_FIT - char_px(ELLIPSIS, font_px);
     let head = prefix_within(text.chars(), budget, font_px);
     format!("{}{ELLIPSIS}", head.trim_end())
 }
@@ -82,7 +86,7 @@ pub(crate) fn middle(text: &str, max_px: f32, font_px: f32) -> String {
     if text_px(text, font_px) <= max_px + KERNING_SLACK_PX {
         return text.to_owned();
     }
-    let budget = max_px - char_px(ELLIPSIS, font_px);
+    let budget = max_px * MEDIUM_WEIGHT_FIT - char_px(ELLIPSIS, font_px);
     let head = prefix_within(text.chars(), budget * 0.5, font_px);
     let rest = budget - text_px(&head, font_px);
     let tail: String = prefix_within(text.chars().rev(), rest, font_px)
@@ -90,6 +94,51 @@ pub(crate) fn middle(text: &str, max_px: f32, font_px: f32) -> String {
         .rev()
         .collect();
     format!("{}{ELLIPSIS}{}", head.trim_end(), tail.trim_start())
+}
+
+/// Width a browser row spends on everything but its label, by indent `depth` and action button count.
+pub(crate) fn row_reserve(depth: u8, actions: u8) -> f32 {
+    let buttons = if actions == 0 {
+        0.0
+    } else {
+        26.0 * f32::from(actions) + 4.0
+    };
+    77.0 + 16.0 * f32::from(depth) + buttons
+}
+
+fn badge_px(badge: &str) -> f32 {
+    if badge.is_empty() {
+        0.0
+    } else {
+        6.2 * badge.chars().count() as f32 + 16.0
+    }
+}
+
+/// The only way a tree row draws its name: shortened to the room the row leaves, full name on `title`.
+#[component]
+pub(crate) fn TreeLabel(
+    text: String,
+    reserve: f32,
+    #[props(default)] badge: String,
+    #[props(default)] keep_tail: bool,
+    #[props(default)] in_virtual_tree: bool,
+) -> Element {
+    let shown = try_use_context::<Signal<StudioState>>().map_or_else(
+        || text.clone(),
+        |state| {
+            let room = sidebar_width_px(&state.read()) - reserve - badge_px(&badge);
+            let cut = if keep_tail { middle } else { end };
+            cut(&text, room, 13.0)
+        },
+    );
+    let class = if in_virtual_tree {
+        "virtual-tree-label"
+    } else {
+        "browser-row-label"
+    };
+    rsx! {
+        span { class: "{class}", title: "{text}", "{shown}" }
+    }
 }
 
 #[cfg(test)]

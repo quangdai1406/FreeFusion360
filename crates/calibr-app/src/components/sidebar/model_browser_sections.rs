@@ -14,7 +14,7 @@ use super::model_browser::ModelBrowserSnapshot;
 use super::{
     close_sidebar_popovers, dispatch_sketch_start, matches_filter, register_mounted_node_opt,
 };
-use crate::components::elide;
+use crate::components::elide::{self, TreeLabel};
 
 pub(super) struct RefGeomRow {
     pub(super) name: String,
@@ -137,7 +137,7 @@ pub(super) fn render_reference_geometry_section(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Face, size: 16 }
             }
-            span { class: "browser-row-label", "Reference Geometry ({items.len()})" }
+            TreeLabel { text: format!("Reference Geometry ({})", items.len()), reserve: elide::row_reserve(1, 0) }
         }
         if expanded {
             for (idx, item) in matching {
@@ -173,7 +173,7 @@ pub(super) fn render_reference_geometry_section(
                             span { class: "browser-row-icon",
                                 CadIconSvg { icon, size: 15 }
                             }
-                            span { class: "browser-row-label", "{item.name}" }
+                            TreeLabel { text: item.name.to_string(), reserve: elide::row_reserve(2, 0), badge: kind_label.to_string() }
                             span { class: "virtual-tree-badge", "{kind_label}" }
                         }
                     }
@@ -234,7 +234,7 @@ pub(super) fn render_named_selections_section(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Target, size: 16 }
             }
-            span { class: "browser-row-label", "Named Selections ({items.len()})" }
+            TreeLabel { text: format!("Named Selections ({})", items.len()), reserve: elide::row_reserve(1, 0) }
         }
         if expanded {
             for (idx, item) in matching {
@@ -263,7 +263,7 @@ pub(super) fn render_named_selections_section(
                             span { class: "browser-row-icon",
                                 CadIconSvg { icon: CadIcon::Target, size: 14 }
                             }
-                            span { class: "browser-row-label", "{item.name}" }
+                            TreeLabel { text: item.name.to_string(), reserve: elide::row_reserve(2, 0) }
                         }
                     }
                 }
@@ -344,7 +344,7 @@ pub(super) fn render_assembly_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Assembly, size: 16 }
                 }
-                span { class: "browser-row-label", "Components ({snap.assembly_components.len()})" }
+                TreeLabel { text: format!("Components ({})", snap.assembly_components.len()), reserve: elide::row_reserve(1, 1) }
                 div { class: "browser-row-actions is-hover-reveal",
                     button {
                         id: "assembly.components.add",
@@ -394,7 +394,7 @@ pub(super) fn render_assembly_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon, size: 15 }
                                     }
-                                    span { class: "browser-row-label", {elide::end(&comp_name, snap.dock_w - 140.0, 13.0)} }
+                                    TreeLabel { text: comp_name.to_string(), reserve: 140.0 }
                                 }
                             }
                         }
@@ -430,7 +430,7 @@ pub(super) fn render_assembly_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Constraint, size: 16 }
                 }
-                span { class: "browser-row-label", "Mates ({snap.assembly_mates.len()})" }
+                TreeLabel { text: format!("Mates ({})", snap.assembly_mates.len()), reserve: elide::row_reserve(1, 1) }
                 div { class: "browser-row-actions is-hover-reveal",
                     button {
                         id: "assembly.mates.add",
@@ -478,7 +478,7 @@ pub(super) fn render_assembly_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon: CadIcon::Constraint, size: 14 }
                                     }
-                                    span { class: "browser-row-label", {elide::end(&mate.name, snap.dock_w - 140.0, 13.0)} }
+                                    TreeLabel { text: mate.name.to_string(), reserve: 140.0 }
                                 }
                             }
                         }
@@ -521,7 +521,7 @@ pub(super) fn render_assembly_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Layers, size: 16 }
                 }
-                span { class: "browser-row-label", "Exploded Views" }
+                TreeLabel { text: "Exploded Views".to_owned(), reserve: elide::row_reserve(1, 0) }
                 if snap.exploded_view {
                     span { class: "virtual-tree-badge", "{explode_pct}%" }
                 }
@@ -552,7 +552,7 @@ pub(super) fn render_assembly_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon: CadIcon::MoveFace, size: 14 }
                                     }
-                                    span { class: "browser-row-label", "{step.label}" }
+                                    TreeLabel { text: step.label.to_string(), reserve: elide::row_reserve(2, 0), badge: dist_label.to_string() }
                                     span { class: "virtual-tree-badge", "{dist_label}" }
                                 }
                             }
@@ -592,13 +592,11 @@ pub(super) fn render_assembly_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Code, size: 16 }
                 }
-                span { class: "browser-row-label",
-                    if let Some(count) = snap.bom_line_count {
-                        "BOM ({count})"
+                TreeLabel { text: if let Some(count) = snap.bom_line_count {
+                        format!("BOM ({count})")
                     } else {
-                        "BOM"
-                    }
-                }
+                        "BOM".to_owned()
+                    }, reserve: elide::row_reserve(1, 0) }
                 span { class: "virtual-tree-badge", "{snap.bom_kind_label}" }
             }
         }
@@ -659,7 +657,7 @@ pub(super) fn render_sheet_metal_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::SheetMetal, size: 16 }
                 }
-                span { class: "browser-row-label", "Sheet Rule" }
+                TreeLabel { text: "Sheet Rule".to_owned(), reserve: elide::row_reserve(1, 0) }
                 span { class: "virtual-tree-badge", "{snap.sheet_rule_summary}" }
             }
         }
@@ -686,7 +684,7 @@ pub(super) fn render_sheet_metal_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Fillet, size: 16 }
                 }
-                span { class: "browser-row-label", "Bends ({snap.sheet_bends.len()})" }
+                TreeLabel { text: format!("Bends ({})", snap.sheet_bends.len()), reserve: elide::row_reserve(1, 1) }
                 div { class: "browser-row-actions is-hover-reveal",
                     button {
                         id: "sheet.bends.add",
@@ -734,7 +732,7 @@ pub(super) fn render_sheet_metal_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon: CadIcon::Fillet, size: 14 }
                                     }
-                                    span { class: "browser-row-label", "{bend.label}" }
+                                    TreeLabel { text: bend.label.to_string(), reserve: elide::row_reserve(2, 0), badge: bend.detail.to_string() }
                                     span { class: "virtual-tree-badge", "{bend.detail}" }
                                 }
                             }
@@ -768,7 +766,7 @@ pub(super) fn render_sheet_metal_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Drawing, size: 16 }
                 }
-                span { class: "browser-row-label", "Flat Pattern" }
+                TreeLabel { text: "Flat Pattern".to_owned(), reserve: elide::row_reserve(1, 0) }
                 if let Some((w, h, _)) = snap.flat_pattern_summary {
                     span { class: "virtual-tree-badge", "{w:.0}×{h:.0} mm" }
                 }
@@ -845,7 +843,7 @@ pub(super) fn render_surface_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Spline, size: 16 }
                 }
-                span { class: "browser-row-label", "Curves ({snap.surface_curves.len()})" }
+                TreeLabel { text: format!("Curves ({})", snap.surface_curves.len()), reserve: elide::row_reserve(1, 1) }
                 div { class: "browser-row-actions is-hover-reveal",
                     button {
                         id: "surface.curves.add",
@@ -884,7 +882,7 @@ pub(super) fn render_surface_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon: CadIcon::Spline, size: 14 }
                                     }
-                                    span { class: "browser-row-label", "{label}" }
+                                    TreeLabel { text: label.to_string(), reserve: elide::row_reserve(2, 0) }
                                 }
                             }
                         }
@@ -920,7 +918,7 @@ pub(super) fn render_surface_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Surface, size: 16 }
                 }
-                span { class: "browser-row-label", "Surface Features ({snap.surface_features.len()})" }
+                TreeLabel { text: format!("Surface Features ({})", snap.surface_features.len()), reserve: elide::row_reserve(1, 1) }
                 div { class: "browser-row-actions is-hover-reveal",
                     button {
                         id: "surface.features.add",
@@ -967,7 +965,7 @@ pub(super) fn render_surface_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon: feat.icon, size: 14 }
                                     }
-                                    span { class: "browser-row-label", "{feat.label}" }
+                                    TreeLabel { text: feat.label.to_string(), reserve: elide::row_reserve(2, 0) }
                                 }
                             }
                         }
@@ -1003,7 +1001,7 @@ pub(super) fn render_surface_sections(
                 span { class: "browser-row-icon",
                     CadIconSvg { icon: CadIcon::Layers, size: 16 }
                 }
-                span { class: "browser-row-label", "Surface Bodies ({snap.surface_bodies.len()})" }
+                TreeLabel { text: format!("Surface Bodies ({})", snap.surface_bodies.len()), reserve: elide::row_reserve(1, 0) }
             }
             if sbodies_expanded {
                 if sbodies_match.is_empty() {
@@ -1037,7 +1035,7 @@ pub(super) fn render_surface_sections(
                                     span { class: "browser-row-icon",
                                         CadIconSvg { icon: CadIcon::Surface, size: 14 }
                                     }
-                                    span { class: "browser-row-label", "{body.label}" }
+                                    TreeLabel { text: body.label.to_string(), reserve: elide::row_reserve(2, 2) }
                                     div { class: "browser-row-actions",
                                         button {
                                             class: if is_vis {

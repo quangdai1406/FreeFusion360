@@ -1,5 +1,6 @@
 //! Dedicated left browser panels for Manufacturing, Drawing, Inspect, Motion, and Render.
 
+use crate::components::elide::{self, TreeLabel};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -428,7 +429,7 @@ fn render_tree_row(ctx: &BrowserCtx, spec: RowSpec<'_>) -> Element {
                 span { class: "browser-row-leaf-spacer" }
             }
             span { class: "browser-row-icon", CadIconSvg { icon: spec.icon, size: spec.icon_size } }
-            span { class: "browser-row-label", "{spec.label}" }
+            TreeLabel { text: spec.label.to_string(), reserve: elide::row_reserve(spec.depth, u8::from(spec.actions.is_some())) }
             if let Some(acts) = spec.actions { div { class: "{acts_cls}", {acts} } }
         }
     }

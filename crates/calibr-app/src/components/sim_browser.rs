@@ -12,7 +12,7 @@ use calibr::model::BodyId;
 use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
-use crate::components::elide;
+use crate::components::elide::{self, TreeLabel};
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::root::{HeadlessSyncCompute, LiveMountedNodes, register_mounted_node};
 use crate::components::widgets::{
@@ -597,7 +597,7 @@ pub fn SimBrowser() -> Element {
     let mounted_anchors =
         use_hook(|| Rc::new(RefCell::new(BTreeMap::<String, Rc<MountedData>>::new())));
 
-    let (sim_setup, open_popover_id, sim_body_rows, dock_w) = {
+    let (sim_setup, open_popover_id, sim_body_rows) = {
         let app = state.read();
         let body_list: Vec<(u64, String)> = app
             .scene
@@ -617,12 +617,7 @@ pub fn SimBrowser() -> Element {
         if bodies.is_empty() {
             bodies.push((1, "Body 1".to_owned()));
         }
-        (
-            app.sim_setup.clone(),
-            app.open_popover_id.clone(),
-            bodies,
-            elide::sidebar_width_px(&app),
-        )
+        (app.sim_setup.clone(), app.open_popover_id.clone(), bodies)
     };
 
     let selected_node = sim_setup.selected_node;
@@ -1317,7 +1312,7 @@ pub fn SimBrowser() -> Element {
                         span { class: "browser-row-icon",
                             CadIconSvg { icon: CadIcon::Sim, size: 16 }
                         }
-                        span { class: "browser-row-label", {elide::end(&root_label, dock_w - 90.0, 13.0)} }
+                        TreeLabel { text: root_label.to_string(), reserve: elide::row_reserve(0, 1) }
                     }
 
                     if study_expanded {
@@ -1347,9 +1342,7 @@ pub fn SimBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Folder, size: 16 }
                                 }
-                                span { class: "browser-row-label",
-                                    {format!("Geometry ({})", sim_body_rows.len())}
-                                }
+                                TreeLabel { text: format!("Geometry ({})", sim_body_rows.len()), reserve: elide::row_reserve(1, 0) }
                             }
                             if geometry_expanded {
                                 for (raw_bid, body_label) in &display_bodies {
@@ -1392,7 +1385,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon",
                                                     CadIconSvg { icon: CadIcon::Part, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", {elide::end(body_label, dock_w - 109.0, 13.0)} }
+                                                TreeLabel { text: body_label.to_string(), reserve: elide::row_reserve(2, 0) }
                                             }
                                         }
                                     }
@@ -1426,9 +1419,7 @@ pub fn SimBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Folder, size: 16 }
                                 }
-                                span { class: "browser-row-label",
-                                    {format!("Materials ({})", sim_body_rows.len())}
-                                }
+                                TreeLabel { text: format!("Materials ({})", sim_body_rows.len()), reserve: elide::row_reserve(1, 1) }
                                 div { class: "browser-row-actions",
                                     button {
                                         id: "sim.browser.materials.add",
@@ -1533,7 +1524,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon",
                                                     CadIconSvg { icon: CadIcon::Material, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", {elide::end(mat_label, dock_w - 109.0, 13.0)} }
+                                                TreeLabel { text: mat_label.to_string(), reserve: elide::row_reserve(2, 0) }
                                             }
                                         }
                                     }
@@ -1567,9 +1558,7 @@ pub fn SimBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Folder, size: 16 }
                                 }
-                                span { class: "browser-row-label",
-                                    {format!("Supports ({})", sim_setup.supports.len())}
-                                }
+                                TreeLabel { text: format!("Supports ({})", sim_setup.supports.len()), reserve: elide::row_reserve(1, 1) }
                                 div { class: "browser-row-actions",
                                     button {
                                         id: "sim.browser.supports.add",
@@ -1713,7 +1702,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon support",
                                                     CadIconSvg { icon: CadIcon::Support, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", {elide::end(name, dock_w - 165.0, 13.0)} }
+                                                TreeLabel { text: name.to_string(), reserve: 165.0 }
                                                 div { class: "browser-row-actions",
                                                     button {
                                                         id: "{eye_id}",
@@ -1825,9 +1814,7 @@ pub fn SimBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Folder, size: 16 }
                                 }
-                                span { class: "browser-row-label",
-                                    {format!("Loads ({})", sim_setup.loads.len())}
-                                }
+                                TreeLabel { text: format!("Loads ({})", sim_setup.loads.len()), reserve: elide::row_reserve(1, 1) }
                                 div { class: "browser-row-actions",
                                     button {
                                         id: "sim.browser.loads.add",
@@ -1971,7 +1958,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon load",
                                                     CadIconSvg { icon: CadIcon::Load, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", {elide::end(name, dock_w - 165.0, 13.0)} }
+                                                TreeLabel { text: name.to_string(), reserve: 165.0 }
                                                 div { class: "browser-row-actions",
                                                     button {
                                                         id: "{eye_id}",
@@ -2116,7 +2103,7 @@ pub fn SimBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Sim, size: 16 }
                                 }
-                                span { class: "browser-row-label", "Mesh" }
+                                TreeLabel { text: "Mesh".to_owned(), reserve: elide::row_reserve(1, 1) }
                                 div { class: "browser-row-actions",
                                     button {
                                         id: "sim.browser.mesh.add",
@@ -2213,7 +2200,7 @@ pub fn SimBrowser() -> Element {
                                         span { class: "browser-row-icon",
                                             CadIconSvg { icon: CadIcon::Sim, size: 16 }
                                         }
-                                        span { class: "browser-row-label", "Global Mesh" }
+                                        TreeLabel { text: "Global Mesh".to_owned(), reserve: elide::row_reserve(2, 0) }
                                     }
                                 }
                                 for (idx, mc_name, enabled) in &display_mesh_controls {
@@ -2267,7 +2254,7 @@ pub fn SimBrowser() -> Element {
                                                 span { class: "browser-row-icon",
                                                     CadIconSvg { icon: CadIcon::Sim, size: 16 }
                                                 }
-                                                span { class: "browser-row-label", {elide::end(mc_name, dock_w - 165.0, 13.0)} }
+                                                TreeLabel { text: mc_name.to_string(), reserve: 165.0 }
                                                 div { class: "browser-row-actions",
                                                     button {
                                                         id: "{more_id}",
@@ -2348,7 +2335,7 @@ pub fn SimBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Settings, size: 16 }
                                 }
-                                span { class: "browser-row-label", "Study Settings" }
+                                TreeLabel { text: "Study Settings".to_owned(), reserve: elide::row_reserve(1, 0) }
                             }
                         }
 
@@ -2388,9 +2375,7 @@ pub fn SimBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Chart, size: 16 }
                                 }
-                                span { class: "browser-row-label",
-                                    {format!("Results ({results_count})")}
-                                }
+                                TreeLabel { text: format!("Results ({results_count})"), reserve: elide::row_reserve(1, 0) }
                             }
                         }
                     }

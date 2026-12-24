@@ -5,6 +5,7 @@ use crate::automation::ui_semantic_slug;
 use crate::components::tool_strip::tools_for_profile_and_workspace;
 use crate::error::AppError;
 use crate::scenes::all_shots;
+use crate::state::{SimBoltPreloadItem, SimContactItem, SimThermalBcItem};
 use crate::state::{StudioState, WorkspaceMode, WorkspaceProfile, compute_layout};
 
 fn scene(id: &str) -> Result<StudioState, AppError> {
@@ -32,7 +33,13 @@ fn toolbar_buttons_stay_left_of_the_right_panel() -> Result<(), AppError> {
             WorkspaceMode::Motion,
             WorkspaceMode::Render,
         ] {
-            for (width, height) in [(1280_u32, 800_u32), (1440, 900)] {
+            for (width, height) in [
+                (1280_u32, 800_u32),
+                (1440, 900),
+                (1600, 900),
+                (1700, 900),
+                (1920, 1080),
+            ] {
                 let mut state = base.clone();
                 state.workspace = mode;
                 state.active_profile = profile;
@@ -220,5 +227,101 @@ fn toolbars_that_fit_at_1440_keep_every_button() -> Result<(), AppError> {
     let ids = ["tool.mold-draft", "tool.print-check"];
     let rects = inspect_rendered_dom_rects(&state, 1440, 900, 1.0, &ids)?;
     assert!(rects.values().filter(|[_, _, w, _]| *w > 0.0).count() == 2);
+    Ok(())
+}
+
+#[test]
+fn every_tree_row_label_goes_through_the_shortening_component() -> Result<(), AppError> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/components");
+    let mut pending = vec![root];
+    let mut raw = Vec::new();
+    while let Some(dir) = pending.pop() {
+        for entry in std::fs::read_dir(dir)? {
+            let path = entry?.path();
+            if path.is_dir() {
+                pending.push(path);
+                continue;
+            }
+            if path.ends_with("elide.rs") {
+                continue;
+            }
+            for (line, text) in std::fs::read_to_string(&path)?.lines().enumerate() {
+                if text.contains("\"browser-row-label\"") || text.contains("\"virtual-tree-label\"")
+                {
+                    raw.push(format!("{}:{}", path.display(), line + 1));
+                }
+            }
+        }
+    }
+    assert!(raw.is_empty(), "{raw:#?}");
+    Ok(())
+}
+
+#[test]
+fn long_names_in_every_workbench_tree_are_shortened() -> Result<(), AppError> {
+    const LONG: &str = "A very long user supplied name that cannot possibly fit the browser";
+    let mut states = Vec::new();
+
+    let mut surface = scene("A17_dark_class_a_zebra")?;
+    surface.workspace = WorkspaceMode::Surface;
+    for body in &mut surface.bodies {
+        body.label = LONG.to_owned();
+        body.is_open_surface = true;
+    }
+    for feature in &mut surface.features {
+        feature.label = LONG.to_owned();
+    }
+    states.push(("surface", surface));
+
+    let mut drawing = scene("A11_light_drawing")?;
+    drawing.set_workspace(WorkspaceMode::Drawing);
+    for sheet in &mut drawing.paper_sheets {
+        sheet.name = LONG.to_owned();
+    }
+    states.push(("drawing", drawing));
+
+    let mut sim = scene("A13_dark_sim_fea")?;
+    sim.sim_setup.thermal_bcs.push(SimThermalBcItem {
+        name: LONG.to_owned(),
+        ..SimThermalBcItem::default()
+    });
+    sim.sim_setup.contacts.push(SimContactItem {
+        name: LONG.to_owned(),
+        ..SimContactItem::default()
+    });
+    sim.sim_setup.bolt_preloads.push(SimBoltPreloadItem {
+        name: LONG.to_owned(),
+        ..SimBoltPreloadItem::default()
+    });
+    states.push(("sim", sim));
+
+    for (what, state) in states {
+        let (doc, ..) = build_settled_dioxus_document(&state, 1440, 900, 1.0)?;
+        let inner = doc.inner.borrow();
+        let mut seen = 0;
+        for label in inner
+            .query_selector_all(".browser-row-label, .virtual-tree-label")
+            .map_err(|_| AppError::Render("bad label selector".to_owned()))?
+        {
+            let Some(node) = inner.get_node(label) else {
+                continue;
+            };
+            let Some(text) = node
+                .element_data()
+                .and_then(|element| element.inline_layout_data.as_ref())
+            else {
+                continue;
+            };
+            let room = node.final_layout().size.width;
+            assert!(
+                room <= 0.0 || text.layout.full_width() <= room + 0.5,
+                "{what}: {:?} {} > {room}",
+                text.text,
+                text.layout.full_width()
+            );
+            seen += usize::from(text.text.contains('…'));
+        }
+        assert!(seen > 0, "{what}: no long name was on screen");
+    }
     Ok(())
 }
