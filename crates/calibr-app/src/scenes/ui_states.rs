@@ -1,13 +1,15 @@
 //! Part C UI state scenes: CAM panel tool-library states, a long-name model tree, an error message and an empty document.
 
 use calibr::cam::ContourSide;
-use calibr::view::{CadScene, ThemeMode};
+use calibr::view::ThemeMode;
 
 use super::ShotSpec;
 use super::common::bracket_state;
 use crate::cam::{CamOpEntry, CamOpKind};
 use crate::error::AppError;
-use crate::state::{InspectorPanel, StudioState, WorkspaceProfile};
+use crate::state::{InspectorPanel, StudioState, WorkspaceMode, WorkspaceProfile};
+
+const TOOL_LIBRARY: &str = "format_version = 1\n\n[tool 1]\nkind = FlatEndMill\ndiameter_mm = 6\nflute_length_mm = 20\ncorner_radius_mm = 0\nshank_diameter_mm = 6\nstickout_mm = 30\nholder_diameter_mm = 20\nrpm = 12000\nfeed_mm_min = 800\nplunge_mm_min = 280\n";
 
 fn cam_panel_state() -> Result<StudioState, AppError> {
     let mut state = bracket_state(ThemeMode::Dark, false)?;
@@ -31,7 +33,7 @@ pub(super) fn shot_c01_cam_no_library() -> Result<ShotSpec, AppError> {
 
 pub(super) fn shot_c02_cam_tool_unpicked() -> Result<ShotSpec, AppError> {
     let mut state = cam_panel_state()?;
-    state.cam.library_loaded = true;
+    state.cam.load_tool_library_text(TOOL_LIBRARY)?;
     state.cam.tab = "Operations".to_owned();
     state.cam.operations.push(CamOpEntry {
         id: 1,
@@ -83,33 +85,31 @@ pub(super) fn shot_c03_tree_long_names() -> Result<ShotSpec, AppError> {
 }
 
 pub(super) fn shot_c04_error_message() -> Result<ShotSpec, AppError> {
-    let mut state = bracket_state(ThemeMode::Dark, false)?;
-    state.inspector = InspectorPanel::ErrorDetail {
-        title: "Rebuild Failed".to_owned(),
-        code: "Feature Depends On Missing Sketch".to_owned(),
-        detail: "Feature 5 \"Corner Rounds\" references edge set near:[64 mm, -21 mm, 6 mm] which no longer exists after feature 2 was edited.".to_owned(),
-        hint: "Re-select the edges for Corner Rounds or roll the timeline back before feature 2.".to_owned(),
-    };
+    let mut state = cam_panel_state()?;
+    state.cam.tab = "Tools".to_owned();
+    let _ = state
+        .cam
+        .load_tool_library_text("format_version = 1\n\n[tool 1]\nkind = NoSuchKind\n");
+    state
+        .cam
+        .error
+        .as_ref()
+        .ok_or_else(|| AppError::Render("tool library load did not fail".to_owned()))?;
     Ok(ShotSpec {
         id: "C04_error_message",
         part: "C",
         theme: ThemeMode::Dark,
         filename: "ui/C04_error_message.png",
-        description: "Rebuild error detail inspector with code, message and recovery hint",
+        description: "CAM tool library load error shown by the real loader in the CAM panel error box",
         state,
     })
 }
 
 pub(super) fn shot_c05_empty_document() -> Result<ShotSpec, AppError> {
-    let mut scene = CadScene::new();
-    scene.theme = ThemeMode::Dark;
-    let state = StudioState {
-        doc_title: "untitled.step".to_owned(),
-        theme: ThemeMode::Dark,
-        sketch_dof_label: "No Active Model".to_owned(),
-        scene,
-        ..StudioState::default()
-    };
+    let mut state = StudioState::with_start_hub();
+    state.create_new_document_for_mode(WorkspaceMode::Part);
+    state.theme = ThemeMode::Dark;
+    state.scene.theme = ThemeMode::Dark;
     Ok(ShotSpec {
         id: "C05_empty_document",
         part: "C",
