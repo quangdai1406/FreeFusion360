@@ -42,8 +42,8 @@ pub struct ShowcaseFeature {
     pub title: &'static str,
 }
 
-/// Canonical 18 non-redundant showcase features rendered in both `dark/` and `light/` (36 PNGs).
-pub const SHOWCASE_FEATURES: [ShowcaseFeature; 18] = [
+/// Canonical 23 non-redundant showcase features rendered in both `dark/` and `light/` (46 PNGs).
+pub const SHOWCASE_FEATURES: [ShowcaseFeature; 23] = [
     ShowcaseFeature {
         slug: "bracket-hero",
         source_shot_id: "A01_dark_bracket",
@@ -133,6 +133,31 @@ pub const SHOWCASE_FEATURES: [ShowcaseFeature; 18] = [
         slug: "start-hub",
         source_shot_id: "A20_light_start_hub",
         title: "Start Hub & Interactive Onboarding",
+    },
+    ShowcaseFeature {
+        slug: "cam-no-library",
+        source_shot_id: "C01_cam_no_library",
+        title: "CAM Tools Panel Without a Tool Library",
+    },
+    ShowcaseFeature {
+        slug: "cam-tool-unpicked",
+        source_shot_id: "C02_cam_tool_unpicked",
+        title: "CAM Operation With No Tool Picked",
+    },
+    ShowcaseFeature {
+        slug: "tree-long-names",
+        source_shot_id: "C03_tree_long_names",
+        title: "Model Tree With Long Names",
+    },
+    ShowcaseFeature {
+        slug: "error-message",
+        source_shot_id: "C04_error_message",
+        title: "Rebuild Error Message Inspector",
+    },
+    ShowcaseFeature {
+        slug: "empty-document",
+        source_shot_id: "C05_empty_document",
+        title: "Empty Document",
     },
 ];
 
@@ -718,10 +743,10 @@ mod tests {
     }
 
     #[test]
-    fn showcase_shots_builds_36_symmetric_dark_and_light_pairs() -> Result<(), AppError> {
+    fn showcase_shots_builds_46_symmetric_dark_and_light_pairs() -> Result<(), AppError> {
         let shots = showcase_shots()?;
         assert_eq!(shots.len(), SHOWCASE_FEATURES.len() * 2);
-        assert_eq!(shots.len(), 36);
+        assert_eq!(shots.len(), 46);
 
         let mut dark_slugs = BTreeSet::new();
         let mut light_slugs = BTreeSet::new();
@@ -743,7 +768,7 @@ mod tests {
             }
         }
         assert_eq!(dark_slugs, light_slugs);
-        assert_eq!(dark_slugs.len(), 18);
+        assert_eq!(dark_slugs.len(), 23);
         Ok(())
     }
 

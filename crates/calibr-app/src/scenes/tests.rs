@@ -11,7 +11,7 @@ use crate::state::compute_layout;
 #[test]
 fn all_41_shots_build_with_unique_nonempty_ids() -> Result<(), AppError> {
     let shots = all_shots()?;
-    assert_eq!(shots.len(), 41);
+    assert_eq!(shots.len(), 46);
 
     let mut seen = BTreeSet::new();
     for s in &shots {
