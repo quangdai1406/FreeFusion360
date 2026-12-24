@@ -1,5 +1,6 @@
 use super::support::*;
 
+const OPEN_FACE: &str = include_str!("../../../calibr-step/tests/fixtures/open_face.step");
 const BOX_AND_FACE: &str =
     include_str!("../../../calibr-step/tests/fixtures/box_and_open_face.step");
 const PUCK: &str = include_str!("../../../calibr-step/tests/fixtures/seamless_rounded_puck.step");
@@ -38,6 +39,14 @@ fn mentions_open_shell(out: &Value) -> bool {
 async fn headless_import_returns_the_warning() -> TestResult {
     let (out, _, _) = import(BOX_AND_FACE).await?;
     assert!(mentions_open_shell(&out), "{out}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn headless_import_of_a_surface_only_file_returns_the_warning() -> TestResult {
+    let (out, _, _) = import(OPEN_FACE).await?;
+    assert!(mentions_open_shell(&out), "{out}");
+    assert_eq!(out["imported_bodies"], json!(1), "{out}");
     Ok(())
 }
 

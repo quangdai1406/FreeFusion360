@@ -344,8 +344,7 @@ fn diff_bodies(
         let volume_warning = VolumeCheck::delta(check(old_eval), check(new_eval)).warning();
         let entry = match (old_eval.bodies.get(&id), new_eval.bodies.get(&id)) {
             (Some(old_b), Some(new_b)) => {
-                let same_solid = old_b.solid.canonical_hash(density_mm)?
-                    == new_b.solid.canonical_hash(density_mm)?;
+                let same_solid = body_hash(old_b, density_mm)? == body_hash(new_b, density_mm)?;
                 if same_solid && old_b.name == new_b.name {
                     BodyDiff {
                         id,
@@ -402,6 +401,15 @@ fn diff_bodies(
     }
 
     Ok(out)
+}
+
+/// Geometry digest of `body`, which may be a closed solid or an open surface.
+fn body_hash(body: &BodyState, density_mm: f64) -> Result<ContentHash, AiError> {
+    Ok(if body.open_shell.is_some() {
+        body.solid.canonical_open_shell_hash(&body.mass)?
+    } else {
+        body.solid.canonical_hash(density_mm)?
+    })
 }
 
 #[inline]
