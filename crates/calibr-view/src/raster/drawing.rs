@@ -354,7 +354,13 @@ fn render_drawing_view(
     let lbl_scale = (1.2_f32 * ui_scale).min((view_h * 0.08) / 7.0).max(0.75);
     let lbl_w = bitmap_text_width(&view.label, lbl_scale);
     let geom_bot = cy_px + (0.5 * bh * scale) as f32;
-    let lbl_y = (geom_bot + 26.0 * ui_scale).min(vy1 - 12.0 * ui_scale);
+    let dims_bot = view
+        .dimensions
+        .iter()
+        .filter_map(|dim| dim_label_box(dim, &map_pt, ui_scale))
+        .map(|b| b[3])
+        .fold(f32::MIN, f32::max);
+    let lbl_y = view_label_top(geom_bot, dims_bot, vy1, ui_scale);
     draw_bitmap_text(
         &view.label,
         [cx_px - 0.5 * lbl_w, lbl_y],
@@ -456,6 +462,54 @@ fn draw_engineering_dim_lines<F: Fn([f64; 2]) -> [f32; 2]>(
     draw_arrowhead(fb, db, [ux, uy], color, ui_scale);
 }
 
+fn view_label_top(geom_bot: f32, dims_bot: f32, vy1: f32, ui_scale: f32) -> f32 {
+    (geom_bot + 26.0 * ui_scale)
+        .max(dims_bot + 4.0 * ui_scale)
+        .min(vy1 - 12.0 * ui_scale)
+}
+
+fn dim_text_origin<F: Fn([f64; 2]) -> [f32; 2]>(
+    dim: &DrawingDim2d,
+    map_pt: &F,
+    ui_scale: f32,
+) -> Option<[f32; 2]> {
+    let pa = map_pt(dim.a_mm);
+    let pb = map_pt(dim.b_mm);
+    let pd = map_pt(dim.dim_pt_mm);
+    let txt_scale = 1.25_f32 * ui_scale;
+    let txt_w = bitmap_text_width(&dim.label, txt_scale);
+    if dim.is_leader {
+        let tx = if pd[0] >= pa[0] {
+            pd[0] + 4.0 * ui_scale
+        } else {
+            pd[0] - txt_w - 4.0 * ui_scale
+        };
+        return Some([tx, pd[1] - 11.0 * ui_scale]);
+    }
+    let (da, db, ..) = linear_dim_endpoints(pa, pb, pd)?;
+    Some([
+        0.5 * (da[0] + db[0]) - 0.5 * txt_w,
+        0.5 * (da[1] + db[1]) - 3.5 * txt_scale,
+    ])
+}
+
+fn dim_label_box<F: Fn([f64; 2]) -> [f32; 2]>(
+    dim: &DrawingDim2d,
+    map_pt: &F,
+    ui_scale: f32,
+) -> Option<[f32; 4]> {
+    let [tx, ty] = dim_text_origin(dim, map_pt, ui_scale)?;
+    let txt_scale = 1.25_f32 * ui_scale;
+    let pad_x = 4.0_f32 * ui_scale;
+    let pad_y = 3.0_f32 * ui_scale;
+    Some([
+        tx - pad_x,
+        ty - pad_y,
+        tx + bitmap_text_width(&dim.label, txt_scale) + pad_x,
+        ty + 7.0 * txt_scale + pad_y,
+    ])
+}
+
 fn draw_engineering_dim_label<F: Fn([f64; 2]) -> [f32; 2]>(
     fb: &mut FrameBuffer,
     dim: &DrawingDim2d,
@@ -463,53 +517,14 @@ fn draw_engineering_dim_label<F: Fn([f64; 2]) -> [f32; 2]>(
     ui_scale: f32,
     color: [f32; 4],
 ) {
-    let pa = map_pt(dim.a_mm);
-    let pb = map_pt(dim.b_mm);
-    let pd = map_pt(dim.dim_pt_mm);
-    let txt_scale = 1.25_f32 * ui_scale;
-    let txt_w = bitmap_text_width(&dim.label, txt_scale);
-    let txt_h = 7.0 * txt_scale;
-    let pad_x = 4.0_f32 * ui_scale;
-    let pad_y = 3.0_f32 * ui_scale;
-
-    if dim.is_leader {
-        let tail_dir = if pd[0] >= pa[0] { 1.0_f32 } else { -1.0_f32 };
-        let tail_end = [pd[0] + tail_dir * (txt_w + 8.0 * ui_scale), pd[1]];
-        let tx = if tail_dir > 0.0 {
-            pd[0] + 4.0 * ui_scale
-        } else {
-            tail_end[0] + 4.0 * ui_scale
-        };
-        let ty = pd[1] - 11.0 * ui_scale;
-        fill_rect_px(
-            fb,
-            tx - pad_x,
-            ty - pad_y,
-            tx + txt_w + pad_x,
-            ty + txt_h + pad_y,
-            [1.0, 1.0, 1.0, 1.0],
-        );
-        draw_bitmap_text(&dim.label, [tx, ty], color, txt_scale, fb);
-        return;
-    }
-
-    let Some((da, db, _, _, _, _, _)) = linear_dim_endpoints(pa, pb, pd) else {
+    let (Some(origin), Some([x0, y0, x1, y1])) = (
+        dim_text_origin(dim, map_pt, ui_scale),
+        dim_label_box(dim, map_pt, ui_scale),
+    ) else {
         return;
     };
-
-    // Centered label with #FFFFFF paper knockout box so dim line never strikes through text.
-    let mid = [0.5 * (da[0] + db[0]), 0.5 * (da[1] + db[1])];
-    let tx = mid[0] - 0.5 * txt_w;
-    let ty = mid[1] - 0.5 * txt_h;
-    fill_rect_px(
-        fb,
-        tx - pad_x,
-        ty - pad_y,
-        tx + txt_w + pad_x,
-        ty + txt_h + pad_y,
-        [1.0, 1.0, 1.0, 1.0],
-    );
-    draw_bitmap_text(&dim.label, [tx, ty], color, txt_scale, fb);
+    fill_rect_px(fb, x0, y0, x1, y1, [1.0, 1.0, 1.0, 1.0]);
+    draw_bitmap_text(&dim.label, origin, color, 1.25 * ui_scale, fb);
 }
 
 type LinearDimGeometry = ([f32; 2], [f32; 2], f32, f32, f32, f32, f32);
@@ -1153,5 +1168,18 @@ fn draw_sheet_bom_table(
             rx += w;
         }
         cur_y += row_h;
+    }
+}
+
+#[cfg(test)]
+mod label_tests {
+    use super::view_label_top;
+
+    #[test]
+    fn view_label_sits_below_the_lowest_dimension_label() {
+        let (geom_bot, dims_bot, vy1) = (200.0, 236.0, 400.0);
+        assert!(view_label_top(geom_bot, dims_bot, vy1, 1.0) >= dims_bot);
+        assert!((view_label_top(geom_bot, f32::MIN, vy1, 1.0) - 226.0).abs() < 1e-3);
+        assert!(view_label_top(geom_bot, 500.0, vy1, 1.0) <= vy1 - 12.0 + 1e-3);
     }
 }

@@ -13,6 +13,7 @@ use dioxus_native::prelude::dioxus_html::input_data::keyboard_types::{
 };
 use dioxus_native::prelude::*;
 
+use crate::components::elide::{self, TreeLabel};
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::root::LiveMountedNodes;
 use crate::components::widgets::{
@@ -53,6 +54,7 @@ pub(super) struct ModelBrowserSnapshot {
     params: Vec<ParamRow>,
     configs: Vec<String>,
     active_config: String,
+    pub(super) dock_w: f32,
     active_profile: WorkspaceProfile,
     hole_bodies: BTreeSet<u64>,
     open_popover_id: Option<String>,
@@ -377,7 +379,7 @@ fn render_origin_section(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Origin, size: 16 }
             }
-            span { class: "browser-row-label", "Origin" }
+            TreeLabel { text: "Origin".to_owned(), reserve: elide::row_reserve(1, 0) }
         }
         if expanded {
             for (plane_key, plane_label) in planes {
@@ -401,7 +403,7 @@ fn render_origin_section(
                     span { class: "browser-row-icon",
                         CadIconSvg { icon: CadIcon::Face, size: 15 }
                     }
-                    span { class: "browser-row-label", "{plane_label}" }
+                    TreeLabel { text: plane_label.to_string(), reserve: elide::row_reserve(2, 1) }
                     div { class: "browser-row-actions is-hover-reveal",
                         button {
                             id: "model.origin.{plane_key}.sketch",
@@ -532,7 +534,7 @@ fn render_parameters_section(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Parameter, size: 16 }
             }
-            span { class: "browser-row-label", "Parameters ({params.len()})" }
+            TreeLabel { text: format!("Parameters ({})", params.len()), reserve: elide::row_reserve(1, 2) }
             div { class: "browser-row-actions",
                 button {
                     id: "sidebar.params.add",
@@ -802,6 +804,7 @@ fn render_configs_section(
     configs: &[String],
     active_config: &str,
     filter_q: &str,
+    dock_w: f32,
 ) -> Element {
     let is_filtering = !filter_q.is_empty();
     let matching_cfgs: Vec<String> = configs
@@ -839,9 +842,9 @@ fn render_configs_section(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Layers, size: 16 }
             }
-            span { class: "browser-row-label", "Configurations" }
+            TreeLabel { text: "Configurations".to_owned(), reserve: elide::row_reserve(1, 0) }
             if has_multiple {
-                span { class: "virtual-tree-badge", "{active_config}" }
+                span { class: "virtual-tree-badge", {elide::end(active_config, dock_w - 200.0, 11.0)} }
             }
         }
 
@@ -875,7 +878,7 @@ fn render_configs_section(
                                     size: 14,
                                 }
                             }
-                            span { class: "browser-row-label", "{cfg}" }
+                            TreeLabel { text: cfg.to_string(), reserve: 140.0 }
                         }
                     }
                 }
@@ -1148,6 +1151,11 @@ fn render_features_section(
         features.iter().map(|f| (f.id, f.clone())).collect();
     let ordered_root_fids: Vec<u64> = features.iter().map(|f| f.id).collect();
     let rb_after_id = rollback_after_node_id.clone();
+    let badged_rows: BTreeSet<String> = feat_nodes
+        .iter()
+        .filter(|node| node.badge.is_some())
+        .map(|node| node.id.clone())
+        .collect();
 
     let mut feat_more_opts_map: BTreeMap<String, Vec<SelectOption>> = BTreeMap::new();
     for feat in features {
@@ -1233,7 +1241,7 @@ fn render_features_section(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Folder, size: 16 }
             }
-            span { class: "browser-row-label", "Features ({top_level_count})" }
+            TreeLabel { text: format!("Features ({})", top_level_count), reserve: elide::row_reserve(1, 2) }
             div { class: "browser-row-actions is-hover-reveal",
                 button {
                     id: "model.features.add-sketch",
@@ -1330,10 +1338,10 @@ fn render_features_section(
                     },
                     render_label: Callback::new(move |node_id: String| {
                         let Some(&fid) = row_fid_label.get(&node_id) else {
-                            return rsx! { span { class: "virtual-tree-label", "{node_id}" } };
+                            return rsx! { TreeLabel { text: node_id.to_string(), reserve: 151.0, in_virtual_tree: true } };
                         };
                         let Some(feat) = feat_by_id_label.get(&fid) else {
-                            return rsx! { span { class: "virtual-tree-label", "{node_id}" } };
+                            return rsx! { TreeLabel { text: node_id.to_string(), reserve: 151.0, in_virtual_tree: true } };
                         };
                         if let Some((ren_fid, ref draft)) = renaming_snapshot
                             && ren_fid == fid
@@ -1392,10 +1400,10 @@ fn render_features_section(
                             span { class: "browser-row-icon",
                                 CadIconSvg { icon: feat.icon, size: 15 }
                             }
-                            span {
-                                class: "virtual-tree-label",
-                                title: "{feat.label}",
-                                "{feat.label}"
+                            TreeLabel {
+                                text: feat.label.clone(),
+                                reserve: if badged_rows.contains(&node_id) { 185.0 } else { 151.0 },
+                                in_virtual_tree: true,
                             }
                         }
                     }),
@@ -1721,7 +1729,7 @@ fn render_bodies_section(
             span { class: "browser-row-icon",
                 CadIconSvg { icon: CadIcon::Folder, size: 16 }
             }
-            span { class: "browser-row-label", "Bodies ({bodies.len()})" }
+            TreeLabel { text: format!("Bodies ({})", bodies.len()), reserve: elide::row_reserve(1, 0) }
         }
 
         if expanded {
@@ -1770,23 +1778,19 @@ fn render_bodies_section(
                     },
                     render_label: Callback::new(move |node_id: String| {
                         let Some(raw_id) = node_id.strip_prefix("body.") else {
-                            return rsx! { span { class: "virtual-tree-label", "{node_id}" } };
+                            return rsx! { TreeLabel { text: node_id.to_string(), reserve: 147.0, in_virtual_tree: true } };
                         };
                         let Ok(body_id) = raw_id.parse::<u64>() else {
-                            return rsx! { span { class: "virtual-tree-label", "{node_id}" } };
+                            return rsx! { TreeLabel { text: node_id.to_string(), reserve: 147.0, in_virtual_tree: true } };
                         };
                         let Some(body) = body_map_label.get(&body_id) else {
-                            return rsx! { span { class: "virtual-tree-label", "{node_id}" } };
+                            return rsx! { TreeLabel { text: node_id.to_string(), reserve: 147.0, in_virtual_tree: true } };
                         };
                         rsx! {
                             span { class: "browser-row-icon",
                                 CadIconSvg { icon: CadIcon::Part, size: 15 }
                             }
-                            span {
-                                class: "virtual-tree-label",
-                                title: "{body.label}",
-                                "{body.label}"
-                            }
+                            TreeLabel { text: body.label.to_string(), reserve: 147.0, in_virtual_tree: true }
                         }
                     }),
                     render_trailing: Callback::new(move |node_id: String| {
@@ -2164,6 +2168,7 @@ fn read_model_snapshot(app: &StudioState) -> ModelBrowserSnapshot {
         params: app.params.clone(),
         configs: app.configs.clone(),
         active_config: app.active_config.clone(),
+        dock_w: elide::sidebar_width_px(app),
         active_profile: app.active_profile,
         hole_bodies: app.hole_bodies.clone(),
         open_popover_id: app.open_popover_id.clone(),
@@ -2390,11 +2395,7 @@ pub(super) fn ModelBrowser() -> Element {
                     span { class: "browser-row-icon",
                         CadIconSvg { icon: CadIcon::Part, size: 16 }
                     }
-                    span {
-                        class: "browser-row-label",
-                        title: "{snap.root_doc_label}",
-                        "{snap.root_doc_label}"
-                    }
+                    TreeLabel { text: snap.root_doc_label.to_string(), reserve: 112.0 }
                     div {
                         class: if root_more_open {
                             "browser-row-actions"
@@ -2494,8 +2495,7 @@ pub(super) fn ModelBrowser() -> Element {
                         configs_open,
                         &snap.configs,
                         &snap.active_config,
-                        &filter_q,
-                    )}
+                        &filter_q, snap.dock_w,)}
                     if snap.workspace == WorkspaceMode::Assembly {
                         {render_assembly_sections(
                             state,
@@ -2534,8 +2534,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.cst_features,
                             &snap.feature_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q,)}
                         {render_bodies_section(
                             state,
                             bridge,
@@ -2550,8 +2549,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.hole_bodies,
                             &snap.body_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q,)}
                     } else if snap.workspace == WorkspaceMode::Surface {
                         {render_surface_sections(
                             state,
@@ -2581,8 +2579,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.cst_features,
                             &snap.feature_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q,)}
                         {render_bodies_section(
                             state,
                             bridge,
@@ -2597,8 +2594,7 @@ pub(super) fn ModelBrowser() -> Element {
                             &snap.hole_bodies,
                             &snap.body_diff_badges,
                             &snap.open_popover_id,
-                            &filter_q,
-                        )}
+                            &filter_q,)}
                     }
                 }
             }

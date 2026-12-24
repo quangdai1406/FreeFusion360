@@ -3,6 +3,7 @@
 pub mod assistant;
 pub mod cam_panel;
 pub mod design_study_panel;
+mod elide;
 pub mod ergo_panel;
 pub mod icons;
 pub mod inspector;

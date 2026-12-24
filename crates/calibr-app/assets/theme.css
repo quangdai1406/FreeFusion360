@@ -5906,6 +5906,10 @@
   gap: 2px;
 }
 
+.browser-tree > * {
+  flex-shrink: 0;
+}
+
 .browser-row {
   display: flex;
   flex-direction: row;
@@ -6509,6 +6513,33 @@
   }
 }
 
+.tool-strip.narrow-ribbon .tool-btn.tool-part-more-btn {
+  display: none;
+}
+
+@media (min-width: 1600px) and (max-width: 1699px) {
+  .studio-body-3col .tool-strip.part-ribbon .tool-btn.tool-btn-secondary,
+  .studio-body-3col .tool-strip.part-ribbon .tool-group.tool-group-secondary,
+  .studio-body-3col .tool-strip.part-ribbon .tool-divider.tool-divider-secondary {
+    display: none;
+  }
+
+  .studio-body-3col .tool-strip.part-ribbon .tool-btn.tool-part-more-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 1439px) {
+  .studio-body-3col .tool-strip.narrow-ribbon .tool-btn.tool-btn-secondary,
+  .studio-body-3col .tool-strip.narrow-ribbon .tool-group.tool-group-secondary {
+    display: none;
+  }
+
+  .studio-body-3col .tool-strip.narrow-ribbon .tool-btn.tool-part-more-btn {
+    display: inline-flex;
+  }
+}
+
 @media (max-width: 1279px) {
   .tool-strip.sketch-ribbon .tool-btn,
   .tool-strip.part-ribbon .tool-btn {
@@ -6655,6 +6686,21 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   flex-shrink: 0;
+}
+
+.assistant-popup .assistant-review-card {
+  flex-shrink: 1;
+  min-height: 0;
+}
+
+.assistant-popup .assistant-review-card > * {
+  flex-shrink: 0;
+}
+
+.assistant-popup .assistant-review-card > .assistant-review-body {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .assistant-review-header {

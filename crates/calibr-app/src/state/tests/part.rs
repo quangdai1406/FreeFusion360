@@ -2842,3 +2842,16 @@ fn restore_tab_snapshot_syncs_scene_theme_and_exploded_witness_lines() {
     assert!(state.exploded_view);
     assert_eq!(state.witness_lines[0].2, light_trail);
 }
+
+#[test]
+fn sketch_dimension_leaves_its_label_to_the_constraint_overlay() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.sketch_add_dimension()?;
+    assert!(state.world_callouts.is_empty());
+    let (sketch, _) = state
+        .active_sketch
+        .as_ref()
+        .ok_or_else(|| AppError::Render("no active sketch".to_string()))?;
+    assert_eq!(sketch.constraints.len(), 1);
+    Ok(())
+}

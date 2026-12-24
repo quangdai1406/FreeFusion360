@@ -11,6 +11,7 @@ use calibr::sketch::{
 use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
+use crate::components::elide::{self, TreeLabel};
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::root::LiveMountedNodes;
 use crate::components::widgets::{OverlayPortalState, PopoverRegistry, SelectOption};
@@ -636,13 +637,11 @@ pub(super) fn SketchBrowser() -> Element {
                         span { class: "browser-row-icon",
                             CadIconSvg { icon: CadIcon::Sketch, size: 16 }
                         }
-                        span { class: "browser-row-label",
-                            if snap.pending_plane_pick {
-                                "Pick Sketch Plane"
+                        TreeLabel { text: if snap.pending_plane_pick {
+                                "Pick Sketch Plane".to_owned()
                             } else {
-                                "Start Sketch"
-                            }
-                        }
+                                "Start Sketch".to_owned()
+                            }, reserve: elide::row_reserve(1, 0) }
                     }
                     for (plane_key, plane_label) in [("xy", "XY Plane"), ("xz", "XZ Plane"), ("yz", "YZ Plane")] {
                         if matches_filter(&filter_q, plane_label) {
@@ -657,7 +656,7 @@ pub(super) fn SketchBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Face, size: 15 }
                                 }
-                                span { class: "browser-row-label", "{plane_label}" }
+                                TreeLabel { text: plane_label.to_string(), reserve: elide::row_reserve(2, 0) }
                             }
                         }
                     }
@@ -706,11 +705,7 @@ pub(super) fn SketchBrowser() -> Element {
                         span { class: "browser-row-icon",
                             CadIconSvg { icon: CadIcon::Sketch, size: 16 }
                         }
-                        span {
-                            class: "browser-row-label",
-                            title: "{snap.sketch_title}",
-                            "{snap.sketch_title}"
-                        }
+                        TreeLabel { text: snap.sketch_title.to_string(), reserve: 140.0 }
                         div {
                             class: if root_more_open {
                                 "browser-row-actions"
@@ -788,7 +783,7 @@ pub(super) fn SketchBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Folder, size: 16 }
                                 }
-                                span { class: "browser-row-label", "Entities ({total_entities})" }
+                                TreeLabel { text: format!("Entities ({})", total_entities), reserve: elide::row_reserve(1, 0) }
                             }
 
                             if entities_expanded {
@@ -824,11 +819,7 @@ pub(super) fn SketchBrowser() -> Element {
                                                     span { class: "browser-row-icon",
                                                         CadIconSvg { icon: seg.icon, size: 15 }
                                                     }
-                                                    span {
-                                                        class: "browser-row-label",
-                                                        title: "{seg.label}",
-                                                        "{seg.label}"
-                                                    }
+                                                    TreeLabel { text: seg.label.to_string(), reserve: elide::row_reserve(2, 2) }
                                                     if seg.is_construction {
                                                         span { class: "virtual-tree-badge is-warn", "REF" }
                                                     } else if seg.is_fixed {
@@ -879,7 +870,7 @@ pub(super) fn SketchBrowser() -> Element {
                                             span { class: "browser-row-icon",
                                                 CadIconSvg { icon: CadIcon::Target, size: 15 }
                                             }
-                                            span { class: "browser-row-label", "{pt.label}" }
+                                            TreeLabel { text: pt.label.to_string(), reserve: elide::row_reserve(2, 0) }
                                         }
                                     }
                                 }
@@ -915,7 +906,7 @@ pub(super) fn SketchBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Measure, size: 16 }
                                 }
-                                span { class: "browser-row-label", "Dimensions ({snap.dimensions.len()})" }
+                                TreeLabel { text: format!("Dimensions ({})", snap.dimensions.len()), reserve: elide::row_reserve(1, 0) }
                             }
 
                             if dims_expanded {
@@ -965,11 +956,7 @@ pub(super) fn SketchBrowser() -> Element {
                                                     span { class: "browser-row-icon",
                                                         CadIconSvg { icon: dim.icon, size: 15 }
                                                     }
-                                                    span {
-                                                        class: "browser-row-label",
-                                                        title: "{dim.label}",
-                                                        "{dim.label}"
-                                                    }
+                                                    TreeLabel { text: dim.label.to_string(), reserve: elide::row_reserve(2, 2), keep_tail: true }
                                                     div { class: "browser-row-actions is-hover-reveal",
                                                         button {
                                                             class: if dim.is_driven {
@@ -1046,7 +1033,7 @@ pub(super) fn SketchBrowser() -> Element {
                                 span { class: "browser-row-icon",
                                     CadIconSvg { icon: CadIcon::Constraint, size: 16 }
                                 }
-                                span { class: "browser-row-label", "Constraints ({snap.constraints.len()})" }
+                                TreeLabel { text: format!("Constraints ({})", snap.constraints.len()), reserve: elide::row_reserve(1, 0) }
                             }
 
                             if cons_expanded {
@@ -1091,11 +1078,7 @@ pub(super) fn SketchBrowser() -> Element {
                                                     span { class: "browser-row-icon",
                                                         CadIconSvg { icon: con.icon, size: 15 }
                                                     }
-                                                    span {
-                                                        class: "browser-row-label",
-                                                        title: "{con.label}",
-                                                        "{con.label}"
-                                                    }
+                                                    TreeLabel { text: con.label.to_string(), reserve: elide::row_reserve(2, 1), keep_tail: true }
                                                     div { class: "browser-row-actions is-hover-reveal",
                                                         button {
                                                             class: "browser-icon-btn",

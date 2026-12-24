@@ -9,9 +9,7 @@ use calibr::sketch::{IconCullConfig, PointHandle, Sketch2d, SketchConstraint, an
 use calibr::step::{
     StepBody, StepBodyKind, StepExportConfig, StepImportConfig, export_step, import_step,
 };
-use calibr::view::{
-    CadScene, DiffTag, DisplayMaterial, ProjectionMode, StandardView, ThemeMode, ThemePalette,
-};
+use calibr::view::{CadScene, DiffTag, DisplayMaterial, ProjectionMode, StandardView, ThemeMode};
 
 use super::ShotSpec;
 use super::common::{
@@ -322,7 +320,6 @@ pub(super) fn shot_a03_light_sketch() -> Result<ShotSpec, AppError> {
     );
     scene.rebuild_render_meshes(scene.camera.eye);
 
-    let dim_col = ThemePalette::for_mode(ThemeMode::Light).crease;
     let state = StudioState {
         doc_title: "flange_sketch.calibr".to_string(),
         workspace: WorkspaceMode::Sketch,
@@ -375,32 +372,6 @@ pub(super) fn shot_a03_light_sketch() -> Result<ShotSpec, AppError> {
         selection_label: "1 Under-Constrained (Bore X)".to_string(),
         scene,
         active_sketch: Some((sk, IconCullConfig::default())),
-        witness_lines: vec![
-            ([-32.0, -18.0, 0.0], [-32.0, -23.0, 0.0], dim_col),
-            ([32.0, -18.0, 0.0], [32.0, -23.0, 0.0], dim_col),
-            ([32.0, -18.0, 0.0], [38.0, -18.0, 0.0], dim_col),
-            ([32.0, 18.0, 0.0], [38.0, 18.0, 0.0], dim_col),
-        ],
-        world_callouts: vec![
-            (
-                [-32.0, -22.0, 0.0],
-                [32.0, -22.0, 0.0],
-                [0.0, -26.0, 0.0],
-                "64.000 mm".to_string(),
-            ),
-            (
-                [36.5, -18.0, 0.0],
-                [36.5, 18.0, 0.0],
-                [44.5, 0.0, 0.0],
-                "36.000 mm".to_string(),
-            ),
-            (
-                [0.0, 0.0, 0.0],
-                [6.0, 6.0, 0.0],
-                [14.0, 10.0, 0.0],
-                "R8.500 mm".to_string(),
-            ),
-        ],
         ..StudioState::default()
     };
 
