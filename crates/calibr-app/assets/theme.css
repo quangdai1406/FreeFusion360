@@ -875,7 +875,6 @@
 
 [data-theme="light"] .sim-mini-btn {
   background-color: #f8fafc;
-  border-color: #94a3b8;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
@@ -2122,7 +2121,6 @@
 
 [data-theme="light"] .secondary-btn {
   background-color: #f8fafc;
-  border-color: #94a3b8;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10);
 }
 
@@ -2133,7 +2131,6 @@
 
 [data-theme="light"] .secondary-btn:hover {
   background-color: #e2e8f0;
-  border-color: var(--accent);
 }
 
 .secondary-btn:disabled {
@@ -4037,15 +4034,17 @@
 [data-theme="light"] .start-hub-tutorial-card,
 [data-theme="light"] .start-hub-recent-row {
   background-color: #f8fafc;
-  border-color: #cbd5e1;
   color: #0f172a;
+}
+
+[data-theme="light"] .start-hub-tutorial-card {
+  border-color: #cbd5e1;
 }
 
 [data-theme="light"] .start-hub-card:hover,
 [data-theme="light"] .start-hub-sample-card:hover,
 [data-theme="light"] .start-hub-recent-row:hover {
   background-color: #eef4f8;
-  border-color: var(--accent-border);
 }
 
 [data-theme="light"] .start-hub-card-sub,
@@ -6837,22 +6836,18 @@
 
 .assistant-review-actions .secondary-btn {
   background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   box-shadow: none;
 }
 
 [data-theme="light"] .assistant-review-actions .secondary-btn {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  box-shadow: none;
 }
 
 .assistant-review-actions .secondary-btn:hover,
 [data-theme="light"] .assistant-review-actions .secondary-btn:hover {
   background-color: var(--bg-hover);
-  border-color: var(--border-strong);
 }
 
 .assistant-review-actions .primary-btn {
@@ -7279,4 +7274,303 @@
 .shell-overlay-item.disabled:hover {
   border-color: transparent;
   background-color: transparent;
+}
+
+/* Controls: buttons */
+.secondary-btn,
+.sim-mini-btn,
+.cmd-pill,
+.hud-pill,
+.chip-btn,
+.template-card,
+.playbook-card,
+.start-hub-card,
+.start-hub-sample-card,
+.start-hub-recent-row,
+.maker-shape-btn,
+.maker-action-btn,
+.datum-plane-btn,
+.drafting-cmd-chip,
+.sheet-tab,
+.assistant-hdr-btn,
+.assistant-composer-icon,
+.browser-cancel-btn,
+.tool-btn.tool-cancel-sketch,
+.tool-strip .tool-btn.tool-cancel-sketch,
+.tool-strip.sketch-ribbon .tool-btn.tool-cancel-sketch {
+  border-color: var(--border-control);
+}
+
+.mention-chip,
+.drafting-cmd-run {
+  border-color: var(--accent);
+}
+
+.secondary-btn:hover,
+.sim-mini-btn:hover,
+.cmd-pill:hover,
+.hud-pill:hover,
+.chip-btn:hover,
+.template-card:hover,
+.playbook-card:hover,
+.start-hub-card:hover,
+.start-hub-sample-card:hover,
+.start-hub-recent-row:hover,
+.maker-shape-btn:hover,
+.maker-action-btn:hover,
+.drafting-cmd-chip:hover,
+.sheet-tab:hover,
+.assistant-hdr-btn:hover,
+.assistant-composer-icon:hover,
+.tool-btn.tool-cancel-sketch:hover,
+.tool-strip .tool-btn.tool-cancel-sketch:hover,
+.tool-strip.sketch-ribbon .tool-btn.tool-cancel-sketch:hover,
+.drafting-cmd-run:hover,
+.mention-chip:hover,
+[data-theme="light"] .datum-plane-btn:hover,
+.checkbox-row:hover .checkbox-box {
+  border-color: var(--text-secondary);
+}
+
+.browser-cancel-btn:hover {
+  border-color: var(--danger);
+}
+
+.checkbox-box {
+  border-color: var(--border-control);
+}
+
+.checkbox-box.checked {
+  border-color: var(--accent);
+}
+
+.checkbox-row:hover .checkbox-box.checked {
+  border-color: var(--text-secondary);
+}
+
+.cmd-pill.active,
+.sheet-tab.active,
+.drafting-cmd-chip.active,
+.assistant-composer-icon.active,
+.hud-pill.accent,
+.chip-btn.active {
+  border-color: var(--accent);
+}
+
+.hud-pill.accent:hover {
+  border-color: var(--text-secondary);
+}
+
+.chip-btn.active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.maker-action-btn.active {
+  border-color: var(--danger);
+}
+
+.palette-item:hover,
+.attached-mention-label:hover,
+.doc-tab-select:hover {
+  background-color: var(--bg-hover);
+}
+
+[data-theme="light"] .doc-tab-new:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.browser-row-chevron:hover {
+  color: var(--text-primary);
+}
+
+.assistant-stop-btn:hover {
+  opacity: 0.85;
+}
+
+.seg-btn.active:hover:not(:focus),
+.rail-item.active:hover:not(:focus),
+.tool-btn.active:hover:not(:focus),
+.browser-icon-btn.active:hover:not(:focus),
+.status-toggle.active:hover:not(:focus),
+.sheet-tab.active:hover:not(:focus),
+.cmd-pill.active:hover:not(:focus),
+.assistant-seg-tab.active:hover:not(:focus),
+.icon-btn.active:hover:not(:focus),
+.material-list-row.active:hover:not(:focus),
+.chip-btn.active:hover:not(:focus),
+.drafting-cmd-chip.active:hover:not(:focus),
+.assistant-composer-icon.active:hover:not(:focus),
+.tool-btn.open:hover:not(:focus),
+.browser-icon-btn.open:hover:not(:focus),
+.sidebar-action-btn.is-active:hover:not(:focus),
+.shell-overlay-item.selected:hover:not(:focus) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.maker-action-btn.active:hover:not(:focus) {
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+.secondary-btn:disabled,
+.secondary-btn:disabled:hover,
+[data-theme="light"] .secondary-btn:disabled,
+[data-theme="light"] .secondary-btn:disabled:hover {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.sim-mini-btn:disabled,
+.sim-mini-btn:disabled:hover {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--text-muted);
+}
+
+.primary-btn:disabled,
+.primary-btn:disabled:hover {
+  background-color: var(--accent);
+  opacity: 0.45;
+}
+
+.seg-btn:disabled,
+.seg-btn:disabled:hover {
+  opacity: 0.5;
+}
+
+.seg-btn:disabled:hover {
+  background-color: transparent;
+  color: var(--text-secondary);
+}
+
+.seg-btn.active:disabled:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.checkbox-row:disabled,
+.checkbox-row:disabled:hover {
+  color: var(--text-primary);
+  opacity: 0.5;
+}
+
+.checkbox-row:disabled:hover .checkbox-box {
+  border-color: var(--border-control);
+}
+
+.checkbox-row:disabled:hover .checkbox-box.checked {
+  border-color: var(--accent);
+}
+
+.assistant-composer-ghost-btn:disabled,
+.assistant-composer-ghost-btn:disabled:hover {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--text-secondary);
+}
+
+.assistant-hdr-btn:disabled,
+.assistant-hdr-btn:disabled:hover {
+  border-color: var(--border-control);
+  color: var(--text-secondary);
+}
+
+.browser-run-btn:disabled,
+.browser-run-btn:disabled:hover {
+  background-color: var(--accent);
+  opacity: 0.6;
+}
+
+.secondary-btn:focus,
+.sim-mini-btn:focus,
+.cmd-pill:focus,
+.hud-pill:focus,
+.chip-btn:focus,
+.template-card:focus,
+.playbook-card:focus,
+.start-hub-card:focus,
+.start-hub-sample-card:focus,
+.start-hub-recent-row:focus,
+.maker-shape-btn:focus,
+.maker-action-btn:focus,
+.datum-plane-btn:focus,
+.drafting-cmd-chip:focus,
+.sheet-tab:focus,
+.assistant-hdr-btn:focus,
+.assistant-composer-icon:focus,
+.browser-cancel-btn:focus,
+.mention-chip:focus,
+.drafting-cmd-run:focus,
+.rollback-step-btn:focus,
+.rollback-tag:focus,
+.assistant-activity-toggle:focus,
+.assistant-composer-ghost-btn:focus,
+.assistant-icon-btn:focus,
+.assistant-seg-tab:focus,
+.attached-mention-label:focus,
+.attached-mention-remove:focus,
+.brand-trigger:focus,
+.browser-filter-clear:focus,
+.browser-icon-btn:focus,
+.browser-row-chevron:focus,
+.collector-chip-remove:focus,
+.context-menu-item:focus,
+.doc-tab-close:focus,
+.doc-tab-new:focus,
+.doc-tab-select:focus,
+.drag-reorder-handle:focus,
+.explode-step-del:focus,
+.icon-btn:focus,
+.material-list-row:focus,
+.palette-item:focus,
+.rail-item:focus,
+.seg-btn:focus,
+.shell-overlay-item:focus,
+.sidebar-action-btn:focus,
+.sidebar-mention-btn:focus,
+.status-toggle:focus,
+.tool-btn:focus,
+.viewport-hud-icon-btn:focus,
+.viewport-hud-text-btn:focus,
+.virtual-grid-th:focus,
+.virtual-tree-disclosure:focus,
+.viewport-display-bar .popover-select-trigger:focus,
+[data-theme="light"] .viewport-display-bar .popover-select-trigger:focus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.primary-btn:focus,
+.assistant-send-btn:focus,
+.assistant-stop-btn:focus,
+.browser-run-btn:focus,
+.tool-btn-primary:focus {
+  box-shadow: inset 0 0 0 2px var(--text-inverse);
+}
+
+.checkbox-row:focus .checkbox-box {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.checkbox-row:focus .checkbox-box.checked {
+  box-shadow: inset 0 0 0 2px var(--text-inverse);
+}
+
+.assistant-field-group input[type="checkbox"]:hover {
+  outline: 1px solid var(--border-control);
+}
+
+.assistant-field-group input[type="checkbox"]:checked {
+  color: var(--border-control);
+}
+
+[data-theme="light"] .assistant-field-group input[type="checkbox"]:checked {
+  color: var(--accent);
+}
+
+.assistant-field-group input[type="checkbox"]:focus {
+  outline: 2px solid var(--accent);
 }

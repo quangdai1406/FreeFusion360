@@ -3,7 +3,7 @@
 pub mod assistant;
 pub mod cam_panel;
 #[cfg(test)]
-mod control_tests;
+pub(crate) mod control_tests;
 pub mod design_study_panel;
 mod elide;
 pub mod ergo_panel;
