@@ -197,7 +197,7 @@ pub(super) fn render_surface_knit(
                 }
             },
         }
-        div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 6px;",
+        div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-4);",
             button {
                 class: "secondary-btn",
                 onclick: move |_| {
@@ -599,7 +599,7 @@ pub(super) fn render_assembly_bom(
                     on_cell_edit: move |_| {},
                 }
             }
-            div { style: "display: flex; justify-content: flex-end; margin-top: 8px;",
+            div { style: "display: flex; justify-content: flex-end; margin-top: var(--space-8);",
                 button {
                     class: "primary-btn",
                     onclick: move |_| {
@@ -689,7 +689,7 @@ pub(super) fn render_assembly_interference(
                     on_cell_edit: move |_| {},
                 }
             }
-            div { style: "display: flex; justify-content: flex-end; margin-top: 8px;",
+            div { style: "display: flex; justify-content: flex-end; margin-top: var(--space-8);",
                 button {
                     class: "primary-btn",
                     onclick: move |_| {
@@ -947,7 +947,7 @@ pub(super) fn render_drawing_setup(
                     },
                 }
             }
-            div { style: "display: flex; justify-content: flex-end; margin-top: 8px;",
+            div { style: "display: flex; justify-content: flex-end; margin-top: var(--space-8);",
                 button {
                     id: "drawing.update_sheet",
                     class: "primary-btn",

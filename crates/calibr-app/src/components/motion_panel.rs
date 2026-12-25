@@ -18,7 +18,7 @@ fn flat_section_head(title: &str) -> Element {
     rsx! {
         div {
             class: "inspector-flat-section-head",
-            style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);",
+            style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary);",
             span {
                 style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                 CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -69,7 +69,7 @@ pub fn MotionPanel() -> Element {
                     class: "inspector-flat-section",
                     div {
                         class: "field-label mono",
-                        style: "font-size: 1.1rem; line-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;",
+                        style: "font-size: var(--text-11); line-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;",
                         title: "{status}",
                         "{status}"
                     }
@@ -124,10 +124,10 @@ fn joints_and_drivers_card(
     rsx! {
         div { class: "inspector-flat-section", style: "border-top: none;",
             div {
-                style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 2px;",
+                style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: var(--space-2);",
                 div {
                     class: "inspector-flat-section-head",
-                    style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);",
+                    style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary);",
                     span {
                         style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                         CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -140,7 +140,7 @@ fn joints_and_drivers_card(
                     "Sync Mates"
                 }
             }
-            div { style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 2px;",
+            div { style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-2);",
                 for (btn_id, lbl, kind_slug) in [
                     ("motion.add_revolute", "+ Revolute", "revolute"),
                     ("motion.add_slider", "+ Slider", "slider"),
@@ -182,7 +182,7 @@ fn joints_and_drivers_card(
                     for (idx, j) in motion.joints.iter().enumerate() {
                         div {
                             key: "motion-joint-{j.id}",
-                            style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 4px;",
+                            style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-4);",
                             button {
                                 class: "checkbox-row",
                                 onclick: move |_| {
@@ -527,10 +527,10 @@ fn playback_timeline_header(
 ) -> Element {
     rsx! {
         div {
-            style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 2px;",
+            style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: var(--space-2);",
             div {
                 class: "inspector-flat-section-head",
-                style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);",
+                style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary);",
                 span {
                     style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                     CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -615,7 +615,7 @@ fn playback_timeline_card(
                         }
                     },
                 }
-                div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 4px;",
+                div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-4);",
                     button {
                         id: "motion.reset",
                         class: "secondary-btn",

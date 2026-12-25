@@ -223,7 +223,7 @@ fn flat_section_head(title: &'static str) -> Element {
     rsx! {
         div {
             class: "inspector-flat-section-head",
-            style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;",
+            style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);",
             span {
                 style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                 CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -556,14 +556,14 @@ fn render_selection_collector_row(
                 } else {
                     span { class: "collector-chip",
                         span {
-                            style: "display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;",
+                            style: "display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden;",
                             span { style: "display: inline-flex; align-items: center; flex-shrink: 0;",
                                 CadIconSvg { icon: CadIcon::Face, size: 14 }
                             }
                             span { style: "overflow: hidden; text-overflow: ellipsis;", "{chip_text}" }
                         }
                         span {
-                            style: "display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;",
+                            style: "display: inline-flex; align-items: center; gap: var(--space-4); flex-shrink: 0;",
                             CadIconSvg { icon: CadIcon::Target, size: 14 }
                             button {
                                 class: "collector-chip-remove",
@@ -1160,7 +1160,7 @@ fn render_load_kind_specific_fields(
                     }
                 },
             }
-            div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px;",
+            div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-8);",
                 {render_checkbox_toggle(
                     format!("hydro-comp-{load_idx}"),
                     None,
@@ -1414,7 +1414,7 @@ fn render_support_inspector(
             if let Some(ref sup) = sup_owned {
                 match sup.kind {
                     SimSupportKind::Pin => rsx! {
-                        div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px;",
+                        div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-8);",
                             for (dof_idx, dof_lbl, checked) in [
                                 (0_usize, "Radial", sup.radial_fixed),
                                 (1_usize, "Axial", sup.axial_fixed),
@@ -1442,7 +1442,7 @@ fn render_support_inspector(
                         }
                     },
                     SimSupportKind::PrescribedDisplacement => rsx! {
-                        div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px;",
+                        div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-8);",
                             for (axis_i, axis_lbl) in [(0_usize, "Fix X"), (1_usize, "Fix Y"), (2_usize, "Fix Z")] {
                                 {render_checkbox_toggle(
                                     format!("pdisp-fix-{sup_idx}-{axis_i}"),
@@ -1642,7 +1642,7 @@ fn render_global_mesh_inspector(
                 id: "sim.mesh.generate",
                 "data-semantic-id": "sim.mesh.generate",
                 class: "secondary-btn",
-                style: "width: 100%; margin-top: 4px;",
+                style: "width: 100%; margin-top: var(--space-4);",
                 disabled: sim_setup.is_solving,
                 onmounted: move |evt| {
                     register_mounted_node(mounted_nodes, state, "sim.mesh.generate", evt.data());
@@ -1759,7 +1759,7 @@ fn render_mesh_control_inspector(
                 id: "sim.mesh.generate",
                 "data-semantic-id": "sim.mesh.generate",
                 class: "secondary-btn",
-                style: "width: 100%; margin-top: 4px;",
+                style: "width: 100%; margin-top: var(--space-4);",
                 disabled: sim_setup.is_solving,
                 onmounted: move |evt| {
                     register_mounted_node(mounted_nodes, state, "sim.mesh.generate", evt.data());
@@ -2177,7 +2177,7 @@ fn render_results_inspector(
             if let Some(min_fos) = sim_setup.min_fos {
                 {flat_readout_row("Min FOS", format!("{min_fos:.2}"), true)}
             }
-            div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px;",
+            div { class: "checkbox-group", style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-8);",
                 {render_checkbox_toggle(
                     "res-iso-clip".to_owned(),
                     Some("sim.iso_clip"),

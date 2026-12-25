@@ -19,6 +19,34 @@ const FINISHED_SECTIONS: &[(&str, &str)] = &[
         "/* Left Sidebar Sections & Tree Rows */",
     ),
     (
+        "Right Inspector",
+        "/* Flat, De-Cramped SimSetup Inspector Layout */",
+    ),
+    (
+        "Flat, De-Cramped SimSetup Inspector Layout",
+        "/* Exploded View Inspector Panel */",
+    ),
+    (
+        "Exploded View Inspector Panel",
+        "/* Viewport Floating HUD Pills */",
+    ),
+    (
+        "Editable Inspector & Floating Viewport Controls",
+        ".context-menu {",
+    ),
+    (
+        "3-Class Inspector Input Hierarchy (Class A: UnitExprInput, Class B: Collector, Class C: Readout)",
+        "/* 3D Datum-Plane Picker Floating Bar */",
+    ),
+    (
+        ".inspector-flat-section {",
+        "/* Studio UI v0.2: 64px Vertical Icon-Over-Label ToolStrip & Model/Sketch Browser */",
+    ),
+    (
+        "Fastener Catalog 2D & 3D Schematic Preview (Insert Assembly Component)",
+        "/* Accessibility: Universal Keyboard Focus Rings (WCAG 2.1 AA) */",
+    ),
+    (
         "Workspace Profile Selector Pill",
         "/* Status Bar Live Toggle Controls (F3 OSNAP / F8 ORTHO) */",
     ),
@@ -83,7 +111,22 @@ const FINISHED_SECTIONS: &[(&str, &str)] = &[
 
 const FINISHED_FILES: &[&str] = &[
     "src/components/assistant.rs",
+    "src/components/cam_panel.rs",
+    "src/components/design_study_panel.rs",
+    "src/components/ergo_panel.rs",
+    "src/components/inspector/assembly_drawing.rs",
+    "src/components/inspector/collectors.rs",
+    "src/components/inspector/diagnostics.rs",
+    "src/components/inspector/mod.rs",
+    "src/components/inspector/panel.rs",
+    "src/components/inspector/part.rs",
+    "src/components/inspector/sim.rs",
+    "src/components/inspector/sim_sections.rs",
+    "src/components/inspector/tool_setup.rs",
     "src/components/markdown.rs",
+    "src/components/motion_panel.rs",
+    "src/components/print_preflight_panel.rs",
+    "src/components/render_studio_panel.rs",
     "src/components/root.rs",
     "src/components/start_hub.rs",
     "src/components/status_bar.rs",
@@ -186,7 +229,11 @@ fn line_allowed(line: &str) -> bool {
 }
 
 fn section_problems(css: &str, title: &str, end: &str) -> Vec<String> {
-    let header = format!("/* {title} */");
+    let header = if title.ends_with('{') {
+        title.to_string()
+    } else {
+        format!("/* {title} */")
+    };
     let mut lines = css.lines().enumerate();
     if !lines.any(|(_, line)| line == header) {
         return vec![format!("theme.css: section not found: {title}")];
@@ -305,4 +352,13 @@ fn scale_check_checks_grid_gaps() {
     ] {
         assert!(!line_allowed(line), "{line}");
     }
+}
+
+#[test]
+fn scale_check_starts_a_section_at_a_rule_line() {
+    let css = ".a {\n  gap: 7px;\n}\n.b {\n  gap: 7px;\n}\n/* Next */\n";
+    assert_eq!(
+        section_problems(css, ".b {", "/* Next */"),
+        ["theme.css:5: gap: 7px;"]
+    );
 }

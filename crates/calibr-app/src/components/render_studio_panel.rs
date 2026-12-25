@@ -15,7 +15,7 @@ fn flat_section_head(title: &str) -> Element {
     rsx! {
         div {
             class: "inspector-flat-section-head",
-            style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;",
+            style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);",
             span {
                 style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                 CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -558,7 +558,7 @@ fn material_card(
             }
             div { class: "inspector-flat-row readout-row",
                 span { class: "field-label", "Base Albedo" }
-                div { style: "display: flex; align-items: center; gap: 6px;",
+                div { style: "display: flex; align-items: center; gap: var(--space-4);",
                     span { style: "{swatch_style}" }
                     span { class: "field-value mono", "#{r_u8:02X}{g_u8:02X}{b_u8:02X}" }
                 }
@@ -622,7 +622,7 @@ fn path_trace_card(
             }
             if !view.running {
                 div {
-                    style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px;",
+                    style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-4);",
                     span { class: "field-value mono", "{w}×{h} PNG" }
                     button {
                         class: "secondary-btn",

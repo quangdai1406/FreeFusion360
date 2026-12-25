@@ -20,7 +20,7 @@ fn flat_section_head(title: &str) -> Element {
     rsx! {
         div {
             class: "inspector-flat-section-head",
-            style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;",
+            style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);",
             span {
                 style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                 CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -178,10 +178,10 @@ fn setup_tab(
     rsx! {
         div { class: "inspector-flat-section",
             div {
-                style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 4px;",
+                style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);",
                 div {
                     class: "inspector-flat-section-head",
-                    style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);",
+                    style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary);",
                     span {
                         style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                         CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -400,7 +400,7 @@ fn tools_tab(
                     },
                 }
             }
-            div { style: "display: flex; flex-direction: row; gap: 4px; margin-top: 4px;",
+            div { style: "display: flex; flex-direction: row; gap: var(--space-4); margin-top: var(--space-4);",
                 button {
                     class: "secondary-btn",
                     onclick: move |_| state.write().add_cam_tool(ToolKind::FlatEndMill),
@@ -612,7 +612,7 @@ fn operations_tab(
     rsx! {
         div { class: "inspector-flat-section",
             {flat_section_head(&format!("Operations ({})", cam.operations.len()))}
-            div { style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;",
+            div { style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4);",
                 button {
                     class: "secondary-btn",
                     onclick: move |_| state.write().add_cam_operation(CamOpKind::Face),
@@ -644,7 +644,7 @@ fn operations_tab(
                 for (idx, op) in cam.operations.iter().enumerate() {
                     div {
                         key: "cam-op-{op.id}",
-                        style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 4px;",
+                        style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-4);",
                         button {
                             class: "checkbox-row",
                             onclick: move |_| {
@@ -856,7 +856,7 @@ fn operations_tab(
                     span { class: "checkbox-label", "Dexel Stock Preview" }
                 }
             }
-            div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 6px;",
+            div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-4);",
                 button {
                     id: "cam.simulate",
                     class: "secondary-btn",
@@ -946,7 +946,7 @@ fn post_tab(
                     },
                 }
             }
-            div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 6px;",
+            div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-4);",
                 button {
                     class: "secondary-btn",
                     onclick: move |_| {
@@ -989,7 +989,7 @@ fn post_tab(
             }
             if !post_verified {
                 div {
-                    style: "font-size: 11px; color: var(--text-muted); margin-top: 6px;",
+                    style: "font-size: var(--text-11); color: var(--text-muted); margin-top: var(--space-4);",
                     "{CAM_POST_VERIFY_GATE_MSG}"
                 }
             }
@@ -1054,7 +1054,7 @@ fn post_tab(
                 }
                 pre {
                     class: "mono",
-                    style: "max-height: 180px; overflow-y: auto; font-size: 10px; line-height: 1.35; white-space: pre-wrap; margin-top: 6px;",
+                    style: "max-height: 180px; overflow-y: auto; font-size: var(--text-11); line-height: 1.35; white-space: pre-wrap; margin-top: var(--space-4);",
                     "{preview_lines}"
                 }
             }

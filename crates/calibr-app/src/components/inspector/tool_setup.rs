@@ -269,7 +269,7 @@ pub(super) fn render_tool_setup(
                         if ts.mode.eq_ignore_ascii_case("Part File") {
                             div { class: "inspector-flat-row field-row",
                                 span { class: "field-label", "File" }
-                                div { style: "display: flex; flex-direction: row; gap: 4px; flex: 1; min-width: 0;",
+                                div { style: "display: flex; flex-direction: row; gap: var(--space-4); flex: 1; min-width: 0;",
                                     input {
                                         id: "tool_setup.assembly_file_path",
                                         class: "field-input",
@@ -984,7 +984,7 @@ pub(super) fn render_tool_setup(
                             }),
                         )}
                     }
-                    div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px;",
+                    div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4);",
                         button {
                             id: "tool_setup.export_flat_dxf",
                             class: "secondary-btn",
@@ -1395,7 +1395,7 @@ pub(super) fn render_tool_setup(
         if let Some(ref err_msg) = ts.error {
             div {
                 class: "inline-error-msg",
-                style: "margin: 0 16px 8px;",
+                style: "margin: 0 var(--space-16) var(--space-8);",
                 "{err_msg}"
             }
         }

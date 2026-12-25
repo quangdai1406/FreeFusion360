@@ -201,7 +201,7 @@ pub fn Inspector() -> Element {
         aside { class: "right-inspector",
             div { class: "inspector-header",
                 div {
-                    style: "display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 1;",
+                    style: "display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; flex: 1;",
                     if let Some(icon) = header_icon {
                         span {
                             style: "display: inline-flex; align-items: center; color: var(--accent); flex-shrink: 0;",

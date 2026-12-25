@@ -878,7 +878,7 @@ fn section_flat_head(title: &'static str) -> Element {
     rsx! {
         div {
             class: "inspector-flat-section-head",
-            style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;",
+            style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);",
             span {
                 style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                 CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -979,7 +979,7 @@ pub(super) fn render_thermal_bc_inspector(
                     id: "sim.thermal.add",
                     "data-semantic-id": "sim.thermal.add",
                     class: "secondary-btn",
-                    style: "width: 100%; margin-top: 4px;",
+                    style: "width: 100%; margin-top: var(--space-4);",
                     onmounted: move |evt| {
                         register_mounted_node(mounted_nodes, state, "sim.thermal.add", evt.data());
                     },
@@ -1052,7 +1052,7 @@ pub(super) fn render_thermal_bc_inspector(
                     } else {
                         span { class: "collector-chip",
                             span {
-                                style: "display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;",
+                                style: "display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden;",
                                 CadIconSvg { icon: CadIcon::Face, size: 14 }
                                 span { style: "overflow: hidden; text-overflow: ellipsis;", "{face_lbl}" }
                             }
@@ -1177,7 +1177,7 @@ pub(super) fn render_thermal_bc_inspector(
                     },
                 }
             }
-            div { style: "display: flex; gap: 6px; margin-top: 6px;",
+            div { style: "display: flex; gap: var(--space-4); margin-top: var(--space-4);",
                 button {
                     id: "sim.thermal.toggle_enabled",
                     "data-semantic-id": "sim.thermal.toggle_enabled",
@@ -1242,7 +1242,7 @@ pub(super) fn render_contact_inspector(
                     id: "sim.contact.add",
                     "data-semantic-id": "sim.contact.add",
                     class: "secondary-btn",
-                    style: "width: 100%; margin-top: 4px;",
+                    style: "width: 100%; margin-top: var(--space-4);",
                     onmounted: move |evt| {
                         register_mounted_node(mounted_nodes, state, "sim.contact.add", evt.data());
                     },
@@ -1310,7 +1310,7 @@ pub(super) fn render_contact_inspector(
                     } else {
                         span { class: "collector-chip",
                             span {
-                                style: "display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;",
+                                style: "display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden;",
                                 CadIconSvg { icon: CadIcon::Face, size: 14 }
                                 span { style: "overflow: hidden; text-overflow: ellipsis;", "{master_lbl}" }
                             }
@@ -1356,7 +1356,7 @@ pub(super) fn render_contact_inspector(
                     } else {
                         span { class: "collector-chip",
                             span {
-                                style: "display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;",
+                                style: "display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden;",
                                 CadIconSvg { icon: CadIcon::Face, size: 14 }
                                 span { style: "overflow: hidden; text-overflow: ellipsis;", "{slave_lbl}" }
                             }
@@ -1435,7 +1435,7 @@ pub(super) fn render_contact_inspector(
                     }
                 },
             }
-            div { style: "display: flex; gap: 6px; margin-top: 6px;",
+            div { style: "display: flex; gap: var(--space-4); margin-top: var(--space-4);",
                 button {
                     id: "sim.contact.toggle_enabled",
                     "data-semantic-id": "sim.contact.toggle_enabled",
@@ -1500,7 +1500,7 @@ pub(super) fn render_bolt_preload_inspector(
                     id: "sim.bolt.add",
                     "data-semantic-id": "sim.bolt.add",
                     class: "secondary-btn",
-                    style: "width: 100%; margin-top: 4px;",
+                    style: "width: 100%; margin-top: var(--space-4);",
                     onmounted: move |evt| {
                         register_mounted_node(mounted_nodes, state, "sim.bolt.add", evt.data());
                     },
@@ -1566,7 +1566,7 @@ pub(super) fn render_bolt_preload_inspector(
                     } else {
                         span { class: "collector-chip",
                             span {
-                                style: "display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;",
+                                style: "display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden;",
                                 CadIconSvg { icon: CadIcon::Face, size: 14 }
                                 span { style: "overflow: hidden; text-overflow: ellipsis;", "{face_lbl}" }
                             }
@@ -1622,7 +1622,7 @@ pub(super) fn render_bolt_preload_inspector(
                 },
             }
             {section_flat_readout("Bolt axis", axis_str, bolt.bolt_axis.is_some())}
-            div { style: "display: flex; gap: 6px; margin-top: 6px;",
+            div { style: "display: flex; gap: var(--space-4); margin-top: var(--space-4);",
                 button {
                     id: "sim.bolt.toggle_enabled",
                     "data-semantic-id": "sim.bolt.toggle_enabled",
@@ -1731,19 +1731,19 @@ pub(super) fn SimStudyTypeSelector(study_kind: SimStudyKind) -> Element {
             div {
                 id: "sim.study_switch_banner",
                 "data-semantic-id": "sim.study_switch_banner",
-                style: "margin: 6px 0; padding: 8px 10px; border-radius: 6px; background-color: var(--warning-soft); border: 1px solid var(--warning); display: flex; flex-direction: column; gap: 8px;",
+                style: "margin: var(--space-4) 0; padding: var(--space-8) var(--space-8); border-radius: 6px; background-color: var(--warning-soft); border: 1px solid var(--warning); display: flex; flex-direction: column; gap: var(--space-8);",
                 onmounted: move |evt| {
                     register_mounted_node(mounted_nodes, state, "sim.study_switch_banner", evt.data());
                 },
                 div {
-                    style: "font-size: 1.1rem; line-height: 1.35; color: var(--text-primary);",
+                    style: "font-size: var(--text-11); line-height: 1.35; color: var(--text-primary);",
                     {format!(
                         "Switch from {} to {}? Existing supports, loads, or physics BCs may not apply to this study type.",
                         study_kind.label(),
                         target.label()
                     )}
                 }
-                div { style: "display: flex; gap: 6px;",
+                div { style: "display: flex; gap: var(--space-4);",
                     button {
                         id: "sim.study_switch.keep",
                         "data-semantic-id": "sim.study_switch.keep",
@@ -1814,15 +1814,15 @@ pub(super) fn SimLoadDraftBar(load_idx: usize, current: Option<SimLoadItem>) -> 
             id: "sim.load.draft_bar",
             "data-semantic-id": "sim.load.draft_bar",
             class: "inspector-flat-section",
-            style: "display: flex; flex-direction: column; gap: 6px;",
+            style: "display: flex; flex-direction: column; gap: var(--space-4);",
             onmounted: move |evt| {
                 register_mounted_node(mounted_nodes, state, "sim.load.draft_bar", evt.data());
             },
             span {
-                style: "font-size: 1.05rem; color: var(--text-muted);",
+                style: "font-size: var(--text-11); color: var(--text-muted);",
                 "Live preview active · apply or revert changes"
             }
-            div { style: "display: flex; gap: 6px;",
+            div { style: "display: flex; gap: var(--space-4);",
                 button {
                     id: "sim.load.cancel",
                     "data-semantic-id": "sim.load.cancel",
@@ -1902,15 +1902,15 @@ pub(super) fn SimSupportDraftBar(sup_idx: usize, current: Option<SimSupportItem>
             id: "sim.support.draft_bar",
             "data-semantic-id": "sim.support.draft_bar",
             class: "inspector-flat-section",
-            style: "display: flex; flex-direction: column; gap: 6px;",
+            style: "display: flex; flex-direction: column; gap: var(--space-4);",
             onmounted: move |evt| {
                 register_mounted_node(mounted_nodes, state, "sim.support.draft_bar", evt.data());
             },
             span {
-                style: "font-size: 1.05rem; color: var(--text-muted);",
+                style: "font-size: var(--text-11); color: var(--text-muted);",
                 "Live preview active · apply or revert changes"
             }
-            div { style: "display: flex; gap: 6px;",
+            div { style: "display: flex; gap: var(--space-4);",
                 button {
                     id: "sim.support.cancel",
                     "data-semantic-id": "sim.support.cancel",
