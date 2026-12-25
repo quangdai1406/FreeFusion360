@@ -18,7 +18,7 @@ body {
   height: 100%;
   overflow: hidden;
   font-family: var(--font-sans);
-  font-size: 1.2rem;
+  font-size: var(--text-12);
   line-height: 1.35;
   background-color: var(--bg-app);
   color: var(--text-primary);
@@ -50,9 +50,9 @@ textarea {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
   height: 4.8rem;
-  padding: 0 12px;
+  padding: 0 var(--space-12);
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
   min-width: 0;
@@ -65,12 +65,12 @@ textarea {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .top-bar-left {
-  gap: 5px;
+  gap: var(--space-4);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -179,8 +179,8 @@ textarea {
   overflow-x: hidden;
   background-color: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
-  padding: 8px 4px;
-  gap: 2px;
+  padding: var(--space-8) var(--space-4);
+  gap: var(--space-2);
 }
 
 /* Left Sidebar (320px) */
@@ -269,9 +269,9 @@ textarea {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-8);
   height: 3.0rem;
-  padding: 0 10px;
+  padding: 0 var(--space-8);
   background-color: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
@@ -281,10 +281,10 @@ textarea {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 8px 10px;
+  padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-4);
 }
 
 /* Right Inspector (384px, hidden when idle) */
@@ -306,7 +306,7 @@ textarea {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) var(--bg-input);
-  padding: 0 0 12px 0;
+  padding: 0 0 var(--space-12) 0;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -318,9 +318,9 @@ textarea {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-8);
   height: 2.8rem;
-  padding: 0 10px;
+  padding: 0 var(--space-8);
   background-color: var(--bg-status);
   border-top: 1px solid var(--border-subtle);
   min-width: 0;
@@ -333,7 +333,7 @@ textarea {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -406,7 +406,7 @@ textarea {
 
   .workspace-rail {
     width: 4.8rem;
-    padding: 6px 2px;
+    padding: var(--space-4) var(--space-2);
   }
 
   .left-sidebar {
@@ -429,7 +429,7 @@ textarea {
     width: 4rem;
     height: 4rem;
     min-height: 4rem;
-    padding: 4px;
+    padding: var(--space-4);
   }
 
   .rail-item-label,
