@@ -726,6 +726,10 @@ pub fn build_curvature_comb_lines(
     lines
 }
 
+const TOOLPATH_RAPID_RGBA: [f32; 4] = [0.98, 0.72, 0.16, 0.92];
+const TOOLPATH_FEED_RGBA: [f32; 4] = [0.15, 0.85, 0.95, 0.95];
+const TOOLPATH_PLUNGE_RGBA: [f32; 4] = [0.96, 0.24, 0.22, 0.95];
+
 /// Toolpath motion classification for 3D CAM overlay line coloring.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum ToolpathMoveKind {
@@ -752,10 +756,6 @@ pub struct ToolpathSegment3d {
 /// and degenerate segments with squared length `<= 1e-18`.
 #[must_use]
 pub fn build_toolpath_overlay_lines(segments: &[ToolpathSegment3d]) -> Vec<OverlayLine3d> {
-    let rapid_color = [0.98_f32, 0.72, 0.16, 0.92];
-    let feed_color = [0.15_f32, 0.85, 0.95, 0.95];
-    let plunge_color = [0.96_f32, 0.24, 0.22, 0.95];
-
     let mut lines = Vec::with_capacity(segments.len());
     for seg in segments {
         if !is_finite3(seg.start) || !is_finite3(seg.end) {
@@ -767,9 +767,9 @@ pub fn build_toolpath_overlay_lines(segments: &[ToolpathSegment3d]) -> Vec<Overl
             continue;
         }
         let color = match seg.kind {
-            ToolpathMoveKind::Rapid => rapid_color,
-            ToolpathMoveKind::Feed => feed_color,
-            ToolpathMoveKind::Plunge => plunge_color,
+            ToolpathMoveKind::Rapid => TOOLPATH_RAPID_RGBA,
+            ToolpathMoveKind::Feed => TOOLPATH_FEED_RGBA,
+            ToolpathMoveKind::Plunge => TOOLPATH_PLUNGE_RGBA,
         };
         lines.push(OverlayLine3d {
             start: seg.start,

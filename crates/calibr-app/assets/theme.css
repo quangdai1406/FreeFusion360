@@ -1876,6 +1876,8 @@
   font-size: 1.2rem;
   color: var(--text-primary);
   flex: 1;
+  background-color: var(--bg-input);
+  border: 1px solid transparent;
 }
 
 .palette-list {
@@ -1894,6 +1896,8 @@
   border-radius: var(--radius-xs);
   color: var(--text-primary);
   font-size: var(--text-13);
+  background-color: transparent;
+  border: 1px solid transparent;
 }
 
 .palette-item.first {
