@@ -180,6 +180,9 @@ const FINISHED_FILES: &[&str] = &[
     "src/components/workspace_rail.rs",
 ];
 
+const UNSCALED_LAYOUT_RULES: &[&str] =
+    &["html {", ".sidebar-scroll {", ".tool-strip.sketch-ribbon {"];
+
 const TEXT_PX: &[u32] = &[11, 12, 13, 15, 18];
 const SPACE_PX: &[u32] = &[2, 4, 8, 12, 16, 24];
 
@@ -297,6 +300,23 @@ fn section_problems(css: &str, title: &str, end: &str) -> Vec<String> {
     problems
 }
 
+fn layout_problems(css: &str) -> Vec<String> {
+    let mut problems: Vec<String> = UNSCALED_LAYOUT_RULES
+        .iter()
+        .filter(|rule| !css.lines().any(|line| line == **rule))
+        .map(|rule| format!("layout.css: unscaled rule not found: {rule}"))
+        .collect();
+    let mut unscaled = false;
+    let body = css.lines().enumerate().filter(|(_, line)| {
+        unscaled |= UNSCALED_LAYOUT_RULES.contains(line);
+        let checked = !unscaled;
+        unscaled &= *line != "}";
+        checked
+    });
+    problems.extend(off_scale("layout.css", body));
+    problems
+}
+
 #[test]
 fn finished_areas_use_only_scale_sizes() -> Result<(), String> {
     let css = read("assets/theme.css")?;
@@ -304,6 +324,7 @@ fn finished_areas_use_only_scale_sizes() -> Result<(), String> {
         .iter()
         .flat_map(|(title, end)| section_problems(&css, title, end))
         .collect();
+    problems.extend(layout_problems(&read("assets/layout.css")?));
     for file in FINISHED_FILES {
         problems.extend(off_scale(file, read(file)?.lines().enumerate()));
     }
@@ -407,5 +428,25 @@ fn scale_check_starts_a_section_at_a_rule_line() {
     assert_eq!(
         section_problems(css, ".b {", "/* Next */"),
         ["theme.css:5: gap: 7px;"]
+    );
+}
+
+#[test]
+fn scale_check_skips_only_the_unscaled_layout_rules() {
+    let css = "html {\n  font-size: 10px;\n}\nbody {\n  font-size: 14px;\n}\n.sidebar-scroll {\n  padding: 6px;\n}\n.tool-strip.sketch-ribbon {\n  padding: 0 5px;\n}\n.status-bar {\n  gap: 10px;\n}\n";
+    assert_eq!(
+        layout_problems(css),
+        [
+            "layout.css:5: font-size: 14px;",
+            "layout.css:14: gap: 10px;"
+        ]
+    );
+    assert_eq!(
+        layout_problems(""),
+        [
+            "layout.css: unscaled rule not found: html {",
+            "layout.css: unscaled rule not found: .sidebar-scroll {",
+            "layout.css: unscaled rule not found: .tool-strip.sketch-ribbon {",
+        ]
     );
 }
