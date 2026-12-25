@@ -18,6 +18,23 @@ const FINISHED_SECTIONS: &[(&str, &str)] = &[
         "Row 2 Tool Strip Buttons",
         "/* Left Sidebar Sections & Tree Rows */",
     ),
+    ("Left Sidebar Sections & Tree Rows", "/* Right Inspector */"),
+    (
+        "Maker Profile Sidebar Shape Library Bin",
+        "/* Floating, Draggable, Resizable, Detachable AI-Native Assistant Popup */",
+    ),
+    (
+        "Studio UI v0.2: Left Simulation Browser & Flat Inspector Sections",
+        "/* Studio UI v0.2: 64px Vertical Icon-Over-Label ToolStrip & Model/Sketch Browser */",
+    ),
+    (
+        "Studio UI v0.2: 64px Vertical Icon-Over-Label ToolStrip & Model/Sketch Browser",
+        "/* Model & Sketch Browser Refinements inside .browser-shell */",
+    ),
+    (
+        "Model & Sketch Browser Refinements inside .browser-shell",
+        "/* Studio UI v0.2: Inline Assistant Change-Review Card inside Live Chat Stream */",
+    ),
     (
         "Workspace Profile Selector Pill",
         "/* Status Bar Live Toggle Controls (F3 OSNAP / F8 ORTHO) */",
@@ -85,8 +102,16 @@ const FINISHED_FILES: &[&str] = &[
     "src/components/assistant.rs",
     "src/components/markdown.rs",
     "src/components/root.rs",
+    "src/components/sidebar/mod.rs",
+    "src/components/sidebar/model_browser.rs",
+    "src/components/sidebar/model_browser_sections.rs",
+    "src/components/sidebar/sketch_browser.rs",
+    "src/components/sidebar/workbench_browsers.rs",
+    "src/components/sim_browser.rs",
+    "src/components/sim_browser_physics.rs",
     "src/components/start_hub.rs",
     "src/components/status_bar.rs",
+    "src/components/tool_strip.rs",
     "src/components/top_bar.rs",
 ];
 
