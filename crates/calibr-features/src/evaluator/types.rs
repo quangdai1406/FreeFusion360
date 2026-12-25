@@ -158,6 +158,8 @@ pub struct PartEvaluation {
     pub skipped_features: BTreeSet<FeatureId>,
     /// Deterministic BLAKE3 digest over document identity, active features, bodies, datums, and masses.
     pub digest: ContentHash,
+    /// Import warnings from the active features, in evaluation order; they do not affect `digest`.
+    pub warnings: Vec<String>,
 }
 
 /// Cache hit/miss statistics recorded during [`super::evaluate_document_with_store`].
@@ -201,6 +203,7 @@ pub(crate) struct EvalOutput {
     pub(crate) updated_chained_sheet: Option<(BodyId, ChainedSheetMetalPart)>,
     pub(crate) updated_contour_sheet: Option<(BodyId, ContourFlangeSpec)>,
     pub(crate) emitted_tapped_hole: Option<(BodyId, TappedHoleMetadata)>,
+    pub(crate) warnings: Vec<String>,
 }
 
 impl EvalOutput {
@@ -217,6 +220,7 @@ impl EvalOutput {
             updated_chained_sheet: None,
             updated_contour_sheet: None,
             emitted_tapped_hole: None,
+            warnings: Vec::new(),
         }
     }
 }
@@ -267,6 +271,7 @@ pub(super) struct DagEvalState {
     pub(super) chained_sheets: BTreeMap<BodyId, ChainedSheetMetalPart>,
     pub(super) contour_sheets: BTreeMap<BodyId, ContourFlangeSpec>,
     pub(super) tapped_holes: BTreeMap<BodyId, Vec<TappedHoleMetadata>>,
+    pub(super) warnings: Vec<String>,
 }
 
 pub(super) struct WaveEvalCtx<'a> {

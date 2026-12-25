@@ -11,7 +11,7 @@ use calibr::features::{
 };
 use calibr::model::CstDocument;
 
-use crate::commands::{CliError, read_and_parse};
+use crate::commands::{CliError, read_and_parse, report_warnings};
 
 /// True when `path` ends in `.step` or `.stp`, ignoring case.
 pub(crate) fn is_step_path(path: &Path) -> bool {
@@ -136,7 +136,8 @@ pub(crate) fn cmd_export(
         .file_stem()
         .and_then(|stem| stem.to_str())
         .unwrap_or("Part");
-    let text = export_geometry_only(&doc, name)?;
+    let (text, warnings) = export_geometry_only(&doc, name)?;
+    report_warnings(&warnings);
     let bytes = write_step_text(output, &text)?;
     Ok(format!(
         "exported geometry {} -> {} (bytes_written={bytes})\n",

@@ -15,6 +15,7 @@ use calibr_axp::{
 
 #[cfg(not(target_arch = "wasm32"))]
 use super::PreparedLiveAction;
+use super::document_io::with_warnings;
 use super::{
     ConnectionStatus, CopilotTab, InspectorPanel, SidebarDragItem, StudioState, WorkspaceMode,
     shared_axp_tokio_rt,
@@ -378,6 +379,10 @@ impl StudioState {
             if !self.scene.bodies.is_empty() && (diag_shifted || prev_body_names != new_body_names)
             {
                 let _ = self.fit_all();
+            }
+            let warnings = self.import_warnings();
+            if !warnings.is_empty() {
+                self.toast = Some(with_warnings("Applied document".to_owned(), &warnings));
             }
         } else {
             self.features.clear();

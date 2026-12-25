@@ -10,7 +10,7 @@ mod copilot;
 mod copilot_optimize;
 mod copilot_types;
 mod core;
-mod document_io;
+pub(super) mod document_io;
 mod drafting;
 mod evaluate;
 mod explode;

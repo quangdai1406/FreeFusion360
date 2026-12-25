@@ -43,6 +43,17 @@ fn gate(rows: &[ExportMismatch], allow: bool) -> Result<(), CliError> {
     )))
 }
 
+/// Bodies `doc` evaluates to; when it does not evaluate, says so on stderr and returns the `declared` STEP count.
+fn evaluated_body_count(doc: &CstDocument, declared: usize) -> usize {
+    match evaluate_document(doc, None, &BTreeMap::new(), &EvaluatorConfig::default()) {
+        Ok(eval) => eval.bodies.len(),
+        Err(err) => {
+            eprintln!("warning: the document does not evaluate: {err}");
+            declared
+        }
+    }
+}
+
 /// Converts between `.calibr`, STEP (`.step`/`.stp`), IGES (`.igs`/`.iges`), `.FCStd`, `.3dm`,
 /// `.f3d`/`.f3z`, and mesh formats (`.stl`/`.obj`/`.glb`/`.3mf`), including scan-to-CAD
 /// reconstruction.
@@ -124,7 +135,7 @@ pub fn run_convert(
         ConvertFormat::Calibr => {
             let doc = read_and_parse(input)?;
             let eval_cfg = EvaluatorConfig::default();
-            let eval = evaluate_document(&doc, config.map(ConfigId), &BTreeMap::new(), &eval_cfg)?;
+            let eval = evaluate(&doc, config.map(ConfigId), &BTreeMap::new(), &eval_cfg)?;
             if eval.bodies.is_empty() {
                 return Err(CliError::CheckFailed(
                     "document produced zero evaluated solid bodies".to_string(),
@@ -176,6 +187,7 @@ pub fn run_convert(
         ConvertFormat::Step => {
             let raw = read_text(input)?;
             let step_doc = import_step(&raw, &StepImportConfig::default())?;
+            report_warnings(&step_doc.report.warnings);
             if step_doc.bodies.is_empty() {
                 return Err(CliError::CheckFailed(
                     "STEP input produced zero bodies".to_string(),
@@ -184,7 +196,11 @@ pub fn run_convert(
             if out_fmt == ConvertFormat::Calibr {
                 let doc = step_io::read_step_document(input)?;
                 let written = write_output_bytes(output, doc.to_text().as_bytes())?;
-                (doc.bodies().len(), 0, written)
+                (
+                    evaluated_body_count(&doc, step_doc.bodies.len()),
+                    0,
+                    written,
+                )
             } else if out_fmt == ConvertFormat::Step {
                 let export_cfg = StepExportConfig {
                     name: stem_or_default(output),

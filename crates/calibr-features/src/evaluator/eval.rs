@@ -132,7 +132,7 @@ pub fn evaluate_document_with_ops_and_store(
         .map_or(RollbackCursor::End, RollbackCursor::At);
     let mut cache_stats = RegenCacheStats::default();
 
-    let active_bodies = evaluate_dag_waves(
+    let mut active_bodies = evaluate_dag_waves(
         &resolved.dag,
         &resolved.plan.active_order,
         &ops,
@@ -146,6 +146,7 @@ pub fn evaluate_document_with_ops_and_store(
         cfg,
     )?;
 
+    let warnings = std::mem::take(&mut active_bodies.warnings);
     let (bodies, feature_histories, datums, flat_patterns) =
         finalize_bodies(active_bodies, cfg, density_mm)?;
 
@@ -186,6 +187,7 @@ pub fn evaluate_document_with_ops_and_store(
             feature_histories,
             skipped_features,
             digest,
+            warnings,
         },
         cache_stats,
     ))
@@ -543,6 +545,7 @@ fn evaluate_dag_waves(
     let mut tapped_holes: BTreeMap<BodyId, Vec<TappedHoleMetadata>> = BTreeMap::new();
     let mut feature_keys: BTreeMap<FeatureId, ContentHash> = BTreeMap::new();
     let mut body_keys: BTreeMap<BodyId, ContentHash> = BTreeMap::new();
+    let mut warnings = Vec::new();
 
     let mut remaining: Vec<FeatureId> = active_order.to_vec();
     let mut completed: BTreeSet<FeatureId> = BTreeSet::new();
@@ -708,6 +711,7 @@ fn evaluate_dag_waves(
 
         for out in wave_outputs {
             let fid = out.feature_id;
+            warnings.extend(out.warnings);
             let key_hash = wave_cp_keys
                 .get(&fid)
                 .map(CheckpointKey::as_hash)
@@ -779,6 +783,7 @@ fn evaluate_dag_waves(
         chained_sheets,
         contour_sheets,
         tapped_holes,
+        warnings,
     })
 }
 

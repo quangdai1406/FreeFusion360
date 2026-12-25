@@ -41,7 +41,7 @@ pub(crate) fn hash_feature_op(
     if let FeatureOp::ImportBody(ib) = op
         && let Some(text) = payloads.get(&ib.payload_id)
     {
-        hasher.update(b"calibr:step-payload:v1");
+        hasher.update(b"calibr:step-payload:v2");
         hasher.update(blake3::hash(text.as_bytes()).as_bytes());
     }
 
@@ -175,6 +175,7 @@ pub(crate) fn encode_eval_output(output: &EvalOutput) -> Result<Vec<u8>, Feature
         updated_chained_sheet: output.updated_chained_sheet.clone(),
         updated_contour_sheet: output.updated_contour_sheet.clone(),
         emitted_tapped_hole: output.emitted_tapped_hole.clone(),
+        warnings: output.warnings.clone(),
     };
 
     serde_json::to_vec(&dto).map_err(|err| {
@@ -222,6 +223,7 @@ pub(crate) fn decode_eval_output(bytes: &[u8]) -> Result<EvalOutput, FeatureErro
         updated_chained_sheet: dto.updated_chained_sheet,
         updated_contour_sheet: dto.updated_contour_sheet,
         emitted_tapped_hole: dto.emitted_tapped_hole,
+        warnings: dto.warnings,
     })
 }
 
@@ -255,6 +257,8 @@ struct CachedEvalOutput {
     updated_contour_sheet: Option<(BodyId, ContourFlangeSpec)>,
     #[serde(default)]
     emitted_tapped_hole: Option<(BodyId, TappedHoleMetadata)>,
+    #[serde(default)]
+    warnings: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
