@@ -2950,3 +2950,31 @@ fn ui_insert_part_renders_fastener_2d_3d_catalog_preview() -> Result<(), Box<dyn
 
     Ok(())
 }
+
+#[test]
+fn zoomed_sketch_ribbon_keeps_modify_and_dimension_clear_of_the_actions() -> Result<(), String> {
+    let mut state = StudioState::blank();
+    state.enter_sketch_session();
+    state
+        .sketch_start_with_offset(Some("xy"), None, None)
+        .map_err(|e| e.to_string())?;
+    state.set_ui_zoom_percent(125);
+    let renderer = PersistentStudioRenderer::new(&state, 1920, 1080, 1.0)?;
+    let rect = |id: &str| {
+        renderer
+            .element_rect_physical(id)
+            .ok_or_else(|| format!("missing {id}"))
+    };
+    let modify = rect("tool.sketch-modify")?;
+    let dimension = rect("tool.dimension")?;
+    let cancel = rect("tool.cancel-sketch")?;
+    assert!(
+        modify[0] + modify[2] <= cancel[0],
+        "Modify {modify:?} is under Cancel {cancel:?}"
+    );
+    assert!(
+        cancel[0] - dimension[0] >= 43.0,
+        "Dimension {dimension:?} shows less than before under Cancel {cancel:?}"
+    );
+    Ok(())
+}

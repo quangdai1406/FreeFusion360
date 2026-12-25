@@ -6243,8 +6243,8 @@
 
 /* Studio UI v0.2: 64px Vertical Icon-Over-Label ToolStrip & Model/Sketch Browser */
 .tool-strip {
-  padding: 0 var(--space-12);
-  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  gap: var(--space-2);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -6255,26 +6255,26 @@
 }
 
 .tool-strip.sketch-ribbon {
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-4);
   gap: var(--space-2);
   overflow: hidden;
 }
 
 .tool-strip .tool-group {
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
 
 .tool-strip.sketch-ribbon .tool-group {
-  gap: var(--space-2);
+  gap: 0;
 }
 
 .tool-strip .tool-divider {
   height: 32px;
-  margin: 0 var(--space-4);
+  margin: 0 var(--space-2);
 }
 
 .tool-strip.sketch-ribbon .tool-divider {
-  margin: 0 var(--space-4);
+  margin: 0 var(--space-2);
 }
 
 .tool-strip .tool-btn,
@@ -6286,7 +6286,7 @@
   gap: var(--space-4);
   min-width: 56px;
   height: 48px;
-  padding: var(--space-4) var(--space-8);
+  padding: var(--space-4) var(--space-2);
   border-radius: 6px;
   border: 1px solid transparent;
   background-color: transparent;
@@ -6297,10 +6297,6 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition: background-color 120ms ease, color 120ms ease;
-}
-
-.tool-strip.sketch-ribbon .tool-btn {
-  padding: var(--space-4) var(--space-4);
 }
 
 .tool-strip .tool-btn:hover,
@@ -6359,7 +6355,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0;
   flex: 1 1 0;
   min-width: 0;
   overflow: visible;
@@ -6370,10 +6366,10 @@
   display: inline-flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
   flex-shrink: 0;
   margin-left: auto;
-  padding-left: var(--space-8);
+  padding-left: var(--space-4);
 }
 
 .tool-strip .tool-btn.tool-cancel-sketch,
@@ -6381,7 +6377,7 @@
   flex-direction: row;
   min-width: auto;
   height: 32px;
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-8);
   border-radius: 6px;
   border: 1px solid var(--border-strong);
   background-color: var(--bg-surface);
@@ -6410,7 +6406,7 @@
   gap: var(--space-4);
   min-width: auto;
   height: 32px;
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-8);
   border-radius: 6px;
   border: 1px solid var(--accent);
   background: var(--accent);
@@ -6448,23 +6444,6 @@
 }
 
 @media (max-width: 1599px) {
-  .tool-strip {
-    padding: 0 var(--space-4);
-    gap: var(--space-2);
-  }
-
-  .tool-strip .tool-group {
-    gap: var(--space-2);
-  }
-
-  .tool-strip .tool-divider {
-    margin: 0 var(--space-2);
-  }
-
-  .tool-strip .tool-btn {
-    padding: var(--space-4) var(--space-2);
-  }
-
   .tool-strip.sketch-ribbon {
     padding: 0 var(--space-4);
   }
