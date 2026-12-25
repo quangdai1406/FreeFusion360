@@ -1,0 +1,466 @@
+//! Keeps every text field and select on the one field style at the end of `theme.css`.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+
+const BLOCK_TITLE: &str = "/* Controls: fields */";
+const REST: &str = "var(--border-control)";
+const HOVER: &str = "var(--text-secondary)";
+const FOCUS: &str = "var(--accent)";
+
+struct Field {
+    class: &'static str,
+    rest: &'static str,
+    hover: &'static str,
+    focus: &'static [&'static str],
+}
+
+const FIELDS: &[Field] = &[
+    Field {
+        class: "field-input",
+        rest: ".field-input",
+        hover: ".field-input:hover",
+        focus: &[".field-input:focus"],
+    },
+    Field {
+        class: "numeric-slider-input",
+        rest: ".numeric-slider-input",
+        hover: ".numeric-slider-input:hover",
+        focus: &[".numeric-slider-input:focus"],
+    },
+    Field {
+        class: "popover-select-trigger",
+        rest: ".popover-select-trigger",
+        hover: ".popover-select-trigger:hover",
+        focus: &[
+            ".popover-select-trigger:focus",
+            ".popover-select-trigger.open",
+        ],
+    },
+    Field {
+        class: "unit-expr-wrap",
+        rest: ".unit-expr-wrap",
+        hover: ".unit-expr-wrap:hover",
+        focus: &[".unit-expr-wrap:focus-within", ".unit-expr-wrap.focused"],
+    },
+    Field {
+        class: "shell-overlay-search",
+        rest: ".shell-overlay-search",
+        hover: ".shell-overlay-search:hover",
+        focus: &[".shell-overlay-search:focus"],
+    },
+    Field {
+        class: "assistant-composer-textarea",
+        rest: ".assistant-composer",
+        hover: ".assistant-composer:hover",
+        focus: &[".assistant-composer:focus-within"],
+    },
+    Field {
+        class: "browser-filter-input",
+        rest: ".browser-filter",
+        hover: ".browser-filter:hover",
+        focus: &[".browser-filter:focus-within"],
+    },
+    Field {
+        class: "drafting-cmd-input",
+        rest: ".drafting-cmd-input",
+        hover: ".drafting-cmd-input:hover",
+        focus: &[".drafting-cmd-input:focus"],
+    },
+    Field {
+        class: "collector-chips",
+        rest: ".collector-chips",
+        hover: ".collector-row:hover .collector-chips",
+        focus: &[".collector-row.active .collector-chips"],
+    },
+    Field {
+        class: "virtual-grid-cell-btn",
+        rest: ".virtual-grid-cell-btn",
+        hover: ".virtual-grid-cell-btn:hover",
+        focus: &[".virtual-grid-cell-btn:focus"],
+    },
+    Field {
+        class: "virtual-grid-input",
+        rest: ".virtual-grid-input",
+        hover: ".virtual-grid-input:hover",
+        focus: &[".virtual-grid-input:focus"],
+    },
+    Field {
+        class: "tree-rename-input",
+        rest: ".tree-rename-input",
+        hover: ".tree-rename-input:hover",
+        focus: &[".tree-rename-input:focus"],
+    },
+];
+
+const EXEMPT: &[(&str, &str)] = &[
+    (
+        "palette-query",
+        "borderless inside the palette card and focused on open",
+    ),
+    (
+        "checkbox",
+        "native checkbox, styled with the other checkboxes",
+    ),
+];
+
+const DISABLED: &[&str] = &[
+    ".field-input:disabled",
+    ".numeric-slider-input:disabled",
+    ".popover-select-trigger:disabled",
+    ".unit-expr-wrap.disabled",
+];
+
+const OWN_CLASSES: &[&str] = &[
+    "material-search-input",
+    "design-table-name-input",
+    "params-name-input",
+    "params-expr-input",
+];
+
+const UNTOUCHED: &[&str] = &[
+    ".viewport-display-bar ",
+    ".browser-filter",
+    ".tree-rename-input",
+];
+
+fn read(relative: &str) -> Result<String, String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(relative);
+    fs::read_to_string(path).map_err(|err| format!("{relative}: not found: {err}"))
+}
+
+struct Rule {
+    selectors: Vec<String>,
+    declarations: Vec<(String, String)>,
+}
+
+fn strip_comments(css: &str) -> String {
+    let mut out = String::new();
+    let mut rest = css;
+    while let Some((before, after)) = rest.split_once("/*") {
+        out.push_str(before);
+        rest = after.split_once("*/").map_or("", |(_, tail)| tail);
+    }
+    out.push_str(rest);
+    out
+}
+
+fn rules(css: &str) -> Vec<Rule> {
+    let mut found = Vec::new();
+    let mut pending = String::new();
+    let mut open: Vec<Rule> = Vec::new();
+    for ch in strip_comments(css).chars() {
+        match ch {
+            '{' => {
+                open.push(Rule {
+                    selectors: pending
+                        .split(',')
+                        .map(|s| s.split_whitespace().collect::<Vec<_>>().join(" "))
+                        .collect(),
+                    declarations: Vec::new(),
+                });
+                pending.clear();
+            }
+            ';' | '}' => {
+                if let Some(rule) = open.last_mut()
+                    && let Some((name, value)) = pending.split_once(':')
+                {
+                    rule.declarations
+                        .push((name.trim().to_owned(), value.trim().to_owned()));
+                }
+                pending.clear();
+                if ch == '}'
+                    && let Some(rule) = open.pop()
+                {
+                    found.push(rule);
+                }
+            }
+            _ => pending.push(ch),
+        }
+    }
+    found
+}
+
+fn split_block(css: &str) -> Result<(&str, &str), String> {
+    css.split_once(BLOCK_TITLE)
+        .ok_or_else(|| format!("theme.css: no block {BLOCK_TITLE}"))
+}
+
+fn sets(rules: &[Rule], selector: &str, property: &str, value: &str) -> bool {
+    rules.iter().any(|rule| {
+        rule.selectors.iter().any(|s| s == selector)
+            && rule
+                .declarations
+                .iter()
+                .any(|(name, v)| name == property && v == value)
+    })
+}
+
+fn literals(source: &str) -> Vec<&str> {
+    source.split('"').skip(1).step_by(2).collect()
+}
+
+fn element_body(lines: &[&str]) -> String {
+    let mut depth = 0_i32;
+    let mut body = String::new();
+    for line in lines {
+        body.push_str(line);
+        body.push('\n');
+        depth += line.matches('{').count() as i32 - line.matches('}').count() as i32;
+        if depth <= 0 {
+            break;
+        }
+    }
+    body
+}
+
+fn class_names(body: &str) -> Vec<String> {
+    let Some((_, after)) = body.split_once("class:") else {
+        return Vec::new();
+    };
+    let mut expression = String::new();
+    let mut depth = 0_i32;
+    for ch in after.chars() {
+        match ch {
+            '{' => depth += 1,
+            '}' => depth -= 1,
+            ',' if depth == 0 => break,
+            _ => {}
+        }
+        if depth < 0 {
+            break;
+        }
+        expression.push(ch);
+    }
+    literals(&expression)
+        .iter()
+        .flat_map(|text| text.split_whitespace())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn listed(class: &str) -> bool {
+    FIELDS.iter().any(|field| field.class == class) || EXEMPT.iter().any(|(name, _)| *name == class)
+}
+
+fn unlisted_controls(name: &str, source: &str) -> Vec<String> {
+    let lines: Vec<&str> = source.lines().collect();
+    let mut problems = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        let tag = line.trim().strip_suffix('{').map(str::trim);
+        if matches!(tag, Some("input" | "textarea" | "select")) {
+            let body = element_body(&lines[index..]);
+            let checkbox = literals(&body).contains(&"checkbox");
+            if !checkbox && !class_names(&body).iter().any(|class| listed(class)) {
+                problems.push(format!("{name}:{}: unlisted {}", index + 1, line.trim()));
+            }
+        }
+        for class in literals(line).iter().flat_map(|t| t.split_whitespace()) {
+            if class.ends_with("select-trigger") && !listed(class) {
+                problems.push(format!("{name}:{}: unlisted {class}", index + 1));
+            }
+        }
+    }
+    problems
+}
+
+fn sources(dir: &str, out: &mut Vec<(String, String)>) -> Result<(), String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(dir);
+    for entry in fs::read_dir(path).map_err(|err| format!("{dir}: {err}"))? {
+        let entry = entry.map_err(|err| format!("{dir}: {err}"))?;
+        let name = format!("{dir}/{}", entry.file_name().to_string_lossy());
+        if entry.path().is_dir() {
+            sources(&name, out)?;
+        } else if name.ends_with(".rs") && !name.ends_with("_tests.rs") {
+            let text = read(&name)?;
+            out.push((name, text));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn every_field_and_select_in_the_rsx_is_listed() -> Result<(), String> {
+    let mut files = Vec::new();
+    sources("src/components", &mut files)?;
+    let problems: Vec<String> = files
+        .iter()
+        .flat_map(|(name, text)| unlisted_controls(name, text))
+        .collect();
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+#[test]
+fn field_scan_names_an_unlisted_control() {
+    let source = "input {\n    class: \"odd-input\",\n}\ntextarea {\n    value: \"{v}\",\n}\nbutton {\n    class: \"odd-select-trigger\",\n}\ninput {\n    r#type: \"checkbox\",\n}\ninput {\n    class: if n { \"virtual-grid-input numeric\" } else { \"virtual-grid-input\" },\n}\n";
+    assert_eq!(
+        unlisted_controls("a.rs", source),
+        [
+            "a.rs:1: unlisted input {",
+            "a.rs:4: unlisted textarea {",
+            "a.rs:8: unlisted odd-select-trigger",
+        ]
+    );
+}
+
+#[test]
+fn the_field_block_styles_every_listed_control() -> Result<(), String> {
+    let css = read("assets/theme.css")?;
+    let (_, block) = split_block(&css)?;
+    let rules = rules(block);
+    let mut problems = Vec::new();
+    for field in FIELDS {
+        let mut expected = vec![(field.rest, REST), (field.hover, HOVER)];
+        expected.extend(field.focus.iter().map(|selector| (*selector, FOCUS)));
+        for (selector, colour) in expected {
+            if !sets(&rules, selector, "border-color", colour) {
+                problems.push(format!("{selector}: no border-color: {colour}"));
+            }
+        }
+        for selector in field.focus {
+            if !sets(&rules, selector, "outline", "none") {
+                problems.push(format!("{selector}: no outline: none"));
+            }
+        }
+    }
+    for selector in DISABLED {
+        if !sets(&rules, selector, "border-color", "var(--border-subtle)") {
+            problems.push(format!("{selector}: no disabled border"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+fn last_compound_classes(selector: &str) -> Vec<&str> {
+    let last = selector.split_whitespace().last().unwrap_or("");
+    let plain = last.split(':').next().unwrap_or("");
+    plain.split('.').skip(1).collect()
+}
+
+#[test]
+fn no_earlier_rule_colours_a_field_border() -> Result<(), String> {
+    let css = read("assets/theme.css")?;
+    let (before, after) = split_block(&css)?;
+    assert!(
+        !after.contains("\n/*"),
+        "the field block must be the last section of theme.css"
+    );
+    let targets: BTreeSet<&str> = FIELDS
+        .iter()
+        .filter_map(|field| field.rest.strip_prefix('.'))
+        .chain(OWN_CLASSES.iter().copied())
+        .collect();
+    let layout = read("assets/layout.css")?;
+    let mut problems = Vec::new();
+    for rule in rules(before).iter().chain(rules(&layout).iter()) {
+        for selector in &rule.selectors {
+            if UNTOUCHED.iter().any(|skip| selector.contains(skip))
+                || !last_compound_classes(selector)
+                    .iter()
+                    .any(|class| targets.contains(class))
+            {
+                continue;
+            }
+            for (name, value) in &rule.declarations {
+                let colours = (name.starts_with("border") && value.contains("var(--"))
+                    && !name.ends_with("radius")
+                    || name == "border-color"
+                    || (name.starts_with("outline") && value != "none");
+                if colours {
+                    problems.push(format!("{selector} {{ {name}: {value} }}"));
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+fn theme_tokens(css: &str, theme: &str) -> BTreeMap<String, String> {
+    let selector = format!("[data-theme=\"{theme}\"]");
+    rules(css)
+        .into_iter()
+        .filter(|rule| rule.selectors.contains(&selector))
+        .flat_map(|rule| rule.declarations)
+        .collect()
+}
+
+fn rgba(value: &str) -> Option<([f64; 3], f64)> {
+    if let Some(hex) = value.strip_prefix('#') {
+        let part = |at: usize| u8::from_str_radix(hex.get(at..at + 2)?, 16).ok();
+        return Some(([part(0)?.into(), part(2)?.into(), part(4)?.into()], 1.0));
+    }
+    let inner = value.strip_prefix("rgba(")?.strip_suffix(')')?;
+    let parts: Vec<f64> = inner
+        .split(',')
+        .filter_map(|part| part.trim().parse().ok())
+        .collect();
+    match parts[..] {
+        [r, g, b, a] => Some(([r, g, b], a)),
+        _ => None,
+    }
+}
+
+fn luminance(colour: [f64; 3]) -> f64 {
+    let [r, g, b] = colour.map(|channel| {
+        let c = channel / 255.0;
+        if c <= 0.040_45 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    });
+    0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+fn ratio(a: [f64; 3], b: [f64; 3]) -> f64 {
+    let (a, b) = (luminance(a), luminance(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+#[test]
+fn field_borders_reach_three_to_one_in_both_themes() -> Result<(), String> {
+    let tokens = read("assets/tokens.css")?;
+    let mut problems = Vec::new();
+    for theme in ["dark", "light"] {
+        let values = theme_tokens(&tokens, theme);
+        let colour = |name: &str| {
+            values
+                .get(name)
+                .and_then(|value| rgba(value))
+                .ok_or_else(|| format!("{theme}: no colour {name}"))
+        };
+        let (viewport, _) = colour("--bg-viewport")?;
+        let (hud, alpha) = colour("--bg-hud")?;
+        let mut backgrounds = vec![(
+            "--bg-hud",
+            [0, 1, 2].map(|i| hud[i] * alpha + viewport[i] * (1.0 - alpha)),
+        )];
+        for name in [
+            "--bg-app",
+            "--bg-surface",
+            "--bg-viewport",
+            "--bg-elevated",
+            "--bg-hover",
+            "--bg-input",
+            "--bg-modal",
+            "--bg-status",
+        ] {
+            backgrounds.push((name, colour(name)?.0));
+        }
+        for border in ["--border-control", "--text-secondary", "--accent"] {
+            let (line, _) = colour(border)?;
+            for (name, background) in &backgrounds {
+                let found = ratio(line, *background);
+                if found < 3.0 {
+                    problems.push(format!("{theme}: {border} on {name} is {found:.2}"));
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
