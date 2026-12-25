@@ -545,6 +545,28 @@ pub(super) fn render_sketch_inspector(
     }
 }
 
+/// Plain row for a feature field that is not a parameter, showing the unit the input badge showed.
+fn feature_value_row(idx: usize, label: &str, val: &str, stripped: &str, unit: &str) -> Element {
+    let bare = !stripped.is_empty()
+        && stripped == val.trim()
+        && !unit.is_empty()
+        && !val.contains(unit)
+        && !val.contains('°');
+    let shown = if bare {
+        format!("{val} {unit}")
+    } else {
+        val.to_owned()
+    };
+    rsx! {
+        div {
+            key: "value-{idx}-{label}",
+            class: "inspector-flat-row readout-row feature-value",
+            span { class: "field-label", "{label}" }
+            span { class: "field-value", style: "font-family: var(--font-sans);", "{shown}" }
+        }
+    }
+}
+
 pub(super) fn render_feature_edit(
     mut state: Signal<StudioState>,
     bridge: CopyValue<SharedViewportBridge>,
@@ -621,42 +643,46 @@ pub(super) fn render_feature_edit(
                     let row_cls = flat_row_class();
                     let field_idx = idx;
                     let param_name_enter = label.clone();
-                    rsx! {
-                        UnitExprInput {
-                            key: "field-{idx}-{label}",
-                            label: label.clone(),
-                            value: display_val,
-                            unit: unit.to_owned(),
-                            wrapper_class: row_cls,
-                            commit_on_blur: false,
-                            on_input: move |next_val: String| {
-                                let mut app = state.write();
-                                if let InspectorPanel::FeatureEdit {
-                                    ref mut fields, ..
-                                } = app.inspector
-                                    && let Some(slot) = fields.get_mut(field_idx)
-                                {
-                                    slot.1 = next_val;
-                                }
-                            },
-                            on_key_down: move |evt: KeyboardEvent| {
-                                if evt.key() == KbKey::Named(KbNamedKey::Enter) {
+                    if !committed_params.contains_key(label) {
+                        feature_value_row(idx, label, val, &display_val, unit)
+                    } else {
+                        rsx! {
+                            UnitExprInput {
+                                key: "field-{idx}-{label}",
+                                label: label.clone(),
+                                value: display_val,
+                                unit: unit.to_owned(),
+                                wrapper_class: row_cls,
+                                commit_on_blur: false,
+                                on_input: move |next_val: String| {
                                     let mut app = state.write();
-                                    let next_val = match &app.inspector {
-                                        InspectorPanel::FeatureEdit { fields, .. } => {
-                                            fields.get(field_idx).map(|(_, v)| v.clone())
-                                        }
-                                        _ => None,
-                                    };
-                                    if let Some(val) = next_val {
-                                        if let Err(err) = app.apply_param_edit(&param_name_enter, &val)
-                                        {
-                                            app.toast = Some((true, format!("{err}")));
-                                        }
-                                        sync_bridge(&bridge.read(), &app);
+                                    if let InspectorPanel::FeatureEdit {
+                                        ref mut fields, ..
+                                    } = app.inspector
+                                        && let Some(slot) = fields.get_mut(field_idx)
+                                    {
+                                        slot.1 = next_val;
                                     }
-                                }
-                            },
+                                },
+                                on_key_down: move |evt: KeyboardEvent| {
+                                    if evt.key() == KbKey::Named(KbNamedKey::Enter) {
+                                        let mut app = state.write();
+                                        let next_val = match &app.inspector {
+                                            InspectorPanel::FeatureEdit { fields, .. } => {
+                                                fields.get(field_idx).map(|(_, v)| v.clone())
+                                            }
+                                            _ => None,
+                                        };
+                                        if let Some(val) = next_val {
+                                            if let Err(err) = app.apply_param_edit(&param_name_enter, &val)
+                                            {
+                                                app.toast = Some((true, format!("{err}")));
+                                            }
+                                            sync_bridge(&bridge.read(), &app);
+                                        }
+                                    }
+                                },
+                            }
                         }
                     }
                 }
@@ -743,13 +769,14 @@ pub(super) fn render_feature_edit(
                             _ => Vec::new(),
                         };
                         for (name, expr) in edits {
-                            if let Some(orig) = baseline.get(&name) {
-                                let unit = infer_feature_field_unit(&name, orig);
-                                if strip_matching_unit_suffix(&expr, unit)
-                                    == strip_matching_unit_suffix(orig, unit)
-                                {
-                                    continue;
-                                }
+                            let Some(orig) = baseline.get(&name) else {
+                                continue;
+                            };
+                            let unit = infer_feature_field_unit(&name, orig);
+                            if strip_matching_unit_suffix(&expr, unit)
+                                == strip_matching_unit_suffix(orig, unit)
+                            {
+                                continue;
                             }
                             if let Err(err) = app.apply_param_edit(&name, &expr) {
                                 app.toast = Some((true, format!("{err}")));
