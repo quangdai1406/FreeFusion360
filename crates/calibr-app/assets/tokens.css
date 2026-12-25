@@ -1,5 +1,20 @@
 /* Calibr Studio Dual-Theme Design Tokens (Dark Default & Studio Light) */
 
+:root {
+  --text-11: 1.1rem;
+  --text-12: 1.2rem;
+  --text-13: 1.3rem;
+  --text-15: 1.5rem;
+  --text-18: 1.8rem;
+
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+}
+
 :root,
 [data-theme="dark"] {
   --bg-app: #181c20;
