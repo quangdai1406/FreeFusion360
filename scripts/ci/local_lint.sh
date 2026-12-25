@@ -23,6 +23,8 @@ step cargo test --workspace --doc
 optional shellcheck scripts/ci/*.sh
 step scripts/ci/check_file_sizes.sh
 step python3 scripts/ci/check_no_comments.py "$base"
+step python3 -I scripts/ci/check_ui_tokens.py
+step python3 -I scripts/ci/test_check_ui_tokens.py
 if command -v cargo-deny >/dev/null 2>&1; then
   step cargo deny check licenses
 else

@@ -21,6 +21,10 @@ use serde::{Deserialize, Serialize};
 use crate::error::AppError;
 use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 
+const CAM_REMOVED_STOCK_RGBA: [f32; 4] = [0.22, 0.66, 0.92, 0.34];
+const CAM_STOCK_FACE_RGBA: [f32; 4] = [0.35, 0.65, 0.90, 0.18];
+const CAM_STOCK_EDGE_RGBA: [f32; 4] = [0.40, 0.72, 0.95, 0.65];
+
 /// Supported CAM operation types configurable in `InspectorPanel::CamSetup`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum CamOpKind {
@@ -702,7 +706,7 @@ pub fn build_dexel_preview_mesh(grid: &DexelGrid) -> OverlayMesh3d {
         positions,
         normals,
         indices,
-        color: [0.22, 0.66, 0.92, 0.34],
+        color: CAM_REMOVED_STOCK_RGBA,
     }
 }
 
@@ -772,7 +776,7 @@ fn build_stock_box_preview_mesh(stock: &StockSpec) -> Option<OverlayMesh3d> {
         positions,
         normals,
         indices,
-        color: [0.35, 0.65, 0.90, 0.18],
+        color: CAM_STOCK_FACE_RGBA,
     })
 }
 
@@ -782,7 +786,7 @@ fn push_stock_wireframe(stock: &StockSpec, out: &mut Vec<OverlayLine3d>) {
     };
     let [x0, y0, z0] = bmin;
     let [x1, y1, z1] = bmax;
-    let color = [0.40_f32, 0.72, 0.95, 0.65];
+    let color = CAM_STOCK_EDGE_RGBA;
     let edges = [
         ([x0, y0, z0], [x1, y0, z0]),
         ([x1, y0, z0], [x1, y1, z0]),
