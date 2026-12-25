@@ -22,7 +22,7 @@ fn flat_section_head(title: &str) -> Element {
     rsx! {
         div {
             class: "inspector-flat-section-head",
-            style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;",
+            style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);",
             span {
                 style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                 CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -258,10 +258,10 @@ fn variables_card(mut state: Signal<StudioState>, study: &DesignStudyState) -> E
     rsx! {
         div { class: "inspector-flat-section",
             div {
-                style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 4px;",
+                style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);",
                 div {
                     class: "inspector-flat-section-head",
-                    style: "display: flex; align-items: center; gap: 6px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);",
+                    style: "display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-12); font-weight: 600; color: var(--text-primary);",
                     span {
                         style: "display: inline-flex; align-items: center; color: var(--text-muted);",
                         CadIconSvg { icon: CadIcon::ChevronDown, size: 14 }
@@ -301,7 +301,7 @@ fn variables_card(mut state: Signal<StudioState>, study: &DesignStudyState) -> E
                         rsx! {
                             div {
                                 key: "ds-var-{idx}-{var_name}",
-                                style: "display: flex; flex-direction: column; gap: 3px; padding: 4px 0; border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));",
+                                style: "display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));",
                                 span { class: "field-label mono", "{var_name}{unit_badge}" }
                                 UnitExprInput {
                                     label: "Min".to_owned(),
@@ -531,7 +531,7 @@ fn objectives_and_actions_card(
             }
 
             div {
-                style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 6px;",
+                style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-4);",
                 if study.running {
                     button {
                         class: "secondary-btn",

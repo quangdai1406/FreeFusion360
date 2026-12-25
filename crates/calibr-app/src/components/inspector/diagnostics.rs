@@ -27,7 +27,7 @@ pub(super) fn render_diagnostics(
                 {flat_readout_row("Operation", op_name, false)}
                 {flat_readout_row("Delta", delta_label, true)}
                 {flat_readout_row("PTN Health", ptn_status, false)}
-                div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 6px;",
+                div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-4);",
                     button {
                         class: "primary-btn",
                         onclick: move |_| {
