@@ -445,7 +445,7 @@ pub fn TopBar() -> Element {
                                             span {
                                                 class: "doc-tab-dirty",
                                                 title: "Unsaved changes",
-                                                style: "font-size: 0.72rem; line-height: 1;",
+                                                style: "font-size: var(--text-11); line-height: 1;",
                                                 "●"
                                             }
                                         }
@@ -621,7 +621,7 @@ pub fn TopBar() -> Element {
                     div {
                         id: "topbar.preferences-panel",
                         class: "popover-menu",
-                        style: "position: fixed; top: 52px; left: 12px; width: 312px; padding: 10px 12px; z-index: 880; display: flex; flex-direction: column; gap: 10px;",
+                        style: "position: fixed; top: 52px; left: 12px; width: 312px; padding: var(--space-8) var(--space-12); z-index: 880; display: flex; flex-direction: column; gap: var(--space-8);",
                         div {
                             style: "display: flex; align-items: center; justify-content: space-between;",
                             span { class: "field-label", style: "font-weight: 600;", "Preferences" }

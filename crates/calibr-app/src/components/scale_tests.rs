@@ -5,6 +5,31 @@ use std::fs;
 use std::path::Path;
 
 const FINISHED_SECTIONS: &[(&str, &str)] = &[
+    ("Top Bar Elements", "/* Workspace Segmented Tabs */"),
+    (
+        "Workspace Segmented Tabs",
+        "/* Command Palette Pill & Icon Buttons */",
+    ),
+    (
+        "Command Palette Pill & Icon Buttons",
+        "/* Row 2 Tool Strip Buttons */",
+    ),
+    (
+        "Row 2 Tool Strip Buttons",
+        "/* Left Sidebar Sections & Tree Rows */",
+    ),
+    (
+        "Workspace Profile Selector Pill",
+        "/* Status Bar Live Toggle Controls (F3 OSNAP / F8 ORTHO) */",
+    ),
+    (
+        "Multi-Document TopBar Tab Strip & Contextual Sketch Ribbon",
+        "/* 3-Class Inspector Input Hierarchy (Class A: UnitExprInput, Class B: Collector, Class C: Readout) */",
+    ),
+    (
+        "Top Bar Flat v0.2 Refinements",
+        "/* Status Bar Flat Single-Line Readouts */",
+    ),
     (
         "Viewport Floating HUD Pills",
         "/* Floating Modals & Overlays */",
@@ -62,6 +87,7 @@ const FINISHED_FILES: &[&str] = &[
     "src/components/root.rs",
     "src/components/start_hub.rs",
     "src/components/status_bar.rs",
+    "src/components/top_bar.rs",
 ];
 
 const TEXT_PX: &[u32] = &[11, 12, 13, 15, 18];
