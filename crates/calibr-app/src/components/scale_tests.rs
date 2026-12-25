@@ -107,6 +107,45 @@ const FINISHED_SECTIONS: &[(&str, &str)] = &[
         "Conditional Lower Panel (Background Jobs & Diagnostics)",
         "/* Fastener Catalog 2D & 3D Schematic Preview (Insert Assembly Component) */",
     ),
+    ("Floating Modals & Overlays", "/* Status Bar Chips */"),
+    (
+        ".primary-btn {",
+        "/* Editable Inspector & Floating Viewport Controls */",
+    ),
+    (".context-menu {", "/* Workspace Profile Selector Pill */"),
+    (
+        "2D Paper-Space Frame Overlay & Sheet Layout Tabs",
+        "/* Maker Profile Sidebar Shape Library Bin */",
+    ),
+    (
+        "Top-Level Shell Overlay Portal (z-index 900: above chrome/modals, below tutorial.spotlight 950)",
+        "/* Custom Primitive: VirtualList & VirtualTree */",
+    ),
+    (
+        "Custom Primitive: VirtualList & VirtualTree",
+        ".virtual-tree-badge {",
+    ),
+    (
+        "Custom Primitive: VirtualDataGrid",
+        "/* Multi-Document TopBar Tab Strip & Contextual Sketch Ribbon */",
+    ),
+    (
+        "3D Datum-Plane Picker Floating Bar",
+        "/* Sim Material Library Picker & 2-Pane Modal */",
+    ),
+    (
+        "Sim Material Library Picker & 2-Pane Modal",
+        "/* Parameters Add/Delete & FamilyTable Design Table Modal */",
+    ),
+    (
+        ".input-placeholder-overlay {",
+        "/* ==========================================================================",
+    ),
+    (".workspace-rail {", "/* Top Bar Flat v0.2 Refinements */"),
+    (
+        "@media (max-width: 1599px) {",
+        "/* Studio UI v0.2: Left Simulation Browser & Flat Inspector Sections */",
+    ),
 ];
 
 const FINISHED_FILES: &[&str] = &[
@@ -124,6 +163,7 @@ const FINISHED_FILES: &[&str] = &[
     "src/components/inspector/sim_sections.rs",
     "src/components/inspector/tool_setup.rs",
     "src/components/markdown.rs",
+    "src/components/modals.rs",
     "src/components/motion_panel.rs",
     "src/components/print_preflight_panel.rs",
     "src/components/render_studio_panel.rs",
@@ -131,6 +171,13 @@ const FINISHED_FILES: &[&str] = &[
     "src/components/start_hub.rs",
     "src/components/status_bar.rs",
     "src/components/top_bar.rs",
+    "src/components/viewport.rs",
+    "src/components/widgets/drag_reorder.rs",
+    "src/components/widgets/numeric_slider.rs",
+    "src/components/widgets/popover_select.rs",
+    "src/components/widgets/unit_expr_input.rs",
+    "src/components/widgets/virtual_grid.rs",
+    "src/components/workspace_rail.rs",
 ];
 
 const TEXT_PX: &[u32] = &[11, 12, 13, 15, 18];

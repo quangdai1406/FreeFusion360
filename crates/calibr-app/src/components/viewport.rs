@@ -897,7 +897,7 @@ pub fn Viewport() -> Element {
                         span {
                             "Crash recovery: {wal_count} uncommitted WAL edits found in ModelStore."
                         }
-                        div { style: "display: flex; flex-direction: row; gap: 6px;",
+                        div { style: "display: flex; flex-direction: row; gap: var(--space-4);",
                             button {
                                 class: "primary-btn",
                                 onclick: move |_| {
@@ -1462,7 +1462,7 @@ pub fn Viewport() -> Element {
                             }
                         }
                     }
-                    div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 4px;",
+                    div { style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-4);",
                         button {
                             class: "secondary-btn",
                             onclick: move |_| {
@@ -1659,7 +1659,7 @@ pub fn Viewport() -> Element {
             if let Some((icon, title, shortcut, desc)) = tooltip {
                 div { class: "tooltip-card",
                     div { style: "display: flex; flex-direction: row; align-items: center; justify-content: space-between;",
-                        div { style: "display: flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 600;",
+                        div { style: "display: flex; flex-direction: row; align-items: center; gap: var(--space-4); font-weight: 600;",
                             CadIconSvg { icon, size: 14 }
                             span { "{title}" }
                         }
@@ -2301,7 +2301,7 @@ pub fn Viewport() -> Element {
                                 }
                             }
                             div {
-                                style: "display: flex; flex-direction: row; justify-content: flex-end; gap: 6px; margin-top: 10px;",
+                                style: "display: flex; flex-direction: row; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-8);",
                                 button {
                                     id: "cascade.cancel",
                                     class: "secondary-btn",
