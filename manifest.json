@@ -1,0 +1,467 @@
+{
+  "width": 1440,
+  "height": 900,
+  "count": 46,
+  "shots": [
+    {
+      "slug": "bracket-hero",
+      "source_shot_id": "A01_dark_bracket",
+      "title": "Parametric 3D CAD Workspace",
+      "theme": "dark",
+      "path": "dark/bracket-hero.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1203543
+    },
+    {
+      "slug": "bracket-hero",
+      "source_shot_id": "A01_dark_bracket",
+      "title": "Parametric 3D CAD Workspace",
+      "theme": "light",
+      "path": "light/bracket-hero.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1200134
+    },
+    {
+      "slug": "sketch-constraints",
+      "source_shot_id": "A03_light_sketch",
+      "title": "2D Parametric Sketch & Constraints",
+      "theme": "dark",
+      "path": "dark/sketch-constraints.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 361766
+    },
+    {
+      "slug": "sketch-constraints",
+      "source_shot_id": "A03_light_sketch",
+      "title": "2D Parametric Sketch & Constraints",
+      "theme": "light",
+      "path": "light/sketch-constraints.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 356828
+    },
+    {
+      "slug": "direct-edit",
+      "source_shot_id": "A06_dark_direct_edit",
+      "title": "Direct Face Push/Pull & 3D Gizmo Editing",
+      "theme": "dark",
+      "path": "dark/direct-edit.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 822271
+    },
+    {
+      "slug": "direct-edit",
+      "source_shot_id": "A06_dark_direct_edit",
+      "title": "Direct Face Push/Pull & 3D Gizmo Editing",
+      "theme": "light",
+      "path": "light/direct-edit.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 824397
+    },
+    {
+      "slug": "section-measure",
+      "source_shot_id": "A09_dark_section_measure",
+      "title": "Live Section Plane & Exact Measurement",
+      "theme": "dark",
+      "path": "dark/section-measure.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 912980
+    },
+    {
+      "slug": "section-measure",
+      "source_shot_id": "A09_dark_section_measure",
+      "title": "Live Section Plane & Exact Measurement",
+      "theme": "light",
+      "path": "light/section-measure.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 909132
+    },
+    {
+      "slug": "configurations",
+      "source_shot_id": "A07_light_configs",
+      "title": "Parameter Family Tables & Configurations",
+      "theme": "dark",
+      "path": "dark/configurations.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 884984
+    },
+    {
+      "slug": "configurations",
+      "source_shot_id": "A07_light_configs",
+      "title": "Parameter Family Tables & Configurations",
+      "theme": "light",
+      "path": "light/configurations.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 881807
+    },
+    {
+      "slug": "assembly-mates",
+      "source_shot_id": "A10_dark_assembly",
+      "title": "Multi-Part Assemblies & Mates",
+      "theme": "dark",
+      "path": "dark/assembly-mates.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1066845
+    },
+    {
+      "slug": "assembly-mates",
+      "source_shot_id": "A10_dark_assembly",
+      "title": "Multi-Part Assemblies & Mates",
+      "theme": "light",
+      "path": "light/assembly-mates.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1044866
+    },
+    {
+      "slug": "assembly-exploded",
+      "source_shot_id": "A10_dark_assembly",
+      "title": "Assembly Exploded View",
+      "theme": "dark",
+      "path": "dark/assembly-exploded.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1550938
+    },
+    {
+      "slug": "assembly-exploded",
+      "source_shot_id": "A10_dark_assembly",
+      "title": "Assembly Exploded View",
+      "theme": "light",
+      "path": "light/assembly-exploded.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1560105
+    },
+    {
+      "slug": "drawing-sheet",
+      "source_shot_id": "A11_light_drawing",
+      "title": "2D Multi-View Engineering Drawings",
+      "theme": "dark",
+      "path": "dark/drawing-sheet.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 320918
+    },
+    {
+      "slug": "drawing-sheet",
+      "source_shot_id": "A11_light_drawing",
+      "title": "2D Multi-View Engineering Drawings",
+      "theme": "light",
+      "path": "light/drawing-sheet.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 320633
+    },
+    {
+      "slug": "sheet-metal",
+      "source_shot_id": "A12_dark_sheet_metal",
+      "title": "Sheet Metal Bends & Flat Patterns",
+      "theme": "dark",
+      "path": "dark/sheet-metal.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 968954
+    },
+    {
+      "slug": "sheet-metal",
+      "source_shot_id": "A12_dark_sheet_metal",
+      "title": "Sheet Metal Bends & Flat Patterns",
+      "theme": "light",
+      "path": "light/sheet-metal.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 965066
+    },
+    {
+      "slug": "step-heal",
+      "source_shot_id": "A05_dark_step_heal",
+      "title": "STEP / CAD Import & Topology Healing",
+      "theme": "dark",
+      "path": "dark/step-heal.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 806618
+    },
+    {
+      "slug": "step-heal",
+      "source_shot_id": "A05_dark_step_heal",
+      "title": "STEP / CAD Import & Topology Healing",
+      "theme": "light",
+      "path": "light/step-heal.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 811781
+    },
+    {
+      "slug": "sim-fea",
+      "source_shot_id": "A13_dark_sim_fea",
+      "title": "Built-In Stress & Thermal FEA Simulation",
+      "theme": "dark",
+      "path": "dark/sim-fea.png",
+      "viewport_area_ratio": 0.508641975308642,
+      "top_bar_px": 48,
+      "bytes": 1220334
+    },
+    {
+      "slug": "sim-fea",
+      "source_shot_id": "A13_dark_sim_fea",
+      "title": "Built-In Stress & Thermal FEA Simulation",
+      "theme": "light",
+      "path": "light/sim-fea.png",
+      "viewport_area_ratio": 0.508641975308642,
+      "top_bar_px": 48,
+      "bytes": 1182489
+    },
+    {
+      "slug": "mold-draft",
+      "source_shot_id": "A16_dark_mold_draft",
+      "title": "Mold Draft Angles & Parting-Line Check",
+      "theme": "dark",
+      "path": "dark/mold-draft.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 995835
+    },
+    {
+      "slug": "mold-draft",
+      "source_shot_id": "A16_dark_mold_draft",
+      "title": "Mold Draft Angles & Parting-Line Check",
+      "theme": "light",
+      "path": "light/mold-draft.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1012369
+    },
+    {
+      "slug": "class-a-zebra",
+      "source_shot_id": "A17_dark_class_a_zebra",
+      "title": "Class-A Surfacing with Zebra & Curvature Combs",
+      "theme": "dark",
+      "path": "dark/class-a-zebra.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1173957
+    },
+    {
+      "slug": "class-a-zebra",
+      "source_shot_id": "A17_dark_class_a_zebra",
+      "title": "Class-A Surfacing with Zebra & Curvature Combs",
+      "theme": "light",
+      "path": "light/class-a-zebra.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1182349
+    },
+    {
+      "slug": "maker-shapes",
+      "source_shot_id": "A14_light_maker",
+      "title": "Maker & 3D Print Shape Mode",
+      "theme": "dark",
+      "path": "dark/maker-shapes.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1071606
+    },
+    {
+      "slug": "maker-shapes",
+      "source_shot_id": "A14_light_maker",
+      "title": "Maker & 3D Print Shape Mode",
+      "theme": "light",
+      "path": "light/maker-shapes.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1061972
+    },
+    {
+      "slug": "realistic-pbr",
+      "source_shot_id": "A15_dark_realistic_pbr",
+      "title": "Realistic PBR Materials & Studio Lighting",
+      "theme": "dark",
+      "path": "dark/realistic-pbr.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 993600
+    },
+    {
+      "slug": "realistic-pbr",
+      "source_shot_id": "A15_dark_realistic_pbr",
+      "title": "Realistic PBR Materials & Studio Lighting",
+      "theme": "light",
+      "path": "light/realistic-pbr.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1013237
+    },
+    {
+      "slug": "assistant-chat",
+      "source_shot_id": "A18_dark_assistant_chat",
+      "title": "Built-In AI Assistant Chat & Patch Preview",
+      "theme": "dark",
+      "path": "dark/assistant-chat.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1361303
+    },
+    {
+      "slug": "assistant-chat",
+      "source_shot_id": "A18_dark_assistant_chat",
+      "title": "Built-In AI Assistant Chat & Patch Preview",
+      "theme": "light",
+      "path": "light/assistant-chat.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1332594
+    },
+    {
+      "slug": "assistant-settings",
+      "source_shot_id": "A19_dark_assistant_settings",
+      "title": "BYOK AI Assistant Provider Settings",
+      "theme": "dark",
+      "path": "dark/assistant-settings.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1137610
+    },
+    {
+      "slug": "assistant-settings",
+      "source_shot_id": "A19_dark_assistant_settings",
+      "title": "BYOK AI Assistant Provider Settings",
+      "theme": "light",
+      "path": "light/assistant-settings.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1134271
+    },
+    {
+      "slug": "start-hub",
+      "source_shot_id": "A20_light_start_hub",
+      "title": "Start Hub & Interactive Onboarding",
+      "theme": "dark",
+      "path": "dark/start-hub.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 341931
+    },
+    {
+      "slug": "start-hub",
+      "source_shot_id": "A20_light_start_hub",
+      "title": "Start Hub & Interactive Onboarding",
+      "theme": "light",
+      "path": "light/start-hub.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 350157
+    },
+    {
+      "slug": "cam-no-library",
+      "source_shot_id": "C01_cam_no_library",
+      "title": "CAM Tools Panel Without a Tool Library",
+      "theme": "dark",
+      "path": "dark/cam-no-library.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1030509
+    },
+    {
+      "slug": "cam-no-library",
+      "source_shot_id": "C01_cam_no_library",
+      "title": "CAM Tools Panel Without a Tool Library",
+      "theme": "light",
+      "path": "light/cam-no-library.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1020041
+    },
+    {
+      "slug": "cam-tool-unpicked",
+      "source_shot_id": "C02_cam_tool_unpicked",
+      "title": "CAM Operation With No Tool Picked",
+      "theme": "dark",
+      "path": "dark/cam-tool-unpicked.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1051657
+    },
+    {
+      "slug": "cam-tool-unpicked",
+      "source_shot_id": "C02_cam_tool_unpicked",
+      "title": "CAM Operation With No Tool Picked",
+      "theme": "light",
+      "path": "light/cam-tool-unpicked.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1043714
+    },
+    {
+      "slug": "tree-long-names",
+      "source_shot_id": "C03_tree_long_names",
+      "title": "Model Tree With Long Names",
+      "theme": "dark",
+      "path": "dark/tree-long-names.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1205519
+    },
+    {
+      "slug": "tree-long-names",
+      "source_shot_id": "C03_tree_long_names",
+      "title": "Model Tree With Long Names",
+      "theme": "light",
+      "path": "light/tree-long-names.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 1202123
+    },
+    {
+      "slug": "error-message",
+      "source_shot_id": "C04_error_message",
+      "title": "Rebuild Error Message Inspector",
+      "theme": "dark",
+      "path": "dark/error-message.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1047331
+    },
+    {
+      "slug": "error-message",
+      "source_shot_id": "C04_error_message",
+      "title": "Rebuild Error Message Inspector",
+      "theme": "light",
+      "path": "light/error-message.png",
+      "viewport_area_ratio": 0.4691358024691358,
+      "top_bar_px": 112,
+      "bytes": 1038870
+    },
+    {
+      "slug": "empty-document",
+      "source_shot_id": "C05_empty_document",
+      "title": "Empty Document",
+      "theme": "dark",
+      "path": "dark/empty-document.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 731883
+    },
+    {
+      "slug": "empty-document",
+      "source_shot_id": "C05_empty_document",
+      "title": "Empty Document",
+      "theme": "light",
+      "path": "light/empty-document.png",
+      "viewport_area_ratio": 0.6567901234567901,
+      "top_bar_px": 112,
+      "bytes": 747077
+    }
+  ]
+}
