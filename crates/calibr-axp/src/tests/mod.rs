@@ -9,6 +9,7 @@ mod export_check;
 mod harness_and_live;
 mod optimize;
 mod step_import;
+mod step_warnings;
 mod studio_actions_and_sse;
 mod support;
 mod write_copies;

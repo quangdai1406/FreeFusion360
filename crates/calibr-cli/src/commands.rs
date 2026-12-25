@@ -12,7 +12,9 @@ use std::path::{Path, PathBuf};
 use cadr::brep::{BrepModel, EdgeId, ShellId, SolidId, TessellationLod, VertexId};
 use cadr::mesh::{FitConfig, HalfEdgeMesh, MeshError, mesh_to_brep_analytic, qem_decimate};
 use calibr::features::rayon::ThreadPoolBuilder;
-use calibr::features::{EvaluatorConfig, PartEvaluation, VolumeWarning, evaluate_document};
+use calibr::features::{
+    EvaluatorConfig, FeatureError, PartEvaluation, VolumeWarning, evaluate_document,
+};
 use calibr::io::{
     IgesConfig, IoColorRgba, IoMesh, IoUnit, ThreeDmDocument, ThreeMfConfig, export_3mf,
     export_glb, export_iges, export_obj, export_stl_binary, f3d_to_brep, fcstd_to_brep,
@@ -21,6 +23,7 @@ use calibr::io::{
 };
 use calibr::model::{ConfigId, CstDocument, FamilyTable, FeatureId, Unit};
 use calibr::regen::{RegenBodySummary, build_regen_report};
+use calibr::sketch::Sketch2d;
 use calibr::step::{
     StepBody, StepBodyKind, StepError, StepExportConfig, StepImportConfig, StepImportReport,
     StepLengthUnit, StepPlacement, StepProtocol, StepRgb, export_step, import_step,
@@ -885,7 +888,7 @@ pub fn cmd_mass(
         }
         cfg.density_kg_m3 = d;
     }
-    let eval = evaluate_document(&doc, config.map(ConfigId), &BTreeMap::new(), &cfg)?;
+    let eval = evaluate(&doc, config.map(ConfigId), &BTreeMap::new(), &cfg)?;
     macro_rules! summarize_mass {
         ($m:expr, $check:expr) => {{
             let m = $m;
@@ -970,8 +973,8 @@ pub fn cmd_diff(old_path: &Path, new_path: &Path, json: bool) -> Result<String, 
     let new_state = FamilyTable::from_document(&new_doc)?.resolve(&new_doc, None)?;
 
     let cfg = EvaluatorConfig::default();
-    let old_eval = evaluate_document(&old_doc, None, &BTreeMap::new(), &cfg)?;
-    let new_eval = evaluate_document(&new_doc, None, &BTreeMap::new(), &cfg)?;
+    let old_eval = evaluate(&old_doc, None, &BTreeMap::new(), &cfg)?;
+    let new_eval = evaluate(&new_doc, None, &BTreeMap::new(), &cfg)?;
 
     let mut all_param_names = BTreeSet::new();
     all_param_names.extend(old_state.parameters.values().keys().cloned());
@@ -1113,7 +1116,7 @@ pub fn cmd_check(path: &Path, config: Option<u64>, json: bool) -> Result<String,
         validate_topology: true,
         ..EvaluatorConfig::default()
     };
-    let eval = evaluate_document(&doc, cfg_id, &BTreeMap::new(), &eval_cfg)?;
+    let eval = evaluate(&doc, cfg_id, &BTreeMap::new(), &eval_cfg)?;
 
     if eval.bodies.is_empty() {
         return Err(CliError::CheckFailed(
@@ -1915,6 +1918,25 @@ pub(crate) fn read_and_parse(path: &Path) -> Result<CstDocument, CliError> {
     Ok(CstDocument::parse(&raw)?)
 }
 
+/// Evaluates `doc` and prints each import warning on stderr; every CLI evaluation goes through here.
+pub(crate) fn evaluate(
+    doc: &CstDocument,
+    config_id: Option<ConfigId>,
+    sketches: &BTreeMap<String, Sketch2d>,
+    cfg: &EvaluatorConfig,
+) -> Result<PartEvaluation, FeatureError> {
+    let eval = evaluate_document(doc, config_id, sketches, cfg)?;
+    report_warnings(&eval.warnings);
+    Ok(eval)
+}
+
+/// Prints import warnings on stderr.
+pub(crate) fn report_warnings(warnings: &[String]) {
+    for warning in warnings {
+        eprintln!("warning: {warning}");
+    }
+}
+
 fn evaluate_with_threads(
     doc: &CstDocument,
     config_id: Option<ConfigId>,
@@ -1931,9 +1953,9 @@ fn evaluate_with_threads(
                 .build()
                 .map_err(|err| CliError::ThreadPool(err.to_string()))?;
             let empty_sketches = BTreeMap::new();
-            Ok(pool.install(|| evaluate_document(doc, config_id, &empty_sketches, cfg))?)
+            Ok(pool.install(|| evaluate(doc, config_id, &empty_sketches, cfg))?)
         }
-        None => Ok(evaluate_document(doc, config_id, &BTreeMap::new(), cfg)?),
+        None => Ok(evaluate(doc, config_id, &BTreeMap::new(), cfg)?),
     }
 }
 

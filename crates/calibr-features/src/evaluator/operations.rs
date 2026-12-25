@@ -114,6 +114,7 @@ pub(super) fn eval_import_body_feature(
     Ok(EvalOutput {
         updated_bodies,
         emitted_histories,
+        warnings: imported.warnings,
         ..EvalOutput::empty(fid)
     })
 }

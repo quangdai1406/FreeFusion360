@@ -193,6 +193,17 @@ impl StudioState {
         applied
     }
 
+    /// Import warnings of the current evaluation, or of the file being viewed.
+    pub(super) fn import_warnings(&self) -> Vec<String> {
+        match (&self.last_eval, &self.inspector) {
+            (Some(eval), _) => eval.warnings.clone(),
+            (None, InspectorPanel::HealReport(report)) if self.view_only_source.is_some() => {
+                report.warnings.clone()
+            }
+            _ => Vec::new(),
+        }
+    }
+
     fn replace_with_imported(
         &mut self,
         path: &Path,
@@ -249,10 +260,12 @@ impl StudioState {
                 } else if !bodies.is_empty() {
                     self.replace_scene_bodies(bodies)?;
                 }
-                self.toast = Some(match notice {
-                    Some(reason) => (false, format!("Opened {file_name}: {reason}")),
-                    None => (false, format!("Opened {file_name}")),
-                });
+                let text = match notice {
+                    Some(reason) => format!("Opened {file_name}: {reason}"),
+                    None => format!("Opened {file_name}"),
+                };
+                let warnings = self.import_warnings();
+                self.toast = Some(with_warnings(text, &warnings));
             }
             ImportedFileResult::Step {
                 report,
@@ -267,14 +280,17 @@ impl StudioState {
                 self.reset_history_to_blank();
                 self.view_only_source = Some(path.to_path_buf());
                 self.replace_scene_bodies(bodies)?;
+                let warnings = report.warnings.clone();
                 self.inspector = InspectorPanel::HealReport(report);
-                self.toast = Some(match notice {
+                let (flagged, text) = match notice {
                     Some(reason) => (
                         true,
                         format!("Imported STEP: {file_name} is not editable: {reason}"),
                     ),
                     None => (false, format!("Imported STEP: {file_name}")),
-                });
+                };
+                let (warned, text) = with_warnings(text, &warnings);
+                self.toast = Some((flagged || warned, text));
             }
             ImportedFileResult::Svg { profiles, bodies } => {
                 self.doc_title = file_name.clone();
@@ -569,5 +585,14 @@ impl StudioState {
             format!("Sent to Slicer (3MF, {bytes} B) → {}", path.display()),
         ));
         Ok(bytes)
+    }
+}
+
+/// Toast for `text`, flagged and extended when there are import warnings.
+pub(super) fn with_warnings(text: String, warnings: &[String]) -> (bool, String) {
+    if warnings.is_empty() {
+        (false, text)
+    } else {
+        (true, format!("{text}. Warning: {}", warnings.join("; ")))
     }
 }

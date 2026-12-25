@@ -442,6 +442,7 @@ impl StudioState {
                 )));
             }
             self.open_file(&resolved)?;
+            let warnings = self.import_warnings();
             let rev = self.geometry_revision;
             (
                 format!("Opened {}", resolved.display()),
@@ -449,6 +450,7 @@ impl StudioState {
                     "path": resolved.display().to_string(),
                     "body_count": self.scene.bodies.len(),
                     "feature_count": self.features.len(),
+                    "warnings": warnings,
                     "revision": rev,
                     "revision_tag": format!("rev-{rev}"),
                 }),

@@ -1813,12 +1813,15 @@ pub fn build_calibr_provider_with_options(
                         let mut payload = json!({
                             "format": imported.ext,
                             "path": input_path.display().to_string(),
-                            "imported_bodies": imported.imported_bodies,
+                            "imported_bodies": res.data.get("evaluated_body_count"),
                             "imported_features": imported.imported_features,
                             "live_synced": true,
                         });
                         if let Some(reason) = imported.notice {
                             payload["history_notice"] = json!(reason);
+                        }
+                        if let Some(warnings) = res.data.get("warnings") {
+                            payload["warnings"] = warnings.clone();
                         }
                         if let Some(rev) = res.data.get("revision") {
                             payload["revision"] = rev.clone();

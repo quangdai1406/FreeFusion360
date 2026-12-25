@@ -437,6 +437,9 @@ impl StudioState {
                 let changed = self.sync_document_from_assistant_cst(cst_source)?;
                 let rev = self.geometry_revision;
                 let rev_tag = format!("rev-{rev}");
+                let warnings = self.import_warnings();
+                let evaluated_body_count =
+                    self.last_eval.as_ref().map_or(0, |eval| eval.bodies.len());
                 (
                     if changed {
                         format!(
@@ -455,6 +458,8 @@ impl StudioState {
                         "redo_depth": self.history.undo_stack.redo_len(),
                         "body_count": self.bodies.len(),
                         "feature_count": self.features.len(),
+                        "evaluated_body_count": evaluated_body_count,
+                        "warnings": warnings,
                     }),
                 )
             }

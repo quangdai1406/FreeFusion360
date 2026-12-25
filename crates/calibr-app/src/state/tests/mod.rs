@@ -16,5 +16,7 @@ mod part;
 mod part_workbenches;
 mod sim;
 mod step;
+#[cfg(not(target_arch = "wasm32"))]
+mod step_warnings;
 mod support;
 mod volume_warning;

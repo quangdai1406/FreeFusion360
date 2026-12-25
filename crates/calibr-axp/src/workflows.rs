@@ -1178,6 +1178,7 @@ impl CadSessionEngine {
             .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
 
         let body_count = new_eval.bodies.len();
+        let warnings = new_eval.warnings.clone();
         let feature_count = staged_doc.features().len();
         let mass_delta_kg = diff.summary.mass_delta_kg;
         let volume_delta_mm3 = diff.summary.volume_delta_mm3;
@@ -1196,6 +1197,9 @@ impl CadSessionEngine {
             });
             if let Some(warning) = volume_warning {
                 val["volume_warning"] = json!(warning);
+            }
+            if !warnings.is_empty() {
+                val["warnings"] = json!(warnings);
             }
             return Ok(val);
         }
@@ -1247,6 +1251,9 @@ impl CadSessionEngine {
             });
             if let Some(warning) = volume_warning {
                 val["volume_warning"] = json!(warning);
+            }
+            if !warnings.is_empty() {
+                val["warnings"] = json!(warnings);
             }
             let changes = guard.uri_revs.bump_many(DOC_MUTATION_URIS);
             (val, changes)
@@ -1846,13 +1853,16 @@ impl CadSessionEngine {
         let mut out = json!({
             "format": imported.ext,
             "path": path.display().to_string(),
-            "imported_bodies": imported.imported_bodies,
+            "imported_bodies": outcome.get("body_count").cloned().unwrap_or(Value::Null),
             "imported_features": imported.imported_features,
             "revision": outcome.get("revision").and_then(Value::as_u64).unwrap_or(0),
             "revision_tag": outcome.get("revision_tag").cloned().unwrap_or(Value::Null),
         });
         if let Some(reason) = imported.notice {
             out["history_notice"] = json!(reason);
+        }
+        if let Some(warnings) = outcome.get("warnings") {
+            out["warnings"] = warnings.clone();
         }
         Ok(out)
     }
@@ -1877,7 +1887,6 @@ pub(crate) fn write_output(path: &Path, bytes: &[u8]) -> Result<(), CalibrAxpErr
 pub(crate) struct ImportedCad {
     pub(crate) ext: String,
     pub(crate) cst: String,
-    pub(crate) imported_bodies: usize,
     pub(crate) imported_features: usize,
     /// Why a STEP file opened as geometry only; `None` when its Calibr history was used.
     pub(crate) notice: Option<String>,
@@ -1905,7 +1914,6 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
         return Ok(ImportedCad {
             ext,
             cst: src,
-            imported_bodies: parsed.bodies().len(),
             imported_features: parsed.features().len(),
             notice: None,
         });
@@ -1914,10 +1922,10 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
         return parse_step_to_cst(path, ext).await;
     }
 
-    type ImportedBodyList = (usize, Vec<(String, [f64; 3])>);
+    type ImportedBodyList = Vec<(String, [f64; 3])>;
     let path_owned = path.to_path_buf();
     let ext_owned = ext.clone();
-    let (imported_bodies, bbox_dims_mm) = tokio::task::spawn_blocking(
+    let bbox_dims_mm = tokio::task::spawn_blocking(
             move || -> Result<ImportedBodyList, CalibrAxpError> {
                 let bytes = std::fs::read(&path_owned).map_err(|err| {
                     CalibrAxpError::Filesystem(format!(
@@ -1955,7 +1963,7 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
                         let out: Vec<_> = (0..count)
                             .map(|i| (format!("{stem}_{}", i + 1), [20.0, 20.0, 10.0]))
                             .collect();
-                        Ok((count, out))
+                        Ok(out)
                     }
                     "f3d" | "f3z" => {
                         let doc = import_f3d_bytes(&bytes)?;
@@ -1964,7 +1972,7 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
                         let out: Vec<_> = (0..count)
                             .map(|i| (format!("{stem}_{}", i + 1), [20.0, 20.0, 10.0]))
                             .collect();
-                        Ok((count, out))
+                        Ok(out)
                     }
                     "3dm" => {
                         let doc = import_3dm_bytes(&bytes)?;
@@ -1972,12 +1980,12 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
                         let out: Vec<_> = (0..count)
                             .map(|i| (format!("{stem}_{}", i + 1), [20.0, 20.0, 10.0]))
                             .collect();
-                        Ok((count, out))
+                        Ok(out)
                     }
                     "stl" => {
                         let mesh = import_stl(&bytes)?;
                         let dims = dims_from_mesh(&mesh);
-                        Ok((1, vec![(stem, dims)]))
+                        Ok(vec![(stem, dims)])
                     }
                     "obj" => {
                         let text = String::from_utf8(bytes).map_err(|err| {
@@ -1996,7 +2004,7 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
                                 (name, dims_from_mesh(m))
                             })
                             .collect();
-                        Ok((out.len().max(1), out))
+                        Ok(out)
                     }
                     "3mf" => {
                         let (_unit, meshes) = import_3mf(&bytes)?;
@@ -2012,7 +2020,7 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
                                 (name, dims_from_mesh(m))
                             })
                             .collect();
-                        Ok((out.len().max(1), out))
+                        Ok(out)
                     }
                     other => Err(CalibrAxpError::InvalidInput(format!(
                         "unsupported import format `.{other}`; expected calibr, step, stp, fcstd, 3dm, f3d, f3z, stl, obj, or 3mf"
@@ -2058,7 +2066,6 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
     Ok(ImportedCad {
         ext,
         cst,
-        imported_bodies,
         imported_features: items.len(),
         notice: None,
     })
@@ -2085,7 +2092,6 @@ async fn parse_step_to_cst(path: &Path, ext: String) -> Result<ImportedCad, Cali
     Ok(ImportedCad {
         ext,
         cst: doc.to_text(),
-        imported_bodies: doc.bodies().len(),
         imported_features: doc.features().len(),
         notice,
     })

@@ -41,6 +41,9 @@ pub struct RegenReport {
     pub skipped_features: Vec<u64>,
     /// Evaluated solid body summaries.
     pub bodies: Vec<RegenBodySummary>,
+    /// Import warnings, omitted when there are none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 /// Summarizes an evaluated document at `path`.
@@ -69,5 +72,6 @@ pub fn build_regen_report(path: &Path, eval: &PartEvaluation) -> RegenReport {
         digest: eval.digest.to_hex(),
         skipped_features: eval.skipped_features.iter().map(|f| f.0).collect(),
         bodies,
+        warnings: eval.warnings.clone(),
     }
 }

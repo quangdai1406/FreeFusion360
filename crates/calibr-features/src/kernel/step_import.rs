@@ -18,6 +18,8 @@ pub struct ImportedStepBodies {
     pub solid: Option<(KernelSolid, EvolutionHistory)>,
     /// Open shells packed into one surface carrier with its history, if any.
     pub surfaces: Option<(KernelSolid, EvolutionHistory)>,
+    /// Warnings the STEP import raised; every route that imports must show them.
+    pub warnings: Vec<String>,
 }
 
 /// Imports `text` at millimetre scale; refuses assemblies, placements and more than one closed solid.
@@ -74,7 +76,11 @@ pub fn kernel_import_step_bodies(
             origin,
         )?)
     };
-    Ok(ImportedStepBodies { solid, surfaces })
+    Ok(ImportedStepBodies {
+        solid,
+        surfaces,
+        warnings: doc.report.warnings,
+    })
 }
 
 const PLACEMENT_TOL: f64 = 1e-12;

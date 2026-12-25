@@ -22,6 +22,7 @@ use calibr::step::{StepBodyKind, StepImportConfig, import_step};
 use numr::dtype::DType;
 use numr::runtime::cpu::{CpuClient, CpuDevice, CpuRuntime};
 
+use super::document_io::with_warnings;
 use super::fea_solve::mesh_aabb;
 use super::{AssemblyComponentRecord, BodyTreeRow, InspectorPanel, StudioState, ToolSetupState};
 use crate::document::default_material_for_index;
@@ -312,6 +313,7 @@ impl StudioState {
             .to_string();
 
         let mut inserted = Vec::new();
+        let mut warnings = Vec::new();
         match ext.as_str() {
             "calibr" => {
                 let src = std::fs::read_to_string(path)?;
@@ -325,6 +327,7 @@ impl StudioState {
                         path.display()
                     )));
                 }
+                warnings = eval.warnings;
                 for (idx, (_, body_state)) in eval.bodies.into_iter().enumerate() {
                     let bid = self.next_body_id();
                     let local_bbox = body_state
@@ -371,6 +374,7 @@ impl StudioState {
             "step" | "stp" => {
                 let src = std::fs::read_to_string(path)?;
                 let imported = import_step(&src, &StepImportConfig::default())?;
+                warnings.clone_from(&imported.report.warnings);
                 for (idx, body) in imported.bodies.iter().enumerate() {
                     let StepBodyKind::ClosedSolid(solid_id) = body.kind else {
                         continue;
@@ -440,9 +444,9 @@ impl StudioState {
             }
         }
 
-        self.toast = Some((
-            false,
+        self.toast = Some(with_warnings(
             format!("Inserted {} component(s) from {file_stem}", inserted.len()),
+            &warnings,
         ));
         self.sketch_dof_label = format!("Assembly: {} bodies", self.scene.bodies.len());
         Ok(inserted)

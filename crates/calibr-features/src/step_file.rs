@@ -130,15 +130,18 @@ pub fn save_step_file(path: &Path, doc: &CstDocument) -> Result<Option<String>, 
     Ok(saved.warning)
 }
 
-/// Plain AP242 geometry of the evaluated bodies of `doc`, with no Calibr history; fails when no solid evaluates.
-pub fn export_geometry_only(doc: &CstDocument, name: &str) -> Result<String, FeatureError> {
+/// Plain AP242 geometry of the evaluated bodies of `doc`, with no Calibr history, and the import warnings; fails when no solid evaluates.
+pub fn export_geometry_only(
+    doc: &CstDocument,
+    name: &str,
+) -> Result<(String, Vec<String>), FeatureError> {
     let eval = evaluate_document(doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
     if eval.bodies.is_empty() {
         return Err(FeatureError::InvalidParameter(
             "the document has no solid bodies to export".to_string(),
         ));
     }
-    export_bodies(&eval, name)
+    Ok((export_bodies(&eval, name)?, eval.warnings))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
