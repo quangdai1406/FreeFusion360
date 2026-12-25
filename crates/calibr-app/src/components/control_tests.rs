@@ -1,10 +1,11 @@
-//! Keeps every text field and select on the one field style at the end of `theme.css`.
+//! Keeps fields, selects, buttons, tabs and checkboxes on the control blocks ending `theme.css`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
 const BLOCK_TITLE: &str = "/* Controls: fields */";
+const BUTTONS_TITLE: &str = "/* Controls: buttons */";
 const REST: &str = "var(--border-control)";
 const HOVER: &str = "var(--text-secondary)";
 const FOCUS: &str = "var(--accent)";
@@ -103,6 +104,86 @@ const EXEMPT: &[(&str, &str)] = &[
         "checkbox",
         "native checkbox, styled with the other checkboxes",
     ),
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Kind {
+    /// Has a border at rest, which must reach three to one.
+    Bordered,
+    /// Has an accent or status border at rest.
+    Toned,
+    /// Solid fill; its focus ring is drawn in the inverse text colour.
+    Filled,
+    /// No border at rest; gains none.
+    Flat,
+    /// Styled by the field block.
+    Field,
+}
+
+/// Every button class in the rsx. Table and list rows are a later change.
+pub(crate) const BUTTONS: &[(&str, Kind)] = &[
+    ("secondary-btn", Kind::Bordered),
+    ("sim-mini-btn", Kind::Bordered),
+    ("cmd-pill", Kind::Bordered),
+    ("hud-pill", Kind::Bordered),
+    ("chip-btn", Kind::Bordered),
+    ("template-card", Kind::Bordered),
+    ("playbook-card", Kind::Bordered),
+    ("start-hub-card", Kind::Bordered),
+    ("start-hub-sample-card", Kind::Bordered),
+    ("start-hub-recent-row", Kind::Bordered),
+    ("maker-shape-btn", Kind::Bordered),
+    ("maker-action-btn", Kind::Bordered),
+    ("datum-plane-btn", Kind::Bordered),
+    ("drafting-cmd-chip", Kind::Bordered),
+    ("sheet-tab", Kind::Bordered),
+    ("assistant-hdr-btn", Kind::Bordered),
+    ("assistant-composer-icon", Kind::Bordered),
+    ("browser-cancel-btn", Kind::Bordered),
+    ("tool-cancel-sketch", Kind::Bordered),
+    ("mention-chip", Kind::Toned),
+    ("drafting-cmd-run", Kind::Toned),
+    ("rollback-step-btn", Kind::Toned),
+    ("rollback-tag", Kind::Toned),
+    ("primary-btn", Kind::Filled),
+    ("assistant-send-btn", Kind::Filled),
+    ("assistant-stop-btn", Kind::Filled),
+    ("browser-run-btn", Kind::Filled),
+    ("tool-btn-primary", Kind::Filled),
+    ("popover-select-trigger", Kind::Field),
+    ("virtual-grid-cell-btn", Kind::Field),
+    ("assistant-activity-toggle", Kind::Flat),
+    ("assistant-composer-ghost-btn", Kind::Flat),
+    ("assistant-icon-btn", Kind::Flat),
+    ("assistant-seg-tab", Kind::Flat),
+    ("attached-mention-label", Kind::Flat),
+    ("attached-mention-remove", Kind::Flat),
+    ("brand-trigger", Kind::Flat),
+    ("browser-filter-clear", Kind::Flat),
+    ("browser-icon-btn", Kind::Flat),
+    ("browser-row-chevron", Kind::Flat),
+    ("checkbox-row", Kind::Flat),
+    ("collector-chip-remove", Kind::Flat),
+    ("context-menu-item", Kind::Flat),
+    ("doc-tab-close", Kind::Flat),
+    ("doc-tab-new", Kind::Flat),
+    ("doc-tab-select", Kind::Flat),
+    ("drag-reorder-handle", Kind::Flat),
+    ("explode-step-del", Kind::Flat),
+    ("icon-btn", Kind::Flat),
+    ("material-list-row", Kind::Flat),
+    ("palette-item", Kind::Flat),
+    ("rail-item", Kind::Flat),
+    ("seg-btn", Kind::Flat),
+    ("shell-overlay-item", Kind::Flat),
+    ("sidebar-action-btn", Kind::Flat),
+    ("sidebar-mention-btn", Kind::Flat),
+    ("status-toggle", Kind::Flat),
+    ("tool-btn", Kind::Flat),
+    ("viewport-hud-icon-btn", Kind::Flat),
+    ("viewport-hud-text-btn", Kind::Flat),
+    ("virtual-grid-th", Kind::Flat),
+    ("virtual-tree-disclosure", Kind::Flat),
 ];
 
 const DISABLED: &[&str] = &[
@@ -344,9 +425,10 @@ fn last_compound_classes(selector: &str) -> Vec<&str> {
 fn no_earlier_rule_colours_a_field_border() -> Result<(), String> {
     let css = read("assets/theme.css")?;
     let (before, after) = split_block(&css)?;
-    assert!(
-        !after.contains("\n/*"),
-        "the field block must be the last section of theme.css"
+    assert_eq!(
+        after.matches("\n/*").count(),
+        1,
+        "only the button block may follow the field block"
     );
     let targets: BTreeSet<&str> = FIELDS
         .iter()
@@ -459,6 +541,193 @@ fn field_borders_reach_three_to_one_in_both_themes() -> Result<(), String> {
                     problems.push(format!("{theme}: {border} on {name} is {found:.2}"));
                 }
             }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+fn button_block(css: &str) -> Result<Vec<Rule>, String> {
+    let (_, block) = css
+        .split_once(BUTTONS_TITLE)
+        .ok_or_else(|| format!("theme.css: no block {BUTTONS_TITLE}"))?;
+    assert!(
+        !block.contains("\n/*"),
+        "the button block must be the last section of theme.css"
+    );
+    Ok(rules(block))
+}
+
+/// Class literals a button can take, following a `{name}` class to its definition in the file.
+fn button_classes(source: &str, body: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for class in class_names(body) {
+        let Some(name) = class.strip_prefix('{').and_then(|c| c.strip_suffix('}')) else {
+            found.push(class);
+            continue;
+        };
+        let mut inside = false;
+        for line in source.lines().map(str::trim) {
+            inside |= line.starts_with(&format!("let {name} ="))
+                || line.starts_with(&format!("let mut {name} ="))
+                || line.starts_with("for (") && line.contains(&format!(" {name}) in ["));
+            if inside || line.starts_with(&format!("{name}.push_str(")) {
+                found.extend(
+                    literals(line)
+                        .iter()
+                        .flat_map(|text| text.split_whitespace())
+                        .map(str::to_owned),
+                );
+            }
+            inside &= !line.ends_with(';') && line != "] {";
+        }
+    }
+    found
+}
+
+fn buttons(source: &str) -> Vec<(usize, Vec<String>, bool)> {
+    let lines: Vec<&str> = source.lines().collect();
+    let mut found = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        if line.trim() != "button {" {
+            continue;
+        }
+        let body = element_body(&lines[index..]);
+        let disabled = body
+            .lines()
+            .any(|l| l.trim_start().starts_with("disabled:"));
+        found.push((index + 1, button_classes(source, &body), disabled));
+    }
+    found
+}
+
+fn kind(class: &str) -> Option<Kind> {
+    BUTTONS
+        .iter()
+        .find(|(name, _)| *name == class)
+        .map(|(_, kind)| *kind)
+}
+
+fn unlisted_buttons(name: &str, source: &str) -> Vec<String> {
+    buttons(source)
+        .into_iter()
+        .filter(|(_, classes, _)| !classes.iter().any(|class| kind(class).is_some()))
+        .map(|(line, classes, _)| format!("{name}:{line}: unlisted button {classes:?}"))
+        .collect()
+}
+
+#[test]
+fn every_button_class_in_the_rsx_is_listed() -> Result<(), String> {
+    let mut files = Vec::new();
+    sources("src/components", &mut files)?;
+    let problems: Vec<String> = files
+        .iter()
+        .flat_map(|(name, text)| unlisted_buttons(name, text))
+        .collect();
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+#[test]
+fn button_scan_names_an_unlisted_button() {
+    let source = "button {\n    class: \"odd-btn\",\n}\nlet cls = if a {\n    \"seg-btn active\"\n} else {\n    \"seg-btn\"\n};\nbutton {\n    class: \"{cls}\",\n}\nlet other = \"odd-row\";\nbutton {\n    class: \"{other}\",\n}\n";
+    assert_eq!(
+        unlisted_buttons("a.rs", source),
+        [
+            "a.rs:1: unlisted button [\"odd-btn\"]",
+            "a.rs:13: unlisted button [\"odd-row\"]",
+        ]
+    );
+}
+
+fn mentions(rules: &[Rule], class: &str, state: &str) -> bool {
+    let wanted = format!(".{class}");
+    rules
+        .iter()
+        .flat_map(|rule| &rule.selectors)
+        .any(|selector| {
+            selector.split_whitespace().any(|part| {
+                part.split(':')
+                    .next()
+                    .is_some_and(|plain| plain.split('.').skip(1).any(|name| wanted[1..] == *name))
+                    && part.contains(state)
+            })
+        })
+}
+
+#[test]
+fn the_button_block_styles_every_listed_button() -> Result<(), String> {
+    let css = read("assets/theme.css")?;
+    let rules = button_block(&css)?;
+    let mut problems = Vec::new();
+    for &(class, kind) in BUTTONS {
+        let ringed_elsewhere = ["virtual-grid-cell-btn", "tool-cancel-sketch"].contains(&class);
+        if !mentions(&rules, class, ":focus") && !ringed_elsewhere {
+            problems.push(format!(".{class}: no focus rule"));
+        }
+        let bordered = sets(&rules, &format!(".{class}"), "border-color", REST);
+        if kind == Kind::Flat && bordered {
+            problems.push(format!(".{class}: flat button gains a resting border"));
+        }
+        if kind == Kind::Bordered && class != "tool-cancel-sketch" && !bordered {
+            problems.push(format!(".{class}: no resting border-color: {REST}"));
+        }
+    }
+    let mut files = Vec::new();
+    sources("src/components", &mut files)?;
+    for (name, text) in &files {
+        for (line, classes, disabled) in buttons(text) {
+            let covered = classes.iter().any(|class| {
+                mentions(&rules, class, ":disabled") || kind(class) == Some(Kind::Field)
+            });
+            let field_block = classes.iter().any(|class| class == "shell-overlay-item");
+            if disabled && !covered && !field_block {
+                problems.push(format!("{name}:{line}: no disabled rule for {classes:?}"));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+#[test]
+fn button_borders_and_focus_rings_reach_three_to_one_in_both_themes() -> Result<(), String> {
+    let css = read("assets/theme.css")?;
+    button_block(&css)?;
+    let tokens = read("assets/tokens.css")?;
+    let mut problems = Vec::new();
+    for theme in ["dark", "light"] {
+        let values = theme_tokens(&tokens, theme);
+        let colour = |name: &str| {
+            values
+                .get(name)
+                .and_then(|value| rgba(value))
+                .map(|(rgb, _)| rgb)
+                .ok_or_else(|| format!("{theme}: no colour {name}"))
+        };
+        for (line, fill) in [
+            ("--accent", "--accent-soft"),
+            ("--text-inverse", "--accent"),
+            ("--text-inverse", "--accent-hover"),
+            ("--text-inverse", "--danger"),
+        ] {
+            let found = ratio(colour(line)?, colour(fill)?);
+            if found < 3.0 {
+                problems.push(format!("{theme}: {line} on {fill} is {found:.2}"));
+            }
+        }
+        let tick = if theme == "dark" {
+            "--border-control"
+        } else {
+            "--accent"
+        };
+        let found = ratio([255.0; 3], colour(tick)?);
+        if found < 3.0 {
+            problems.push(format!("{theme}: native tick on {tick} is {found:.2}"));
+        }
+        let found = ratio(colour("--accent")?, colour("--accent-soft")?);
+        if found < 4.5 {
+            problems.push(format!("{theme}: accent text on accent-soft is {found:.2}"));
         }
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));

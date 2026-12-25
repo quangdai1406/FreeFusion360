@@ -1542,6 +1542,9 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                                         disabled: lp_snap.motion_step == 0,
                                                         title: "Step back one frame",
                                                         onclick: move |_| {
+                                                            if lp_snap.motion_step == 0 {
+                                                                return;
+                                                            }
                                                             let mut app = state.write();
                                                             app.motion.playing = false;
                                                             let _ = app.dispatch_human_action(
@@ -1560,6 +1563,9 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                                         disabled: lp_snap.motion_step >= lp_snap.motion_max_step,
                                                         title: "Step forward one frame",
                                                         onclick: move |_| {
+                                                            if lp_snap.motion_step >= lp_snap.motion_max_step {
+                                                                return;
+                                                            }
                                                             let mut app = state.write();
                                                             app.motion.playing = false;
                                                             let _ = app.dispatch_human_action(

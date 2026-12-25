@@ -1,5 +1,7 @@
 //! Persistent single-document Studio UI + viewport renderer for fast video and interactive capture.
 
+#[cfg(test)]
+mod control_state_tests;
 mod digests;
 mod pointer;
 mod renderer;
