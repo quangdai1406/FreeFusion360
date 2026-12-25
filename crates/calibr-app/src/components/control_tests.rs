@@ -1,4 +1,4 @@
-//! Keeps fields, selects, buttons, tabs and checkboxes on the control blocks ending `theme.css`.
+//! Keeps fields, selects, buttons, tabs, checkboxes and rows on the blocks ending `theme.css`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -6,6 +6,7 @@ use std::path::Path;
 
 const BLOCK_TITLE: &str = "/* Controls: fields */";
 const BUTTONS_TITLE: &str = "/* Controls: buttons */";
+const ROWS_TITLE: &str = "/* Controls: rows */";
 const REST: &str = "var(--border-control)";
 const HOVER: &str = "var(--text-secondary)";
 const FOCUS: &str = "var(--accent)";
@@ -427,8 +428,8 @@ fn no_earlier_rule_colours_a_field_border() -> Result<(), String> {
     let (before, after) = split_block(&css)?;
     assert_eq!(
         after.matches("\n/*").count(),
-        1,
-        "only the button block may follow the field block"
+        2,
+        "only the button and row blocks may follow the field block"
     );
     let targets: BTreeSet<&str> = FIELDS
         .iter()
@@ -551,10 +552,9 @@ fn button_block(css: &str) -> Result<Vec<Rule>, String> {
     let (_, block) = css
         .split_once(BUTTONS_TITLE)
         .ok_or_else(|| format!("theme.css: no block {BUTTONS_TITLE}"))?;
-    assert!(
-        !block.contains("\n/*"),
-        "the button block must be the last section of theme.css"
-    );
+    let (block, _) = block
+        .split_once(ROWS_TITLE)
+        .ok_or_else(|| format!("theme.css: no block {ROWS_TITLE} after the button block"))?;
     Ok(rules(block))
 }
 
@@ -728,6 +728,162 @@ fn button_borders_and_focus_rings_reach_three_to_one_in_both_themes() -> Result<
         let found = ratio(colour("--accent")?, colour("--accent-soft")?);
         if found < 4.5 {
             problems.push(format!("{theme}: accent text on accent-soft is {found:.2}"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Row {
+    /// Reacts to the pointer and shows it.
+    Reacts,
+    /// Only reports or lays out; gains no hover look and no pointer cursor.
+    Plain,
+}
+
+const ROWS: &[(&str, Row)] = &[
+    ("browser-row", Row::Reacts),
+    ("browser-run-row", Row::Plain),
+    ("checkbox-row", Row::Reacts),
+    ("collector-row", Row::Reacts),
+    ("context-menu-item", Row::Reacts),
+    ("dim-hud-row", Row::Reacts),
+    ("drag-reorder-row", Row::Reacts),
+    ("explode-step-row", Row::Reacts),
+    ("material-list-row", Row::Reacts),
+    ("palette-item", Row::Reacts),
+    ("rail-item", Row::Reacts),
+    ("shell-overlay-item", Row::Reacts),
+    ("sim-list-row", Row::Reacts),
+    ("start-hub-recent-row", Row::Reacts),
+    ("virtual-grid-row", Row::Reacts),
+    ("virtual-tree-row", Row::Reacts),
+    ("assistant-attached-row", Row::Plain),
+    ("assistant-diff-row", Row::Plain),
+    ("assistant-field-label-row", Row::Plain),
+    ("assistant-key-edit-row", Row::Plain),
+    ("assistant-thinking-row", Row::Plain),
+    ("contrast-row", Row::Plain),
+    ("field-row", Row::Plain),
+    ("hardware-preview-top-row", Row::Plain),
+    ("inspector-flat-row", Row::Plain),
+    ("lower-panel-row", Row::Plain),
+    ("md-list-item", Row::Plain),
+    ("palette-input-row", Row::Plain),
+    ("params-add-row", Row::Plain),
+    ("readout-row", Row::Plain),
+];
+
+fn row_classes(source: &str) -> BTreeSet<String> {
+    literals(source)
+        .iter()
+        .flat_map(|text| text.split_whitespace())
+        .filter_map(|word| word.split('{').next())
+        .filter(|word| word.ends_with("-row") || word.ends_with("-item"))
+        .filter(|word| {
+            word.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+fn unlisted_rows(source: &str) -> Vec<String> {
+    row_classes(source)
+        .into_iter()
+        .filter(|class| !ROWS.iter().any(|(name, _)| name == class))
+        .collect()
+}
+
+#[test]
+fn every_row_class_in_the_rsx_is_listed() -> Result<(), String> {
+    let mut files = Vec::new();
+    sources("src/components", &mut files)?;
+    let problems: Vec<String> = files
+        .iter()
+        .flat_map(|(name, text)| {
+            unlisted_rows(text)
+                .into_iter()
+                .map(move |class| format!("{name}: unlisted {class}"))
+        })
+        .collect();
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+#[test]
+fn row_scan_names_an_unlisted_row() {
+    let source = "class: \"odd-row\",\nclass: format!(\"virtual-tree-row{}\", x),\nclass: \"field-row odd-item\",\n";
+    assert_eq!(unlisted_rows(source), ["odd-item", "odd-row"]);
+}
+
+#[test]
+fn rows_that_react_have_a_hover_rule_and_plain_rows_have_none() -> Result<(), String> {
+    let css = read("assets/theme.css")?;
+    let rules = rules(&css);
+    let mut problems = Vec::new();
+    for &(class, row) in ROWS {
+        let hover = mentions(&rules, class, ":hover");
+        if hover != (row == Row::Reacts) {
+            problems.push(format!(".{class}: hover rule {hover}"));
+        }
+        if row == Row::Plain && sets(&rules, &format!(".{class}"), "cursor", "pointer") {
+            problems.push(format!(".{class}: pointer cursor"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    Ok(())
+}
+
+#[test]
+fn the_row_block_ends_the_stylesheet_and_styles_the_rows() -> Result<(), String> {
+    let css = read("assets/theme.css")?;
+    let (_, block) = css
+        .split_once(ROWS_TITLE)
+        .ok_or_else(|| format!("theme.css: no block {ROWS_TITLE}"))?;
+    assert!(
+        !block.contains("\n/*"),
+        "the row block must be the last section of theme.css"
+    );
+    let rules = rules(block);
+    let mut problems = Vec::new();
+    let marker = "inset 2px 0 0 var(--accent)";
+    for (selector, property, value) in [
+        (".lower-panel-row", "border-color", "transparent"),
+        (".lower-panel-row", "background-color", "transparent"),
+        (
+            ".feature-value .field-label",
+            "color",
+            "var(--text-secondary)",
+        ),
+        (".feature-value .field-value", "white-space", "normal"),
+        (".feature-value .field-value", "overflow-wrap", "anywhere"),
+        (".explode-step-row.selected", "box-shadow", marker),
+        (".virtual-grid-row.selected", "box-shadow", marker),
+        (".dim-hud-row.active", "box-shadow", marker),
+        (".dim-hud-row:hover", "background-color", "var(--bg-hover)"),
+        (
+            ".dim-hud-row.active:hover",
+            "background-color",
+            "var(--accent-soft)",
+        ),
+    ] {
+        if !sets(&rules, selector, property, value) {
+            problems.push(format!("{selector}: no {property}: {value}"));
+        }
+    }
+    for (name, _) in rules.iter().flat_map(|rule| &rule.declarations) {
+        let allowed = [
+            "border-color",
+            "background-color",
+            "box-shadow",
+            "color",
+            "white-space",
+            "overflow-wrap",
+        ];
+        if !allowed.contains(&name.as_str()) {
+            problems.push(format!("row block sets {name}"));
         }
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));

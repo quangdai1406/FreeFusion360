@@ -7574,3 +7574,32 @@
 .assistant-field-group input[type="checkbox"]:focus {
   outline: 2px solid var(--accent);
 }
+
+/* Controls: rows */
+.lower-panel-row {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.feature-value .field-label {
+  color: var(--text-secondary);
+}
+
+.feature-value .field-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.explode-step-row.selected,
+.virtual-grid-row.selected,
+.dim-hud-row.active {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.dim-hud-row:hover {
+  background-color: var(--bg-hover);
+}
+
+.dim-hud-row.active:hover {
+  background-color: var(--accent-soft);
+}

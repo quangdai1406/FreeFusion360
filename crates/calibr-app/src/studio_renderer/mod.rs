@@ -6,6 +6,8 @@ mod digests;
 mod pointer;
 mod renderer;
 #[cfg(test)]
+mod row_state_tests;
+#[cfg(test)]
 mod tests;
 
 pub use pointer::{SyntheticPointer, resolve_pointer_from_ui_tree};
