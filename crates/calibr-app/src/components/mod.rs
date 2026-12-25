@@ -13,6 +13,8 @@ pub mod motion_panel;
 pub mod print_preflight_panel;
 pub mod render_studio_panel;
 pub mod root;
+#[cfg(test)]
+mod scale_tests;
 pub mod sidebar;
 pub mod sim_browser;
 pub mod start_hub;

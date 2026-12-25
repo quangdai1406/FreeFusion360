@@ -812,7 +812,7 @@ fn AssistantSurface(props: AssistantSurfaceProps) -> Element {
 
                         div { class: "assistant-field-group",
                             label {
-                                style: "display: flex; align-items: center; gap: 8px; cursor: pointer;",
+                                style: "display: flex; align-items: center; gap: var(--space-8); cursor: pointer;",
                                 input {
                                     r#type: "checkbox",
                                     checked: copilot.settings.allow_assistant_camera_control,
@@ -1020,7 +1020,7 @@ fn AssistantSurface(props: AssistantSurfaceProps) -> Element {
                     {
                         let revision_conflict = review.revision_conflict;
                         rsx! {
-                            div { class: "assistant-review-card", style: "margin: 0 10px 8px 10px;",
+                            div { class: "assistant-review-card", style: "margin: 0 var(--space-8) var(--space-8) var(--space-8);",
                                         div { class: "assistant-review-header",
                                             span { class: "assistant-review-header-icon",
                                                 CadIconSvg { icon: CadIcon::Assistant, size: 15 }
