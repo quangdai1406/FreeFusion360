@@ -441,3 +441,45 @@ fn disabled_buttons_ignore_hover_and_clicks() -> Result<(), AppError> {
     assert!(problems.is_empty(), "{problems:#?}");
     Ok(())
 }
+
+#[test]
+fn run_study_is_enabled_and_acts_with_no_variables() -> Result<(), AppError> {
+    let mut state = showcase_shots()?
+        .into_iter()
+        .find(|shot| shot.rel_path == "dark/sim-fea.png")
+        .map(|shot| shot.state)
+        .ok_or_else(|| AppError::Render("no shot dark/sim-fea.png".to_owned()))?;
+    state.inspector = InspectorPanel::DesignStudy;
+    state.design_study.variables.clear();
+    state.toast = None;
+
+    let mut renderer =
+        PersistentStudioRenderer::new(&state, 1440, 1400, 1.0).map_err(AppError::Render)?;
+    let id = all_buttons(&renderer)
+        .into_iter()
+        .find(|id| {
+            renderer
+                .doc
+                .inner
+                .borrow()
+                .get_node(*id)
+                .is_some_and(|node| node.text_content().trim() == "Run Study")
+                && attribute(&renderer, *id, "id").is_none()
+        })
+        .ok_or_else(|| AppError::Render("no Run Study button".to_owned()))?;
+    assert_eq!(attribute(&renderer, id, "disabled"), None);
+
+    let (x, y) =
+        hit_centre(&renderer, id).ok_or_else(|| AppError::Render("Run Study hidden".to_owned()))?;
+    let mut after = state.clone();
+    renderer
+        .ui_click_at_logical(x, y, &mut after)
+        .map_err(AppError::Render)?;
+    assert!(!after.design_study.variables.is_empty());
+    assert!(
+        after.design_study.error.is_none(),
+        "{:?}",
+        after.design_study.error
+    );
+    Ok(())
+}

@@ -562,7 +562,6 @@ fn objectives_and_actions_card(
                 } else {
                     button {
                         class: "primary-btn",
-                        disabled: study.variables.is_empty(),
                         onclick: move |_| {
                             dispatch_design_study(state, bridge);
                         },
