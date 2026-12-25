@@ -240,6 +240,8 @@ pub struct DimHudState {
     pub title: String,
     /// Ordered `(parameter_name, draft_expression)` pairs.
     pub fields: Vec<(String, String)>,
+    /// Committed expression of each field when the HUD opened, empty for drag readouts.
+    pub opened: Vec<String>,
     /// Index of the currently focused input field.
     pub active_idx: usize,
 }

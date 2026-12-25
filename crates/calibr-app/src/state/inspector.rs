@@ -1264,41 +1264,65 @@ impl StudioState {
         anchors
     }
 
+    /// Committed parameters as `(name, expression)`, the rows a feature inspector can edit.
+    fn committed_param_rows(&self) -> Vec<(String, String)> {
+        if self.params.is_empty() {
+            let rows = self.history.extract_param_rows();
+            rows.into_iter().map(|p| (p.name, p.expr)).collect()
+        } else {
+            self.params
+                .iter()
+                .map(|p| (p.name.clone(), p.expr.clone()))
+                .collect()
+        }
+    }
+
     /// Opens the floating viewport numeric/expression HUD from active inspector or parameter rows.
     pub fn open_dim_hud(&mut self) {
-        let (title, fields) = match &self.inspector {
-            InspectorPanel::FeatureEdit { title, fields, .. } if !fields.is_empty() => {
-                (title.clone(), fields.clone())
+        let mut title = "Quick Dimensions".to_string();
+        let mut fields: Vec<(String, String)> = Vec::new();
+        if let InspectorPanel::FeatureEdit {
+            title: inspector_title,
+            fields: rows,
+            ..
+        } = &self.inspector
+        {
+            let committed = self.committed_param_rows();
+            fields = rows
+                .iter()
+                .filter(|(name, _)| committed.iter().any(|(k, _)| k == name))
+                .cloned()
+                .collect();
+            if !fields.is_empty() {
+                title.clone_from(inspector_title);
             }
-            _ => {
-                self.ensure_history_seeded();
-                let rows = if !self.params.is_empty() {
-                    self.params
-                        .iter()
-                        .take(4)
-                        .map(|p| (p.name.clone(), p.expr.clone()))
-                        .collect()
-                } else {
-                    self.history
-                        .extract_param_rows()
-                        .into_iter()
-                        .take(4)
-                        .map(|p| (p.name, p.expr))
-                        .collect()
-                };
-                ("Quick Dimensions".to_string(), rows)
-            }
-        };
+        }
+        if fields.is_empty() {
+            self.ensure_history_seeded();
+            fields = self.committed_param_rows();
+            fields.truncate(4);
+        }
+        let committed = self.committed_param_rows();
+        let opened = fields
+            .iter()
+            .map(|(name, _)| {
+                committed
+                    .iter()
+                    .find(|(k, _)| k == name)
+                    .map_or_else(String::new, |(_, expr)| expr.clone())
+            })
+            .collect();
         if !fields.is_empty() {
             self.dim_hud = Some(DimHudState {
                 title,
                 fields,
+                opened,
                 active_idx: 0,
             });
         }
     }
 
-    /// Commits all fields in `self.dim_hud` through [`CommandHistory`](crate::document::CommandHistory) and closes the HUD.
+    /// Commits changed parameter fields of `self.dim_hud` through [`CommandHistory`](crate::document::CommandHistory) and closes the HUD.
     pub fn commit_dim_hud(&mut self) {
         let Some(hud) = self.dim_hud.take() else {
             return;
@@ -1343,12 +1367,25 @@ impl StudioState {
             }
             return;
         }
+        if self.active_gizmo_drag.is_some() {
+            return;
+        }
         let env = self.active_param_env();
+        let committed = self.committed_param_rows();
         let mut applied = 0_usize;
         let mut last_err: Option<AppError> = None;
-        for (name, expr) in hud.fields {
+        for (idx, (name, expr)) in hud.fields.into_iter().enumerate() {
             let trimmed_name = name.trim();
+            let Some((_, current)) = committed.iter().find(|(k, _)| k == trimmed_name) else {
+                continue;
+            };
+            if hud.opened.get(idx).is_some_and(|seen| *seen == expr) {
+                continue;
+            }
             let resolved_expr = self.resolve_dim_hud_param_expr(trimmed_name, &expr, &env);
+            if resolved_expr == *current {
+                continue;
+            }
             match self.apply_param_edit(trimmed_name, &resolved_expr) {
                 Ok(()) => applied += 1,
                 Err(err) => last_err = Some(err),

@@ -980,6 +980,7 @@ impl StudioState {
         self.dim_hud = Some(DimHudState {
             title: title.to_string(),
             fields: vec![(field_name.to_string(), initial_hud_val)],
+            opened: Vec::new(),
             active_idx: 0,
         });
         self.bump_sketch_revision();
