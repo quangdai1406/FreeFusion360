@@ -17,6 +17,8 @@ const BOX_AND_FACE: &str =
     include_str!("../../../../calibr-step/tests/fixtures/box_and_open_face.step");
 const CLEAN: &str =
     include_str!("../../../../calibr-step/tests/fixtures/seamless_rounded_puck.step");
+const TWO_AND_FACE: &str =
+    include_str!("../../../../calibr-step/tests/fixtures/two_boxes_and_open_face.step");
 const WARNING: &str = "open/unclosed shell";
 
 struct Scratch(PathBuf);
@@ -175,5 +177,32 @@ fn apply_cst_and_file_open_actions_return_the_warning() -> TestResult {
     let applied = other.dispatch_action(&StudioAction::DocApplyCst { cst_source })?;
     assert!(applied.data["warnings"].to_string().contains(WARNING));
     assert!(toast(&other).contains(WARNING), "{}", toast(&other));
+    Ok(())
+}
+
+#[test]
+fn a_view_only_open_returns_the_warning() -> TestResult {
+    let dir = Scratch::new("view-only")?;
+    let path = dir.file("view.step", TWO_AND_FACE)?;
+    let clean = dir.file("clean.step", CLEAN)?;
+    let mut state = StudioState::blank();
+    let opened = state.dispatch_human_action(&StudioAction::DocOpen {
+        path: path.display().to_string(),
+    })?;
+    assert!(state.view_only_source.is_some());
+    assert!(
+        opened.data["warnings"].to_string().contains(WARNING),
+        "{}",
+        opened.data
+    );
+    assert!(toast(&state).contains(WARNING), "{}", toast(&state));
+    let again = state.dispatch_human_action(&StudioAction::DocOpen {
+        path: clean.display().to_string(),
+    })?;
+    assert!(
+        !again.data["warnings"].to_string().contains(WARNING),
+        "{}",
+        again.data
+    );
     Ok(())
 }
