@@ -15,6 +15,7 @@ use super::PersistentStudioRenderer;
 use crate::components::control_tests::{BUTTONS, Kind};
 use crate::error::AppError;
 use crate::screenshots::showcase_shots;
+use crate::state::{ConnectionStatus, InspectorPanel, StudioState, WorkspaceMode};
 
 type Colour = [u8; 3];
 
@@ -298,6 +299,145 @@ fn rendered_buttons_show_their_border_hover_and_tab_focus() -> Result<(), AppErr
         }
     }
     assert!(reached.len() > 20, "Tab reached only {reached:?}");
+    assert!(problems.is_empty(), "{problems:#?}");
+    Ok(())
+}
+
+fn has_toast(renderer: &PersistentStudioRenderer) -> bool {
+    let inner = renderer.doc.inner.borrow();
+    let mut found = false;
+    inner.visit(|_, node| {
+        found |= node.element_data().is_some_and(|el| {
+            el.attrs()
+                .iter()
+                .any(|a| &*a.name.local == "class" && a.value.starts_with("toast-pill"))
+        });
+    });
+    found
+}
+
+/// States that show disabled buttons whose click handlers could still run.
+fn busy_states() -> Result<Vec<(&'static str, StudioState)>, AppError> {
+    let shot = |name: &str| {
+        showcase_shots()?
+            .into_iter()
+            .find(|shot| shot.rel_path == name)
+            .map(|shot| shot.state)
+            .ok_or_else(|| AppError::Render(format!("no shot {name}")))
+    };
+    let mut render = shot("dark/realistic-pbr.png")?;
+    render.open_render_studio();
+    render.render_studio.running = true;
+    render.toast = None;
+    let mut study = shot("dark/sim-fea.png")?;
+    study.inspector = InspectorPanel::DesignStudy;
+    study.design_study.running = true;
+    let mut connection = shot("dark/assistant-settings.png")?;
+    connection.copilot.connection_status = ConnectionStatus::Testing;
+    connection.copilot.settings_feedback = Some((false, "kept".to_owned()));
+    let mut motion = shot("dark/bracket-hero.png")?;
+    motion.set_workspace(WorkspaceMode::Motion);
+    motion.import_in_progress = true;
+    let child_body = motion.bodies.first().map_or(0, |body| body.id);
+    motion.dispatch_human_action(&calibr_axp::StudioAction::MotionAddJoint {
+        name: None,
+        kind: "revolute".to_owned(),
+        parent_body: None,
+        child_body,
+        axis: None,
+        torque_nm: None,
+        force_n: None,
+        stiffness_n_per_m: None,
+    })?;
+    motion.dispatch_human_action(&calibr_axp::StudioAction::MotionSimulate {
+        duration_s: Some(0.5),
+        time_step_s: Some(0.1),
+        gravity_m_s2: None,
+    })?;
+    motion.dispatch_human_action(&calibr_axp::StudioAction::MotionScrub { step: 0 })?;
+    motion.motion.playing = true;
+    Ok(vec![
+        ("render", render),
+        ("design study", study),
+        ("connection test", connection),
+        ("motion", motion),
+    ])
+}
+
+#[test]
+fn disabled_buttons_ignore_hover_and_clicks() -> Result<(), AppError> {
+    let mut problems = BTreeSet::new();
+    let mut checked = BTreeSet::new();
+    for (name, state) in busy_states()? {
+        let mount = || {
+            let mut renderer =
+                PersistentStudioRenderer::new(&state, 1440, 1400, 1.0).map_err(AppError::Render)?;
+            if state.import_in_progress {
+                renderer
+                    .ui_click_id("lower_panel.tab.timeline", &mut state.clone())
+                    .map_err(AppError::Render)?;
+            }
+            Ok::<_, AppError>(renderer)
+        };
+        let renderer = mount()?;
+        let targets: Vec<usize> = all_buttons(&renderer)
+            .into_iter()
+            .enumerate()
+            .filter(|(_, id)| {
+                attribute(&renderer, *id, "disabled").is_some()
+                    && hit_centre(&renderer, *id).is_some_and(|(x, y)| x < 1440.0 && y < 1400.0)
+            })
+            .map(|(index, _)| index)
+            .collect();
+        for index in targets {
+            let mut renderer = mount()?;
+            move_to(&mut renderer, 1.0, 1.0);
+            let Some(&id) = all_buttons(&renderer).get(index) else {
+                continue;
+            };
+            let Some((x, y)) = hit_centre(&renderer, id) else {
+                continue;
+            };
+            let label = renderer
+                .doc
+                .inner
+                .borrow()
+                .get_node(id)
+                .map(|node| node.text_content().trim().to_owned())
+                .unwrap_or_default();
+            let seen =
+                |r: &PersistentStudioRenderer| look(r, id).map(|l| (l.border, l.edges, l.ring));
+            let rest = seen(&renderer);
+            move_to(&mut renderer, x, y);
+            if seen(&renderer) != rest {
+                problems.insert(format!("{name} '{label}': changes on hover"));
+            }
+            let toasted = has_toast(&renderer);
+            let mut after = state.clone();
+            renderer
+                .ui_click_at_logical(x, y, &mut after)
+                .map_err(AppError::Render)?;
+            if after.design_study != state.design_study
+                || after.render_studio.preset != state.render_studio.preset
+                || after.copilot.settings_feedback != state.copilot.settings_feedback
+                || after.motion.playing != state.motion.playing
+                || has_toast(&renderer) != toasted
+            {
+                problems.insert(format!("{name} '{label}': click acts"));
+            }
+            checked.insert((name, label));
+        }
+    }
+    for wanted in [
+        ("render", "Draft"),
+        ("motion", "Prev"),
+        ("connection test", "Testing..."),
+    ] {
+        assert!(
+            checked.iter().any(|(n, l)| (*n, l.as_str()) == wanted),
+            "{checked:#?}"
+        );
+    }
     assert!(problems.is_empty(), "{problems:#?}");
     Ok(())
 }

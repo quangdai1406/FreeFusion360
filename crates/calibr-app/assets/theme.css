@@ -7389,27 +7389,27 @@
   opacity: 0.85;
 }
 
-.seg-btn.active:hover:not(:focus),
-.rail-item.active:hover:not(:focus),
-.tool-btn.active:hover:not(:focus),
-.browser-icon-btn.active:hover:not(:focus),
-.status-toggle.active:hover:not(:focus),
-.sheet-tab.active:hover:not(:focus),
-.cmd-pill.active:hover:not(:focus),
-.assistant-seg-tab.active:hover:not(:focus),
-.icon-btn.active:hover:not(:focus),
-.material-list-row.active:hover:not(:focus),
-.chip-btn.active:hover:not(:focus),
-.drafting-cmd-chip.active:hover:not(:focus),
-.assistant-composer-icon.active:hover:not(:focus),
-.tool-btn.open:hover:not(:focus),
-.browser-icon-btn.open:hover:not(:focus),
-.sidebar-action-btn.is-active:hover:not(:focus),
-.shell-overlay-item.selected:hover:not(:focus) {
+.seg-btn.active:hover:not(:focus):not(:disabled),
+.rail-item.active:hover:not(:focus):not(:disabled),
+.tool-btn.active:hover:not(:focus):not(:disabled),
+.browser-icon-btn.active:hover:not(:focus):not(:disabled),
+.status-toggle.active:hover:not(:focus):not(:disabled),
+.sheet-tab.active:hover:not(:focus):not(:disabled),
+.cmd-pill.active:hover:not(:focus):not(:disabled),
+.assistant-seg-tab.active:hover:not(:focus):not(:disabled),
+.icon-btn.active:hover:not(:focus):not(:disabled),
+.material-list-row.active:hover:not(:focus):not(:disabled),
+.chip-btn.active:hover:not(:focus):not(:disabled),
+.drafting-cmd-chip.active:hover:not(:focus):not(:disabled),
+.assistant-composer-icon.active:hover:not(:focus):not(:disabled),
+.tool-btn.open:hover:not(:focus):not(:disabled),
+.browser-icon-btn.open:hover:not(:focus):not(:disabled),
+.sidebar-action-btn.is-active:hover:not(:focus):not(:disabled),
+.shell-overlay-item.selected:hover:not(:focus):not(:disabled) {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.maker-action-btn.active:hover:not(:focus) {
+.maker-action-btn.active:hover:not(:focus):not(:disabled) {
   box-shadow: inset 0 0 0 1px var(--danger);
 }
 

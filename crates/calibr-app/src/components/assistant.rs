@@ -844,6 +844,9 @@ fn AssistantSurface(props: AssistantSurfaceProps) -> Element {
                                 class: "secondary-btn",
                                 disabled: copilot.connection_status == ConnectionStatus::Testing,
                                 onclick: move |_| {
+                                    if state.peek().copilot.connection_status == ConnectionStatus::Testing {
+                                        return;
+                                    }
                                     trigger_test_connection(state);
                                 },
                                 if copilot.connection_status == ConnectionStatus::Testing {

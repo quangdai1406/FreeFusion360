@@ -601,6 +601,9 @@ fn path_trace_card(
                         disabled: view.running,
                         onclick: move |_| {
                             let mut app = state.write();
+                            if app.render_studio.running {
+                                return;
+                            }
                             if let Err(err) = app.dispatch_human_action(&StudioAction::RenderStudioSetQuality {
                                 preset: preset.label().to_ascii_lowercase(),
                             }) {

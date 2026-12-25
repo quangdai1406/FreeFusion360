@@ -132,6 +132,9 @@ fn method_and_budget_card(
                         },
                         disabled: study.running,
                         onclick: move |_| {
+                            if state.peek().design_study.running {
+                                return;
+                            }
                             state.write().design_study.method = method;
                         },
                         "{method.label()}"
@@ -234,6 +237,9 @@ fn method_and_budget_card(
                     disabled: study.running || !fea_ready,
                     onclick: move |_| {
                         let mut app = state.write();
+                        if app.design_study.running || !fea_ready {
+                            return;
+                        }
                         app.design_study.include_fea = !app.design_study.include_fea;
                     },
                     span {
@@ -273,6 +279,9 @@ fn variables_card(mut state: Signal<StudioState>, study: &DesignStudyState) -> E
                     disabled: study.running,
                     onclick: move |_| {
                         let mut app = state.write();
+                        if app.design_study.running {
+                            return;
+                        }
                         if let Err(err) = app.dispatch_human_action(&StudioAction::DesignStudyRefresh) {
                             app.toast = Some((true, format!("{err}")));
                         }
@@ -406,6 +415,9 @@ fn objectives_and_actions_card(
                         },
                         disabled: study.running,
                         onclick: move |_| {
+                            if state.peek().design_study.running {
+                                return;
+                            }
                             state.write().design_study.primary_goal = goal;
                         },
                         "{label}"
@@ -425,6 +437,9 @@ fn objectives_and_actions_card(
                             },
                             disabled: study.running,
                             onclick: move |_| {
+                                if state.peek().design_study.running {
+                                    return;
+                                }
                                 state.write().design_study.secondary_goal = goal;
                             },
                             "{label}"
