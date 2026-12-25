@@ -1522,7 +1522,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                             if lp_snap.motion_has_result {
                                                 div {
                                                     class: "lower-panel-row",
-                                                    style: "gap: 6px;",
+                                                    style: "gap: 4px;",
                                                     button {
                                                         id: "lower_panel.timeline.play",
                                                         class: "primary-btn",
