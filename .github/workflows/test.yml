@@ -59,6 +59,12 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
         run: python3 scripts/ci/check_no_comments.py "$BASE"
 
+      - name: UI colour and size tokens
+        run: python3 -I scripts/ci/check_ui_tokens.py
+
+      - name: Test the UI token check
+        run: python3 -I scripts/ci/test_check_ui_tokens.py
+
       - name: Install cargo-deny
         uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:

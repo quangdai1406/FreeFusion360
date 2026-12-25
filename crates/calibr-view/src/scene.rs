@@ -152,12 +152,23 @@ pub struct DisplayMaterial {
     pub anisotropy: f32,
 }
 
+const PRESET_ALUMINUM_RGB: [f32; 3] = [0.76, 0.78, 0.81];
+const PRESET_STEEL_RGB: [f32; 3] = [0.58, 0.61, 0.65];
+const PRESET_BRASS_RGB: [f32; 3] = [0.85, 0.68, 0.30];
+const PRESET_ANODIZED_BLUE_RGB: [f32; 3] = [0.16, 0.42, 0.72];
+const PRESET_ANODIZED_SLATE_RGB: [f32; 3] = [0.32, 0.36, 0.42];
+const PRESET_CAST_IRON_RGB: [f32; 3] = [0.24, 0.25, 0.27];
+const PRESET_CERAMIC_WHITE_RGB: [f32; 3] = [0.90, 0.92, 0.94];
+const PRESET_TRANSLUCENT_XRAY_RGB: [f32; 3] = [0.42, 0.72, 0.94];
+const PRESET_CLEAR_GLASS_RGB: [f32; 3] = [0.98, 0.99, 1.0];
+const PRESET_CAR_PAINT_RED_RGB: [f32; 3] = [0.78, 0.06, 0.08];
+
 impl DisplayMaterial {
     /// Machined 6061/7075 aluminum preset.
     #[inline]
     pub const fn aluminum() -> Self {
         Self {
-            base_rgb: [0.76, 0.78, 0.81],
+            base_rgb: PRESET_ALUMINUM_RGB,
             metallic: 0.85,
             roughness: 0.32,
             opacity: 1.0,
@@ -173,7 +184,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn steel() -> Self {
         Self {
-            base_rgb: [0.58, 0.61, 0.65],
+            base_rgb: PRESET_STEEL_RGB,
             metallic: 0.88,
             roughness: 0.38,
             opacity: 1.0,
@@ -189,7 +200,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn brass() -> Self {
         Self {
-            base_rgb: [0.85, 0.68, 0.30],
+            base_rgb: PRESET_BRASS_RGB,
             metallic: 0.90,
             roughness: 0.30,
             opacity: 1.0,
@@ -205,7 +216,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn anodized_blue() -> Self {
         Self {
-            base_rgb: [0.16, 0.42, 0.72],
+            base_rgb: PRESET_ANODIZED_BLUE_RGB,
             metallic: 0.72,
             roughness: 0.34,
             opacity: 1.0,
@@ -221,7 +232,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn anodized_slate() -> Self {
         Self {
-            base_rgb: [0.32, 0.36, 0.42],
+            base_rgb: PRESET_ANODIZED_SLATE_RGB,
             metallic: 0.60,
             roughness: 0.42,
             opacity: 1.0,
@@ -237,7 +248,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn cast_iron() -> Self {
         Self {
-            base_rgb: [0.24, 0.25, 0.27],
+            base_rgb: PRESET_CAST_IRON_RGB,
             metallic: 0.45,
             roughness: 0.68,
             opacity: 1.0,
@@ -253,7 +264,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn ceramic_white() -> Self {
         Self {
-            base_rgb: [0.90, 0.92, 0.94],
+            base_rgb: PRESET_CERAMIC_WHITE_RGB,
             metallic: 0.0,
             roughness: 0.30,
             opacity: 1.0,
@@ -269,7 +280,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn translucent_xray() -> Self {
         Self {
-            base_rgb: [0.42, 0.72, 0.94],
+            base_rgb: PRESET_TRANSLUCENT_XRAY_RGB,
             metallic: 0.05,
             roughness: 0.35,
             opacity: 0.28,
@@ -285,7 +296,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn clear_glass() -> Self {
         Self {
-            base_rgb: [0.98, 0.99, 1.0],
+            base_rgb: PRESET_CLEAR_GLASS_RGB,
             metallic: 0.0,
             roughness: 0.02,
             opacity: 1.0,
@@ -301,7 +312,7 @@ impl DisplayMaterial {
     #[inline]
     pub const fn car_paint_red() -> Self {
         Self {
-            base_rgb: [0.78, 0.06, 0.08],
+            base_rgb: PRESET_CAR_PAINT_RED_RGB,
             metallic: 0.35,
             roughness: 0.28,
             opacity: 1.0,
@@ -430,6 +441,21 @@ impl Default for FeaPostConfig {
     }
 }
 
+const FOS_UNSAFE_RGB: [f32; 3] = [0.92, 0.16, 0.16];
+const FOS_NEAR_LIMIT_RGB: [f32; 3] = [0.96, 0.55, 0.12];
+const FOS_MARGINAL_RGB: [f32; 3] = [0.95, 0.78, 0.14];
+const FOS_PASS_RGB: [f32; 3] = [0.18, 0.72, 0.36];
+const FOS_SAFE_RGB: [f32; 3] = [0.14, 0.58, 0.84];
+
+const FEA_COLORMAP_STOPS: [(f32, [f32; 3]); 6] = [
+    (0.00, [0.11, 0.30, 0.85]),
+    (0.22, [0.02, 0.72, 0.83]),
+    (0.46, [0.13, 0.78, 0.38]),
+    (0.68, [0.98, 0.82, 0.10]),
+    (0.85, [0.98, 0.45, 0.09]),
+    (1.00, [0.92, 0.16, 0.16]),
+];
+
 /// Maps a Factor of Safety value `fos` relative to `threshold` into an sRGB `[r, g, b]` color.
 ///
 /// - `fos < threshold`: vivid red (`[0.92, 0.16, 0.16]`) to orange (`[0.96, 0.55, 0.12]`)
@@ -440,9 +466,9 @@ impl Default for FeaPostConfig {
 pub fn colormap_fos(fos: f64, threshold: f64) -> [f32; 3] {
     if !fos.is_finite() {
         return if fos.is_sign_positive() {
-            [0.14, 0.58, 0.84]
+            FOS_SAFE_RGB
         } else {
-            [0.92, 0.16, 0.16]
+            FOS_UNSAFE_RGB
         };
     }
     let thresh = if threshold.is_finite() && threshold > 1e-6 {
@@ -453,19 +479,19 @@ pub fn colormap_fos(fos: f64, threshold: f64) -> [f32; 3] {
     if fos < thresh {
         let t = (fos / thresh).clamp(0.0, 1.0) as f32;
         [
-            0.92 + t * (0.96 - 0.92),
-            0.16 + t * (0.55 - 0.16),
-            0.16 + t * (0.12 - 0.16),
+            FOS_UNSAFE_RGB[0] + t * (FOS_NEAR_LIMIT_RGB[0] - FOS_UNSAFE_RGB[0]),
+            FOS_UNSAFE_RGB[1] + t * (FOS_NEAR_LIMIT_RGB[1] - FOS_UNSAFE_RGB[1]),
+            FOS_UNSAFE_RGB[2] + t * (FOS_NEAR_LIMIT_RGB[2] - FOS_UNSAFE_RGB[2]),
         ]
     } else if fos < 2.0 * thresh {
         let t = ((fos - thresh) / thresh).clamp(0.0, 1.0) as f32;
         [
-            0.95 + t * (0.18 - 0.95),
-            0.78 + t * (0.72 - 0.78),
-            0.14 + t * (0.36 - 0.14),
+            FOS_MARGINAL_RGB[0] + t * (FOS_PASS_RGB[0] - FOS_MARGINAL_RGB[0]),
+            FOS_MARGINAL_RGB[1] + t * (FOS_PASS_RGB[1] - FOS_MARGINAL_RGB[1]),
+            FOS_MARGINAL_RGB[2] + t * (FOS_PASS_RGB[2] - FOS_MARGINAL_RGB[2]),
         ]
     } else {
-        [0.14, 0.58, 0.84]
+        FOS_SAFE_RGB
     }
 }
 
@@ -474,15 +500,7 @@ pub fn colormap_fos(fos: f64, threshold: f64) -> [f32; 3] {
 #[must_use]
 pub(crate) fn fea_colormap_srgb(t: f32) -> [f32; 3] {
     let t = t.clamp(0.0, 1.0);
-    let stops: [(f32, [f32; 3]); 6] = [
-        (0.00, [0.11, 0.30, 0.85]),
-        (0.22, [0.02, 0.72, 0.83]),
-        (0.46, [0.13, 0.78, 0.38]),
-        (0.68, [0.98, 0.82, 0.10]),
-        (0.85, [0.98, 0.45, 0.09]),
-        (1.00, [0.92, 0.16, 0.16]),
-    ];
-    for w in stops.windows(2) {
+    for w in FEA_COLORMAP_STOPS.windows(2) {
         let (t0, c0) = w[0];
         let (t1, c1) = w[1];
         if t <= t1 {
@@ -494,7 +512,7 @@ pub(crate) fn fea_colormap_srgb(t: f32) -> [f32; 3] {
             ];
         }
     }
-    stops[5].1
+    FEA_COLORMAP_STOPS[5].1
 }
 
 /// Evaluates the sRGB color for an FEA scalar value using `fea_post` mode and optional `legend`.
