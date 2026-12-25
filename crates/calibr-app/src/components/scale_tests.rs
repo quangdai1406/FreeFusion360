@@ -4,20 +4,64 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-const FINISHED_SECTIONS: &[&str] = &[
-    "Floating, Draggable, Resizable, Detachable AI-Native Assistant Popup",
-    "Live Thinking / Running Indicator",
-    "Assistant Markdown Prose Styling",
-    "Modern Multi-Line Composer Box",
-    "Start / Home Hub Full Overlay & Interactive Onboarding",
-    "Light-Theme Start Hub High-Contrast Surface Overrides",
-    "Studio UI v0.2: Inline Assistant Change-Review Card inside Live Chat Stream",
+const FINISHED_SECTIONS: &[(&str, &str)] = &[
+    (
+        "Viewport Floating HUD Pills",
+        "/* Floating Modals & Overlays */",
+    ),
+    ("Status Bar Chips", ".primary-btn {"),
+    (
+        "Status Bar Live Toggle Controls (F3 OSNAP / F8 ORTHO)",
+        "/* Compact Bottom 2D Command Bar */",
+    ),
+    (
+        "Compact Bottom 2D Command Bar",
+        "/* 2D Paper-Space Frame Overlay & Sheet Layout Tabs */",
+    ),
+    (
+        "Floating, Draggable, Resizable, Detachable AI-Native Assistant Popup",
+        "/* Live Thinking / Running Indicator */",
+    ),
+    (
+        "Live Thinking / Running Indicator",
+        "/* Assistant Markdown Prose Styling */",
+    ),
+    (
+        "Assistant Markdown Prose Styling",
+        "/* Modern Multi-Line Composer Box */",
+    ),
+    (
+        "Modern Multi-Line Composer Box",
+        "/* Start / Home Hub Full Overlay & Interactive Onboarding */",
+    ),
+    (
+        "Start / Home Hub Full Overlay & Interactive Onboarding",
+        "/* Light-Theme Start Hub High-Contrast Surface Overrides */",
+    ),
+    (
+        "Light-Theme Start Hub High-Contrast Surface Overrides",
+        "/* Inline SVG semantic color helpers (blitz-dom resolves currentColor via computed CSS color) */",
+    ),
+    (
+        "Status Bar Flat Single-Line Readouts",
+        "@media (max-width: 1599px) {",
+    ),
+    (
+        "Studio UI v0.2: Inline Assistant Change-Review Card inside Live Chat Stream",
+        "/* Drag-Resizable Dock Dividers (6 px centered hit target over 1 px border; 2 px teal hover/focus/drag bar) */",
+    ),
+    (
+        "Conditional Lower Panel (Background Jobs & Diagnostics)",
+        "/* Fastener Catalog 2D & 3D Schematic Preview (Insert Assembly Component) */",
+    ),
 ];
 
 const FINISHED_FILES: &[&str] = &[
     "src/components/assistant.rs",
     "src/components/markdown.rs",
+    "src/components/root.rs",
     "src/components/start_hub.rs",
+    "src/components/status_bar.rs",
 ];
 
 const TEXT_PX: &[u32] = &[11, 12, 13, 15, 18];
@@ -55,7 +99,10 @@ fn value_allowed(property: &str, value: &str) -> bool {
         property
             .strip_prefix(name)
             .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
-    }) || matches!(property.as_str(), "gap" | "row-gap" | "column-gap");
+    }) || matches!(
+        property.strip_prefix("grid-").unwrap_or(&property),
+        "gap" | "row-gap" | "column-gap"
+    );
     let mut words = value
         .split_whitespace()
         .filter(|word| *word != "!important");
@@ -67,43 +114,67 @@ fn value_allowed(property: &str, value: &str) -> bool {
     }
 }
 
-fn line_allowed(line: &str) -> bool {
-    let mut pending = None;
-    line.split([';', '{', '}', '"']).all(|segment| {
-        if let Some(property) = pending.take()
-            && !segment.contains(':')
-        {
-            return value_allowed(property, segment);
+const DELIMITERS: [char; 4] = [';', '{', '}', '"'];
+
+#[derive(Default)]
+struct Declaration<'a> {
+    property: Option<&'a str>,
+    has_value: bool,
+}
+
+impl<'a> Declaration<'a> {
+    fn read(&mut self, line: &'a str) -> bool {
+        let mut allowed = true;
+        for piece in line.split_inclusive(DELIMITERS) {
+            let mut value = piece.trim_end_matches(DELIMITERS);
+            if let Some((before, after)) = value.split_once(':') {
+                self.property = before.split_whitespace().last();
+                self.has_value = false;
+                value = after;
+            }
+            if let Some(property) = self.property
+                && !value.trim().is_empty()
+            {
+                self.has_value = true;
+                allowed &= value_allowed(property, value);
+            }
+            let opens_string = piece.ends_with('"') && !self.has_value;
+            if piece.ends_with(DELIMITERS) && !opens_string {
+                self.property = None;
+            }
         }
-        let Some((property, value)) = segment.split_once(':') else {
-            return true;
-        };
-        let property = property.trim();
-        if value.trim().is_empty() {
-            pending = Some(property);
-            return true;
-        }
-        value_allowed(property, value)
-    })
+        allowed
+    }
 }
 
 fn off_scale<'a>(name: &str, lines: impl Iterator<Item = (usize, &'a str)>) -> Vec<String> {
+    let mut declaration = Declaration::default();
     lines
-        .filter(|(_, line)| !line_allowed(line))
+        .filter(|(_, line)| !declaration.read(line))
         .map(|(index, line)| format!("{name}:{}: {}", index + 1, line.trim()))
         .collect()
 }
 
-fn section_problems(css: &str, title: &str) -> Vec<String> {
+fn line_allowed(line: &str) -> bool {
+    Declaration::default().read(line)
+}
+
+fn section_problems(css: &str, title: &str, end: &str) -> Vec<String> {
     let header = format!("/* {title} */");
     let mut lines = css.lines().enumerate();
     if !lines.any(|(_, line)| line == header) {
         return vec![format!("theme.css: section not found: {title}")];
     }
-    off_scale(
-        "theme.css",
-        lines.take_while(|(_, line)| !line.starts_with("/*")),
-    )
+    let mut ended = false;
+    let body = lines.take_while(|(_, line)| {
+        ended = *line == end;
+        !ended
+    });
+    let mut problems = off_scale("theme.css", body);
+    if !ended {
+        problems.push(format!("theme.css: section end not found: {end}"));
+    }
+    problems
 }
 
 #[test]
@@ -111,7 +182,7 @@ fn finished_areas_use_only_scale_sizes() -> Result<(), String> {
     let css = read("assets/theme.css")?;
     let mut problems: Vec<String> = FINISHED_SECTIONS
         .iter()
-        .flat_map(|title| section_problems(&css, title))
+        .flat_map(|(title, end)| section_problems(&css, title, end))
         .collect();
     for file in FINISHED_FILES {
         problems.extend(off_scale(file, read(file)?.lines().enumerate()));
@@ -141,7 +212,7 @@ fn tokens_define_exactly_the_scale() -> Result<(), String> {
 fn scale_check_names_off_scale_lines_and_missing_sections() {
     let css = "/* Area */\n.a {\n  gap: 7px;\n  font-size: 1.25rem;\n  padding: 0 10px;\n}\n/* Next */\n.b {\n  gap: 7px;\n}\n";
     assert_eq!(
-        section_problems(css, "Area"),
+        section_problems(css, "Area", "/* Next */"),
         [
             "theme.css:3: gap: 7px;",
             "theme.css:4: font-size: 1.25rem;",
@@ -149,8 +220,12 @@ fn scale_check_names_off_scale_lines_and_missing_sections() {
         ]
     );
     assert_eq!(
-        section_problems(css, "Gone"),
+        section_problems(css, "Gone", "/* Next */"),
         ["theme.css: section not found: Gone"]
+    );
+    assert_eq!(
+        section_problems("/* Area */\n", "Area", ".gone {"),
+        ["theme.css: section end not found: .gone {"]
     );
     assert!(read("src/components/gone.rs").is_err());
     assert!(!line_allowed(r#"style: "display: flex; gap: 6px;","#));
@@ -174,5 +249,34 @@ fn scale_check_accepts_the_allowed_exceptions() {
         "  height: 7px;",
     ] {
         assert!(line_allowed(line), "{line}");
+    }
+}
+
+#[test]
+fn scale_check_reads_a_value_on_a_later_line() {
+    let css = "/* Area */\n.a {\n  gap:\n    7px;\n  padding: 4px\n    7px;\n}\n/* Next */\n";
+    assert_eq!(
+        section_problems(css, "Area", "/* Next */"),
+        ["theme.css:4: 7px;", "theme.css:6: 7px;"]
+    );
+}
+
+#[test]
+fn scale_check_reads_past_a_comment_in_a_section() {
+    let css = "/* Area */\n/* note */\n.a {\n  gap: 7px;\n}\n/* Next */\n";
+    assert_eq!(
+        section_problems(css, "Area", "/* Next */"),
+        ["theme.css:4: gap: 7px;"]
+    );
+}
+
+#[test]
+fn scale_check_checks_grid_gaps() {
+    for line in [
+        "  grid-gap: 7px;",
+        "  grid-row-gap: 7px;",
+        "  grid-column-gap: 7px;",
+    ] {
+        assert!(!line_allowed(line), "{line}");
     }
 }
