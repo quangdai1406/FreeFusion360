@@ -81,7 +81,9 @@ pub fn UnitExprInput(props: UnitExprInputProps) -> Element {
         .is_some_and(|id| state.read().focused_semantic_id.as_deref() == Some(id));
     let is_active_focus = *is_focused.read() || props.focused || state_focused;
     let show_virtual_caret = state_focused && !*is_focused.read();
-    let wrap_cls = if is_active_focus {
+    let wrap_cls = if props.disabled {
+        "unit-expr-wrap disabled"
+    } else if is_active_focus {
         "unit-expr-wrap focused"
     } else {
         "unit-expr-wrap"
