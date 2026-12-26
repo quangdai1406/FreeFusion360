@@ -1665,7 +1665,7 @@ pub fn build_calibr_provider_with_options(
         register_cap!(
             builder,
             "calibr.cam.generate",
-            "Generate 2.5D roughing and 3-axis finishing CNC toolpaths and optional Fanuc G-code .nc output",
+            "Generate 2.5D CNC toolpaths and Fanuc G-code; refused unless all safety gates pass",
             "calibr.cam.generate(tool_diameter_mm?: number, stepdown_mm?: number, feed_mm_min?: number, path?: string) | calibr.cam.generate(tool_library_path: string, tool_id: integer, path?: string): CamGenerateResult",
             json!({
                 "type": "object",

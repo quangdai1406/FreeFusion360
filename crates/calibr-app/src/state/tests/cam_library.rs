@@ -12,9 +12,18 @@ use crate::state::{PreparedLiveAction, StudioState, execute_compute_job};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-fn bracket_state() -> Result<StudioState, AppError> {
+const PLATE: &str = "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"P\"\nfeature 1 box \"b\" body=1 {\n    width = 60 mm\n    depth = 40 mm\n    height = 10 mm\n}\n";
+
+fn open_plate(state: &mut StudioState) -> Result<(), AppError> {
+    state.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: PLATE.to_owned(),
+    })?;
+    Ok(())
+}
+
+fn plate_state() -> Result<StudioState, AppError> {
     let mut state = StudioState::default();
-    state.open_sample("mounting-bracket")?;
+    open_plate(&mut state)?;
     Ok(state)
 }
 
@@ -114,7 +123,7 @@ fn dispatch_refuses_with_a_library_and_changes_nothing() -> TestResult {
     let scratch = Scratch::new("dispatch")?;
     let out = scratch.file("out.nc");
     std::fs::write(&out, OLD)?;
-    let mut state = bracket_state()?;
+    let mut state = plate_state()?;
     state.generate_cam_workbench_program()?;
     scratch.load(&mut state)?;
     state.cam.gcode_text = "keep".to_owned();
@@ -135,7 +144,7 @@ fn live_action_refuses_at_prepare_with_a_library() -> TestResult {
     let scratch = Scratch::new("prepare")?;
     let out = scratch.file("out.nc");
     std::fs::write(&out, OLD)?;
-    let mut state = bracket_state()?;
+    let mut state = plate_state()?;
     scratch.load(&mut state)?;
     state.last_eval = None;
     for diameter in [None, Some(8.0)] {
@@ -161,7 +170,7 @@ fn library_loaded_after_queueing_stops_the_write() -> TestResult {
         let scratch = Scratch::new(case)?;
         let out = scratch.file("out.nc");
         std::fs::write(&out, OLD)?;
-        let mut state = bracket_state()?;
+        let mut state = plate_state()?;
         let PreparedLiveAction::Offloaded(job) =
             state.prepare_live_action(&action(None, Some(&out)))
         else {
@@ -194,7 +203,7 @@ fn library_loaded_after_queueing_stops_the_write() -> TestResult {
 fn live_action_without_a_library_writes_when_applied() -> TestResult {
     let scratch = Scratch::new("apply")?;
     let out = scratch.file("out.nc");
-    let mut state = bracket_state()?;
+    let mut state = plate_state()?;
     let PreparedLiveAction::Offloaded(job) = state.prepare_live_action(&action(None, Some(&out)))
     else {
         return Err("expected a queued job".into());
@@ -213,7 +222,7 @@ async fn hosted_engine_refuses_while_the_active_tab_has_a_library() -> TestResul
     let scratch = Scratch::new("hosted")?;
     let out = scratch.file("out.nc");
     std::fs::write(&out, OLD)?;
-    let mut state = bracket_state()?;
+    let mut state = plate_state()?;
     let host = state.ensure_axp_host()?;
     scratch.load(&mut state)?;
     for params in [
@@ -245,6 +254,7 @@ async fn hosted_engine_refuses_while_the_active_tab_has_a_library() -> TestResul
     assert!(!reply.contains("tool library is loaded"), "{reply}");
     scratch.load(&mut state)?;
     state.open_sample("mounting-bracket")?;
+    open_plate(&mut state)?;
     let reply = call(&host, &scratch.0, json!({})).await?;
     assert!(reply.contains("gcode_line_count"), "{reply}");
     Ok(())
@@ -253,7 +263,7 @@ async fn hosted_engine_refuses_while_the_active_tab_has_a_library() -> TestResul
 #[test]
 fn host_created_after_the_load_and_the_ui_thread_route_refuse() -> TestResult {
     let scratch = Scratch::new("late_host")?;
-    let mut state = bracket_state()?;
+    let mut state = plate_state()?;
     scratch.load(&mut state)?;
     let (job, _) = state.run_axp_tool_and_read_state("calibr.cam.generate", json!({}), &[])?;
     assert_refusal(&job.to_string());
@@ -274,7 +284,7 @@ fn library_loaded_during_a_hosted_job_stops_the_write() -> TestResult {
         let out = scratch.file("out.nc");
         std::fs::write(&out, OLD)?;
         let library = scratch.file("tools.calibr-tools");
-        let mut state = bracket_state()?;
+        let mut state = plate_state()?;
         let host = state.ensure_axp_host()?;
         let reply = runtime.block_on(async {
             let (release, held) = std::sync::mpsc::channel::<()>();

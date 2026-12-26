@@ -15,11 +15,10 @@ use calibr::assembly::{
     Se3, check_interference_and_clearance, solve_assembly,
 };
 use calibr::cam::{
-    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole,
-    ParallelFinishConfig, PostDialect, StockSpec, ToolLibrary, ToolMove, ToolSpec, TriangleSurface,
-    WorkCoordinateSystem, extract_brep_machining_features, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_parallel_surface_finish,
-    post_process_gcode, validate_gcode,
+    AdaptivePocketConfig, CamProgram, DrillCycleConfig, DrillHole, GateResult, PostDialect,
+    SafetyGateReport, ToolLibrary, ToolMove, ToolSpec, TriangleSurface, WorkCoordinateSystem,
+    extract_brep_machining_features, generate_adaptive_pocket, generate_contour_2d,
+    generate_drill_cycles, outline_milling, post_process_gcode, run_safety_gates, validate_gcode,
 };
 use calibr::draw::{
     DrawingSheet, HlrFilter, OrthoDirection, PartMetadata as DrawPartMetadata, ProjectionStandard,
@@ -805,14 +804,13 @@ pub fn compute_mbd_for_eval_with_joints(
     }))
 }
 
-/// Generates synchronous 2.5D contour roughing, adaptive pocketing, drill cycles, and 3-axis
-/// parallel surface finishing toolpaths directly from extracted B-Rep faces/loops/holes
-/// on the first evaluated body, optionally writing Fanuc G-code to `output_path`.
+/// Generates top facing and outline contour toolpaths for a one body part, runs the safety gates,
+/// and optionally writes Fanuc G-code to `output_path`. Parts with pockets or holes are refused.
 ///
 /// # Errors
 ///
-/// Returns [`CalibrAxpError::InvalidInput`] if `eval` has no bodies or parameters are invalid,
-/// or CAM/filesystem errors.
+/// Returns [`CalibrAxpError::InvalidInput`] if `eval` does not have exactly one body, parameters are
+/// invalid or a safety gate does not pass, or CAM/filesystem errors.
 pub fn compute_cam_for_eval(
     eval: &calibr::features::PartEvaluation,
     tool_diameter_mm: Option<f64>,
@@ -939,50 +937,54 @@ fn compute_cam(
             "no evaluated 3D bodies available for CAM generation".to_owned(),
         )
     })?;
+    if eval.bodies.len() > 1 {
+        return Err(CalibrAxpError::InvalidInput(format!(
+            "CAM generation machines one body and this part has {}, nothing written",
+            eval.bodies.len()
+        )));
+    }
 
     let features =
         extract_brep_machining_features(&body_state.solid.model, body_state.solid.solid)?;
-    let (bmin, bmax) = body_state.mass.bounding_box;
-    let z_top = features.z_top_mm;
-    let z_bottom = features.z_bottom_mm;
-    let safe_z = z_top + 10.0;
+    let surface = TriangleSurface::from_brep_solid(
+        &body_state.solid.model,
+        body_state.solid.solid,
+        TessellationLod::Fine,
+    )?;
+    let (bmin, bmax) = surface.bounds_mm()?;
     let profile_xy = features.outer_profile_xy.clone();
     let outer_profile_vertex_count = profile_xy.len();
+    let setup = outline_milling(bmin, bmax, tool_d, profile_xy, stepdown, PostDialect::Fanuc);
+    let safe_z = setup.safe_z_mm;
 
     let flat_tool = library.cloned().unwrap_or_else(|| {
         ToolSpec::flat_endmill(
             1,
             tool_d,
-            (z_top - z_bottom).max(tool_d * 2.0),
+            setup.flute_length_mm,
             12_000.0,
             feed,
             (feed * 0.35).max(100.0),
         )
     });
     let taken = library.map(|tool| tool.id);
-    let ball_id = if taken == Some(2) { 1 } else { 2 };
     let mut drill_ids = (3_u32..).filter(|id| Some(*id) != taken);
-    let contour_cfg = Contour2dConfig {
-        name: "2.5D Outer Contour Roughing".to_owned(),
-        profile_xy,
-        side: ContourSide::Outer,
-        top_z_mm: z_top,
-        bottom_z_mm: z_bottom,
-        safe_z_mm: safe_z,
-        stepdown_mm: stepdown,
-        lead_radius_mm: (tool_d * 0.5).max(1.0),
-        stock_to_leave_mm: 0.2,
-    };
-
+    let contour_cfg = &setup.contour;
     let mut operations = Vec::new();
     let mut skipped = Vec::new();
+    match generate_adaptive_pocket(&flat_tool, &setup.facing) {
+        Ok(op) => operations.push(op),
+        Err(err) => {
+            skipped.push(json!({ "name": setup.facing.name, "reason": err.to_string() }));
+        }
+    }
     for reason in &features.not_machined {
         skipped.push(json!({ "name": "Not machined", "reason": reason }));
     }
     if features.outer_obstructed {
         skipped.push(json!({ "name": contour_cfg.name, "reason": OUTER_BLOCKED_REASON }));
     } else {
-        match generate_contour_2d(&flat_tool, &contour_cfg) {
+        match generate_contour_2d(&flat_tool, contour_cfg) {
             Ok(op) => operations.push(op),
             Err(err) => {
                 skipped.push(json!({ "name": contour_cfg.name, "reason": err.to_string() }));
@@ -1073,51 +1075,11 @@ fn compute_cam(
         }
     }
 
-    let surface = TriangleSurface::from_brep_solid(
-        &body_state.solid.model,
-        body_state.solid.solid,
-        TessellationLod::Fine,
-    )?;
-    let ball_tool = ToolSpec::ball_endmill(
-        ball_id,
-        tool_d,
-        (z_top - z_bottom).max(tool_d * 2.0),
-        14_000.0,
-        feed,
-        (feed * 0.35).max(100.0),
-    );
-    let span_xy = (bmax[0] - bmin[0])
-        .abs()
-        .max((bmax[1] - bmin[1]).abs())
-        .max(1.0);
-    let stepover = (tool_d * 0.4).max(span_xy / 12.0).max(1.0);
-    let finish_op = generate_parallel_surface_finish(
-        &ball_tool,
-        &surface,
-        &ParallelFinishConfig {
-            name: "3-Axis Parallel Finish".to_owned(),
-            stepover_mm: stepover,
-            sample_step_mm: (span_xy / 16.0).max(1.0),
-            scan_angle_deg: 0.0,
-            safe_z_mm: safe_z,
-            stock_to_leave_mm: 0.0,
-            lead_angle_deg: 0.0,
-            tilt_angle_deg: 0.0,
-            five_axis_normal_follow: false,
-            min_z_mm: Some(z_bottom),
-        },
-    )?;
-    operations.push(finish_op);
-
-    let stock = StockSpec::BoxStock {
-        min_mm: [bmin[0] - 2.0, bmin[1] - 2.0, z_bottom - 1.0],
-        max_mm: [bmax[0] + 2.0, bmax[1] + 2.0, z_top + 1.0],
-    };
     let program = CamProgram {
         program_number: 1001,
         name: format!("CALIBR_{}", body_state.name),
         wcs: WorkCoordinateSystem::default(),
-        stock,
+        stock: setup.stock,
         operations,
     };
 
@@ -1125,6 +1087,15 @@ fn compute_cam(
     let move_count = program.total_move_count();
     let gcode = post_process_gcode(&program, PostDialect::Fanuc)?;
     let summary = validate_gcode(&gcode)?;
+    let safety = run_safety_gates(&program, &surface, &setup.gates)?;
+    let pocket_or_hole = !features.pockets.is_empty() || !features.holes.is_empty();
+    if !safety.passed || pocket_or_hole {
+        return Err(CalibrAxpError::InvalidInput(cam_refusal(
+            &safety,
+            pocket_or_hole,
+            &skipped,
+        )));
+    }
 
     let data = json!({
         "operation_count": program.operations.len(),
@@ -1138,12 +1109,59 @@ fn compute_cam(
         "gcode_line_count": summary.line_count,
         "byte_len": gcode.len(),
         "path": output_path.map(|p| p.display().to_string()),
+        "uncut_material": safety.uncut_summary(),
     });
     Ok(CamPlan {
         data,
         gcode,
         output_path: output_path.map(Path::to_path_buf),
     })
+}
+
+/// Names the pocket or hole rule, every gate that failed or did not run, and every skipped operation.
+fn cam_refusal(report: &SafetyGateReport, pocket_or_hole: bool, skipped: &[Value]) -> String {
+    let mut failed = Vec::new();
+    if pocket_or_hole {
+        failed.push("parts with pockets or holes are not supported yet".to_owned());
+    }
+    if report.lint_result != GateResult::Passed {
+        failed.push(format!("G-code lint: {}", report.lint.warnings.join("; ")));
+    }
+    match &report.gouge_result {
+        GateResult::Passed => {}
+        GateResult::Failed => failed.push("gouge FAILED".to_owned()),
+        GateResult::NotChecked { reason } => failed.push(format!("gouge not checked: {reason}")),
+    }
+    if report.uncut_result != GateResult::Passed {
+        failed.push(format!("uncut material {}", report.uncut_summary()));
+    }
+    failed.extend(
+        report
+            .flute_overruns
+            .iter()
+            .map(|name| format!("cut deeper than flute length in '{name}'")),
+    );
+    for (name, result, _) in &report.collisions {
+        match result {
+            GateResult::Passed => {}
+            GateResult::Failed => failed.push(format!("collision in '{name}'")),
+            GateResult::NotChecked { reason } => {
+                failed.push(format!("collision not checked in '{name}': {reason}"));
+            }
+        }
+    }
+    let head = if report.passed {
+        "CAM refused"
+    } else {
+        "safety gates failed"
+    };
+    let mut text = format!("{head}, nothing written: {}", failed.join(", "));
+    for entry in skipped {
+        let name = entry["name"].as_str().unwrap_or("operation");
+        let reason = entry["reason"].as_str().unwrap_or("unknown reason");
+        text.push_str(&format!("; skipped {name} ({reason})"));
+    }
+    text
 }
 
 impl CadSessionEngine {
@@ -1781,8 +1799,8 @@ impl CadSessionEngine {
         }))
     }
 
-    /// Generates 2.5D contour roughing and 3-axis parallel surface finishing toolpaths
-    /// on the active body using `calibr-cam`, optionally writing G-code `.nc` to `output_path`.
+    /// Generates facing and contour toolpaths for the one active body, runs the safety gates,
+    /// and optionally writes G-code `.nc` to `output_path`.
     pub async fn generate_cam(
         &self,
         tool_diameter_mm: Option<f64>,
@@ -1806,11 +1824,7 @@ impl CadSessionEngine {
             .map(|(path, tool_id)| library_tool(path, tool_id))
             .transpose()?;
         if let Some(em) = emitter {
-            em.emit_progress(
-                10.0,
-                "Generating CNC roughing and finishing toolpaths",
-                None,
-            );
+            em.emit_progress(10.0, "Generating and checking CNC toolpaths", None);
         }
         let eval = {
             let guard = self.read_inner();

@@ -991,12 +991,11 @@ impl StudioState {
             };
             if let Some(path) = confined.as_deref() {
                 crate::document::refuse_view_only_target(path, self.view_only_source.as_deref())?;
-                crate::document::keep_copy_before_replace(path)?;
             }
             let eval = self.last_eval.as_deref().ok_or_else(|| {
                 AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())
             })?;
-            let data = calibr_axp::compute_cam_for_eval(
+            let plan = calibr_axp::plan_cam_for_eval(
                 eval,
                 tool_diameter_mm,
                 stepdown_mm,
@@ -1004,6 +1003,12 @@ impl StudioState {
                 confined.as_deref(),
             )
             .map_err(|err| AppError::Render(err.to_string()))?;
+            if let Some(path) = confined.as_deref() {
+                crate::document::keep_copy_before_replace(path)?;
+            }
+            let data = plan
+                .write()
+                .map_err(|err| AppError::Render(err.to_string()))?;
             let (incomplete, summary) = crate::state::compute::cam_summary(&data);
             self.toast = Some((incomplete, summary.clone()));
             (summary, data)

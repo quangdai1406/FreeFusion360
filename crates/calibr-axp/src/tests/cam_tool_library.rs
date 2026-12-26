@@ -25,7 +25,7 @@ async fn run_with_library(
     library: &str,
     arguments: Value,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
-    let host = CalibrAxpHost::new(CstDocument::parse(SAMPLE_HOLE_DOC)?, None)?;
+    let host = CalibrAxpHost::new(CstDocument::parse(SAMPLE_BOX_DOC)?, None)?;
     let dir = tempfile::tempdir()?;
     std::fs::write(dir.path().join("shop.calibr-tools"), library)?;
     let (sid, _token) = host
@@ -64,7 +64,7 @@ async fn cam_generate_accepts_tool_id_from_library() -> TestResult {
     let changes = tool_changes(&code);
     assert_eq!(changes.first(), Some(&"T03 M06"), "{changes:?}");
     assert!(code.contains("S9000 M03"));
-    assert_eq!(changes.iter().filter(|line| **line == "T03 M06").count(), 1);
+    assert!(changes.iter().all(|line| *line == "T03 M06"), "{changes:?}");
     Ok(())
 }
 
@@ -87,7 +87,6 @@ async fn cam_generate_without_library_keeps_old_behavior() -> TestResult {
     let code = run(json!({ "path": "out.nc" })).await?.ok_or("no G-code")?;
     let changes = tool_changes(&code);
     assert_eq!(changes.first(), Some(&"T01 M06"), "{changes:?}");
-    assert!(changes.contains(&"T03 M06"), "{changes:?}");
     Ok(())
 }
 
@@ -131,16 +130,14 @@ fn cam_reports_an_operation_it_could_not_generate() -> TestResult {
     let doc = CstDocument::parse(SLOT_DOC)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
 
-    let small = crate::compute_cam_for_eval(&eval, Some(2.0), Some(3.0), Some(800.0), None)?;
-    assert_eq!(small["skipped_operations"], json!([]));
+    let small = cam_refusal(&eval, 2.0, 3.0, 800.0)?;
+    assert!(!small.contains("skipped"), "{small}");
 
-    let large = crate::compute_cam_for_eval(&eval, Some(20.0), Some(3.0), Some(800.0), None)?;
-    assert_eq!(large["pocket_count"], json!(1));
-    let skipped = large["skipped_operations"]
-        .as_array()
-        .ok_or("missing skipped_operations")?;
-    assert_eq!(skipped.len(), 1, "{skipped:?}");
-    assert_eq!(skipped[0]["name"], json!("2.5D Adaptive Pocket 1"));
-    assert!(skipped[0]["reason"].as_str().is_some_and(|r| !r.is_empty()));
+    let large = cam_refusal(&eval, 20.0, 3.0, 800.0)?;
+    assert_eq!(large.matches("skipped ").count(), 1, "{large}");
+    assert!(
+        large.contains("skipped 2.5D Adaptive Pocket 1 ("),
+        "{large}"
+    );
     Ok(())
 }
