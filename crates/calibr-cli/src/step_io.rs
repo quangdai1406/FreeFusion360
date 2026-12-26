@@ -2,9 +2,11 @@
 
 use std::fs;
 use std::io::ErrorKind;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use crate::commands::Command;
+use cadr::brep::OriginFeature;
+use calibr::features::kernel::kernel_import_step_bodies;
 use calibr::features::{
     Opened, carry_retired_history, export_geometry_only, open_step, save_step_file_with_copy,
     write_keeping_copy, write_plain_step_file,
@@ -51,17 +53,27 @@ pub(crate) fn write_step_document(path: &Path, doc: &CstDocument) -> Result<usiz
     file_len(path)
 }
 
-/// Writes STEP text that has no history to `path`, keeping a copy of any file already there.
-pub(crate) fn write_step_text(path: &Path, text: &str) -> Result<usize, CliError> {
+/// Writes history-free STEP text to `path`, keeping a copy of any file there; writes nothing if Calibr's import refuses `text`, and `made` names it in that error.
+pub(crate) fn write_step_text(path: &Path, text: &str, made: &str) -> Result<usize, CliError> {
+    kernel_import_step_bodies(text, OriginFeature::new(0, 0)).map_err(|err| {
+        CliError::CheckFailed(format!(
+            "nothing written: {made}, which Calibr cannot re-import from one STEP file: {err}"
+        ))
+    })?;
     create_parent(path)?;
     write_plain_step_file(path, text)?;
     Ok(text.len())
 }
 
 /// Writes geometry produced from the STEP text `raw`, carrying `raw`'s retired history into the output.
-pub(crate) fn write_step_text_from(raw: &str, path: &Path, text: &str) -> Result<usize, CliError> {
+pub(crate) fn write_step_text_from(
+    raw: &str,
+    path: &Path,
+    text: &str,
+    made: &str,
+) -> Result<usize, CliError> {
     let carried = carry_retired_history(raw, text)?;
-    write_step_text(path, &carried)
+    write_step_text(path, &carried, made)
 }
 
 /// True when `path` ends in `.calibr`, ignoring case.
@@ -99,6 +111,9 @@ pub(crate) fn refuse_output_is_input(command: &Command) -> Result<(), CliError> 
         _ => Vec::new(),
     };
     for (input, output) in pairs {
+        if matches!(command, Command::Export { .. }) && in_missing_directory(output) {
+            continue;
+        }
         if same_file(input, output)? {
             return Err(CliError::InvalidArgs(format!(
                 "output `{}` is the input file",
@@ -138,12 +153,21 @@ pub(crate) fn cmd_export(
         .unwrap_or("Part");
     let (text, warnings) = export_geometry_only(&doc, name)?;
     report_warnings(&warnings);
-    let bytes = write_step_text(output, &text)?;
+    let bytes = write_step_text(output, &text, "export produced geometry")?;
     Ok(format!(
         "exported geometry {} -> {} (bytes_written={bytes})\n",
         input.display(),
         output.display()
     ))
+}
+
+/// True when `output` has no `..` and its directory does not exist yet, so it cannot be an existing file.
+fn in_missing_directory(output: &Path) -> bool {
+    !output.components().any(|part| part == Component::ParentDir)
+        && output.parent().is_some_and(|parent| {
+            !parent.as_os_str().is_empty()
+                && fs::symlink_metadata(parent).is_err_and(|err| err.kind() == ErrorKind::NotFound)
+        })
 }
 
 fn same_file(input: &Path, output: &Path) -> Result<bool, CliError> {

@@ -9,9 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use cadr::brep::{BrepModel, EdgeId, OriginFeature, ShellId, SolidId, TessellationLod, VertexId};
+use cadr::brep::{BrepModel, EdgeId, ShellId, SolidId, TessellationLod, VertexId};
 use cadr::mesh::{FitConfig, HalfEdgeMesh, MeshError, mesh_to_brep_analytic, qem_decimate};
-use calibr::features::kernel::kernel_import_step_bodies;
 use calibr::features::rayon::ThreadPoolBuilder;
 use calibr::features::{
     EvaluatorConfig, FeatureError, ImportSolid, PartEvaluation, VolumeWarning,
@@ -1295,8 +1294,11 @@ pub fn cmd_heal(
         None => {
             let healed_step = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
             let text = carry_retired_history(&raw, &healed_step)?;
-            refuse_unimportable(&text, &step_doc.report)?;
-            step_io::write_step_text(output, &text)?
+            let made = format!(
+                "heal produced {} closed solid(s), {} open surface(s)",
+                step_doc.report.closed_solids, step_doc.report.open_surfaces
+            );
+            step_io::write_step_text(output, &text, &made)?
         }
     };
 
@@ -1332,17 +1334,6 @@ pub fn cmd_heal(
         out.push_str(&format!("  warning: {warning}\n"));
     }
     Ok(out)
-}
-
-/// Fails when Calibr's own STEP import would refuse `text`.
-fn refuse_unimportable(text: &str, report: &StepImportReport) -> Result<(), CliError> {
-    match kernel_import_step_bodies(text, OriginFeature::new(0, 0)) {
-        Ok(_) => Ok(()),
-        Err(err) => Err(CliError::CheckFailed(format!(
-            "nothing written: heal produced {} closed solid(s), {} open surface(s), which Calibr cannot re-import from one STEP file: {err}",
-            report.closed_solids, report.open_surfaces
-        ))),
-    }
 }
 
 fn export_evaluation_to_iges(eval: &PartEvaluation, name: &str) -> Result<String, CliError> {
@@ -1438,7 +1429,7 @@ fn convert_meshes_to_cad(
         ));
     }
 
-    let text = match out_fmt {
+    let bytes_written = match out_fmt {
         ConvertFormat::Step => {
             let export_cfg = StepExportConfig {
                 protocol: StepProtocol::Ap242,
@@ -1446,14 +1437,15 @@ fn convert_meshes_to_cad(
                 name: stem_or_default(output),
                 ..StepExportConfig::default()
             };
-            export_step(&combined, &step_bodies, &export_cfg)?
+            let text = export_step(&combined, &step_bodies, &export_cfg)?;
+            step_io::write_step_text(output, &text, convert::CONVERTED)?
         }
         ConvertFormat::Iges => {
             let iges_cfg = IgesConfig {
                 product_name: stem_or_default(output),
                 ..IgesConfig::default()
             };
-            export_iges(&combined, &iges_cfg)?
+            write_output_bytes(output, export_iges(&combined, &iges_cfg)?.as_bytes())?
         }
         _ => {
             return Err(CliError::InvalidArgs(format!(
@@ -1463,7 +1455,6 @@ fn convert_meshes_to_cad(
         }
     };
 
-    let bytes_written = write_output_bytes(output, text.as_bytes())?;
     Ok((step_bodies.len(), 0, bytes_written))
 }
 
