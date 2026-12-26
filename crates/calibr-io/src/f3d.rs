@@ -437,7 +437,74 @@ pub fn f3d_to_brep_complete(
     Ok((model, solids))
 }
 
+const UNREAD_PARAMETER: &str = "could not be evaluated";
+
+/// Fails when a feature that is built carries a setting the builder does not apply.
+fn check_applied_settings(doc: &F3dDocument) -> Result<(), IoError> {
+    const ORIGIN: &[&str] = &[
+        "x", "y", "z", "cx", "cy", "cz", "origin_x", "origin_y", "origin_z",
+    ];
+    let mut problems: Vec<String> = doc
+        .warnings
+        .iter()
+        .filter(|warning| warning.contains(UNREAD_PARAMETER))
+        .cloned()
+        .collect();
+    for entry in doc.timeline.iter().filter(|entry| !entry.suppressed) {
+        let read: &[&str] = match entry.kind {
+            F3dFeatureKind::Box => &[
+                "width",
+                "length",
+                "x_size",
+                "dx",
+                "depth",
+                "y_size",
+                "dy",
+                "height",
+                "thickness",
+                "z_size",
+                "dz",
+            ],
+            F3dFeatureKind::Cylinder => &[
+                "radius", "r", "diameter", "dia", "d", "height", "depth", "length",
+            ],
+            F3dFeatureKind::Sphere => &["radius", "r", "diameter", "dia", "d"],
+            F3dFeatureKind::Extrude => &[
+                "distance", "height", "depth", "length", "radius", "r", "diameter", "dia", "d",
+                "width", "x_size", "y_size",
+            ],
+            F3dFeatureKind::Hole => &[
+                "radius", "r", "diameter", "dia", "d", "depth", "height", "length",
+            ],
+            _ => continue,
+        };
+        for (key, &value) in &entry.params {
+            let lower = key.to_ascii_lowercase();
+            let neutral = match lower.as_str() {
+                "angle" | "angle_deg" => value == 360.0,
+                "taper_deg" => value == 0.0,
+                "count" | "instances" => value == 1.0,
+                _ => false,
+            };
+            if !neutral && !read.contains(&lower.as_str()) && !ORIGIN.contains(&lower.as_str()) {
+                problems.push(format!(
+                    "feature '{}' setting '{key}' = {value} is not applied",
+                    entry.name
+                ));
+            }
+        }
+    }
+    if problems.is_empty() {
+        return Ok(());
+    }
+    Err(IoError::InvalidInput(format!(
+        ".f3d cannot be imported: {}",
+        problems.join("; ")
+    )))
+}
+
 fn reconstruct_timeline_brep(doc: &F3dDocument) -> Result<(BrepModel, Vec<SolidId>), IoError> {
+    check_applied_settings(doc)?;
     let mut built_solids: Vec<(BrepModel, SolidId)> = Vec::new();
 
     for (idx, entry) in doc.timeline.iter().enumerate() {
@@ -1116,6 +1183,16 @@ fn parse_design_json_value(
                 .get("suppressed")
                 .and_then(JsonValue::as_bool)
                 .unwrap_or(false);
+            for key in fobj.keys() {
+                if !matches!(
+                    key.as_str(),
+                    "kind" | "type" | "name" | "suppressed" | "params"
+                ) {
+                    warnings.push(format!(
+                        "feature '{name}' setting '{key}' {UNREAD_PARAMETER}"
+                    ));
+                }
+            }
             let mut params = BTreeMap::new();
             if let Some(pmap) = fobj.get("params").and_then(JsonValue::as_object) {
                 for (k, v) in pmap {
@@ -1124,6 +1201,10 @@ fn parse_design_json_value(
                         parse_json_quantity_mm(v, local_scale, parameters, dimensionless)
                     {
                         params.insert(k.clone(), canon_f64(num));
+                    } else {
+                        warnings.push(format!(
+                            "feature '{name}' parameter '{k}' {UNREAD_PARAMETER}"
+                        ));
                     }
                 }
             }

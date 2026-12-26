@@ -319,6 +319,7 @@ pub fn run_convert(
             let bytes = read_bytes(input)?;
             let fcstd_doc = import_fcstd_bytes(&bytes)?;
             if out_fmt == ConvertFormat::Calibr {
+                fcstd_doc.check_settings()?;
                 let cst = fcstd_doc.to_calibr_cst();
                 let written = write_output_bytes(output, cst.as_bytes())?;
                 (1, 0, written)
