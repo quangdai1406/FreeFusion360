@@ -53,6 +53,7 @@ fn text(path: &Path) -> String {
 
 fn two_open_surfaces(dir: &Path) -> std::io::Result<PathBuf> {
     let source = std::fs::read_to_string(fixture("box_and_open_face.step"))?
+        .replace("\r\n", "\n")
         .replace(
             "CLOSED_SHELL('', (#43, #73, #88, #100, #112, #121))",
             "OPEN_SHELL('', (#43, #73, #88, #100, #112))",
