@@ -126,6 +126,8 @@ pub struct CamReport {
     pub lint: GcodeLintReport,
     /// Outcome of the lint, gouge and collision gates, or why they were not run.
     pub safety_gates: String,
+    /// Result of the uncut material gate, with its notes.
+    pub uncut_material: String,
     /// Total bytes written to `output`.
     pub bytes_written: usize,
 }
@@ -437,8 +439,17 @@ pub fn cmd_cam(
     let safety_gates = if safety.is_some() {
         "passed"
     } else {
-        "not checked: collision gate does not cover indexed toolpaths"
+        "not checked: collision and uncut material gates do not cover indexed toolpaths"
     };
+    let uncut = safety.as_ref().map_or_else(
+        || "not checked: the uncut material gate does not cover indexed toolpaths".to_string(),
+        |safety| {
+            safety
+                .uncut_summary()
+                .replacen("PASSED", "passed", 1)
+                .replacen("NOT CHECKED", "not checked", 1)
+        },
+    );
     if let (Some(sheet_path), Some(safety)) = (setup_sheet, &safety) {
         let sheet = build_setup_sheet(&program, safety)?;
         if is_pdf_path(sheet_path) {
@@ -466,6 +477,7 @@ pub fn cmd_cam(
         gcode,
         lint,
         safety_gates: safety_gates.to_string(),
+        uncut_material: uncut,
         bytes_written,
     };
 
@@ -478,7 +490,8 @@ pub fn cmd_cam(
         concat!(
             "cam {} -> {} [{}]: dialect={}, backend={}, indexed={}, tool_dia={:.2} mm, ops={}, moves={}, lines={}, bytes={}\n",
             "  dexel: removed={:.2} mm^3, remaining={:.2} mm^3, max_gouge={:.4} mm, gouge_cells={}\n",
-            "  safety gates: {}\n"
+            "  safety gates: {}\n",
+            "  uncut material: {}\n"
         ),
         report.input,
         report.output,
@@ -496,6 +509,7 @@ pub fn cmd_cam(
         report.gouge.max_gouge_mm,
         report.gouge.gouge_cell_count,
         report.safety_gates,
+        report.uncut_material,
     ))
 }
 
@@ -506,6 +520,13 @@ fn failed_gates(report: &SafetyGateReport) -> String {
     }
     if report.gouge_result != GateResult::Passed {
         failed.push("gouge".to_string());
+    }
+    match &report.uncut_result {
+        GateResult::Passed => {}
+        GateResult::Failed => failed.push(format!("uncut material {}", report.uncut_summary())),
+        GateResult::NotChecked { reason } => {
+            failed.push(format!("uncut material not checked: {reason}"));
+        }
     }
     failed.extend(
         report
@@ -861,12 +882,48 @@ mod tests {
         Ok(TempDirGuard(dir))
     }
 
+    /// Writes the starter part with its bore suppressed, which the two CLI operations complete.
+    fn new_block(path: &std::path::Path, name: &str) -> Result<(), Box<dyn std::error::Error>> {
+        cmd_new(path, CliUnit::Mm, name)?;
+        let text = fs::read_to_string(path)?.replace("active_config 1", "active_config 2");
+        fs::write(path, text)?;
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_refuses_the_starter_bore_and_writes_nothing()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_bore")?;
+        let part_path = guard.0.join("block.calibr");
+        let nc_path = guard.0.join("block.nc");
+        let sheet_path = guard.0.join("block.txt");
+        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        let cli = Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &nc_path.display().to_string(),
+            "--setup-sheet",
+            &sheet_path.display().to_string(),
+        ])?;
+        let message = dispatch(cli).err().map(|e| e.to_string());
+        assert!(
+            message
+                .as_deref()
+                .is_some_and(|m| m.contains("uncut material") && m.contains("nothing written")),
+            "{message:?}"
+        );
+        assert!(!nc_path.exists() && !sheet_path.exists());
+        Ok(())
+    }
+
     #[test]
     fn cli_cam_generates_gcode_and_verifies_gouges() -> Result<(), Box<dyn std::error::Error>> {
         let guard = make_temp_dir("cam")?;
         let part_path = guard.0.join("block.calibr");
         let nc_path = guard.0.join("block.nc");
-        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        new_block(&part_path, "Fixture Block")?;
 
         let cam_cli = Cli::try_parse_from([
             "calibr",
@@ -961,7 +1018,7 @@ mod tests {
         let part_path = guard.0.join("block.calibr");
         let nc_path = guard.0.join("block.nc");
         let sheet_path = guard.0.join("block_setup.txt");
-        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        new_block(&part_path, "Fixture Block")?;
         let cli = Cli::try_parse_from([
             "calibr",
             "cam",
@@ -1002,7 +1059,7 @@ mod tests {
         let part_path = guard.0.join("block.calibr");
         let nc_path = guard.0.join("block.nc");
         let pdf_path = guard.0.join("block_setup.PDF");
-        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        new_block(&part_path, "Fixture Block")?;
         let cli = Cli::try_parse_from([
             "calibr",
             "cam",
@@ -1106,7 +1163,7 @@ mod tests {
         let part_path = guard.0.join("block.calibr");
         let nc_path = guard.0.join("block.nc");
         let tools_path = guard.0.join("shop.calibr-tools");
-        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        new_block(&part_path, "Fixture Block")?;
         let tool = ToolSpec::flat_endmill(4, 8.0, 24.0, 9000.0, 700.0, 250.0);
         fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
         let run = |extra: &[&str]| {
@@ -1146,7 +1203,7 @@ mod tests {
         let part_path = guard.0.join("block.calibr");
         let nc_path = guard.0.join("block.nc");
         let tools_path = guard.0.join("tools.calibr-tools");
-        cmd_new(&part_path, CliUnit::Mm, "Fixture Block")?;
+        new_block(&part_path, "Fixture Block")?;
         let id = tool.id.to_string();
         fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
         let cli = Cli::try_parse_from([
@@ -1255,7 +1312,9 @@ mod tests {
         assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
         assert_eq!(
             fanuc_val["safety_gates"],
-            serde_json::json!("not checked: collision gate does not cover indexed toolpaths")
+            serde_json::json!(
+                "not checked: collision and uncut material gates do not cover indexed toolpaths"
+            )
         );
         assert_eq!(fanuc_val["backend"], serde_json::json!("cpu"));
         assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([0.0, -10.0, 0.0]));

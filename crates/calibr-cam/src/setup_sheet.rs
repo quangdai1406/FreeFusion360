@@ -114,6 +114,10 @@ impl SetupSheet {
             "  Gouge check: {}",
             gate_text(&self.safety.gouge_result)
         ));
+        lines.push(format!(
+            "  Uncut material check: {}",
+            self.safety.uncut_summary()
+        ));
         for (name, result, _) in &self.safety.collisions {
             lines.push(format!("  Collision check, {name}: {}", gate_text(result)));
         }
