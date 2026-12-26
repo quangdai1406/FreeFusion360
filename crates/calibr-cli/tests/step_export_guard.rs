@@ -91,13 +91,17 @@ fn succeeds(args: &[&str]) -> TestResult {
 }
 
 fn refused(dir: &Scratch, args: &[&str]) -> TestResult {
+    refused_for(dir, args, "assembly instances")
+}
+
+fn refused_for(dir: &Scratch, args: &[&str], reason: &str) -> TestResult {
     let before = dir.count()?;
     let out = calibr(args)?;
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(!out.status.success(), "{args:?} succeeded: {err}");
     assert!(err.contains("nothing written"), "{err}");
     assert!(err.contains("cannot re-import"), "{err}");
-    assert!(err.contains("assembly instances"), "{err}");
+    assert!(err.contains(reason), "{err}");
     assert!(out.stdout.is_empty(), "a report was printed");
     assert_eq!(dir.count()?, before, "something was written");
     Ok(())
@@ -358,6 +362,36 @@ fn two_mesh_inputs_to_step_are_refused() -> TestResult {
     for input in inputs {
         refused(&dir, &["convert", &input, &dir.path("out.step")])?;
     }
+    Ok(())
+}
+
+#[test]
+fn output_that_imports_but_does_not_regenerate_is_refused() -> TestResult {
+    let dir = Scratch::new("sphere")?;
+    let doc = dir.write(
+        "sph.calibr",
+        concat!(
+            "calibr 1\n",
+            "units mm\n",
+            "lifecycle in_work\n",
+            "body 1 \"A\"\n",
+            "feature 1 sphere \"S\" body=1 {\n",
+            "    radius = 5 mm\n",
+            "}\n"
+        )
+        .as_bytes(),
+    )?;
+    let iges = dir.path("sph.igs");
+    succeeds(&["convert", &doc, &iges])?;
+    let kept = dir.write("out.step", b"other bytes")?;
+    for out in [kept.clone(), dir.path("new.step")] {
+        refused_for(
+            &dir,
+            &["convert", &iges, &out, "--json"],
+            "degenerate zero-area UV outer loop",
+        )?;
+    }
+    assert_eq!(std::fs::read(&kept)?, b"other bytes");
     Ok(())
 }
 

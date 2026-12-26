@@ -1,15 +1,15 @@
 //! STEP file support for the CLI: reads `.step`/`.stp` documents and writes STEP that keeps history.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 
 use crate::commands::Command;
-use cadr::brep::OriginFeature;
-use calibr::features::kernel::kernel_import_step_bodies;
 use calibr::features::{
-    Opened, carry_retired_history, export_geometry_only, open_step, save_step_file_with_copy,
-    write_keeping_copy, write_plain_step_file,
+    EvaluatorConfig, FeatureError, Opened, carry_retired_history, evaluate_document,
+    export_geometry_only, open_step, save_step_file_with_copy, write_keeping_copy,
+    write_plain_step_file,
 };
 use calibr::model::CstDocument;
 
@@ -53,9 +53,9 @@ pub(crate) fn write_step_document(path: &Path, doc: &CstDocument) -> Result<usiz
     file_len(path)
 }
 
-/// Writes history-free STEP text to `path`, keeping a copy of any file there; writes nothing if Calibr's import refuses `text`, and `made` names it in that error.
+/// Writes history-free STEP text to `path`, keeping a copy of any file there; writes nothing if Calibr cannot open and regenerate `text`, and `made` names it in that error.
 pub(crate) fn write_step_text(path: &Path, text: &str, made: &str) -> Result<usize, CliError> {
-    kernel_import_step_bodies(text, OriginFeature::new(0, 0)).map_err(|err| {
+    regenerate(text).map_err(|err| {
         CliError::CheckFailed(format!(
             "nothing written: {made}, which Calibr cannot re-import from one STEP file: {err}"
         ))
@@ -63,6 +63,13 @@ pub(crate) fn write_step_text(path: &Path, text: &str, made: &str) -> Result<usi
     create_parent(path)?;
     write_plain_step_file(path, text)?;
     Ok(text.len())
+}
+
+/// Opens `text` and evaluates it as `calibr regen` does.
+fn regenerate(text: &str) -> Result<(), FeatureError> {
+    let (Opened::History(doc) | Opened::GeometryOnly { doc, .. }) = open_step(text)?;
+    evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    Ok(())
 }
 
 /// Writes geometry produced from the STEP text `raw`, carrying `raw`'s retired history into the output.
