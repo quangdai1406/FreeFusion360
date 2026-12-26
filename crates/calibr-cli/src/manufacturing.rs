@@ -14,9 +14,9 @@ use calibr::cam::{
     CamProgram, DexelGrid, GateResult, GcodeLintReport, GcodeSummary, GougeReport,
     IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateReport, SetupSheet, ToolLibrary,
     ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
-    build_setup_sheet, generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety,
-    outline_milling, post_process_gcode, post_process_indexed_gcode, run_safety_gates,
-    validate_gcode, verify_toolpath_gouges_with_runtime,
+    build_setup_sheet, check_indexed_collisions, generate_adaptive_pocket, generate_contour_2d,
+    lint_gcode_safety, outline_milling, post_process_gcode, post_process_indexed_gcode,
+    run_safety_gates, validate_gcode, verify_toolpath_gouges_with_runtime,
 };
 use calibr::draw::{
     DrawingSheet, PartMetadata, ProjectionStandard, SheetSize, TextAlignment, TextNote,
@@ -123,7 +123,7 @@ pub struct CamReport {
     pub gcode: GcodeSummary,
     /// G-code safety lint report; the command fails when it does not pass.
     pub lint: GcodeLintReport,
-    /// Outcome of the lint, gouge and collision gates, or why they were not run.
+    /// Outcome of the lint, gouge and collision gates, and what they did not check.
     pub safety_gates: String,
     /// Result of the uncut material gate, with its notes.
     pub uncut_material: String,
@@ -312,7 +312,7 @@ pub fn cmd_cam(
     let dexel_res = setup.gates.dexel_resolution_mm;
     let mut dexel = DexelGrid::from_stock(&stock, dexel_res)?;
 
-    let gcode_text = if indexed {
+    let (gcode_text, indexed_job) = if indexed {
         let diag = (span_x * span_x + span_y * span_y + part_height * part_height).sqrt();
         let clearance_r = (diag * 1.5).max(safe_z + 20.0);
         let wp = IndexedWorkPlane {
@@ -341,16 +341,20 @@ pub fn cmd_cam(
         for wop in &world_ops {
             dexel.simulate_operation(wop)?;
         }
-        post_process_indexed_gcode(
+        let text = post_process_indexed_gcode(
             program.program_number,
             &program.name,
             &program.wcs,
             &indexed_ops,
             dialect.to_post_dialect(),
-        )?
+        )?;
+        (text, Some((indexed_ops, center)))
     } else {
         dexel.simulate_program(&program)?;
-        post_process_gcode(&program, dialect.to_post_dialect())?
+        (
+            post_process_gcode(&program, dialect.to_post_dialect())?,
+            None,
+        )
     };
 
     let gouge = verify_gouges_on_backend(backend, &dexel, &target_surface, 0.05)?;
@@ -373,7 +377,21 @@ pub fn cmd_cam(
             lint.warnings.join("; ")
         )));
     }
-    let safety = if indexed {
+    let safety = if let Some((indexed_ops, center)) = &indexed_job {
+        let report = check_indexed_collisions(
+            indexed_ops,
+            *center,
+            &target_surface,
+            setup.gates.collision_tol_mm,
+        )?;
+        if !report.passed {
+            return Err(CliError::CheckFailed(format!(
+                "safety gates failed, nothing written: collision with the finished part on the modelled toolpath (moves hit: {} shank, {} holder, {} rapid)",
+                report.shank_collision_count,
+                report.holder_collision_count,
+                report.rapid_collision_count
+            )));
+        }
         None
     } else {
         let safety = run_safety_gates(&program, &target_surface, &setup.gates)?;
@@ -388,7 +406,7 @@ pub fn cmd_cam(
     let safety_gates = if safety.is_some() {
         "passed"
     } else {
-        "not checked: collision and uncut material gates do not cover indexed toolpaths"
+        "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform"
     };
     let uncut = safety.as_ref().map_or_else(
         || "not checked: the uncut material gate does not cover indexed toolpaths".to_string(),
@@ -1259,10 +1277,11 @@ mod tests {
         assert!(!guard.0.join("gouging.nc").exists());
         let fanuc_val: serde_json::Value = serde_json::from_str(&dispatch(fanuc_cli)?)?;
         assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
+        assert_eq!(fanuc_val["safety_gates"], serde_json::json!(INDEXED_PASS));
         assert_eq!(
-            fanuc_val["safety_gates"],
+            fanuc_val["uncut_material"],
             serde_json::json!(
-                "not checked: collision and uncut material gates do not cover indexed toolpaths"
+                "not checked: the uncut material gate does not cover indexed toolpaths"
             )
         );
         assert_eq!(fanuc_val["backend"], serde_json::json!("cpu"));
@@ -1284,7 +1303,8 @@ mod tests {
             "--tilt-b",
             "-10.0",
         ])?;
-        let _ = dispatch(siemens_cli)?;
+        let siemens_text = dispatch(siemens_cli)?;
+        assert!(siemens_text.contains(&format!("  safety gates: {INDEXED_PASS}\n")));
         let siemens_gcode = fs::read_to_string(&siemens_nc)?;
         assert!(siemens_gcode.contains("CYCLE800(1,\"TABLE\",100000,57,"));
         assert!(siemens_gcode.contains("CYCLE800()"));
@@ -1305,6 +1325,69 @@ mod tests {
             assert!(err.to_string().contains("--features wgpu"));
         }
         Ok(())
+    }
+
+    const INDEXED_PASS: &str = "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform";
+
+    /// Runs `cam --indexed` with `tool` onto an existing sentinel file and a new path, expecting a collision refusal.
+    fn assert_indexed_collision(
+        label: &str,
+        tool: ToolSpec,
+        extra: &[&str],
+        hits: &str,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir(label)?;
+        let part_path = guard.0.join("block.calibr");
+        let tools_path = guard.0.join("tools.calibr-tools");
+        new_block(&part_path, "Fixture Block")?;
+        let id = tool.id.to_string();
+        fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
+        let kept = guard.0.join("kept.nc");
+        fs::write(&kept, b"sentinel\r\n\0")?;
+        let fresh = guard.0.join("fresh.nc");
+        for nc_path in [&fresh, &kept] {
+            let mut args = vec![
+                "calibr".to_string(),
+                "cam".to_string(),
+                part_path.display().to_string(),
+                "--output".to_string(),
+                nc_path.display().to_string(),
+                "--tools".to_string(),
+                tools_path.display().to_string(),
+                "--tool-id".to_string(),
+                id.clone(),
+                "--indexed".to_string(),
+            ];
+            args.extend(extra.iter().map(|s| s.to_string()));
+            let message = dispatch(Cli::try_parse_from(args)?)
+                .err()
+                .map(|e| e.to_string())
+                .ok_or("CAM should have refused")?;
+            assert!(
+                message.contains("collision") && message.contains("nothing written"),
+                "{message}"
+            );
+            assert!(message.contains(hits), "{message}");
+        }
+        assert!(!fresh.exists());
+        assert_eq!(fs::read(&kept)?, b"sentinel\r\n\0");
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_indexed_refuses_a_shank_collision() -> Result<(), Box<dyn std::error::Error>> {
+        let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
+        tool.stickout_mm = 27.0;
+        tool.shank_diameter_mm = 8.0;
+        assert_indexed_collision("cam_ix_shank", tool.clone(), &[], " 0 holder")?;
+        assert_indexed_collision("cam_ix_tilt", tool, &["--tilt-b", "-10.0"], " 0 holder")
+    }
+
+    #[test]
+    fn cli_cam_indexed_refuses_a_holder_collision() -> Result<(), Box<dyn std::error::Error>> {
+        let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
+        tool.stickout_mm = 8.0;
+        assert_indexed_collision("cam_ix_holder", tool, &[], "hit: 0 shank")
     }
 
     #[test]
