@@ -9,7 +9,7 @@ use dioxus_native::prelude::*;
 
 use crate::cam::{
     CamEdit, CamOpKind, CamWorkbenchState, open_tool_library_dialog, parse_work_offset,
-    post_dialect_label, work_offset_label,
+    post_dialect_label, save_tool_library_dialog, work_offset_label,
 };
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
@@ -398,6 +398,16 @@ fn tools_tab(
                         }
                     },
                     "Load Library"
+                }
+                button {
+                    class: "secondary-btn",
+                    onclick: move |_| {
+                        if let Some(path) = save_tool_library_dialog() {
+                            let mut app = state.write();
+                            let _ = app.save_cam_tool_library(&path);
+                        }
+                    },
+                    "Save Library"
                 }
             }
         }
