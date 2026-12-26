@@ -68,13 +68,16 @@ fn every_evaluating_command_prints_the_warning() -> TestResult {
         vec!["export", "--geometry-only", &calibr_doc, &plain],
     ] {
         let out = calibr(&args)?;
-        let expected = args[0] != "check";
+        let refused = args.contains(&again.as_str()) || args.contains(&plain.as_str());
+        let expected = args[0] != "check" && !refused;
         assert_eq!(out.status.success(), expected, "{args:?}: {}", stderr(&out));
         if !stderr(&out).contains(WARNING) {
             silent.push(format!("{args:?}"));
         }
     }
     assert!(silent.is_empty(), "{silent:#?}");
+    assert!(!dir.join("again.step").exists());
+    assert!(!dir.join("plain.step").exists());
     let _ = std::fs::remove_dir_all(&dir);
     Ok(())
 }
