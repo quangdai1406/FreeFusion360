@@ -9,7 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- `calibr cam` and the Python `setup_sheet` call fail a program that leaves material uncut, and report "not checked" (never a pass) for parts the check cannot judge, such as undercuts, side holes, chamfers and fillets. `calibr cam` then writes no file. Leftover no position of the tool can reach (at a sharp inside corner, or within one tool radius of where it cut) and declared stock allowance pass with a note. `--indexed` output is still written and marked unchecked. The app and AXP do not run this check yet.
+- `calibr cam` and the Python `setup_sheet` call fail a program that leaves material uncut, and report "not checked" (never a pass) for parts the check cannot judge, such as undercuts, side holes, chamfers and fillets. `calibr cam` then writes no file. Leftover no position of the tool can reach (at a sharp inside corner, or within one tool radius of where it cut) and declared stock allowance pass with a note. `--indexed` output is still written and marked unchecked. The app and AXP do not run this check yet. Known limits: a smaller rest pass that visits only some corners of a pocket cleared by a larger tool still passes, and leftover narrower than a simulation cell can be missed.
 - Names in every browser tree that do not fit end in "…" (sketch dimension and constraint rows keep both ends); rename, search and export use the full name.
 - The assistant panel shrinks to the window instead of covering the status bar.
 - Long model trees scroll instead of hiding feature rows.
