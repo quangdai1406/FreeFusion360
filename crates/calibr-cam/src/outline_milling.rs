@@ -1,8 +1,9 @@
 //! Stock, facing, outline contour and safety gate limits shared by `calibr cam`, AXP and the app.
 
+use crate::pocket_clearance::sticks_out;
 use crate::post::PostDialect;
 use crate::safety::SafetyGateConfig;
-use crate::toolpath::{AdaptivePocketConfig, Contour2dConfig, ContourSide};
+use crate::toolpath::{AdaptivePocketConfig, Contour2dConfig, ContourSide, TriangleSurface};
 use crate::tools::StockSpec;
 
 const TOP_ALLOWANCE_MM: f64 = 1.0;
@@ -24,6 +25,13 @@ pub struct OutlineMilling {
     pub contour: Contour2dConfig,
     /// Gate limits for the program.
     pub gates: SafetyGateConfig,
+}
+
+impl OutlineMilling {
+    /// `true` when the part passes the contour outline by more than the gouge limit.
+    pub fn contour_would_cut(&self, surface: &TriangleSurface) -> bool {
+        sticks_out(surface, &self.contour.profile_xy, self.gates.gouge_tol_mm)
+    }
 }
 
 /// Builds the setup for a part with bounds `bmin` to `bmax` and outline `profile_xy`.

@@ -9,7 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- AXP `calibr.cam.generate` and app automation CAM now face the stock and contour the outline with no allowance (no ball-end finish), run the safety gates `calibr cam` runs, and write nothing when a gate fails or cannot judge, or when the part has more than one body. Parts with pockets or holes are refused for now.
+- AXP `calibr.cam.generate` and app automation CAM now face the stock and contour the outline with no allowance (no ball-end finish), run the safety gates `calibr cam` runs, and write nothing when a gate fails or cannot judge, or when the part has more than one body. Parts with pockets or holes, or with any curved face or edge (arcs, circles, splines, fillets), are refused for now, as are parts that pass the contour outline by more than the gouge limit, so only plain prismatic parts are written.
 - The app no longer posts CAM G-code when a collision or gouge check failed or did not run for any operation (non-XY operations are not checked, so they block posting); it says why.
 - `calibr heal` now fails, and writes nothing, when Calibr could not re-import the STEP it would write, such as two bodies from a file without Calibr history.
 - `generate_chamfer_2d` (library only) no longer sweeps an arc into the part at concave corners; it mitres them. A profile too tight for the tip offset, such as a parallel-sided notch narrower than twice the offset or a wall step shallower than the offset, is now refused.

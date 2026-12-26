@@ -2529,14 +2529,16 @@ fn cam_for_eval_extracts_non_aabb_brep_contour_and_cylindrical_holes() -> TestRe
         &BTreeMap::new(),
         &EvaluatorConfig::default(),
     )?;
-    let cyl_cam = crate::compute_cam_for_eval(&cyl_eval, None, None, None, None)?;
-    let outer_verts = cyl_cam["outer_profile_vertex_count"]
-        .as_u64()
-        .ok_or("missing outer_profile_vertex_count")?;
+    let cyl = cyl_eval.bodies.values().next().ok_or("no body")?;
+    let outline = calibr::cam::extract_brep_machining_features(&cyl.solid.model, cyl.solid.solid)?
+        .outer_profile_xy;
     assert!(
-        outer_verts > 4,
-        "expected non-AABB circular B-Rep outer contour (> 4 vertices), got {outer_verts}"
+        outline.len() > 4,
+        "expected non-AABB circular B-Rep outer contour (> 4 vertices), got {}",
+        outline.len()
     );
+    let message = cam_refusal(&cyl_eval, 6.0, 3.0, 800.0)?;
+    assert!(message.contains("curved face or edge"), "{message}");
 
     let hole_doc = CstDocument::parse(SAMPLE_HOLE_DOC)?;
     let hole_eval = evaluate_document(

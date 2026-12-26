@@ -202,10 +202,18 @@ fn machined_slot_ends_and_edge_notches_are_not_listed() -> TestResult {
     let notch = plate()
         + "feature 2 hole \"n\" body=1 deps=1 {\n    entry_point = [20 mm, 40 mm, 10 mm]\n    direction = -z\n    diameter = 8 mm\n    depth = 30 mm\n}\n";
     for (name, body) in [("slot", slot), ("notch", notch)] {
-        let eval = evaluate(&body)?;
-        let text = crate::compute_cam_for_eval(&eval, Some(3.0), Some(2.0), Some(500.0), None)
-            .map_or_else(|err| err.to_string(), |data| data.to_string());
-        assert!(!text.contains("Not machined"), "{name}: {text}");
+        let message = cam(&body)?;
+        if name == "notch" {
+            assert_eq!(
+                message,
+                "invalid parameter: CAM refused, nothing written: parts with a curved face or edge (arc, circle, spline or fillet) are not supported, because the contour follows straight segments and could cut into the curve"
+            );
+        } else {
+            assert!(message.contains("pockets or holes"), "{name}: {message}");
+            for unwanted in ["Not machined", "skipped ", "uncut material", "gouge"] {
+                assert!(!message.contains(unwanted), "{name}: {message}");
+            }
+        }
     }
     Ok(())
 }

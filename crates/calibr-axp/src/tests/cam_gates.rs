@@ -179,3 +179,32 @@ fn a_pocket_that_passes_every_gate_is_still_refused() -> TestResult {
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn curved_outlines_are_refused_and_an_existing_file_is_untouched() -> TestResult {
+    let cylinder = |radius: u32| {
+        format!(
+            "{HEAD}feature 1 cylinder \"c\" body=1 {{\n    radius = {radius} mm\n    height = 10 mm\n}}\n"
+        )
+    };
+    let filleted = format!(
+        "{HEAD}{PLATE}feature 2 fillet \"f\" body=1 deps=1 {{\n    radius = 3 mm\n    edges = near:[0 mm, 0 mm, 5 mm] | [60 mm, 0 mm, 5 mm] | [60 mm, 40 mm, 5 mm] | [0 mm, 40 mm, 5 mm]\n}}\n"
+    );
+    for doc in [cylinder(90), cylinder(20), filleted] {
+        for existing in [None, Some(OLD)] {
+            let (reply, files) = call(&doc, existing, json!({ "path": "out.nc" })).await?;
+            assert!(reply.contains("curved face or edge"), "{reply}");
+            assert!(!reply.contains("artifact_id"), "{reply}");
+            assert_eq!(files, Vec::from_iter(existing));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_thin_lip_beyond_the_outline_is_refused() -> TestResult {
+    let lip = "feature 2 box \"t\" body=1 deps=1 {\n    origin = [59 mm, 10 mm, 0 mm]\n    width = 1.15 mm\n    depth = 10 mm\n    height = 10 mm\n}\n";
+    let message = refusal(&format!("{HEAD}{PLATE}{lip}"))?;
+    assert!(message.contains("extends past the outline"), "{message}");
+    Ok(())
+}

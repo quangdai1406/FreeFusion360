@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, PoisonError};
 
-use cadr::brep::{BrepModel, SolidId, TessellationLod};
+use cadr::brep::{BrepModel, Curve, SolidId, Surface, TessellationLod};
 use cadr::hlr::HlrConfig;
 use calibr::ai::diff_evaluations;
 use calibr::assembly::{
@@ -805,7 +805,8 @@ pub fn compute_mbd_for_eval_with_joints(
 }
 
 /// Generates top facing and outline contour toolpaths for a one body part, runs the safety gates,
-/// and optionally writes Fanuc G-code to `output_path`. Parts with pockets or holes are refused.
+/// and optionally writes Fanuc G-code to `output_path`. Parts with pockets, holes or any curved
+/// face or edge are refused.
 ///
 /// # Errors
 ///
@@ -1088,11 +1089,20 @@ fn compute_cam(
     let gcode = post_process_gcode(&program, PostDialect::Fanuc)?;
     let summary = validate_gcode(&gcode)?;
     let safety = run_safety_gates(&program, &surface, &setup.gates)?;
-    let pocket_or_hole = !features.pockets.is_empty() || !features.holes.is_empty();
-    if !safety.passed || pocket_or_hole {
+    let mut unsupported = Vec::new();
+    if !features.pockets.is_empty() || !features.holes.is_empty() {
+        unsupported.push("parts with pockets or holes are not supported yet");
+    }
+    if !is_flat_and_straight(&body_state.solid.model, body_state.solid.solid) {
+        unsupported.push(CURVED_REFUSAL);
+    }
+    if !features.outer_obstructed && setup.contour_would_cut(&surface) {
+        unsupported.push(OUTER_BLOCKED_REASON);
+    }
+    if !safety.passed || !unsupported.is_empty() {
         return Err(CalibrAxpError::InvalidInput(cam_refusal(
             &safety,
-            pocket_or_hole,
+            &unsupported,
             &skipped,
         )));
     }
@@ -1118,12 +1128,46 @@ fn compute_cam(
     })
 }
 
-/// Names the pocket or hole rule, every gate that failed or did not run, and every skipped operation.
-fn cam_refusal(report: &SafetyGateReport, pocket_or_hole: bool, skipped: &[Value]) -> String {
-    let mut failed = Vec::new();
-    if pocket_or_hole {
-        failed.push("parts with pockets or holes are not supported yet".to_owned());
-    }
+const CURVED_REFUSAL: &str = "parts with a curved face or edge (arc, circle, spline or fillet) are not supported, because the contour follows straight segments and could cut into the curve";
+
+/// `true` only when every face of the solid is a plane and every edge is a line.
+fn is_flat_and_straight(model: &BrepModel, solid_id: SolidId) -> bool {
+    let Some(solid) = model.solids.get(solid_id) else {
+        return false;
+    };
+    let straight = |loop_id| {
+        model.loop_coedges(loop_id).is_ok_and(|coedges| {
+            coedges.into_iter().all(|id| {
+                model
+                    .coedges
+                    .get(id)
+                    .and_then(|coedge| model.edges.get(coedge.edge))
+                    .is_some_and(|edge| matches!(edge.curve, Curve::Line { .. }))
+            })
+        })
+    };
+    std::iter::once(&solid.outer_shell)
+        .chain(&solid.inner_shells)
+        .all(|&shell_id| {
+            model.shells.get(shell_id).is_some_and(|shell| {
+                shell.faces.iter().all(|&face_id| {
+                    model.faces.get(face_id).is_some_and(|face| {
+                        matches!(face.surface, Surface::Plane { .. })
+                            && std::iter::once(&face.outer_loop)
+                                .chain(&face.inner_loops)
+                                .all(|&loop_id| straight(loop_id))
+                    })
+                })
+            })
+        })
+}
+
+/// Names each unsupported shape, every gate that failed or did not run, and every skipped operation.
+fn cam_refusal(report: &SafetyGateReport, unsupported: &[&str], skipped: &[Value]) -> String {
+    let mut failed: Vec<String> = unsupported
+        .iter()
+        .map(|&reason| reason.to_owned())
+        .collect();
     if report.lint_result != GateResult::Passed {
         failed.push(format!("G-code lint: {}", report.lint.warnings.join("; ")));
     }
