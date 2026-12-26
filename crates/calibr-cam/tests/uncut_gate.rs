@@ -1,10 +1,11 @@
 //! The uncut material gate judges the stock left after every operation.
 
 use calibr_cam::{
-    AdaptivePocketConfig, CamError, CamProgram, DrillCycleConfig, DrillHole, MachiningPlane,
-    Pocket2dConfig, PostDialect, SafetyGateConfig, SafetyGateReport, StockSpec, ToolKind, ToolSpec,
-    ToolpathOperation, TriangleSurface, WorkCoordinateSystem, build_setup_sheet,
-    generate_adaptive_pocket, generate_drill_cycles, generate_pocket_2d, run_safety_gates,
+    AdaptivePocketConfig, CamError, CamProgram, DrillCycleConfig, DrillHole, GateResult,
+    MachiningPlane, Pocket2dConfig, PostDialect, SafetyGateConfig, SafetyGateReport, StockSpec,
+    ToolKind, ToolMove, ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem,
+    build_setup_sheet, generate_adaptive_pocket, generate_drill_cycles, generate_pocket_2d,
+    run_safety_gates,
 };
 
 const TOP: f64 = 16.0;
@@ -227,6 +228,200 @@ fn a_slot_of_exactly_the_tool_width_keeps_its_sharp_corners() -> Result<(), CamE
     let text = sheet_text(&part, &report)?;
     assert!(report.passed, "{text}");
     assert!(text.contains("inside corners"), "{text}");
+    Ok(())
+}
+
+fn channel_part(near: f64, far: f64) -> Result<TriangleSurface, CamError> {
+    let (a, b) = (0.5 * near, 0.5 * far);
+    let at = |pts: [[f64; 2]; 4], z: f64| pts.map(|p| [p[0], p[1], z]);
+    quads(&[
+        flat([5.0, 15.0, 30.0, 30.0 - a], FLOOR),
+        flat([5.0, 30.0 - a, 30.0, 30.0 + a], FLOOR),
+        flat([5.0, 30.0 + a, 30.0, 45.0], FLOOR),
+        at(
+            [
+                [30.0, 30.0 - a],
+                [80.0, 30.0 - b],
+                [80.0, 30.0 + b],
+                [30.0, 30.0 + a],
+            ],
+            FLOOR,
+        ),
+        flat([0.0, 0.0, 90.0, 15.0], TOP),
+        flat([0.0, 45.0, 90.0, 60.0], TOP),
+        flat([0.0, 15.0, 5.0, 45.0], TOP),
+        at(
+            [
+                [30.0, 15.0],
+                [90.0, 15.0],
+                [80.0, 30.0 - b],
+                [30.0, 30.0 - a],
+            ],
+            TOP,
+        ),
+        at(
+            [
+                [90.0, 15.0],
+                [90.0, 45.0],
+                [80.0, 30.0 + b],
+                [80.0, 30.0 - b],
+            ],
+            TOP,
+        ),
+        at(
+            [
+                [90.0, 45.0],
+                [30.0, 45.0],
+                [30.0, 30.0 + a],
+                [80.0, 30.0 + b],
+            ],
+            TOP,
+        ),
+    ])
+}
+
+#[test]
+fn a_long_narrow_channel_is_not_a_corner() -> Result<(), CamError> {
+    let part = program(0.0, vec![adaptive(6.0, [5.0, 15.0, 30.0, 45.0], 0.0)?]);
+    for (near, far) in [
+        (5.9, 5.9),
+        (5.9, 5.89),
+        (5.9, 5.0),
+        (5.0, 4.0),
+        (3.0, 3.001),
+    ] {
+        for resolution in [0.5, 2.0] {
+            let report = gates(&part, &channel_part(near, far)?, resolution)?;
+            let text = sheet_text(&part, &report)?;
+            assert!(!report.passed, "{near} to {far} at {resolution}: {text}");
+            assert!(text.contains("Uncut material check: FAILED"), "{text}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn an_allowance_does_not_excuse_a_finishing_pass_that_stops_halfway() -> Result<(), CamError> {
+    let everywhere = [-6.0, -6.0, 96.0, 66.0];
+    let mut rough = adaptive(10.0, everywhere, 0.5)?;
+    for mv in &mut rough.moves {
+        if let ToolMove::Linear { target, .. } | ToolMove::ArcCcw { target, .. } = mv
+            && target[2] < FLOOR + 0.45
+        {
+            target[2] = FLOOR + 0.45;
+        }
+    }
+    let whole = adaptive(10.0, everywhere, 0.0)?;
+    let half = adaptive(10.0, [-6.0, -6.0, 45.0, 66.0], 0.0)?;
+    let floor = quads(&[flat([0.0, 0.0, 90.0, 60.0], FLOOR)])?;
+    for (operations, passes) in [
+        (vec![rough.clone()], true),
+        (vec![rough.clone(), whole], true),
+        (vec![rough.clone(), half.clone()], false),
+        (vec![half, rough], false),
+    ] {
+        let part = program(0.0, operations);
+        let report = gates(&part, &floor, 0.5)?;
+        assert_eq!(
+            report.uncut_result == GateResult::Passed,
+            passes,
+            "{}",
+            sheet_text(&part, &report)?
+        );
+    }
+    Ok(())
+}
+
+fn disc(sides: usize) -> Result<TriangleSurface, CamError> {
+    let (mut positions, mut triangles) = (Vec::new(), Vec::new());
+    for z in [TOP, 0.0] {
+        let base = positions.len();
+        for i in 0..sides {
+            let (sin, cos) = (i as f64 / sides as f64 * std::f64::consts::TAU).sin_cos();
+            positions.push([40.0 + 25.0 * cos, 40.0 + 25.0 * sin, z]);
+        }
+        for i in 1..sides - 1 {
+            let (a, b) = (base + i, base + i + 1);
+            triangles.push(if z > 0.0 { [base, a, b] } else { [base, b, a] });
+        }
+    }
+    TriangleSurface::new(positions, triangles)
+}
+
+fn profiled_disc(sides: usize, path_radius: f64, resolution: f64) -> Result<bool, CamError> {
+    let axis = [0.0, 0.0, 1.0];
+    let start = 40.0 + path_radius;
+    let mut op = adaptive(6.0, POCKET, 0.0)?;
+    op.moves = vec![
+        ToolMove::Rapid {
+            target: [start, 40.0, 30.0],
+            axis,
+        },
+        ToolMove::Linear {
+            target: [start, 40.0, 0.0],
+            feed_mm_min: 200.0,
+            axis,
+        },
+        ToolMove::ArcCcw {
+            target: [start, 40.0, 0.0],
+            center_offset: [-path_radius, 0.0],
+            feed_mm_min: 800.0,
+            axis,
+        },
+        ToolMove::Rapid {
+            target: [start, 40.0, 30.0],
+            axis,
+        },
+    ];
+    let mut part = program(0.0, vec![op]);
+    part.stock = StockSpec::BoxStock {
+        min_mm: [9.0, 9.0, 0.0],
+        max_mm: [71.0, 71.0, TOP],
+    };
+    let report = gates(&part, &disc(sides)?, resolution)?;
+    Ok(report.uncut.is_some_and(|r| r.uncut_cells == 0))
+}
+
+#[test]
+fn chord_error_within_the_lateral_tolerance_is_not_uncut() -> Result<(), CamError> {
+    for resolution in [0.5, 1.0, 2.0] {
+        assert!(profiled_disc(64, 28.0, resolution)?, "64 at {resolution}");
+        assert!(profiled_disc(50, 28.0, resolution)?, "50 at {resolution}");
+    }
+    assert!(!profiled_disc(32, 28.0, 0.25)?);
+    assert!(!profiled_disc(64, 28.2, 0.25)?);
+    Ok(())
+}
+
+#[test]
+fn a_cell_a_ten_thousandth_beyond_the_path_is_not_uncut() -> Result<(), CamError> {
+    let mut op = adaptive(6.0, POCKET, 0.0)?;
+    let axis = [0.0, 0.0, 1.0];
+    let x = 3.25 + 3.0 + 0.0001;
+    let line = |y: f64| ToolMove::Linear {
+        target: [x, y, FLOOR],
+        feed_mm_min: 800.0,
+        axis,
+    };
+    op.moves = vec![
+        ToolMove::Rapid {
+            target: [x, -4.0, 30.0],
+            axis,
+        },
+        line(-4.0),
+        line(14.0),
+    ];
+    let mut part = program(0.0, vec![op]);
+    part.stock = StockSpec::BoxStock {
+        min_mm: [3.0, 0.0, 0.0],
+        max_mm: [9.0, 10.0, TOP],
+    };
+    let floor = quads(&[flat([3.0, 0.0, 9.0, 10.0], FLOOR)])?;
+    let report = gates(&part, &floor, 0.5)?;
+    assert!(
+        report.uncut.is_some_and(|r| r.uncut_cells == 0),
+        "{report:?}"
+    );
     Ok(())
 }
 

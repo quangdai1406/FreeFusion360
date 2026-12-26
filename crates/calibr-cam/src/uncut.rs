@@ -4,8 +4,11 @@ use std::collections::BTreeMap;
 
 use crate::dexel::DexelGrid;
 use crate::error::{CamError, cross3, norm3, sub3};
+use crate::pocket_clearance::TOLERANCE_MM as LATERAL_TOL_MM;
 use crate::safety::GateResult;
-use crate::toolpath::{CamProgram, MachiningPlane, ToolMove, TriangleSurface, arc_sweep_rad};
+use crate::toolpath::{
+    CamProgram, MachiningPlane, OperationKind, ToolMove, TriangleSurface, arc_sweep_rad,
+};
 use crate::tools::{ToolKind, ToolSpec};
 
 const EPS: f64 = 1.0e-9;
@@ -36,10 +39,34 @@ pub struct UncutReport {
 }
 
 /// A flat bottomed end mill operation and the lowest tip height it reaches over each cell.
-struct FlatCut {
+struct FlatCut<'a> {
     radius: f64,
     allowance: f64,
+    finishing: bool,
+    moves: &'a [ToolMove],
     low: Vec<f64>,
+}
+
+/// An inside corner of two walls with the tool resting against both.
+struct Corner {
+    vertex: Point,
+    centre: Point,
+    normals: [Point; 2],
+    along: [Point; 2],
+    reach: [f64; 2],
+    clearance: f64,
+}
+
+impl Corner {
+    /// `true` when `p` lies between the two walls and the resting tool.
+    fn holds(&self, p: Point) -> bool {
+        let d = [p[0] - self.vertex[0], p[1] - self.vertex[1]];
+        (0..2).all(|i| {
+            d[0] * self.normals[i][0] + d[1] * self.normals[i][1] >= -UNIT_EPS
+                && d[0] * self.along[i][0] + d[1] * self.along[i][1] <= self.reach[i] + UNIT_EPS
+        }) && (p[0] - self.centre[0]).hypot(p[1] - self.centre[1])
+            >= self.clearance - LATERAL_TOL_MM
+    }
 }
 
 fn not_checked(reason: &str) -> Result<(GateResult, Option<UncutReport>), CamError> {
@@ -168,13 +195,16 @@ pub(crate) fn check_uncut(
             }
         }
         if is_flat(&op.tool) {
-            let low = lowest_tip(stock, &op.moves, op.tool.radius_mm());
+            let radius = op.tool.radius_mm();
+            let low = lowest_tip(stock, &op.moves, radius + LATERAL_TOL_MM);
             for (idx, z) in left_z.iter_mut().enumerate() {
                 *z = z.min(low[idx].max(stock.z_bottom[idx]));
             }
             cuts.push(FlatCut {
-                radius: op.tool.radius_mm(),
+                radius,
                 allowance: op.stock_to_leave_mm,
+                finishing: op.stock_to_leave_mm <= 0.0 && op.kind != OperationKind::DrillCycle,
+                moves: &op.moves,
                 low,
             });
         }
@@ -184,64 +214,95 @@ pub(crate) fn check_uncut(
         .map(|idx| judged[idx] && left_z[idx] - level[idx] > tol_mm)
         .collect();
 
+    let cleans = |cut: &FlatCut<'_>, idx: usize, floor: f64| {
+        judged[idx] && (level[idx] - floor).abs() <= tol_mm && cut.low[idx] <= floor + tol_mm
+    };
+    let mut floors: BTreeMap<u64, Floor> = BTreeMap::new();
+    for idx in (0..total).filter(|&idx| left[idx]) {
+        floors.entry(level[idx].to_bits()).or_insert_with(|| {
+            let floor = level[idx];
+            let works: Vec<bool> = cuts
+                .iter()
+                .map(|cut| (0..total).any(|q| cleans(cut, q, floor)))
+                .collect();
+            let finished = cuts
+                .iter()
+                .zip(&works)
+                .any(|(cut, &works)| cut.finishing && works);
+            let walls = Obstacles::above(&up, &target.positions, floor + tol_mm);
+            let allowances: Vec<f64> = cuts
+                .iter()
+                .map(|cut| if finished { 0.0 } else { cut.allowance })
+                .collect();
+            let corners = cuts
+                .iter()
+                .zip(&allowances)
+                .map(|(cut, allowance)| walls.corners(cut.radius + allowance))
+                .collect();
+            let beside = cuts
+                .iter()
+                .zip(&allowances)
+                .map(|(cut, &allowance)| {
+                    (allowance > 0.0).then(|| {
+                        lowest_tip(stock, cut.moves, cut.radius + allowance + LATERAL_TOL_MM)
+                    })
+                })
+                .collect();
+            Floor {
+                walls,
+                works,
+                allowances,
+                corners,
+                beside,
+            }
+        });
+    }
+
     let mut allowed = vec![false; total];
     let mut corner = vec![false; total];
-    for cut in &cuts {
-        for (idx, flag) in allowed.iter_mut().enumerate() {
-            let leftover = left_z[idx] - level[idx];
-            *flag |= left[idx]
-                && leftover <= cut.allowance + tol_mm
-                && cut.low[idx] <= level[idx] + cut.allowance + tol_mm;
+    for idx in (0..total).filter(|&idx| left[idx]) {
+        let floor = level[idx];
+        let Some(here) = floors.get(&floor.to_bits()) else {
+            continue;
+        };
+        let p = center(stock, idx);
+        let depth = left_z[idx] - floor;
+        allowed[idx] = cuts.iter().enumerate().any(|(k, cut)| {
+            let allowance = here.allowances[k];
+            let on_floor =
+                depth <= allowance + tol_mm && cut.low[idx] <= floor + allowance + tol_mm;
+            let on_wall = here.beside[k].as_ref().is_some_and(|low| {
+                low[idx] <= floor + tol_mm
+                    && !here.walls.reachable(p, cut.radius, cut.radius + allowance)
+            });
+            allowance > 0.0 && (on_floor || on_wall)
+        });
+        if allowed[idx] {
+            continue;
         }
-    }
-    let mut walls: BTreeMap<u64, Obstacles> = BTreeMap::new();
-    for cut in &cuts {
-        for allowance in [0.0, cut.allowance] {
-            let mut unreachable = vec![false; total];
-            for idx in (0..total).filter(|&idx| left[idx]) {
-                let floor = level[idx];
-                let obstacles = walls
-                    .entry(floor.to_bits())
-                    .or_insert_with(|| Obstacles::above(&up, &target.positions, floor + tol_mm));
-                unreachable[idx] =
-                    !obstacles.reachable(center(stock, idx), cut.radius, cut.radius + allowance);
-            }
-            for part in components(stock, &unreachable, &level, tol_mm) {
-                let beside: Vec<usize> = part
-                    .iter()
-                    .flat_map(|&idx| neighbours(stock, idx))
-                    .filter(|&n| {
-                        judged[n] && !left[n] && (level[n] - level[part[0]]).abs() <= tol_mm
-                    })
-                    .collect();
-                let clean =
-                    |other: &FlatCut| beside.iter().any(|&n| other.low[n] <= level[n] + tol_mm);
-                if !clean(cut) {
-                    continue;
-                }
-                for &idx in &part {
-                    let p = center(stock, idx);
-                    let narrow = walls.get(&level[idx].to_bits()).is_some_and(|obstacles| {
-                        !obstacles.within(p, allowance + UNIT_EPS)
-                            && obstacles.narrow(p, 2.0 * (cut.radius + allowance))
-                    });
-                    if narrow {
-                        continue;
-                    }
-                    let other_reaches = cuts.iter().filter(|other| clean(other)).any(|other| {
-                        walls.get(&level[idx].to_bits()).is_some_and(|obstacles| {
-                            obstacles.reachable(p, other.radius, other.radius + other.allowance)
+        let reaches = |k: usize| {
+            let radius = cuts[k].radius;
+            here.walls.reachable(p, radius, radius + here.allowances[k])
+        };
+        let excused = (0..cuts.len()).find(|&k| {
+            here.works[k]
+                && !reaches(k)
+                && here.corners[k].iter().any(|found| {
+                    found.holds(p)
+                        && !(0..cuts.len()).any(|j| {
+                            j != k
+                                && here.works[j]
+                                && window_within(stock, found.centre, cuts[k].radius)
+                                    .any(|q| cleans(&cuts[j], q, floor))
+                                && reaches(j)
                         })
-                    });
-                    if other_reaches {
-                        continue;
-                    }
-                    if allowance > 0.0 {
-                        allowed[idx] = true;
-                    } else {
-                        corner[idx] = true;
-                    }
-                }
+                })
+        });
+        if let Some(k) = excused {
+            if here.allowances[k] > 0.0 {
+                allowed[idx] = true;
+            } else {
+                corner[idx] = true;
             }
         }
     }
@@ -315,6 +376,23 @@ pub(crate) fn unsupported_program(program: &CamProgram) -> Option<&'static str> 
     }
 }
 
+/// Cells whose centre lies within `radius` of `at`.
+fn window_within(
+    stock: &DexelGrid,
+    at: Point,
+    radius: f64,
+) -> impl Iterator<Item = usize> + use<'_> {
+    window(
+        stock,
+        [at[0] - radius, at[1] - radius],
+        [at[0] + radius, at[1] + radius],
+    )
+    .filter(move |&idx| {
+        let p = center(stock, idx);
+        (p[0] - at[0]).hypot(p[1] - at[1]) < radius
+    })
+}
+
 fn center(stock: &DexelGrid, idx: usize) -> Point {
     stock.cell_center_xy(idx % stock.nx, idx / stock.nx)
 }
@@ -331,40 +409,7 @@ fn window(stock: &DexelGrid, low: Point, high: Point) -> impl Iterator<Item = us
     rows.flat_map(move |iy| columns.clone().map(move |ix| iy * nx + ix))
 }
 
-fn neighbours(stock: &DexelGrid, idx: usize) -> impl Iterator<Item = usize> + use<> {
-    let (nx, ny) = (stock.nx, stock.ny);
-    let (ix, iy) = (idx % nx, idx / nx);
-    (iy.saturating_sub(1)..(iy + 2).min(ny))
-        .flat_map(move |y| (ix.saturating_sub(1)..(ix + 2).min(nx)).map(move |x| y * nx + x))
-        .filter(move |&n| n != idx)
-}
-
-fn components(stock: &DexelGrid, members: &[bool], level: &[f64], tol_mm: f64) -> Vec<Vec<usize>> {
-    let mut seen = vec![false; members.len()];
-    let mut parts = Vec::new();
-    for first in 0..members.len() {
-        if !members[first] || seen[first] {
-            continue;
-        }
-        seen[first] = true;
-        let mut part = vec![first];
-        let mut at = 0;
-        while at < part.len() {
-            for n in neighbours(stock, part[at]) {
-                if members[n] && !seen[n] && (level[n] - level[first]).abs() <= tol_mm {
-                    seen[n] = true;
-                    part.push(n);
-                }
-            }
-            at += 1;
-        }
-        parts.push(part);
-    }
-    parts
-}
-
-/// Lowest tip height at which a flat tool of `radius` covers each cell centre, computed from the
-/// exact path so that no sampling gap is left beside a wall.
+/// Lowest tip height of a flat tool of `radius` over each cell centre, from the exact path.
 fn lowest_tip(stock: &DexelGrid, moves: &[ToolMove], radius: f64) -> Vec<f64> {
     let mut low = vec![f64::INFINITY; stock.nx * stock.ny];
     let r = radius - EPS;
@@ -465,8 +510,7 @@ fn lowest_tip(stock: &DexelGrid, moves: &[ToolMove], radius: f64) -> Vec<f64> {
     low
 }
 
-/// Loops around the outside of the connected triangles in XY, or `None` when a loop stays open.
-/// Loops around holes are left out.
+/// Outer loops of the triangles in XY, holes left out; `None` when a loop stays open.
 fn outer_loops(triangles: &[[usize; 3]], positions: &[[f64; 3]]) -> Option<Vec<Vec<Point>>> {
     let mut edges: BTreeMap<(usize, usize), i32> = BTreeMap::new();
     for tri in triangles {
@@ -543,6 +587,15 @@ fn in_triangle(p: Point, t: &[Point; 3]) -> bool {
     s.iter().all(|&v| v >= -EPS) || s.iter().all(|&v| v <= EPS)
 }
 
+/// What the check needs to know about one floor height.
+struct Floor {
+    walls: Obstacles,
+    works: Vec<bool>,
+    allowances: Vec<f64>,
+    corners: Vec<Vec<Corner>>,
+    beside: Vec<Option<Vec<f64>>>,
+}
+
 /// The part faces that stand above one floor, seen from above.
 struct Obstacles {
     triangles: Vec<[Point; 3]>,
@@ -579,78 +632,96 @@ impl Obstacles {
         }
     }
 
-    fn within(&self, p: Point, reach: f64) -> bool {
-        self.edges.iter().any(|&edge| distance(p, edge) <= reach)
-    }
-
     fn covers(&self, p: Point) -> bool {
         self.triangles.iter().any(|t| in_triangle(p, t))
     }
 
-    /// Walls that face `p` squarely, each with its distance and its normal towards `p`.
-    fn facing(&self, p: Point, reach: f64) -> Vec<(Edge, f64, Point)> {
-        self.edges
-            .iter()
-            .filter_map(|&(a, b)| {
-                let d = [b[0] - a[0], b[1] - a[1]];
-                let length = d[0].hypot(d[1]);
-                if length <= EPS {
-                    return None;
-                }
-                let along = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / length;
-                let normal = [d[1] / length, -d[0] / length];
-                let gap = (p[0] - a[0]) * normal[0] + (p[1] - a[1]) * normal[1];
-                let outside = [
-                    p[0] - (gap - UNIT_EPS) * normal[0],
-                    p[1] - (gap - UNIT_EPS) * normal[1],
-                ];
-                (along >= -EPS
-                    && along <= length + EPS
-                    && gap > 0.0
-                    && gap < reach
-                    && !self.covers(outside))
-                .then_some(((a, b), gap, normal))
-            })
-            .collect()
+    /// `true` when the part ends at `q` with its free side along `normal`.
+    fn is_wall(&self, q: Point, normal: Point) -> bool {
+        const STEP: f64 = 1.0e-5;
+        self.covers([q[0] - STEP * normal[0], q[1] - STEP * normal[1]])
+            && !self.covers([q[0] + STEP * normal[0], q[1] + STEP * normal[1]])
     }
 
-    /// `true` when `p` lies between two walls closer together than `width`, which are parallel
-    /// or belong to separate outlines. A smaller tool is needed there; it is not a corner.
-    fn narrow(&self, p: Point, width: f64) -> bool {
-        let walls = self.facing(p, width);
-        walls.iter().enumerate().any(|(i, &(first, near, n))| {
-            walls[i + 1..].iter().any(|&(second, far, m)| {
-                near + far < width - UNIT_EPS
-                    && n[0] * m[0] + n[1] * m[1] < 0.0
-                    && ((n[0] * m[1] - n[1] * m[0]).abs() <= UNIT_EPS
-                        || !self.joined(first, second))
-            })
+    /// Vertices where two walls meet and a tool kept `clearance` away can rest against both.
+    fn corners(&self, clearance: f64) -> Vec<Corner> {
+        let mut edges = self.edges.clone();
+        edges.sort_by(|a, b| a.0[0].min(a.1[0]).total_cmp(&b.0[0].min(b.1[0])));
+        let mut found = Vec::new();
+        for (i, &first) in edges.iter().enumerate() {
+            let right = first.0[0].max(first.1[0]) + UNIT_EPS;
+            for &second in edges[i + 1..]
+                .iter()
+                .take_while(|e| e.0[0].min(e.1[0]) <= right)
+            {
+                found.extend(self.corner(first, second, clearance));
+            }
+        }
+        found
+    }
+
+    fn corner(&self, first: Edge, second: Edge, clearance: f64) -> Option<Corner> {
+        let span = |(a, b): Edge| [b[0] - a[0], b[1] - a[1]];
+        let (d, e) = (span(first), span(second));
+        let (long, wide) = (d[0].hypot(d[1]), e[0].hypot(e[1]));
+        let turn = d[0] * e[1] - d[1] * e[0];
+        if long <= EPS || wide <= EPS || turn.abs() <= EPS * long * wide {
+            return None;
+        }
+        let gap = [second.0[0] - first.0[0], second.0[1] - first.0[1]];
+        let s = (gap[0] * e[1] - gap[1] * e[0]) / turn;
+        let t = (gap[0] * d[1] - gap[1] * d[0]) / turn;
+        let on =
+            |at: f64, length: f64| (-UNIT_EPS / length..=1.0 + UNIT_EPS / length).contains(&at);
+        if !on(s, long) || !on(t, wide) {
+            return None;
+        }
+        let vertex = [first.0[0] + s * d[0], first.0[1] + s * d[1]];
+        let normals = [[d[1] / long, -d[0] / long], [e[1] / wide, -e[0] / wide]];
+        let [m, n] = normals;
+        let det = m[0] * n[1] - m[1] * n[0];
+        let centre = [
+            vertex[0] + clearance * (n[1] - m[1]) / det,
+            vertex[1] + clearance * (m[0] - n[0]) / det,
+        ];
+        let mut along = [[0.0; 2]; 2];
+        let mut reach = [0.0; 2];
+        for (i, normal) in normals.into_iter().enumerate() {
+            let touch = [
+                centre[0] - clearance * normal[0],
+                centre[1] - clearance * normal[1],
+            ];
+            let to = [touch[0] - vertex[0], touch[1] - vertex[1]];
+            reach[i] = to[0].hypot(to[1]);
+            if reach[i] <= EPS {
+                return None;
+            }
+            along[i] = [to[0] / reach[i], to[1] / reach[i]];
+            let near = reach[i].min(1.0e-3);
+            let beside = [
+                vertex[0] + near * along[i][0],
+                vertex[1] + near * along[i][1],
+            ];
+            if !self.is_wall(touch, normal) || !self.is_wall(beside, normal) {
+                return None;
+            }
+        }
+        let free = !self.covers(centre)
+            && self
+                .edges
+                .iter()
+                .all(|&edge| distance(centre, edge) >= clearance - LATERAL_TOL_MM);
+        free.then_some(Corner {
+            vertex,
+            centre,
+            normals,
+            along,
+            reach,
+            clearance,
         })
     }
 
-    fn joined(&self, from: Edge, to: Edge) -> bool {
-        let touch = |a: Edge, b: Edge| {
-            [a.0, a.1].iter().any(|&p| distance(p, b) <= UNIT_EPS)
-                || [b.0, b.1].iter().any(|&p| distance(p, a) <= UNIT_EPS)
-        };
-        let mut seen = vec![false; self.edges.len()];
-        let mut open = vec![from];
-        while let Some(edge) = open.pop() {
-            if touch(edge, to) {
-                return true;
-            }
-            for (i, &next) in self.edges.iter().enumerate() {
-                if !seen[i] && touch(edge, next) {
-                    seen[i] = true;
-                    open.push(next);
-                }
-            }
-        }
-        false
-    }
-
-    /// `true` when a tool of `radius` can cover `p` with its centre `clearance` or more from
-    /// every obstacle.
+    /// `true` when a tool of `radius` kept `clearance` from every obstacle can cover `p`.
     fn reachable(&self, p: Point, radius: f64, clearance: f64) -> bool {
         let near: Vec<Edge> = self
             .edges
