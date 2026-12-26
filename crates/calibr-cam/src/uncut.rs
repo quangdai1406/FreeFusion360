@@ -39,12 +39,13 @@ pub struct UncutReport {
 }
 
 /// A flat bottomed end mill operation and the lowest tip height it reaches over each cell.
-struct FlatCut<'a> {
+struct FlatCut {
     radius: f64,
     allowance: f64,
     finishing: bool,
-    moves: &'a [ToolMove],
     low: Vec<f64>,
+    near: Vec<f64>,
+    near_allowed: Vec<f64>,
 }
 
 /// An inside corner of two walls with the tool resting against both.
@@ -204,7 +205,12 @@ pub(crate) fn check_uncut(
                 radius,
                 allowance: op.stock_to_leave_mm,
                 finishing: op.stock_to_leave_mm <= 0.0 && op.kind != OperationKind::DrillCycle,
-                moves: &op.moves,
+                near: lowest_tip(stock, &op.moves, 2.0 * radius + LATERAL_TOL_MM),
+                near_allowed: lowest_tip(
+                    stock,
+                    &op.moves,
+                    2.0 * radius + op.stock_to_leave_mm + LATERAL_TOL_MM,
+                ),
                 low,
             });
         }
@@ -214,46 +220,37 @@ pub(crate) fn check_uncut(
         .map(|idx| judged[idx] && left_z[idx] - level[idx] > tol_mm)
         .collect();
 
-    let cleans = |cut: &FlatCut<'_>, idx: usize, floor: f64| {
-        judged[idx] && (level[idx] - floor).abs() <= tol_mm && cut.low[idx] <= floor + tol_mm
-    };
-    let mut floors: BTreeMap<u64, Floor> = BTreeMap::new();
+    let finished = finished_regions(stock, &judged, &level, &cuts, tol_mm);
+    let mut floors: BTreeMap<(u64, bool), Floor> = BTreeMap::new();
     for idx in (0..total).filter(|&idx| left[idx]) {
-        floors.entry(level[idx].to_bits()).or_insert_with(|| {
-            let floor = level[idx];
-            let works: Vec<bool> = cuts
-                .iter()
-                .map(|cut| (0..total).any(|q| cleans(cut, q, floor)))
-                .collect();
-            let finished = cuts
-                .iter()
-                .zip(&works)
-                .any(|(cut, &works)| cut.finishing && works);
+        let (floor, done) = (level[idx], finished.done[finished.region[idx]]);
+        floors.entry((floor.to_bits(), done)).or_insert_with(|| {
             let walls = Obstacles::above(&up, &target.positions, floor + tol_mm);
             let allowances: Vec<f64> = cuts
                 .iter()
-                .map(|cut| if finished { 0.0 } else { cut.allowance })
+                .map(|cut| if done { 0.0 } else { cut.allowance })
+                .collect();
+            let works = cuts
+                .iter()
+                .zip(&allowances)
+                .map(|(cut, allowance)| {
+                    (0..total).any(|q| {
+                        judged[q]
+                            && (level[q] - floor).abs() <= tol_mm
+                            && cut.low[q] <= floor + allowance + tol_mm
+                    })
+                })
                 .collect();
             let corners = cuts
                 .iter()
                 .zip(&allowances)
                 .map(|(cut, allowance)| walls.corners(cut.radius + allowance))
                 .collect();
-            let beside = cuts
-                .iter()
-                .zip(&allowances)
-                .map(|(cut, &allowance)| {
-                    (allowance > 0.0).then(|| {
-                        lowest_tip(stock, cut.moves, cut.radius + allowance + LATERAL_TOL_MM)
-                    })
-                })
-                .collect();
             Floor {
                 walls,
                 works,
                 allowances,
                 corners,
-                beside,
             }
         });
     }
@@ -261,21 +258,16 @@ pub(crate) fn check_uncut(
     let mut allowed = vec![false; total];
     let mut corner = vec![false; total];
     for idx in (0..total).filter(|&idx| left[idx]) {
-        let floor = level[idx];
-        let Some(here) = floors.get(&floor.to_bits()) else {
+        let (floor, region) = (level[idx], finished.region[idx]);
+        let Some(here) = floors.get(&(floor.to_bits(), finished.done[region])) else {
             continue;
         };
         let p = center(stock, idx);
         let depth = left_z[idx] - floor;
-        allowed[idx] = cuts.iter().enumerate().any(|(k, cut)| {
-            let allowance = here.allowances[k];
-            let on_floor =
-                depth <= allowance + tol_mm && cut.low[idx] <= floor + allowance + tol_mm;
-            let on_wall = here.beside[k].as_ref().is_some_and(|low| {
-                low[idx] <= floor + tol_mm
-                    && !here.walls.reachable(p, cut.radius, cut.radius + allowance)
-            });
-            allowance > 0.0 && (on_floor || on_wall)
+        allowed[idx] = cuts.iter().zip(&here.allowances).any(|(cut, &allowance)| {
+            allowance > 0.0
+                && depth <= allowance + tol_mm
+                && cut.low[idx] <= floor + allowance + tol_mm
         });
         if allowed[idx] {
             continue;
@@ -284,20 +276,21 @@ pub(crate) fn check_uncut(
             let radius = cuts[k].radius;
             here.walls.reachable(p, radius, radius + here.allowances[k])
         };
-        let excused = (0..cuts.len()).find(|&k| {
-            here.works[k]
-                && !reaches(k)
-                && here.corners[k].iter().any(|found| {
-                    found.holds(p)
-                        && !(0..cuts.len()).any(|j| {
-                            j != k
-                                && here.works[j]
-                                && window_within(stock, found.centre, cuts[k].radius)
-                                    .any(|q| cleans(&cuts[j], q, floor))
-                                && reaches(j)
-                        })
-                })
-        });
+        let at_corner = |k: usize| here.works[k] && here.corners[k].iter().any(|c| c.holds(p));
+        let beside_cut = |k: usize| {
+            let (cut, allowance) = (&cuts[k], here.allowances[k]);
+            let near = if allowance > 0.0 {
+                &cut.near_allowed
+            } else {
+                &cut.near
+            };
+            near[idx] <= floor + allowance + tol_mm && finished.cut_here[region][k]
+        };
+        let excused = (0..cuts.len())
+            .find(|&k| !reaches(k) && (at_corner(k) || beside_cut(k)))
+            .filter(|&k| {
+                !(0..cuts.len()).any(|j| j != k && reaches(j) && (at_corner(j) || beside_cut(j)))
+            });
         if let Some(k) = excused {
             if here.allowances[k] > 0.0 {
                 allowed[idx] = true;
@@ -376,21 +369,76 @@ pub(crate) fn unsupported_program(program: &CamProgram) -> Option<&'static str> 
     }
 }
 
-/// Cells whose centre lies within `radius` of `at`.
-fn window_within(
+/// Floor areas of one height bounded by walls, and which of them a finishing pass reaches.
+struct Regions {
+    region: Vec<usize>,
+    done: Vec<bool>,
+    cut_here: Vec<Vec<bool>>,
+}
+
+fn finished_regions(
     stock: &DexelGrid,
-    at: Point,
-    radius: f64,
-) -> impl Iterator<Item = usize> + use<'_> {
-    window(
-        stock,
-        [at[0] - radius, at[1] - radius],
-        [at[0] + radius, at[1] + radius],
-    )
-    .filter(move |&idx| {
-        let p = center(stock, idx);
-        (p[0] - at[0]).hypot(p[1] - at[1]) < radius
-    })
+    judged: &[bool],
+    level: &[f64],
+    cuts: &[FlatCut],
+    tol_mm: f64,
+) -> Regions {
+    let (nx, ny) = (stock.nx, stock.ny);
+    let left_over = cuts.iter().map(|cut| cut.allowance).fold(0.0, f64::max);
+    let mut region = vec![usize::MAX; judged.len()];
+    let mut cells: Vec<Vec<usize>> = Vec::new();
+    for first in 0..judged.len() {
+        if !judged[first] || region[first] != usize::MAX {
+            continue;
+        }
+        region[first] = cells.len();
+        let mut part = vec![first];
+        let mut at = 0;
+        while at < part.len() {
+            let (ix, iy) = (part[at] % nx, part[at] / nx);
+            for y in iy.saturating_sub(1)..(iy + 2).min(ny) {
+                for x in ix.saturating_sub(1)..(ix + 2).min(nx) {
+                    let n = y * nx + x;
+                    if judged[n]
+                        && region[n] == usize::MAX
+                        && (level[n] - level[first]).abs() <= tol_mm
+                    {
+                        region[n] = cells.len();
+                        part.push(n);
+                    }
+                }
+            }
+            at += 1;
+        }
+        cells.push(part);
+    }
+    let done = cells
+        .iter()
+        .map(|part| {
+            cuts.iter().filter(|cut| cut.finishing).any(|cut| {
+                part.iter()
+                    .any(|&q| cut.low[q] <= level[q] + left_over + tol_mm)
+            })
+        })
+        .collect::<Vec<bool>>();
+    let cut_here = cells
+        .iter()
+        .zip(&done)
+        .map(|(part, &done)| {
+            cuts.iter()
+                .map(|cut| {
+                    let allowance = if done { 0.0 } else { cut.allowance };
+                    part.iter()
+                        .any(|&q| cut.low[q] <= level[q] + allowance + tol_mm)
+                })
+                .collect()
+        })
+        .collect();
+    Regions {
+        region,
+        done,
+        cut_here,
+    }
 }
 
 fn center(stock: &DexelGrid, idx: usize) -> Point {
@@ -593,7 +641,6 @@ struct Floor {
     works: Vec<bool>,
     allowances: Vec<f64>,
     corners: Vec<Vec<Corner>>,
-    beside: Vec<Option<Vec<f64>>>,
 }
 
 /// The part faces that stand above one floor, seen from above.

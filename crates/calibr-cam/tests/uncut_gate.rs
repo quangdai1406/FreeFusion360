@@ -425,6 +425,211 @@ fn a_cell_a_ten_thousandth_beyond_the_path_is_not_uncut() -> Result<(), CamError
     Ok(())
 }
 
+fn run_to(
+    mut op: ToolpathOperation,
+    points: &[[f64; 2]],
+    z: f64,
+) -> Result<ToolpathOperation, CamError> {
+    let axis = [0.0, 0.0, 1.0];
+    let at = |p: [f64; 2], z: f64| [p[0], p[1], z];
+    let first = points
+        .first()
+        .copied()
+        .ok_or_else(|| CamError::InvalidParameter("empty path".to_string()))?;
+    let last = points.last().copied().unwrap_or(first);
+    op.moves = vec![ToolMove::Rapid {
+        target: at(first, 30.0),
+        axis,
+    }];
+    op.moves.extend(points.iter().map(|&p| ToolMove::Linear {
+        target: at(p, z),
+        feed_mm_min: 800.0,
+        axis,
+    }));
+    op.moves.push(ToolMove::Rapid {
+        target: at(last, 30.0),
+        axis,
+    });
+    Ok(op)
+}
+
+fn raster([x0, y0, x1, y1]: [f64; 4]) -> Vec<[f64; 2]> {
+    let lanes = ((y1 - y0) / 2.4).ceil().max(1.0) as usize;
+    let mut points = vec![[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+    for lane in 0..=lanes {
+        let y = y0 + (y1 - y0) * lane as f64 / lanes as f64;
+        let ends = if lane % 2 == 0 { [x0, x1] } else { [x1, x0] };
+        points.extend(ends.map(|x| [x, y]));
+    }
+    points
+}
+
+fn around(floors: &[[f64; 4]], walls: &[[f64; 4]]) -> Result<TriangleSurface, CamError> {
+    let list: Vec<_> = floors
+        .iter()
+        .map(|&area| flat(area, FLOOR))
+        .chain(walls.iter().map(|&area| flat(area, TOP)))
+        .collect();
+    quads(&list)
+}
+
+fn uncut(
+    operations: Vec<ToolpathOperation>,
+    target: &TriangleSurface,
+    resolution: f64,
+) -> Result<(bool, String), CamError> {
+    let part = program(0.0, operations);
+    let report = gates(&part, target, resolution)?;
+    Ok((
+        report.uncut_result == GateResult::Passed,
+        sheet_text(&part, &report)?,
+    ))
+}
+
+#[test]
+fn a_wall_jog_shorter_than_the_tool_radius_passes() -> Result<(), CamError> {
+    for step in [0.5, 1.0, 2.0] {
+        let top = 45.0 - step;
+        let part = around(
+            &[
+                [20.0, 15.0, 45.0, top],
+                [20.0, top, 45.0, 45.0],
+                [45.0, 15.0, 70.0, top],
+            ],
+            &[
+                [0.0, 0.0, 45.0, 15.0],
+                [45.0, 0.0, 90.0, 15.0],
+                [0.0, 45.0, 45.0, 60.0],
+                [45.0, 45.0, 90.0, 60.0],
+                [45.0, top, 70.0, 45.0],
+                [0.0, 15.0, 20.0, top],
+                [0.0, top, 20.0, 45.0],
+                [70.0, 15.0, 90.0, top],
+                [70.0, top, 90.0, 45.0],
+            ],
+        )?;
+        let mut path = vec![[23.0, 18.0], [67.0, 18.0], [67.0, top - 3.0]];
+        let end = -std::f64::consts::PI + ((top - 42.0) / 3.0_f64).asin();
+        for i in 0..=60 {
+            let turn = -std::f64::consts::FRAC_PI_2;
+            let (sin, cos) = (turn + (end - turn) * f64::from(i) / 60.0).sin_cos();
+            path.push([45.0 + 3.0 * cos, top + 3.0 * sin]);
+        }
+        path.extend([[23.0, 42.0], [23.0, 18.0]]);
+        path.extend(raster([23.0, 18.0, 42.0, 42.0]));
+        path.extend([[42.0, 18.0]]);
+        path.extend(raster([42.0, 18.0, 67.0, top - 3.0]));
+        let op = run_to(adaptive(6.0, POCKET, 0.0)?, &path, FLOOR)?;
+        for resolution in [0.3, 1.0, 2.0] {
+            let (passed, text) = uncut(vec![op.clone()], &part, resolution)?;
+            assert!(passed, "jog {step} at {resolution}: {text}");
+        }
+    }
+    Ok(())
+}
+
+fn rounded_pocket(radius: f64) -> Result<TriangleSurface, CamError> {
+    const STEPS: usize = 8;
+    let [x0, y0, x1, y1] = POCKET;
+    let mut ring = Vec::new();
+    for (cx, cy, from) in [
+        (x1 - radius, y0 + radius, -90.0_f64),
+        (x1 - radius, y1 - radius, 0.0),
+        (x0 + radius, y1 - radius, 90.0),
+        (x0 + radius, y0 + radius, 180.0),
+    ] {
+        for i in 0..=STEPS {
+            let (sin, cos) = (from + 90.0 * i as f64 / STEPS as f64)
+                .to_radians()
+                .sin_cos();
+            ring.push([cx + radius * cos, cy + radius * sin]);
+        }
+    }
+    let outer = [[90.0, 0.0], [90.0, 60.0], [0.0, 60.0], [0.0, 0.0]];
+    let (mut positions, mut triangles) = (Vec::new(), Vec::new());
+    let mut add = |points: [[f64; 2]; 3], z: f64| {
+        let n = positions.len();
+        positions.extend(points.map(|p| [p[0], p[1], z]));
+        triangles.push([n, n + 1, n + 2]);
+    };
+    for i in 0..ring.len() {
+        add([[45.0, 30.0], ring[i], ring[(i + 1) % ring.len()]], FLOOR);
+    }
+    for (side, &corner) in outer.iter().enumerate() {
+        let base = side * (STEPS + 1);
+        for i in 0..STEPS {
+            add([corner, ring[base + i + 1], ring[base + i]], TOP);
+        }
+        let (a, b) = (ring[base + STEPS], ring[(base + STEPS + 1) % ring.len()]);
+        let next = outer[(side + 1) % 4];
+        add([corner, next, b], TOP);
+        add([corner, b, a], TOP);
+    }
+    TriangleSurface::new(positions, triangles)
+}
+
+#[test]
+fn a_drawn_inside_radius_below_the_tool_radius_passes() -> Result<(), CamError> {
+    let op = run_to(
+        adaptive(6.0, POCKET, 0.0)?,
+        &raster([23.0, 18.0, 67.0, 42.0]),
+        FLOOR,
+    )?;
+    for radius in [0.001, 0.2, 1.0, 2.0, 2.8] {
+        for resolution in [0.3, 1.0] {
+            let (passed, text) = uncut(vec![op.clone()], &rounded_pocket(radius)?, resolution)?;
+            assert!(passed, "radius {radius} at {resolution}: {text}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_finishing_pass_in_one_pocket_keeps_the_allowance_of_another() -> Result<(), CamError> {
+    let part = around(
+        &[[5.0, 10.0, 40.0, 50.0], [50.0, 10.0, 85.0, 50.0]],
+        &[
+            [0.0, 0.0, 90.0, 10.0],
+            [0.0, 50.0, 90.0, 60.0],
+            [0.0, 10.0, 5.0, 50.0],
+            [40.0, 10.0, 50.0, 50.0],
+            [85.0, 10.0, 90.0, 50.0],
+        ],
+    )?;
+    let base = adaptive(6.0, POCKET, 0.0)?;
+    let mut left = run_to(base.clone(), &raster([8.5, 13.5, 36.5, 46.5]), FLOOR)?;
+    left.stock_to_leave_mm = 0.5;
+    let mut right = run_to(base.clone(), &raster([53.5, 13.5, 81.5, 46.5]), FLOOR)?;
+    right.stock_to_leave_mm = 0.5;
+    let finish = run_to(
+        base,
+        &[
+            [8.0, 13.0],
+            [37.0, 13.0],
+            [37.0, 47.0],
+            [8.0, 47.0],
+            [8.0, 13.0],
+        ],
+        FLOOR,
+    )?;
+    let (passed, text) = uncut(vec![left, finish, right], &part, 0.5)?;
+    assert!(passed, "{text}");
+    Ok(())
+}
+
+#[test]
+fn a_finishing_pass_running_high_over_the_floor_fails() -> Result<(), CamError> {
+    let floor = quads(&[flat([0.0, 0.0, 90.0, 60.0], FLOOR)])?;
+    let base = adaptive(6.0, POCKET, 0.0)?;
+    let area = raster([0.0, 0.0, 90.0, 60.0]);
+    let mut rough = run_to(base.clone(), &area, FLOOR + 0.3)?;
+    rough.stock_to_leave_mm = 0.3;
+    let high = run_to(base, &area, FLOOR + 0.3)?;
+    let (passed, text) = uncut(vec![rough, high], &floor, 0.5)?;
+    assert!(!passed, "{text}");
+    Ok(())
+}
+
 #[test]
 fn operations_are_judged_together() -> Result<(), CamError> {
     let [x0, y0, x1, y1] = POCKET;
