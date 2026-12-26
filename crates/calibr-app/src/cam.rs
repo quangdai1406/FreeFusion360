@@ -396,6 +396,20 @@ pub fn open_tool_library_dialog() -> Option<PathBuf> {
         .pick_file()
 }
 
+/// Opens a native save dialog for a `*.calibr-tools` file. Returns `None` when canceled or when
+/// no desktop display session is active.
+#[must_use]
+pub fn save_tool_library_dialog() -> Option<PathBuf> {
+    if !crate::document::has_native_file_dialog() {
+        return None;
+    }
+    rfd::FileDialog::new()
+        .set_title("Save CAM Tool Library")
+        .set_file_name("tools.calibr-tools")
+        .add_filter("Calibr tool library", &["calibr-tools"])
+        .save_file()
+}
+
 impl Default for CamWorkbenchState {
     fn default() -> Self {
         Self {
@@ -1302,6 +1316,38 @@ impl StudioState {
         }
         self.publish_tool_library();
         loaded
+    }
+
+    /// Writes the CAM tool list to a `*.calibr-tools` file. The list must pass
+    /// [`ToolLibrary::new`] first, so a saved file always loads back; otherwise nothing is written.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AppError`] if the list is empty or invalid, or if the target cannot be written.
+    pub fn save_cam_tool_library(&mut self, path: &Path) -> Result<usize, AppError> {
+        let library = match self.checked_cam_tool_library() {
+            Ok(library) => library,
+            Err(message) => {
+                self.toast = Some((true, message.clone()));
+                return Err(AppError::Render(message));
+            }
+        };
+        let bytes = self.write_user_output(path, library.to_text().as_bytes())?;
+        self.toast = Some((false, format!("Saved tool library {}", path.display())));
+        Ok(bytes)
+    }
+
+    /// Checks the CAM tool list with [`ToolLibrary::new`], naming the first tool that fails.
+    fn checked_cam_tool_library(&self) -> Result<ToolLibrary, String> {
+        if self.cam.tools.is_empty() {
+            return Err("the tool library has no tools; nothing was saved".to_owned());
+        }
+        ToolLibrary::new(self.cam.tools.clone()).map_err(|err| {
+            match self.cam.tools.iter().find(|tool| tool.validate().is_err()) {
+                Some(tool) => format!("tool {} cannot be saved: {err}", tool.id),
+                None => format!("tool library cannot be saved: {err}"),
+            }
+        })
     }
 
     /// Generates toolpaths for all enabled operations in [`CamWorkbenchState`], post-processes

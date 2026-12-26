@@ -3,7 +3,7 @@
 use super::{CamOpKind, CamWorkbenchState, require_tool_kind};
 use crate::error::AppError;
 use crate::state::StudioState;
-use calibr::cam::{ToolKind, ToolSpec};
+use calibr::cam::{ToolKind, ToolLibrary, ToolSpec};
 use calibr_axp::StudioAction;
 
 const PLATE: &str = "calibr 1
@@ -439,5 +439,190 @@ fn first_library_load_clears_default_picks_even_when_they_match() -> Result<(), 
     state.cam.load_tool_library_text(&builtin)?;
     let message = generation_error(&mut state)?;
     assert!(message.contains("has no tool"), "{message}");
+    Ok(())
+}
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+struct Scratch(std::path::PathBuf);
+
+impl Scratch {
+    fn new(name: &str) -> std::io::Result<Self> {
+        let dir =
+            std::env::temp_dir().join(format!("calibr_camsave_{}_{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir)?;
+        Ok(Self(dir))
+    }
+
+    fn file(&self, name: &str) -> std::path::PathBuf {
+        self.0.join(name)
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn saved_tools() -> Vec<ToolSpec> {
+    vec![
+        ToolSpec::ball_endmill(3, 0.1 + 0.2, 20.0, 14_000.0, 900.0, 300.0),
+        ToolSpec::flat_endmill(1, 6.0, 20.0, 12_000.0, 800.0, 280.0),
+        ToolSpec::bull_nose_endmill(2, 8.0, 20.0, 1.0, 10_000.0, 700.0, 250.0),
+    ]
+}
+
+#[test]
+fn saved_library_loads_back_with_the_same_tools() -> TestResult {
+    let scratch = Scratch::new("roundtrip")?;
+    let path = scratch.file("shop.calibr-tools");
+    let mut state = StudioState::default();
+    state.cam.tools = saved_tools();
+    state.save_cam_tool_library(&path)?;
+    let mut loaded = StudioState::default();
+    loaded.load_cam_tool_library(&path)?;
+    let mut expected = saved_tools();
+    expected.sort_by_key(|tool| tool.id);
+    assert_eq!(loaded.cam.tools, expected);
+    Ok(())
+}
+
+#[test]
+fn invalid_tool_writes_nothing_and_names_its_number() -> TestResult {
+    let scratch = Scratch::new("invalid")?;
+    let path = scratch.file("shop.calibr-tools");
+    std::fs::write(&path, "OLD")?;
+    let mut bull = ToolSpec::bull_nose_endmill(8, 8.0, 20.0, 1.0, 10_000.0, 700.0, 250.0);
+    bull.diameter_mm = 1.0;
+    let mut state = StudioState::default();
+    state.cam.tools = vec![bull];
+    let Err(err) = state.save_cam_tool_library(&path) else {
+        return Err("an invalid tool was saved".into());
+    };
+    assert!(err.to_string().contains("tool 8"), "{err}");
+    assert!(matches!(&state.toast, Some((true, message)) if message.contains("tool 8")));
+    assert_eq!(std::fs::read(&path)?, b"OLD");
+    Ok(())
+}
+
+#[test]
+fn zero_or_repeated_ids_write_nothing() -> TestResult {
+    for (case, ids, needle) in [
+        ("zero", [0, 2], "tool id must be >= 1"),
+        ("repeat", [4, 4], "tool id 4 twice"),
+    ] {
+        let scratch = Scratch::new(case)?;
+        let path = scratch.file("shop.calibr-tools");
+        let mut state = StudioState::default();
+        state.cam.tools = ids
+            .iter()
+            .map(|&id| ToolSpec::flat_endmill(id, 6.0, 20.0, 12_000.0, 800.0, 280.0))
+            .collect();
+        let Err(err) = state.save_cam_tool_library(&path) else {
+            return Err(format!("{case}: saved").into());
+        };
+        assert!(err.to_string().contains(needle), "{case}: {err}");
+        assert!(!path.exists(), "{case}: file written");
+    }
+    Ok(())
+}
+
+#[test]
+fn empty_list_writes_nothing() -> TestResult {
+    let scratch = Scratch::new("empty")?;
+    let path = scratch.file("shop.calibr-tools");
+    let mut state = StudioState::default();
+    state.cam.tools.clear();
+    let Err(err) = state.save_cam_tool_library(&path) else {
+        return Err("an empty list was saved".into());
+    };
+    assert!(err.to_string().contains("has no tools"), "{err}");
+    assert!(!path.exists());
+    Ok(())
+}
+
+#[test]
+fn failed_write_reports_and_keeps_the_tool_list() -> TestResult {
+    let scratch = Scratch::new("failed")?;
+    let directory_target = scratch.file("shop.calibr-tools");
+    std::fs::create_dir(&directory_target)?;
+    let missing_parent = scratch.file("no-such-dir").join("shop.calibr-tools");
+    let mut state = StudioState::default();
+    state.cam.tools = saved_tools();
+    let before = state.cam.tools.clone();
+    for target in [&directory_target, &missing_parent] {
+        assert!(state.save_cam_tool_library(target).is_err());
+        assert!(
+            matches!(&state.toast, Some((true, message)) if message.starts_with("Write failed"))
+        );
+    }
+    assert_eq!(state.cam.tools, before);
+    Ok(())
+}
+
+#[test]
+fn saving_over_a_longer_file_replaces_all_of_it() -> TestResult {
+    let scratch = Scratch::new("overwrite")?;
+    let path = scratch.file("shop.calibr-tools");
+    std::fs::write(&path, "x".repeat(5000))?;
+    let mut state = StudioState::default();
+    state.cam.tools = vec![ToolSpec::flat_endmill(1, 6.0, 20.0, 12_000.0, 800.0, 280.0)];
+    state.save_cam_tool_library(&path)?;
+    let expected = ToolLibrary::new(state.cam.tools.clone())?.to_text();
+    assert_eq!(std::fs::read_to_string(&path)?, expected);
+    Ok(())
+}
+
+#[test]
+fn saving_keeps_the_cam_state_unchanged() -> TestResult {
+    let scratch = Scratch::new("state")?;
+    let path = scratch.file("shop.calibr-tools");
+    let mut state = plate_with_one_contour()?;
+    state.generate_cam_workbench_program()?;
+    state.dispatch_action(&StudioAction::CamSimulateStock)?;
+    state.cam.library_loaded = true;
+    state.cam.selected_tool_idx = 1;
+    state.cam.gcode_text = "keep".to_owned();
+    let tools = state.cam.tools.clone();
+    let picks: Vec<_> = state
+        .cam
+        .operations
+        .iter()
+        .map(|op| op.picked_tool.clone())
+        .collect();
+    let program = state.cam.program.clone();
+    state.save_cam_tool_library(&path)?;
+    let blocked = scratch.file("no-such-dir").join("shop.calibr-tools");
+    assert!(state.save_cam_tool_library(&blocked).is_err());
+    assert_eq!(state.cam.tools, tools);
+    assert!(state.cam.library_loaded);
+    assert_eq!(state.cam.selected_tool_idx, 1);
+    assert_eq!(
+        state
+            .cam
+            .operations
+            .iter()
+            .map(|op| op.picked_tool.clone())
+            .collect::<Vec<_>>(),
+        picks
+    );
+    assert_eq!(state.cam.program, program);
+    assert!(state.cam.dexel_grid.is_some());
+    assert_eq!(state.cam.gcode_text, "keep");
+    Ok(())
+}
+
+#[test]
+fn view_only_target_is_refused_and_unchanged() -> TestResult {
+    let scratch = Scratch::new("view_only")?;
+    let path = scratch.file("part.step");
+    std::fs::write(&path, "STEP-BYTES")?;
+    let mut state = StudioState::default();
+    state.cam.tools = saved_tools();
+    state.view_only_source = Some(path.clone());
+    assert!(state.save_cam_tool_library(&path).is_err());
+    assert_eq!(std::fs::read(&path)?, b"STEP-BYTES");
     Ok(())
 }

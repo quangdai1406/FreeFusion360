@@ -32,6 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A Save Library button in the app's CAM panel writes the tool list to a `*.calibr-tools` file. A list that does not load back (an invalid tool, a repeated or zero id, or no tools) is refused and nothing is written.
 - The app opens and saves `.step` and `.stp` as the document: a file with Calibr history opens for editing, plain STEP opens as an editable import with the reason shown, and Save writes STEP through `save_step_file`. The default name of a new part ends in `.step`.
 - `calibr_features::open_step` and `save_step`: a STEP file holds its AP242 geometry plus one `CALIBR1` Part 21 comment with the Calibr document, keyed by the geometry hash. A file without a matching history opens as geometry only, with the reason.
 - A document can hold a STEP body. `step_payload "<id>" "<encoded STEP text>"` stores the text, and `feature "<name>" import body=<n> payload="<id>"` imports its closed solid into the body (loose surfaces stay as a surface body; two or more solids are refused). The import is cached by payload hash. `calibr_model::encode_payload` and `decode_payload` convert the text.
