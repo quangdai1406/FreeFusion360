@@ -238,9 +238,24 @@ pub struct FcstdDocument {
     pub parameters: BTreeMap<String, f64>,
     /// Non-fatal import diagnostics.
     pub warnings: Vec<String>,
+    /// Settings that would be ignored and so give wrong geometry; no solid is built when any exists.
+    pub unapplied: Vec<String>,
+    /// Why the solids built from this document would not be the whole part; empty when complete.
+    pub incomplete: Vec<String>,
 }
 
 impl FcstdDocument {
+    /// Fails when a setting in the file would be ignored.
+    pub fn check_settings(&self) -> Result<(), IoError> {
+        if self.unapplied.is_empty() {
+            return Ok(());
+        }
+        Err(IoError::InvalidInput(format!(
+            ".FCStd cannot be imported: {}",
+            self.unapplied.join("; ")
+        )))
+    }
+
     /// Emits a deterministic, valid `.calibr` CST document representing parameters and features.
     #[must_use]
     pub fn to_calibr_cst(&self) -> String {
@@ -450,6 +465,8 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
     let mut parameters = BTreeMap::new();
     let mut objects = Vec::new();
     let mut warnings = Vec::new();
+    let mut incomplete = Vec::new();
+    let mut unapplied = Vec::new();
 
     for (name, type_name) in declared_objects {
         let props = object_data_map
@@ -470,6 +487,13 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| name.clone());
         let placement = prop_placement(&props);
+        unapplied_settings(&type_name, &name, &props, placement, &mut unapplied);
+
+        for property in required_properties(&type_name) {
+            if prop_f64(&props, property).is_none() {
+                incomplete.push(format!("{type_name} '{name}' has no {property} value"));
+            }
+        }
 
         let kind = match type_name.as_str() {
             "Part::Box" => FcstdObjectKind::Box {
@@ -545,9 +569,22 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
                 warnings.push(format!(
                     "skipped unsupported .FCStd object '{name}' of type '{other}'"
                 ));
+                if !is_non_solid_type(other) {
+                    incomplete.push(format!("{other} '{name}' cannot be built"));
+                }
                 continue;
             }
         };
+
+        if matches!(
+            kind,
+            FcstdObjectKind::Pad { .. }
+                | FcstdObjectKind::Pocket { .. }
+                | FcstdObjectKind::Fillet { .. }
+                | FcstdObjectKind::Chamfer { .. }
+        ) {
+            incomplete.push(format!("{type_name} '{name}' cannot be built"));
+        }
 
         objects.push(FcstdObject {
             name,
@@ -562,7 +599,87 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
         objects,
         parameters,
         warnings,
+        incomplete,
+        unapplied,
     })
+}
+
+fn unapplied_settings(
+    type_name: &str,
+    name: &str,
+    props: &BTreeMap<String, &XmlNode>,
+    placement: FcstdPlacement,
+    out: &mut Vec<String>,
+) {
+    let full: &[(&str, f64)] = match type_name {
+        "Part::Cylinder" => &[("Angle", 360.0), ("FirstAngle", 0.0), ("SecondAngle", 0.0)],
+        "Part::Sphere" => &[("Angle1", -90.0), ("Angle2", 90.0), ("Angle3", 360.0)],
+        "Part::Cone" => &[("Angle", 360.0)],
+        "Part::Torus" => &[("Angle1", -180.0), ("Angle2", 180.0), ("Angle3", 360.0)],
+        _ => &[],
+    };
+    for &(property, expected) in full {
+        if props.contains_key(property) && prop_f64(props, property) != Some(expected) {
+            let value = prop_f64(props, property)
+                .map_or_else(|| "an unreadable value".to_string(), |v| v.to_string());
+            out.push(format!(
+                "{type_name} '{name}' has {property} = {value}; partial primitives are not built"
+            ));
+        }
+    }
+    let [x, y, z, w] = placement.quaternion;
+    let moved = placement.position != [0.0; 3] || [x, y, z] != [0.0; 3] || w.abs() != 1.0;
+    let container =
+        matches!(type_name, "App::Part" | "App::LinkGroup") || props.contains_key("Group");
+    if container && moved {
+        out.push(format!(
+            "{type_name} '{name}' is moved or rotated; container placements are not applied"
+        ));
+    }
+}
+
+fn required_properties(type_name: &str) -> &'static [&'static str] {
+    match type_name {
+        "Part::Box" => &["Length", "Width", "Height"],
+        "Part::Cylinder" => &["Radius", "Height"],
+        "Part::Sphere" => &["Radius"],
+        "Part::Cone" => &["Radius1", "Radius2", "Height"],
+        "Part::Torus" => &["Radius1", "Radius2"],
+        _ => &[],
+    }
+}
+
+fn is_non_solid_type(type_name: &str) -> bool {
+    matches!(
+        type_name,
+        "App::Origin"
+            | "App::Line"
+            | "App::Plane"
+            | "App::Point"
+            | "App::Part"
+            | "App::DocumentObjectGroup"
+            | "PartDesign::Line"
+            | "PartDesign::Plane"
+            | "PartDesign::Point"
+    )
+}
+
+/// [`fcstd_to_brep`] that fails when any solid-shaping object cannot be built or no solid results.
+pub fn fcstd_to_brep_complete(doc: &FcstdDocument) -> Result<(BrepModel, Vec<SolidId>), IoError> {
+    doc.check_settings()?;
+    if !doc.incomplete.is_empty() {
+        return Err(IoError::InvalidInput(format!(
+            ".FCStd cannot be imported completely: {}",
+            doc.incomplete.join("; ")
+        )));
+    }
+    let (model, solids) = fcstd_to_brep(doc)?;
+    if solids.is_empty() {
+        return Err(IoError::InvalidInput(
+            ".FCStd holds no solid geometry".to_string(),
+        ));
+    }
+    Ok((model, solids))
 }
 
 /// Builds closed B-Rep solids from the primitive and Boolean objects in `doc`.
@@ -571,6 +688,7 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
 /// operation are omitted from the returned top-level solid list; only final unconsumed
 /// solids are copied into the returned [`BrepModel`].
 pub fn fcstd_to_brep(doc: &FcstdDocument) -> Result<(BrepModel, Vec<SolidId>), IoError> {
+    doc.check_settings()?;
     let mut built: BTreeMap<String, (BrepModel, SolidId)> = BTreeMap::new();
     let mut obj_by_name: BTreeMap<&str, &FcstdObject> = BTreeMap::new();
     for obj in &doc.objects {

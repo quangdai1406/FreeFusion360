@@ -1,5 +1,6 @@
 //! `StudioState` document import/export and slicer hand-off.
 
+use calibr::io::THREE_DM_UNITS_WARNING;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -345,13 +346,18 @@ impl StudioState {
                     }
                 }
                 self.replace_scene_bodies(bodies)?;
-                self.toast = Some((
-                    false,
-                    format!(
-                        "Imported {file_name} ({} mesh bodies)",
-                        self.mesh_bodies.len()
-                    ),
-                ));
+                let text = format!(
+                    "Imported {file_name} ({} mesh bodies)",
+                    self.mesh_bodies.len()
+                );
+                let is_3dm = path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("3dm"));
+                let warnings: Vec<String> = is_3dm
+                    .then(|| THREE_DM_UNITS_WARNING.to_owned())
+                    .into_iter()
+                    .collect();
+                self.toast = Some(with_warnings(text, &warnings));
             }
         }
         self.file_prompt = None;

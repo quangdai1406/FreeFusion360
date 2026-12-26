@@ -13,13 +13,14 @@ use cadr::brep::{BrepModel, EdgeId, ShellId, SolidId, TessellationLod, VertexId}
 use cadr::mesh::{FitConfig, HalfEdgeMesh, MeshError, mesh_to_brep_analytic, qem_decimate};
 use calibr::features::rayon::ThreadPoolBuilder;
 use calibr::features::{
-    EvaluatorConfig, FeatureError, PartEvaluation, VolumeWarning, evaluate_document,
+    EvaluatorConfig, FeatureError, ImportSolid, PartEvaluation, VolumeWarning, evaluate_document,
+    mesh_solid, solids_document,
 };
 use calibr::io::{
-    IgesConfig, IoColorRgba, IoMesh, IoUnit, ThreeDmDocument, ThreeMfConfig, export_3mf,
-    export_glb, export_iges, export_obj, export_stl_binary, f3d_to_brep, fcstd_to_brep,
-    import_3dm_bytes, import_3mf, import_f3d_bytes, import_fcstd_bytes, import_glb, import_iges,
-    import_obj, import_stl,
+    IgesConfig, IoColorRgba, IoMesh, IoUnit, THREE_DM_UNITS_WARNING, ThreeDmDocument,
+    ThreeMfConfig, export_3mf, export_glb, export_iges, export_obj, export_stl_binary, f3d_to_brep,
+    fcstd_to_brep, import_3dm_bytes, import_3mf, import_f3d_bytes, import_fcstd_bytes, import_glb,
+    import_iges, import_obj, import_stl, three_dm_solid_meshes,
 };
 use calibr::model::{ConfigId, CstDocument, FamilyTable, FeatureId, Unit};
 use calibr::regen::{RegenBodySummary, build_regen_report};
@@ -594,6 +595,9 @@ pub struct ConvertReport {
     /// Bodies written although their kernel and mesh volume disagree.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub volume_mismatch: Vec<calibr::features::ExportMismatch>,
+    /// Importer warnings, such as assumed units.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 /// JSON report emitted by `calibr heal`.
@@ -1678,95 +1682,30 @@ fn three_dm_to_meshes(doc: &ThreeDmDocument) -> Result<Vec<IoMesh>, CliError> {
     Ok(meshes)
 }
 
-fn three_dm_to_calibr_cst(doc: &ThreeDmDocument, body_name: &str) -> Result<String, CliError> {
-    let mut bboxes: Vec<(String, [f64; 3], [f64; 3])> = Vec::new();
-    for (idx, mesh) in doc.meshes.iter().enumerate() {
-        if let Some((min, max)) = points_bbox(&mesh.welded_positions) {
-            bboxes.push((format!("Mesh_{}", idx + 1), min, max));
-        }
+fn three_dm_to_calibr_cst(
+    doc: &ThreeDmDocument,
+    body_name: &str,
+) -> Result<(usize, String), CliError> {
+    let meshes = three_dm_solid_meshes(doc)?;
+    let mut built = Vec::with_capacity(meshes.len());
+    for (index, mesh) in meshes.iter().enumerate() {
+        let name = if meshes.len() == 1 {
+            body_name.to_owned()
+        } else {
+            format!("{body_name}_{}", index + 1)
+        };
+        let (model, solid) = mesh_solid(&name, &mesh.welded_positions, &mesh.welded_triangles)?;
+        built.push((name, model, solid));
     }
-    if bboxes.is_empty() {
-        for (idx, surf) in doc.surfaces.iter().enumerate() {
-            let (u0, u1) = surf.domain_u();
-            let (v0, v1) = surf.domain_v();
-            let mut pts = Vec::with_capacity(25);
-            for iu in 0..=4 {
-                let u = u0 + (u1 - u0) * (iu as f64) / 4.0;
-                for iv in 0..=4 {
-                    let v = v0 + (v1 - v0) * (iv as f64) / 4.0;
-                    if let Ok(p) = surf.eval(u, v) {
-                        pts.push(p);
-                    }
-                }
-            }
-            if let Some((min, max)) = points_bbox(&pts) {
-                bboxes.push((format!("Surface_{}", idx + 1), min, max));
-            }
-        }
-    }
-    if bboxes.is_empty() {
-        for (idx, curve) in doc.curves.iter().enumerate() {
-            let (t0, t1) = curve.domain();
-            let mut pts = Vec::with_capacity(9);
-            for it in 0..=8 {
-                let t = t0 + (t1 - t0) * (it as f64) / 8.0;
-                if let Ok(p) = curve.eval(t) {
-                    pts.push(p);
-                }
-            }
-            if let Some((min, max)) = points_bbox(&pts) {
-                bboxes.push((format!("Curve_{}", idx + 1), min, max));
-            }
-        }
-    }
-
-    if bboxes.is_empty() {
-        return Err(CliError::CheckFailed(
-            ".3dm input produced zero geometry objects".to_string(),
-        ));
-    }
-
-    let clean_body = body_name.trim().replace('"', "'");
-    let clean_body = if clean_body.is_empty() {
-        "Imported".to_string()
-    } else {
-        clean_body
-    };
-    let mut out = String::with_capacity(256 + bboxes.len() * 128);
-    out.push_str("calibr 1\nunits mm\nlifecycle in_work\n\n");
-    out.push_str(&format!("body 1 \"{clean_body}\"\n\n"));
-
-    for (idx, (label, min, max)) in bboxes.iter().enumerate() {
-        let dx = (max[0] - min[0]).max(1e-3);
-        let dy = (max[1] - min[1]).max(1e-3);
-        let dz = (max[2] - min[2]).max(1e-3);
-        out.push_str(&format!(
-            "feature {} box \"{}\" body=1 {{\n    width = {:.6} mm\n    depth = {:.6} mm\n    height = {:.6} mm\n}}\n",
-            idx + 1,
-            label,
-            dx,
-            dy,
-            dz
-        ));
-    }
-    Ok(out)
-}
-
-fn points_bbox(pts: &[[f64; 3]]) -> Option<([f64; 3], [f64; 3])> {
-    let mut min = [f64::INFINITY; 3];
-    let mut max = [f64::NEG_INFINITY; 3];
-    let mut any = false;
-    for p in pts {
-        if !p[0].is_finite() || !p[1].is_finite() || !p[2].is_finite() {
-            continue;
-        }
-        any = true;
-        for axis in 0..3 {
-            min[axis] = min[axis].min(p[axis]);
-            max[axis] = max[axis].max(p[axis]);
-        }
-    }
-    if any { Some((min, max)) } else { None }
+    let items: Vec<_> = built
+        .iter()
+        .map(|(name, model, solid)| ImportSolid {
+            name: name.clone(),
+            model,
+            solid: *solid,
+        })
+        .collect();
+    Ok((items.len(), solids_document(&items)?.to_text()))
 }
 
 fn export_meshes(
@@ -2588,6 +2527,61 @@ mod tests {
         assert!(tris > 0);
         let stl_mesh = import_stl(&fs::read(&stl_path)?)?;
         assert_eq!(stl_mesh.triangles.len() as u64, tris);
+        Ok(())
+    }
+
+    #[test]
+    fn cli_convert_3dm_to_calibr_keeps_the_mesh_volume_or_writes_nothing()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("three_dm_real")?;
+        let positions = vec![
+            [0.0, 0.0, 0.0],
+            [20.0, 0.0, 0.0],
+            [0.0, 30.0, 0.0],
+            [0.0, 0.0, 40.0],
+        ];
+        let tetrahedron = cadr::brep::TessellatedMesh {
+            welded_positions: positions,
+            welded_triangles: vec![[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]],
+            face_normals: vec![[[0.0, 0.0, 1.0]; 3]; 4],
+            triangle_faces: Vec::new(),
+            edges: Vec::new(),
+            vertices: BTreeMap::new(),
+        };
+        let (input, output) = (guard.0.join("tet.3dm"), guard.0.join("tet.calibr"));
+        fs::write(
+            &input,
+            calibr::io::write_minimal_3dm_v7_test_bytes(&[], &[], &[], &[tetrahedron])?,
+        )?;
+        let report = cmd_convert(&input, &output, None, CliLod::Fine, None, None, false)?;
+        assert!(report.contains("millimetres were assumed"), "{report}");
+        let doc = CstDocument::parse(&fs::read_to_string(&output)?)?;
+        let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+        let volume: f64 = eval.bodies.values().map(|body| body.mass.volume).sum();
+        assert!((volume - 4_000.0).abs() < 1e-3, "{volume}");
+
+        let surface = cadr::nurbs::NurbsSurface::new(
+            1,
+            1,
+            vec![0.0, 0.0, 1.0, 1.0],
+            vec![0.0, 0.0, 1.0, 1.0],
+            2,
+            2,
+            vec![
+                [0.0, 0.0, 0.0, 1.0],
+                [0.0, 5.0, 0.0, 1.0],
+                [5.0, 0.0, 0.0, 1.0],
+                [5.0, 5.0, 1.0, 1.0],
+            ],
+        )?;
+        let (input, output) = (guard.0.join("sheet.3dm"), guard.0.join("sheet.calibr"));
+        fs::write(
+            &input,
+            calibr::io::write_minimal_3dm_v7_test_bytes(&[], &[], &[surface], &[])?,
+        )?;
+        let refused = cmd_convert(&input, &output, None, CliLod::Fine, None, None, false);
+        assert!(refused.is_err_and(|err| err.to_string().contains("surface")));
+        assert!(!output.exists());
         Ok(())
     }
 

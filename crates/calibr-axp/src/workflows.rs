@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, PoisonError};
 
-use cadr::brep::TessellationLod;
+use cadr::brep::{BrepModel, SolidId, TessellationLod};
 use cadr::hlr::HlrConfig;
 use calibr::ai::diff_evaluations;
 use calibr::assembly::{
@@ -25,10 +25,14 @@ use calibr::draw::{
     DrawingSheet, HlrFilter, OrthoDirection, PartMetadata as DrawPartMetadata, ProjectionStandard,
     SheetSize, ViewSpec, export_sheet_dxf, export_sheet_pdfa2b, export_sheet_svg, project_view,
 };
-use calibr::features::{Opened, evaluate_document, open_step, write_keeping_copy};
+use calibr::features::{
+    ImportSolid, Opened, evaluate_document, mesh_solid, open_step, solids_document,
+    write_keeping_copy,
+};
 use calibr::io::{
-    f3d_to_brep, fcstd_to_brep, import_3dm_bytes, import_3mf, import_f3d_bytes, import_fcstd_bytes,
-    import_obj, import_stl,
+    IoMesh, IoUnit, THREE_DM_UNITS_WARNING, f3d_to_brep_complete, fcstd_to_brep_complete,
+    import_3dm_bytes, import_3mf, import_f3d_bytes, import_fcstd_bytes, import_obj,
+    import_stl_with_report, three_dm_solid_meshes,
 };
 use calibr::mbd::{JointMotorKind, JointMotorSpec, MbdSystem, RigidBodySpec, simulate_mbd};
 use calibr::model::{BodyId, CstDocument, CstPatch};
@@ -1858,11 +1862,9 @@ impl CadSessionEngine {
             "revision": outcome.get("revision").and_then(Value::as_u64).unwrap_or(0),
             "revision_tag": outcome.get("revision_tag").cloned().unwrap_or(Value::Null),
         });
+        imported.add_warnings(&mut out, outcome.get("warnings"));
         if let Some(reason) = imported.notice {
             out["history_notice"] = json!(reason);
-        }
-        if let Some(warnings) = outcome.get("warnings") {
-            out["warnings"] = warnings.clone();
         }
         Ok(out)
     }
@@ -1890,6 +1892,21 @@ pub(crate) struct ImportedCad {
     pub(crate) imported_features: usize,
     /// Why a STEP file opened as geometry only; `None` when its Calibr history was used.
     pub(crate) notice: Option<String>,
+    /// Importer warnings, listed ahead of the evaluation warnings.
+    pub(crate) warnings: Vec<String>,
+}
+
+impl ImportedCad {
+    /// Sets `out["warnings"]` to the importer warnings followed by the evaluation's.
+    pub(crate) fn add_warnings(&self, out: &mut Value, evaluated: Option<&Value>) {
+        let mut all: Vec<Value> = self.warnings.iter().map(|w| json!(w)).collect();
+        if let Some(Value::Array(more)) = evaluated {
+            all.extend(more.iter().cloned());
+        }
+        if !all.is_empty() {
+            out["warnings"] = Value::Array(all);
+        }
+    }
 }
 
 /// Parses a CAD or mesh file into its canonical CST source. A STEP file goes through `open_step`.
@@ -1916,159 +1933,143 @@ pub(crate) async fn parse_import_file_to_cst(path: &Path) -> Result<ImportedCad,
             cst: src,
             imported_features: parsed.features().len(),
             notice: None,
+            warnings: Vec::new(),
         });
     }
     if ext == "step" || ext == "stp" {
         return parse_step_to_cst(path, ext).await;
     }
 
-    type ImportedBodyList = Vec<(String, [f64; 3])>;
     let path_owned = path.to_path_buf();
     let ext_owned = ext.clone();
-    let bbox_dims_mm = tokio::task::spawn_blocking(
-            move || -> Result<ImportedBodyList, CalibrAxpError> {
-                let bytes = std::fs::read(&path_owned).map_err(|err| {
-                    CalibrAxpError::Filesystem(format!(
-                        "failed to read `{}`: {err}",
-                        path_owned.display()
-                    ))
-                })?;
-                let stem = path_owned
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("Imported")
-                    .to_owned();
-
-                let dims_from_mesh = |mesh: &calibr::io::IoMesh| -> [f64; 3] {
-                    let mut min_p = [f64::INFINITY; 3];
-                    let mut max_p = [f64::NEG_INFINITY; 3];
-                    for p in &mesh.positions {
-                        for a in 0..3 {
-                            min_p[a] = min_p[a].min(p[a]);
-                            max_p[a] = max_p[a].max(p[a]);
-                        }
-                    }
-                    [
-                        (max_p[0] - min_p[0]).abs().max(1.0),
-                        (max_p[1] - min_p[1]).abs().max(1.0),
-                        (max_p[2] - min_p[2]).abs().max(1.0),
-                    ]
-                };
-
-                match ext_owned.as_str() {
-                    "fcstd" => {
-                        let doc = import_fcstd_bytes(&bytes)?;
-                        let (_model, solids) = fcstd_to_brep(&doc)?;
-                        let count = solids.len().max(doc.objects.len()).max(1);
-                        let out: Vec<_> = (0..count)
-                            .map(|i| (format!("{stem}_{}", i + 1), [20.0, 20.0, 10.0]))
-                            .collect();
-                        Ok(out)
-                    }
-                    "f3d" | "f3z" => {
-                        let doc = import_f3d_bytes(&bytes)?;
-                        let (_model, solids) = f3d_to_brep(&doc, Some(&bytes))?;
-                        let count = solids.len().max(doc.timeline.len()).max(1);
-                        let out: Vec<_> = (0..count)
-                            .map(|i| (format!("{stem}_{}", i + 1), [20.0, 20.0, 10.0]))
-                            .collect();
-                        Ok(out)
-                    }
-                    "3dm" => {
-                        let doc = import_3dm_bytes(&bytes)?;
-                        let count = (doc.meshes.len() + doc.surfaces.len() + doc.curves.len()).max(1);
-                        let out: Vec<_> = (0..count)
-                            .map(|i| (format!("{stem}_{}", i + 1), [20.0, 20.0, 10.0]))
-                            .collect();
-                        Ok(out)
-                    }
-                    "stl" => {
-                        let mesh = import_stl(&bytes)?;
-                        let dims = dims_from_mesh(&mesh);
-                        Ok(vec![(stem, dims)])
-                    }
-                    "obj" => {
-                        let text = String::from_utf8(bytes).map_err(|err| {
-                            CalibrAxpError::Filesystem(format!("OBJ file is not UTF-8: {err}"))
-                        })?;
-                        let meshes = import_obj(&text)?;
-                        let out: Vec<_> = meshes
-                            .iter()
-                            .enumerate()
-                            .map(|(i, m)| {
-                                let name = if m.name.trim().is_empty() {
-                                    format!("{stem}_{}", i + 1)
-                                } else {
-                                    m.name.clone()
-                                };
-                                (name, dims_from_mesh(m))
-                            })
-                            .collect();
-                        Ok(out)
-                    }
-                    "3mf" => {
-                        let (_unit, meshes) = import_3mf(&bytes)?;
-                        let out: Vec<_> = meshes
-                            .iter()
-                            .enumerate()
-                            .map(|(i, m)| {
-                                let name = if m.name.trim().is_empty() {
-                                    format!("{stem}_{}", i + 1)
-                                } else {
-                                    m.name.clone()
-                                };
-                                (name, dims_from_mesh(m))
-                            })
-                            .collect();
-                        Ok(out)
-                    }
-                    other => Err(CalibrAxpError::InvalidInput(format!(
-                        "unsupported import format `.{other}`; expected calibr, step, stp, fcstd, 3dm, f3d, f3z, stl, obj, or 3mf"
-                    ))),
-                }
-            },
-        )
-        .await
-        .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
-
-    let mut cst = String::from("calibr 1\nunits mm\nlifecycle in_work\n");
-    let items = if bbox_dims_mm.is_empty() {
-        vec![("ImportedBody".to_owned(), [20.0, 20.0, 10.0])]
-    } else {
-        bbox_dims_mm
-    };
-    for (idx, (label, dims)) in items.iter().enumerate() {
-        let id = idx + 1;
-        let clean_name: String = label
-            .chars()
-            .map(|c| {
-                if c.is_ascii_alphanumeric() || c == '_' {
-                    c
-                } else {
-                    '_'
-                }
-            })
-            .collect();
-        let clean_name = if clean_name.is_empty() {
-            format!("Imported_{id}")
-        } else {
-            clean_name
-        };
-        cst.push_str(&format!("body {id} \"{clean_name}\"\n"));
-        cst.push_str(&format!(
-                "feature {id} box \"{clean_name}_Solid\" body={id} {{\n    width = {:.4} mm\n    depth = {:.4} mm\n    height = {:.4} mm\n}}\n",
-                dims[0].max(1.0),
-                dims[1].max(1.0),
-                dims[2].max(1.0),
-            ));
-    }
-
+    let (doc, warnings) =
+        tokio::task::spawn_blocking(move || read_geometry(&path_owned, &ext_owned))
+            .await
+            .map_err(|err| CalibrAxpError::TaskJoin(err.to_string()))??;
     Ok(ImportedCad {
         ext,
-        cst,
-        imported_features: items.len(),
+        cst: doc.to_text(),
+        imported_features: doc.features().len(),
         notice: None,
+        warnings,
     })
+}
+
+/// Name, vertex positions and triangles of one mesh.
+type MeshParts<'a> = (String, &'a [[f64; 3]], &'a [[usize; 3]]);
+
+/// Reads an FCStd, f3d, 3dm or mesh file as real solids, or fails; also returns the importer warnings.
+fn read_geometry(path: &Path, ext: &str) -> Result<(CstDocument, Vec<String>), CalibrAxpError> {
+    let bytes = std::fs::read(path).map_err(|err| {
+        CalibrAxpError::Filesystem(format!("failed to read `{}`: {err}", path.display()))
+    })?;
+    let stem = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("Imported");
+    let numbered = |index: usize| format!("{stem}_{}", index + 1);
+    let from_brep = |model: &BrepModel, solids: &[SolidId]| {
+        let items: Vec<_> = solids
+            .iter()
+            .enumerate()
+            .map(|(index, &solid)| ImportSolid {
+                name: numbered(index),
+                model,
+                solid,
+            })
+            .collect();
+        solids_document(&items)
+    };
+    let from_meshes = |meshes: &[MeshParts<'_>]| {
+        let mut built = Vec::with_capacity(meshes.len());
+        for (name, positions, triangles) in meshes {
+            built.push((name, mesh_solid(name, positions, triangles)?));
+        }
+        let items: Vec<_> = built
+            .iter()
+            .map(|(name, (model, solid))| ImportSolid {
+                name: (*name).clone(),
+                model,
+                solid: *solid,
+            })
+            .collect();
+        solids_document(&items)
+    };
+    let from_io = |meshes: &[IoMesh]| {
+        let named: Vec<_> = meshes
+            .iter()
+            .enumerate()
+            .map(|(index, mesh)| {
+                let name = if mesh.name.trim().is_empty() {
+                    numbered(index)
+                } else {
+                    mesh.name.clone()
+                };
+                (name, mesh.positions.as_slice(), mesh.triangles.as_slice())
+            })
+            .collect();
+        from_meshes(&named)
+    };
+
+    let (doc, warnings) = match ext {
+        "fcstd" => {
+            let source = import_fcstd_bytes(&bytes)?;
+            let (model, solids) = fcstd_to_brep_complete(&source)?;
+            (from_brep(&model, &solids)?, source.warnings)
+        }
+        "f3d" | "f3z" => {
+            let source = import_f3d_bytes(&bytes)?;
+            let (model, solids) = f3d_to_brep_complete(&source, &bytes)?;
+            (from_brep(&model, &solids)?, source.warnings)
+        }
+        "3dm" => {
+            let source = import_3dm_bytes(&bytes)?;
+            let named: Vec<_> = three_dm_solid_meshes(&source)?
+                .iter()
+                .enumerate()
+                .map(|(index, mesh)| {
+                    (
+                        numbered(index),
+                        mesh.welded_positions.as_slice(),
+                        mesh.welded_triangles.as_slice(),
+                    )
+                })
+                .collect();
+            let mut warnings = vec![THREE_DM_UNITS_WARNING.to_owned()];
+            warnings.extend(source.warnings.iter().cloned());
+            (from_meshes(&named)?, warnings)
+        }
+        "stl" => {
+            let report = import_stl_with_report(&bytes)?;
+            let mesh = report.mesh;
+            let named = [(
+                stem.to_owned(),
+                mesh.positions.as_slice(),
+                mesh.triangles.as_slice(),
+            )];
+            (from_meshes(&named)?, report.warnings)
+        }
+        "obj" => {
+            let text = String::from_utf8(bytes).map_err(|err| {
+                CalibrAxpError::Filesystem(format!("OBJ file is not UTF-8: {err}"))
+            })?;
+            (from_io(&import_obj(&text)?)?, Vec::new())
+        }
+        "3mf" => {
+            let (unit, mut meshes) = import_3mf(&bytes)?;
+            let scale = unit.conversion_factor(IoUnit::Millimetre);
+            for position in meshes.iter_mut().flat_map(|mesh| mesh.positions.iter_mut()) {
+                *position = position.map(|value| value * scale);
+            }
+            (from_io(&meshes)?, Vec::new())
+        }
+        other => {
+            return Err(CalibrAxpError::InvalidInput(format!(
+                "unsupported import format `.{other}`; expected calibr, step, stp, fcstd, 3dm, f3d, f3z, stl, obj, or 3mf"
+            )));
+        }
+    };
+    Ok((doc, warnings))
 }
 
 /// Opens a STEP file with `open_step`: its Calibr history when the geometry still matches,
@@ -2094,6 +2095,7 @@ async fn parse_step_to_cst(path: &Path, ext: String) -> Result<ImportedCad, Cali
         cst: doc.to_text(),
         imported_features: doc.features().len(),
         notice,
+        warnings: Vec::new(),
     })
 }
 
