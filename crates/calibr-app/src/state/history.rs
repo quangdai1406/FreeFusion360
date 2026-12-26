@@ -427,6 +427,11 @@ impl StudioState {
         {
             self.params = extracted;
         }
+        self.sync_feature_fields_from_params();
+    }
+
+    /// Copies the committed expressions into the open feature inspector.
+    pub(super) fn sync_feature_fields_from_params(&mut self) {
         if let InspectorPanel::FeatureEdit { ref mut fields, .. } = self.inspector {
             for (k, v) in fields.iter_mut() {
                 if let Some(p) = self.params.iter().find(|row| &row.name == k) {

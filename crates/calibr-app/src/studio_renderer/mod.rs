@@ -3,6 +3,8 @@
 #[cfg(test)]
 mod control_state_tests;
 mod digests;
+#[cfg(test)]
+mod dim_hud_tests;
 mod pointer;
 mod renderer;
 #[cfg(test)]

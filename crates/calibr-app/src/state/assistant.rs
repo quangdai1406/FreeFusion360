@@ -350,6 +350,7 @@ impl StudioState {
             if let Err(err) = self.evaluate_and_sync_scene() {
                 self.history = prev_history;
                 self.params = prev_params;
+                self.sync_feature_fields_from_params();
                 self.last_eval = prev_last_eval;
                 self.last_eval_digest = prev_last_eval_digest;
                 self.configs = prev_configs;

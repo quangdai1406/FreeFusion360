@@ -105,6 +105,7 @@ impl StudioState {
                 }
             })
             .collect();
+        self.sync_feature_fields_from_params();
 
         if !self.history.doc.features().is_empty() {
             let _ = self.evaluate_and_sync_scene()?;

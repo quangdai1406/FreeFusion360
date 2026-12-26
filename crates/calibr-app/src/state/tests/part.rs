@@ -842,6 +842,7 @@ fn exploded_view_close_workspace_rebuild_drift_and_cancel() -> Result<(), AppErr
     state.dim_hud = Some(DimHudState {
         title: "Explode Step".to_string(),
         fields: vec![("distance".to_string(), "55.0 mm (+Z)".to_string())],
+        opened: Vec::new(),
         active_idx: 0,
     });
     state.commit_dim_hud();
@@ -1022,6 +1023,7 @@ fn sketch_ribbon_region_boolean_and_inline_unit_expressions() -> Result<(), AppE
     state.dim_hud = Some(DimHudState {
         title: "Quick Dimensions".to_string(),
         fields: vec![("width".to_string(), "1in + 4.6mm".to_string())],
+        opened: Vec::new(),
         active_idx: 0,
     });
     state.commit_dim_hud();
@@ -1036,6 +1038,7 @@ fn sketch_ribbon_region_boolean_and_inline_unit_expressions() -> Result<(), AppE
     state.dim_hud = Some(DimHudState {
         title: "Explode Step".to_string(),
         fields: vec![("distance".to_string(), "1in + 4.6mm (+Z)".to_string())],
+        opened: Vec::new(),
         active_idx: 0,
     });
     state.commit_dim_hud();
