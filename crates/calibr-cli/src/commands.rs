@@ -560,7 +560,7 @@ pub struct DiffReport {
 pub struct CheckReport {
     /// Path checked.
     pub path: String,
-    /// True when parse, DAG, regen, manifold/Euler, and volume checks all succeed.
+    /// True when parse, DAG, regen, manifold/Euler, and positive-volume checks succeed; an unreliable volume only warns.
     pub passed: bool,
     /// Canonical CST document hash.
     pub doc_hash: String,
@@ -1107,7 +1107,7 @@ pub fn cmd_diff(old_path: &Path, new_path: &Path, json: bool) -> Result<String, 
     Ok(out)
 }
 
-/// Performs syntax, DAG, parameter, regeneration, manifold/Euler, and volume checks on `path`.
+/// Performs syntax, DAG, parameter, regeneration, manifold/Euler, and volume checks on `path`; an unreliable volume warns.
 pub fn cmd_check(path: &Path, config: Option<u64>, json: bool) -> Result<String, CliError> {
     let doc = read_and_parse(path)?;
     let cfg_id = config.map(ConfigId);
@@ -1149,8 +1149,23 @@ pub fn cmd_check(path: &Path, config: Option<u64>, json: bool) -> Result<String,
         return Ok(format!("{}\n", serde_json::to_string_pretty(&report)?));
     }
 
+    let mut warnings = String::new();
+    for b in &report.bodies {
+        let warning = b.volume_warning.as_ref();
+        push_volume_warning(
+            &mut warnings,
+            &format!("body {} \"{}\" volume", b.id, b.name),
+            warning.filter(|w| w.label == calibr::features::NOT_RELIABLE),
+        );
+    }
+    let verdict = if warnings.is_empty() {
+        "check OK"
+    } else {
+        "check passed with WARNING"
+    };
+
     Ok(format!(
-        "check OK: {} (bodies={}, active_features={}, digest={})\n",
+        "{verdict}: {} (bodies={}, active_features={}, digest={})\n{warnings}",
         report.path,
         report.bodies.len(),
         report.active_features,
