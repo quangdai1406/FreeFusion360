@@ -525,3 +525,120 @@ fn recent_files_and_studio_preferences_sync_and_roundtrip() -> Result<(), String
     assert_eq!(loaded.studio.ui_zoom_percent, 125);
     Ok(())
 }
+
+fn import_in_background(state: &mut StudioState, path: &std::path::Path) -> Result<(), AppError> {
+    state.open_file_async(path.to_path_buf());
+    for _ in 0..3_000 {
+        match state.poll_background_import() {
+            Ok(true) => return Ok(()),
+            Ok(false) => std::thread::sleep(std::time::Duration::from_millis(10)),
+            Err(err) => return Err(err),
+        }
+    }
+    Err(AppError::Render("import did not finish".to_string()))
+}
+
+#[test]
+fn import_of_surfaces_or_an_unbuildable_solid_fails_and_keeps_the_document()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = std::env::temp_dir().join(format!("calibr-app-import-{}", std::process::id()));
+    std::fs::create_dir_all(&dir)?;
+    let surface = cadr::nurbs::NurbsSurface::new(
+        1,
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![0.0, 0.0, 1.0, 1.0],
+        2,
+        2,
+        vec![
+            [0.0, 0.0, 0.0, 1.0],
+            [0.0, 5.0, 0.0, 1.0],
+            [5.0, 0.0, 0.0, 1.0],
+            [5.0, 5.0, 1.0, 1.0],
+        ],
+    )?;
+    let surfaces = dir.join("sheet.3dm");
+    std::fs::write(
+        &surfaces,
+        calibr::io::write_minimal_3dm_v7_test_bytes(&[], &[], &[surface], &[])?,
+    )?;
+    let pad = dir.join("pad.FCStd");
+    let xml: &[u8] = b"<Document><Objects><Object type=\"PartDesign::Pad\" name=\"Pad\"/></Objects><ObjectData><Object name=\"Pad\"><Properties><Property name=\"Length\"><Float value=\"4\"/></Property></Properties></Object></ObjectData></Document>";
+    std::fs::write(&pad, stored_zip("Document.xml", xml))?;
+
+    let mut state = StudioState::default();
+    let _ = state.evaluate_and_sync_scene()?;
+    let before = (state.history.doc.clone(), state.doc_title.clone());
+    for (path, reason) in [(&surfaces, "surface"), (&pad, "Pad")] {
+        assert!(import_in_background(&mut state, path).is_err());
+        let toast = state.toast.clone();
+        assert!(
+            toast
+                .as_ref()
+                .is_some_and(|(failed, text)| *failed && text.contains(reason)),
+            "{toast:?}"
+        );
+        assert_eq!((state.history.doc.clone(), state.doc_title.clone()), before);
+    }
+
+    let mesh = cadr::brep::TessellatedMesh {
+        welded_positions: vec![[0.0, 0.0, 0.0], [9.0, 0.0, 0.0], [0.0, 9.0, 0.0]],
+        welded_triangles: vec![[0, 1, 2]],
+        face_normals: vec![[[0.0, 0.0, 1.0]; 3]],
+        triangle_faces: Vec::new(),
+        edges: Vec::new(),
+        vertices: std::collections::BTreeMap::new(),
+    };
+    let good = dir.join("mesh.3dm");
+    std::fs::write(
+        &good,
+        calibr::io::write_minimal_3dm_v7_test_bytes(&[], &[], &[], &[mesh])?,
+    )?;
+    import_in_background(&mut state, &good)?;
+    let toast = state.toast.clone();
+    assert!(
+        toast
+            .as_ref()
+            .is_some_and(|(_, text)| text.contains("millimetres were assumed")),
+        "{toast:?}"
+    );
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
+
+fn stored_zip(name: &str, data: &[u8]) -> Vec<u8> {
+    let crc = !data.iter().fold(u32::MAX, |mut crc, &byte| {
+        crc ^= u32::from(byte);
+        for _ in 0..8 {
+            crc = (crc >> 1) ^ (0xEDB8_8320 & (crc & 1).wrapping_neg());
+        }
+        crc
+    });
+    let mut shared = vec![0; 8];
+    shared.extend_from_slice(&crc.to_le_bytes());
+    shared.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    shared.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    shared.extend_from_slice(&(name.len() as u16).to_le_bytes());
+    let mut out = 0x0403_4B50_u32.to_le_bytes().to_vec();
+    out.extend_from_slice(&20_u16.to_le_bytes());
+    out.extend_from_slice(&shared);
+    out.extend_from_slice(&[0; 2]);
+    out.extend_from_slice(name.as_bytes());
+    out.extend_from_slice(data);
+    let start = out.len() as u32;
+    let mut central = 0x0201_4B50_u32.to_le_bytes().to_vec();
+    central.extend_from_slice(&20_u16.to_le_bytes());
+    central.extend_from_slice(&20_u16.to_le_bytes());
+    central.extend_from_slice(&shared);
+    central.extend_from_slice(&[0; 16]);
+    central.extend_from_slice(name.as_bytes());
+    out.extend_from_slice(&central);
+    out.extend_from_slice(&0x0605_4B50_u32.to_le_bytes());
+    out.extend_from_slice(&[0; 4]);
+    out.extend_from_slice(&1_u16.to_le_bytes());
+    out.extend_from_slice(&1_u16.to_le_bytes());
+    out.extend_from_slice(&(central.len() as u32).to_le_bytes());
+    out.extend_from_slice(&start.to_le_bytes());
+    out.extend_from_slice(&[0; 2]);
+    out
+}

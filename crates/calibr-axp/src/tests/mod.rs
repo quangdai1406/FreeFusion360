@@ -7,6 +7,7 @@ mod cam_tool_library;
 mod core;
 mod export_check;
 mod harness_and_live;
+mod import_real;
 mod optimize;
 mod step_import;
 mod step_warnings;

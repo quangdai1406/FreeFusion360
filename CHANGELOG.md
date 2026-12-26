@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Import of FCStd, f3d/f3z, 3dm, STL, OBJ and 3MF no longer replaces geometry with placeholder or bounding boxes: AXP `calibr.io.import` and `calibr convert` of 3dm to `.calibr` build the real solids, 3MF units are applied, and anything that cannot be built is an error that names it (open, non-manifold or multi-shell meshes, surfaces, unsupported objects, missing dimensions). The app refuses a partial FCStd, f3d or 3dm import and keeps the open document. 3dm imports warn that millimetres were assumed.
 - Names in every browser tree that do not fit end in "…" (sketch dimension and constraint rows keep both ends); rename, search and export use the full name.
 - The assistant panel shrinks to the window instead of covering the status bar.
 - Long model trees scroll instead of hiding feature rows.

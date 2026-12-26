@@ -365,6 +365,78 @@ pub fn f3d_to_brep(
     reconstruct_timeline_brep(doc)
 }
 
+/// [`f3d_to_brep`] that fails when any solid-shaping item cannot be built or no solid results.
+pub fn f3d_to_brep_complete(
+    doc: &F3dDocument,
+    archive_bytes: &[u8],
+) -> Result<(BrepModel, Vec<SolidId>), IoError> {
+    let mut entries = BTreeMap::new();
+    let mut problems = Vec::new();
+    let mut total_bytes = 0usize;
+    unpack_f3d_archive_entries(
+        archive_bytes,
+        "",
+        0,
+        &mut total_bytes,
+        &mut entries,
+        &mut problems,
+    )?;
+    let mut embedded_solids = 0usize;
+    for step_path in &doc.embedded_step_files {
+        let Some(text) = entries
+            .get(step_path)
+            .and_then(|data| std::str::from_utf8(data).ok())
+        else {
+            problems.push(format!("embedded STEP '{step_path}' cannot be read"));
+            continue;
+        };
+        for body in &import_step(text, &StepImportConfig::default())?.bodies {
+            if !matches!(body.kind, StepBodyKind::ClosedSolid(_)) {
+                problems.push(format!("'{step_path}' holds an open surface body"));
+            } else if !body.placement.is_identity(TRANSLATE_EPS) {
+                problems.push(format!("'{step_path}' holds a placed body"));
+            } else {
+                embedded_solids += 1;
+            }
+        }
+    }
+    if embedded_solids == 0 {
+        for entry in doc.timeline.iter().filter(|entry| !entry.suppressed) {
+            let unbuilt = match &entry.kind {
+                F3dFeatureKind::Revolve | F3dFeatureKind::Fillet | F3dFeatureKind::Chamfer => true,
+                F3dFeatureKind::Unknown(raw) => !matches!(
+                    raw.to_ascii_lowercase().as_str(),
+                    "sketch" | "origin" | "axis" | "plane" | "point" | "group"
+                ),
+                _ => false,
+            };
+            if unbuilt {
+                problems.push(format!(
+                    "feature '{}' of kind {} cannot be built",
+                    entry.name,
+                    match &entry.kind {
+                        F3dFeatureKind::Unknown(raw) => raw.clone(),
+                        other => format!("{other:?}"),
+                    }
+                ));
+            }
+        }
+    }
+    if !problems.is_empty() {
+        return Err(IoError::InvalidInput(format!(
+            ".f3d cannot be imported completely: {}",
+            problems.join("; ")
+        )));
+    }
+    let (model, solids) = f3d_to_brep(doc, Some(archive_bytes))?;
+    if solids.is_empty() {
+        return Err(IoError::InvalidInput(
+            ".f3d holds no solid geometry".to_string(),
+        ));
+    }
+    Ok((model, solids))
+}
+
 fn reconstruct_timeline_brep(doc: &F3dDocument) -> Result<(BrepModel, Vec<SolidId>), IoError> {
     let mut built_solids: Vec<(BrepModel, SolidId)> = Vec::new();
 

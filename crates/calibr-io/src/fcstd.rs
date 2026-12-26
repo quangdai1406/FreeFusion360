@@ -238,6 +238,8 @@ pub struct FcstdDocument {
     pub parameters: BTreeMap<String, f64>,
     /// Non-fatal import diagnostics.
     pub warnings: Vec<String>,
+    /// Why the solids built from this document would not be the whole part; empty when complete.
+    pub incomplete: Vec<String>,
 }
 
 impl FcstdDocument {
@@ -450,6 +452,7 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
     let mut parameters = BTreeMap::new();
     let mut objects = Vec::new();
     let mut warnings = Vec::new();
+    let mut incomplete = Vec::new();
 
     for (name, type_name) in declared_objects {
         let props = object_data_map
@@ -470,6 +473,12 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| name.clone());
         let placement = prop_placement(&props);
+
+        for property in required_properties(&type_name) {
+            if prop_f64(&props, property).is_none() {
+                incomplete.push(format!("{type_name} '{name}' has no {property} value"));
+            }
+        }
 
         let kind = match type_name.as_str() {
             "Part::Box" => FcstdObjectKind::Box {
@@ -545,9 +554,22 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
                 warnings.push(format!(
                     "skipped unsupported .FCStd object '{name}' of type '{other}'"
                 ));
+                if !is_non_solid_type(other) {
+                    incomplete.push(format!("{other} '{name}' cannot be built"));
+                }
                 continue;
             }
         };
+
+        if matches!(
+            kind,
+            FcstdObjectKind::Pad { .. }
+                | FcstdObjectKind::Pocket { .. }
+                | FcstdObjectKind::Fillet { .. }
+                | FcstdObjectKind::Chamfer { .. }
+        ) {
+            incomplete.push(format!("{type_name} '{name}' cannot be built"));
+        }
 
         objects.push(FcstdObject {
             name,
@@ -562,7 +584,51 @@ pub fn import_fcstd_bytes(bytes: &[u8]) -> Result<FcstdDocument, IoError> {
         objects,
         parameters,
         warnings,
+        incomplete,
     })
+}
+
+fn required_properties(type_name: &str) -> &'static [&'static str] {
+    match type_name {
+        "Part::Box" => &["Length", "Width", "Height"],
+        "Part::Cylinder" => &["Radius", "Height"],
+        "Part::Sphere" => &["Radius"],
+        "Part::Cone" => &["Radius1", "Radius2", "Height"],
+        "Part::Torus" => &["Radius1", "Radius2"],
+        _ => &[],
+    }
+}
+
+fn is_non_solid_type(type_name: &str) -> bool {
+    matches!(
+        type_name,
+        "App::Origin"
+            | "App::Line"
+            | "App::Plane"
+            | "App::Point"
+            | "App::Part"
+            | "App::DocumentObjectGroup"
+            | "PartDesign::Line"
+            | "PartDesign::Plane"
+            | "PartDesign::Point"
+    )
+}
+
+/// [`fcstd_to_brep`] that fails when any solid-shaping object cannot be built or no solid results.
+pub fn fcstd_to_brep_complete(doc: &FcstdDocument) -> Result<(BrepModel, Vec<SolidId>), IoError> {
+    if !doc.incomplete.is_empty() {
+        return Err(IoError::InvalidInput(format!(
+            ".FCStd cannot be imported completely: {}",
+            doc.incomplete.join("; ")
+        )));
+    }
+    let (model, solids) = fcstd_to_brep(doc)?;
+    if solids.is_empty() {
+        return Err(IoError::InvalidInput(
+            ".FCStd holds no solid geometry".to_string(),
+        ));
+    }
+    Ok((model, solids))
 }
 
 /// Builds closed B-Rep solids from the primitive and Boolean objects in `doc`.
