@@ -124,7 +124,7 @@ fn keeps_clear(outline: &[[f64; 2]], p: [f64; 2], q: [f64; 2], radius: f64, want
     inside == wanted
 }
 
-fn segment_distance(p: [f64; 2], q: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
+pub(crate) fn segment_distance(p: [f64; 2], q: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
     let side = |o: [f64; 2], u: [f64; 2], v: [f64; 2]| {
         (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
     };
@@ -137,7 +137,7 @@ fn segment_distance(p: [f64; 2], q: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
         .min(point_distance(b, p, q))
 }
 
-fn point_distance(point: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
+pub(crate) fn point_distance(point: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
     let e = [b[0] - a[0], b[1] - a[1]];
     let length = e[0] * e[0] + e[1] * e[1];
     let t = if length > 0.0 {
