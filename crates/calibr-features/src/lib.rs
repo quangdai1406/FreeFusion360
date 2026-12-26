@@ -6,6 +6,7 @@ pub mod direct_edit;
 pub mod error;
 pub mod evaluator;
 pub mod hole_standards;
+pub mod import_solids;
 pub mod kernel;
 pub mod pattern;
 pub mod sheet_metal;
@@ -25,6 +26,7 @@ pub use hole_standards::{
     HoleStandardSystem, ISO_METRIC_ROWS, lookup_row, lookup_row_any, resolve_hole_standard_spec,
     rows_for_system, standard_sizes,
 };
+pub use import_solids::{ImportSolid, mesh_solid, solids_document};
 pub use kernel::{
     CylinderFaceInfo, HistoryRoleKind, KernelSolid, KernelTransform, bboxes_overlap,
     enrich_step_history, kernel_boolean, kernel_boolean_multi, kernel_boundary_surface,

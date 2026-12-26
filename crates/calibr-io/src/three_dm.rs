@@ -54,6 +54,11 @@ const UUID_ON_LAYER: [u8; 16] = [
     0x24, 0x57, 0x54, 0x82, 0x78, 0xE9, 0xD3, 0x11, 0xBF, 0xE5, 0x00, 0x10, 0x83, 0x01, 0x22, 0xF0,
 ];
 
+/// Warning every `.3dm` import route shows, since the archive's unit setting is not read.
+pub const THREE_DM_UNITS_WARNING: &str =
+    ".3dm units are not read; millimetres were assumed, so check the size";
+const SKIPPED_OBJECT_WARNING: &str = "skipped unsupported OpenNURBS object class UUID";
+
 const MAX_3DM_ITEMS: usize = 10_000_000;
 const MAX_3DM_TOTAL_ITEMS: usize = 10_000_000;
 
@@ -155,6 +160,35 @@ pub fn import_3dm_bytes(bytes: &[u8]) -> Result<ThreeDmDocument, IoError> {
     }
 
     Ok(doc)
+}
+
+/// The meshes of `doc`; fails when it has no mesh, or holds surfaces or unsupported objects.
+pub fn three_dm_solid_meshes(doc: &ThreeDmDocument) -> Result<&[TessellatedMesh], IoError> {
+    let mut problems = Vec::new();
+    if !doc.surfaces.is_empty() {
+        problems.push(format!(
+            "{} NURBS surface(s) cannot be built into a solid",
+            doc.surfaces.len()
+        ));
+    }
+    let skipped = doc
+        .warnings
+        .iter()
+        .filter(|w| *w == SKIPPED_OBJECT_WARNING)
+        .count();
+    if skipped > 0 {
+        problems.push(format!("{skipped} object(s) of an unsupported class"));
+    }
+    if doc.meshes.is_empty() {
+        problems.push("no mesh geometry".to_string());
+    }
+    if !problems.is_empty() {
+        return Err(IoError::InvalidInput(format!(
+            ".3dm cannot be imported completely: {}",
+            problems.join("; ")
+        )));
+    }
+    Ok(&doc.meshes)
 }
 
 /// Encodes a deterministic minimal OpenNURBS `.3dm` (v5–v8) binary archive for round-trip
@@ -409,8 +443,7 @@ fn parse_object_record(
             } else if uuid == UUID_ON_MESH {
                 doc.meshes.push(decode_mesh(data, total_items)?);
             } else {
-                doc.warnings
-                    .push("skipped unsupported OpenNURBS object class UUID".to_string());
+                doc.warnings.push(SKIPPED_OBJECT_WARNING.to_string());
             }
         }
     }

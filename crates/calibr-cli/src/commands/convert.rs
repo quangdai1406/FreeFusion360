@@ -92,6 +92,7 @@ pub fn run_convert(
         allow_volume_mismatch,
         json,
     } = *options;
+    let mut warnings = Vec::new();
     let mut rows = Vec::new();
     let in_fmt = ConvertFormat::from_path(input)?;
     let out_fmt = ConvertFormat::from_path(output)?;
@@ -318,6 +319,7 @@ pub fn run_convert(
             let bytes = read_bytes(input)?;
             let fcstd_doc = import_fcstd_bytes(&bytes)?;
             if out_fmt == ConvertFormat::Calibr {
+                fcstd_doc.check_settings()?;
                 let cst = fcstd_doc.to_calibr_cst();
                 let written = write_output_bytes(output, cst.as_bytes())?;
                 (1, 0, written)
@@ -334,10 +336,13 @@ pub fn run_convert(
         ConvertFormat::ThreeDm => {
             let bytes = read_bytes(input)?;
             let three_dm_doc = import_3dm_bytes(&bytes)?;
+            warnings.push(THREE_DM_UNITS_WARNING.to_owned());
+            warnings.extend(three_dm_doc.warnings.iter().cloned());
             if out_fmt == ConvertFormat::Calibr {
-                let cst = three_dm_to_calibr_cst(&three_dm_doc, &stem_or_default(output))?;
+                let (bodies, cst) =
+                    three_dm_to_calibr_cst(&three_dm_doc, &stem_or_default(output))?;
                 let written = write_output_bytes(output, cst.as_bytes())?;
-                (1, 0, written)
+                (bodies, 0, written)
             } else {
                 let mut meshes = three_dm_to_meshes(&three_dm_doc)?;
                 if out_fmt.is_cad() {
@@ -409,6 +414,7 @@ pub fn run_convert(
         triangles,
         bytes_written,
         volume_mismatch: rows,
+        warnings,
     };
 
     if json {
@@ -429,6 +435,9 @@ pub fn run_convert(
             "warning: {}\n",
             ExportMismatch::summary(&report.volume_mismatch)
         ));
+    }
+    for warning in &report.warnings {
+        text.push_str(&format!("warning: {warning}\n"));
     }
     Ok(text)
 }

@@ -1806,7 +1806,7 @@ pub fn build_calibr_provider_with_options(
                             .map_err(CalibrAxpError::into_axp_error)?;
                         let res = ctrl
                             .dispatch(StudioAction::DocApplyCst {
-                                cst_source: imported.cst,
+                                cst_source: imported.cst.clone(),
                             })
                             .await
                             .map_err(|reason| AxpError::JobSpawn { reason })?;
@@ -1817,11 +1817,9 @@ pub fn build_calibr_provider_with_options(
                             "imported_features": imported.imported_features,
                             "live_synced": true,
                         });
+                        imported.add_warnings(&mut payload, res.data.get("warnings"));
                         if let Some(reason) = imported.notice {
                             payload["history_notice"] = json!(reason);
-                        }
-                        if let Some(warnings) = res.data.get("warnings") {
-                            payload["warnings"] = warnings.clone();
                         }
                         if let Some(rev) = res.data.get("revision") {
                             payload["revision"] = rev.clone();

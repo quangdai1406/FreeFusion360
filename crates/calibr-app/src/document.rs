@@ -26,10 +26,10 @@ use calibr::features::{
 use calibr::io::{
     DxfExportConfig, IgesConfig, IoColorRgba, IoError, IoMesh, IoUnit, SvgExportConfig,
     ThreeMfConfig, export_3mf, export_dxf_profiles, export_glb, export_iges, export_obj,
-    export_stl_binary, export_svg_profiles, f3d_to_brep, fcstd_to_brep, import_3dm_bytes,
-    import_3mf, import_dxf_profiles, import_dxf_sketch, import_f3d_bytes, import_fcstd_bytes,
-    import_glb, import_iges, import_kicad_pcb, import_obj, import_stl, import_svg_profiles,
-    kicad_board_to_brep,
+    export_stl_binary, export_svg_profiles, f3d_to_brep_complete, fcstd_to_brep_complete,
+    import_3dm_bytes, import_3mf, import_dxf_profiles, import_dxf_sketch, import_f3d_bytes,
+    import_fcstd_bytes, import_glb, import_iges, import_kicad_pcb, import_obj, import_stl,
+    import_svg_profiles, kicad_board_to_brep, three_dm_solid_meshes,
 };
 use calibr::model::{
     BodyId, ConfigId, Configuration, CstDocument, CstItem, CstPatch, Dimension, Expr, ModelError,
@@ -1700,16 +1700,14 @@ pub fn import_file_from_disk(path: &Path) -> Result<ImportedFileResult, AppError
         "fcstd" => {
             let bytes = std::fs::read(path)?;
             let doc = import_fcstd_bytes(&bytes)?;
-            let (model, solids) = fcstd_to_brep(&doc)?;
+            let (model, solids) = fcstd_to_brep_complete(&doc)?;
             let mut bodies = Vec::new();
             for (idx, &solid_id) in solids.iter().enumerate() {
-                if let Ok(mesh) = model.tessellate_solid(solid_id, TessellationLod::Fine) {
-                    bodies.push((
-                        BodyId((idx + 1) as u64),
-                        format!("FCStd Solid {}", idx + 1),
-                        mesh,
-                    ));
-                }
+                bodies.push((
+                    BodyId((idx + 1) as u64),
+                    format!("FCStd Solid {}", idx + 1),
+                    model.tessellate_solid(solid_id, TessellationLod::Fine)?,
+                ));
             }
             Ok(ImportedFileResult::Meshes(bodies))
         }
@@ -1717,7 +1715,7 @@ pub fn import_file_from_disk(path: &Path) -> Result<ImportedFileResult, AppError
             let bytes = std::fs::read(path)?;
             let doc = import_3dm_bytes(&bytes)?;
             let mut bodies = Vec::new();
-            for (idx, mesh) in doc.meshes.into_iter().enumerate() {
+            for (idx, mesh) in three_dm_solid_meshes(&doc)?.iter().cloned().enumerate() {
                 bodies.push((
                     BodyId((idx + 1) as u64),
                     format!("3DM Mesh {}", idx + 1),
@@ -1729,16 +1727,14 @@ pub fn import_file_from_disk(path: &Path) -> Result<ImportedFileResult, AppError
         "f3d" | "f3z" => {
             let bytes = std::fs::read(path)?;
             let doc = import_f3d_bytes(&bytes)?;
-            let (model, solids) = f3d_to_brep(&doc, Some(&bytes))?;
+            let (model, solids) = f3d_to_brep_complete(&doc, &bytes)?;
             let mut bodies = Vec::new();
             for (idx, &solid_id) in solids.iter().enumerate() {
-                if let Ok(mesh) = model.tessellate_solid(solid_id, TessellationLod::Fine) {
-                    bodies.push((
-                        BodyId((idx + 1) as u64),
-                        format!("F3D Solid {}", idx + 1),
-                        mesh,
-                    ));
-                }
+                bodies.push((
+                    BodyId((idx + 1) as u64),
+                    format!("F3D Solid {}", idx + 1),
+                    model.tessellate_solid(solid_id, TessellationLod::Fine)?,
+                ));
             }
             Ok(ImportedFileResult::Meshes(bodies))
         }
