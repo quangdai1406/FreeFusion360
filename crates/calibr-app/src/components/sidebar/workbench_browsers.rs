@@ -531,13 +531,10 @@ pub(super) fn ManufacturingBrowser() -> Element {
             }
         };
         let dialect_label = post_dialect_label(app.cam.dialect);
-        let verif_title = match (&app.cam.gouge_report, &app.cam.collision_report) {
-            (Some(g), Some(c)) if g.passed && c.passed => "Dexel verification: PASS".to_owned(),
-            (Some(g), Some(_)) => {
-                format!("Verification findings: {:.3} mm max gouge", g.max_gouge_mm)
-            }
-            _ => "Run dexel stock verification & collision check".to_owned(),
-        };
+        let verif_title = app
+            .cam
+            .post_block_reason()
+            .unwrap_or_else(|| "Dexel verification: PASS".to_owned());
         let nc_title = match &app.cam.gcode_summary {
             Some(s) => format!("{dialect_label} ({} lines)", s.line_count),
             None => format!("Post-process NC program ({dialect_label})"),
