@@ -18,7 +18,30 @@ fn scene(id: &str) -> Result<StudioState, AppError> {
 
 #[test]
 fn toolbar_buttons_stay_left_of_the_right_panel() -> Result<(), AppError> {
-    let base = scene("C02_cam_tool_unpicked")?;
+    let hidden = buttons_under_the_right_panel(
+        100,
+        &[
+            (1280, 800),
+            (1440, 900),
+            (1600, 900),
+            (1700, 900),
+            (1920, 1080),
+        ],
+    )?;
+    assert!(hidden.is_empty(), "{hidden:#?}");
+    Ok(())
+}
+
+#[test]
+fn zoomed_toolbar_buttons_stay_left_of_the_right_panel() -> Result<(), AppError> {
+    let hidden = buttons_under_the_right_panel(125, &[(1920, 1080)])?;
+    assert!(hidden.is_empty(), "{hidden:#?}");
+    Ok(())
+}
+
+fn buttons_under_the_right_panel(zoom: u16, sizes: &[(u32, u32)]) -> Result<Vec<String>, AppError> {
+    let mut base = scene("C02_cam_tool_unpicked")?;
+    base.ui_zoom_percent = zoom;
     let mut hidden = Vec::new();
     for profile in WorkspaceProfile::ALL {
         for mode in [
@@ -33,13 +56,7 @@ fn toolbar_buttons_stay_left_of_the_right_panel() -> Result<(), AppError> {
             WorkspaceMode::Motion,
             WorkspaceMode::Render,
         ] {
-            for (width, height) in [
-                (1280_u32, 800_u32),
-                (1440, 900),
-                (1600, 900),
-                (1700, 900),
-                (1920, 1080),
-            ] {
+            for &(width, height) in sizes {
                 let mut state = base.clone();
                 state.workspace = mode;
                 state.active_profile = profile;
@@ -62,8 +79,7 @@ fn toolbar_buttons_stay_left_of_the_right_panel() -> Result<(), AppError> {
             }
         }
     }
-    assert!(hidden.is_empty(), "{hidden:#?}");
-    Ok(())
+    Ok(hidden)
 }
 
 fn text_of(state: &StudioState, id: &str) -> Result<String, AppError> {
