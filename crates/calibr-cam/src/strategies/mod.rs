@@ -71,6 +71,7 @@ fn operation(
         coolant: true,
         safe_z_mm,
         moves,
+        stock_to_leave_mm: 0.0,
     };
     op.validate()?;
     Ok(op)

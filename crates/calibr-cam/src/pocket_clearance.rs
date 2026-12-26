@@ -2,7 +2,7 @@
 
 use crate::toolpath::TriangleSurface;
 
-const TOLERANCE_MM: f64 = 0.05;
+pub(crate) const TOLERANCE_MM: f64 = 0.05;
 const SLACK_MM: f64 = 0.02;
 
 /// Returns `true` when any surface lies above `floor_z` and inside `outline` by more than the tolerance.

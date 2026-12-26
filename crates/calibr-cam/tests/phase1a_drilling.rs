@@ -1,10 +1,10 @@
 //! Drilling cycle tests: chip break, tap, bore and fine bore.
 
 use calibr_cam::{
-    CamError, CamProgram, DrillCycleConfig, DrillCycleKind, DrillHole, IndexedOperation,
-    IndexedWorkPlane, PostDialect, SafetyGateConfig, StockSpec, ToolKind, ToolMove, ToolSpec,
-    ToolpathOperation, WorkCoordinateSystem, build_indexed_world_operations, generate_hole_cycle,
-    lint_gcode_safety, post_process_gcode,
+    CamError, CamProgram, DrillCycleConfig, DrillCycleKind, DrillHole, GateResult,
+    IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateConfig, StockSpec, ToolKind,
+    ToolMove, ToolSpec, ToolpathOperation, WorkCoordinateSystem, build_indexed_world_operations,
+    generate_hole_cycle, lint_gcode_safety, post_process_gcode,
 };
 use calibr_cam::{TriangleSurface, run_safety_gates};
 
@@ -200,7 +200,7 @@ fn floor_surface(max: [f64; 2]) -> Result<TriangleSurface, CamError> {
 }
 
 #[test]
-fn hole_cycles_pass_gates_on_three_parts() -> Result<(), CamError> {
+fn hole_cycles_cut_cleanly_but_leave_the_floor_uncut() -> Result<(), CamError> {
     let cfg = SafetyGateConfig {
         dialect: PostDialect::Fanuc,
         min_rapid_z_mm: 12.0,
@@ -222,7 +222,18 @@ fn hole_cycles_pass_gates_on_three_parts() -> Result<(), CamError> {
                 max_mm: [size[0], size[1], 10.0],
             };
             let report = run_safety_gates(&part, &floor_surface(size)?, &cfg)?;
-            assert!(report.passed, "{report:?}");
+            assert_eq!(report.lint_result, GateResult::Passed, "{report:?}");
+            assert_eq!(report.gouge_result, GateResult::Passed, "{report:?}");
+            assert!(
+                report
+                    .collisions
+                    .iter()
+                    .all(|(_, result, _)| *result == GateResult::Passed),
+                "{report:?}"
+            );
+            assert!(report.flute_overruns.is_empty(), "{report:?}");
+            assert_eq!(report.uncut_result, GateResult::Failed, "{report:?}");
+            assert!(!report.passed, "{report:?}");
         }
     }
     Ok(())

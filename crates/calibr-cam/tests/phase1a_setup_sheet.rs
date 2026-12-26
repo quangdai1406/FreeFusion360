@@ -101,6 +101,7 @@ fn timing_op(moves: Vec<ToolMove>, plane: MachiningPlane) -> ToolpathOperation {
         coolant: false,
         safe_z_mm: 15.0,
         moves,
+        stock_to_leave_mm: 0.0,
     }
 }
 

@@ -2,10 +2,10 @@
 
 use calibr_cam::{
     CamError, CamProgram, Chamfer2dConfig, DexelGrid, FaceConfig, FollowCurveConfig, GateResult,
-    HelicalConfig, PostDialect, SafetyGateConfig, StockSpec, ToolKind, ToolMove, ToolSpec,
-    ToolpathOperation, TriangleSurface, WorkCoordinateSystem, generate_bore, generate_chamfer_2d,
-    generate_circular, generate_engrave, generate_face, generate_slot, generate_thread_mill,
-    generate_trace, run_safety_gates,
+    HelicalConfig, PostDialect, SafetyGateConfig, SafetyGateReport, StockSpec, ToolKind, ToolMove,
+    ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem, generate_bore,
+    generate_chamfer_2d, generate_circular, generate_engrave, generate_face, generate_slot,
+    generate_thread_mill, generate_trace, run_safety_gates,
 };
 
 const PARTS: [[f64; 2]; 3] = [[30.0, 30.0], [50.0, 30.0], [40.0, 60.0]];
@@ -79,11 +79,11 @@ fn program(size: [f64; 2], stock_top: f64, op: ToolpathOperation) -> CamProgram 
     }
 }
 
-fn assert_gates_pass(
+fn gates(
     size: [f64; 2],
     target_top: f64,
     op: ToolpathOperation,
-) -> Result<(), CamError> {
+) -> Result<SafetyGateReport, CamError> {
     let cfg = SafetyGateConfig {
         dialect: PostDialect::Fanuc,
         min_rapid_z_mm: 10.0,
@@ -100,11 +100,42 @@ fn assert_gates_pass(
         "{:?}",
         report.lint.warnings
     );
+    Ok(report)
+}
+
+fn assert_gates_pass(
+    size: [f64; 2],
+    target_top: f64,
+    op: ToolpathOperation,
+) -> Result<(), CamError> {
+    let report = gates(size, target_top, op)?;
     assert!(
         report.passed,
         "gouge {:?} collisions {:?}",
         report.gouge_result, report.collisions
     );
+    Ok(())
+}
+
+/// For a single feature cut, which leaves the rest of the face standing by design.
+fn assert_cuts_cleanly_but_partially(
+    size: [f64; 2],
+    target_top: f64,
+    op: ToolpathOperation,
+) -> Result<(), CamError> {
+    let report = gates(size, target_top, op)?;
+    assert_eq!(report.gouge_result, GateResult::Passed);
+    assert!(
+        report
+            .collisions
+            .iter()
+            .all(|(_, result, _)| *result == GateResult::Passed),
+        "{:?}",
+        report.collisions
+    );
+    assert!(report.flute_overruns.is_empty());
+    assert_eq!(report.uncut_result, GateResult::Failed);
+    assert!(!report.passed);
     Ok(())
 }
 
@@ -247,10 +278,10 @@ fn engrave_depth_is_constant() -> Result<(), CamError> {
 }
 
 #[test]
-fn follow_curve_passes_gates_on_three_parts() -> Result<(), CamError> {
+fn follow_curve_cuts_cleanly_but_leaves_the_face() -> Result<(), CamError> {
     for size in PARTS {
         let points = vec![[5.0, 5.0], [size[0] - 5.0, size[1] - 5.0]];
-        assert_gates_pass(
+        assert_cuts_cleanly_but_partially(
             size,
             8.0,
             generate_slot(&endmill(6.0), &follow_config(points))?,
@@ -313,14 +344,14 @@ fn thread_mill_rejects_a_pitch_that_differs_from_the_tool() -> Result<(), CamErr
 }
 
 #[test]
-fn helical_family_passes_gates_on_three_parts() -> Result<(), CamError> {
+fn helical_family_cuts_cleanly_but_leaves_the_face() -> Result<(), CamError> {
     for size in PARTS {
-        assert_gates_pass(
+        assert_cuts_cleanly_but_partially(
             size,
             4.0,
             generate_bore(&endmill(8.0), &helical_config(14.0))?,
         )?;
-        assert_gates_pass(
+        assert_cuts_cleanly_but_partially(
             size,
             4.0,
             generate_circular(&endmill(8.0), &helical_config(14.0))?,
@@ -373,15 +404,15 @@ fn chamfer_rejects_flat_end_mill_and_oversize_width() -> Result<(), CamError> {
 }
 
 #[test]
-fn chamfer_and_thread_mill_pass_gates_on_three_parts() -> Result<(), CamError> {
+fn chamfer_and_thread_mill_cut_cleanly_but_leave_the_face() -> Result<(), CamError> {
     let tool = thread_mill(8.0, 1.5)?;
     for size in PARTS {
-        assert_gates_pass(
+        assert_cuts_cleanly_but_partially(
             size,
             8.0,
             generate_chamfer_2d(&chamfer_mill()?, &chamfer_config(size))?,
         )?;
-        assert_gates_pass(
+        assert_cuts_cleanly_but_partially(
             size,
             4.0,
             generate_thread_mill(&tool, &helical_config(14.0))?,

@@ -301,6 +301,9 @@ pub struct ToolpathOperation {
     pub safe_z_mm: f64,
     /// Ordered sequence of toolpath moves.
     pub moves: Vec<ToolMove>,
+    /// Stock the operation deliberately leaves for finishing; zero when not given.
+    #[serde(default)]
+    pub stock_to_leave_mm: f64,
 }
 
 impl ToolpathOperation {
@@ -318,6 +321,7 @@ impl ToolpathOperation {
             )));
         }
         check_finite(self.safe_z_mm, "operation.safe_z_mm")?;
+        check_non_negative(self.stock_to_leave_mm, "operation.stock_to_leave_mm")?;
         if self.moves.is_empty() {
             return Err(CamError::Toolpath(format!(
                 "operation '{}' contains no moves",
@@ -656,6 +660,7 @@ pub fn generate_adaptive_pocket(
         coolant: true,
         safe_z_mm: cfg.safe_z_mm,
         moves,
+        stock_to_leave_mm: cfg.stock_to_leave_mm,
     })
 }
 
@@ -1011,6 +1016,7 @@ fn contour_from_first_edge(
         coolant: true,
         safe_z_mm: cfg.safe_z_mm,
         moves,
+        stock_to_leave_mm: cfg.stock_to_leave_mm,
     })
 }
 
@@ -1162,6 +1168,7 @@ fn hole_operation(
         coolant: true,
         safe_z_mm: cfg.safe_z_mm,
         moves,
+        stock_to_leave_mm: 0.0,
     })
 }
 
@@ -1426,6 +1433,7 @@ pub fn generate_parallel_surface_finish(
         coolant: true,
         safe_z_mm: cfg.safe_z_mm,
         moves,
+        stock_to_leave_mm: cfg.stock_to_leave_mm,
     })
 }
 
@@ -1602,6 +1610,7 @@ pub fn generate_lathe_turning(
         coolant: true,
         safe_z_mm: safe_z,
         moves,
+        stock_to_leave_mm: 0.0,
     })
 }
 

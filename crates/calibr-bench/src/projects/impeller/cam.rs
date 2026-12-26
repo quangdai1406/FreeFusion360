@@ -510,6 +510,7 @@ fn scope_finish_to_channel(
         coolant: true,
         safe_z_mm: local_safe_z,
         moves: filtered_moves,
+        stock_to_leave_mm: 0.0,
     })
 }
 
