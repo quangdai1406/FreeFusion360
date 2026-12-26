@@ -706,3 +706,67 @@ fn cancel_and_escape_write_nothing() -> Result<(), AppError> {
     }
     Ok(())
 }
+
+/// The launch document with a second configuration, "Wide", that overrides `flange_w`.
+fn two_configurations() -> Result<StudioState, AppError> {
+    let mut state = default_launch_state();
+    let text = state.history.doc.to_canonical_text()
+        + "config 2 \"Wide\" {\n    param flange_w = 100 mm\n}\n";
+    state.set_cst_document(calibr::model::CstDocument::parse(&text)?);
+    Ok(state)
+}
+
+fn inspector_value(state: &StudioState, label: &str) -> Option<String> {
+    match &state.inspector {
+        InspectorPanel::FeatureEdit { fields, .. } => {
+            fields.iter().find(|f| f.0 == label).map(|f| f.1.clone())
+        }
+        _ => None,
+    }
+}
+
+#[test]
+fn a_configuration_switch_leaves_no_stale_inspector_value_to_write() -> Result<(), AppError> {
+    let mut ui = Ui::open(two_configurations()?)?;
+    ui.click_text("browser-row", "Wide")?;
+    ui.edit_feature()?;
+    assert_eq!(
+        inspector_value(&ui.state, "flange_w").as_deref(),
+        Some("100 mm")
+    );
+    ui.click_text("browser-row", "Production")?;
+    assert_eq!(ui.state.active_config, "Production");
+    assert_eq!(parameter(&ui.state, "flange_w").as_deref(), Some("64 mm"));
+    assert!(
+        ui.click_text("primary-btn", "Apply").is_err(),
+        "the inspector offers to apply a value nobody typed"
+    );
+    ui.open_hud()?;
+    let before = written(&ui.state);
+    let toast = ui.state.toast.clone();
+    ui.commit_button()?;
+    assert_eq!(written(&ui.state), before);
+    assert_eq!(ui.state.toast, toast);
+    Ok(())
+}
+
+#[test]
+fn a_rejected_assistant_document_leaves_the_inspector_values() -> Result<(), AppError> {
+    let mut ui = Ui::open(default_launch_state())?;
+    ui.edit_feature()?;
+    let rejected = ui
+        .state
+        .history
+        .doc
+        .to_canonical_text()
+        .replace("param flange_w = 64 mm", "param flange_w = 100 mm")
+        .replace("radius = 4 mm", "radius = 400 mm");
+    let inspector = ui.state.inspector.clone();
+    assert!(
+        ui.state
+            .sync_document_from_assistant_cst(&rejected)
+            .is_err()
+    );
+    assert_eq!(ui.state.inspector, inspector);
+    Ok(())
+}
