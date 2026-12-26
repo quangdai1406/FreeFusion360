@@ -355,7 +355,6 @@ fn busy_states() -> Result<Vec<(&'static str, StudioState)>, AppError> {
         gravity_m_s2: None,
     })?;
     motion.dispatch_human_action(&calibr_axp::StudioAction::MotionScrub { step: 0 })?;
-    motion.motion.playing = true;
     Ok(vec![
         ("render", render),
         ("design study", study),
