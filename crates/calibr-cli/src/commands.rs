@@ -9,12 +9,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use cadr::brep::{BrepModel, EdgeId, ShellId, SolidId, TessellationLod, VertexId};
+use cadr::brep::{BrepModel, EdgeId, OriginFeature, ShellId, SolidId, TessellationLod, VertexId};
 use cadr::mesh::{FitConfig, HalfEdgeMesh, MeshError, mesh_to_brep_analytic, qem_decimate};
+use calibr::features::kernel::kernel_import_step_bodies;
 use calibr::features::rayon::ThreadPoolBuilder;
 use calibr::features::{
-    EvaluatorConfig, FeatureError, ImportSolid, PartEvaluation, VolumeWarning, evaluate_document,
-    mesh_solid, solids_document,
+    EvaluatorConfig, FeatureError, ImportSolid, PartEvaluation, VolumeWarning,
+    carry_retired_history, evaluate_document, mesh_solid, solids_document,
 };
 use calibr::io::{
     IgesConfig, IoColorRgba, IoMesh, IoUnit, THREE_DM_UNITS_WARNING, ThreeDmDocument,
@@ -1293,7 +1294,9 @@ pub fn cmd_heal(
         }
         None => {
             let healed_step = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
-            step_io::write_step_text_from(&raw, output, &healed_step)?
+            let text = carry_retired_history(&raw, &healed_step)?;
+            refuse_unimportable(&text, &step_doc.report)?;
+            step_io::write_step_text(output, &text)?
         }
     };
 
@@ -1329,6 +1332,17 @@ pub fn cmd_heal(
         out.push_str(&format!("  warning: {warning}\n"));
     }
     Ok(out)
+}
+
+/// Fails when Calibr's own STEP import would refuse `text`.
+fn refuse_unimportable(text: &str, report: &StepImportReport) -> Result<(), CliError> {
+    match kernel_import_step_bodies(text, OriginFeature::new(0, 0)) {
+        Ok(_) => Ok(()),
+        Err(err) => Err(CliError::CheckFailed(format!(
+            "nothing written: heal produced {} closed solid(s), {} open surface(s), which Calibr cannot re-import from one STEP file: {err}",
+            report.closed_solids, report.open_surfaces
+        ))),
+    }
 }
 
 fn export_evaluation_to_iges(eval: &PartEvaluation, name: &str) -> Result<String, CliError> {
