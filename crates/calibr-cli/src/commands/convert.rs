@@ -4,6 +4,9 @@ use calibr::features::ExportMismatch;
 
 use super::*;
 
+/// How a refused STEP write names what `convert` made.
+pub(super) const CONVERTED: &str = "convert produced geometry";
+
 /// Options of [`run_convert`].
 #[derive(Debug, Clone, Copy)]
 pub struct ConvertOptions {
@@ -212,7 +215,7 @@ pub fn run_convert(
                     None => {
                         let step_text =
                             export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
-                        step_io::write_step_text_from(&raw, output, &step_text)?
+                        step_io::write_step_text_from(&raw, output, &step_text, CONVERTED)?
                     }
                 };
                 (step_doc.bodies.len(), 0, written)
@@ -294,7 +297,7 @@ pub fn run_convert(
                     ..StepExportConfig::default()
                 };
                 let step_text = export_step(&iges_report.model, &step_bodies, &export_cfg)?;
-                let written = step_io::write_step_text(output, &step_text)?;
+                let written = step_io::write_step_text(output, &step_text, CONVERTED)?;
                 (total_bodies, 0, written)
             } else {
                 if iges_report.solids.is_empty() {
@@ -468,7 +471,7 @@ fn export_brep_solids(
             ..StepExportConfig::default()
         };
         let step_text = export_step(model, &step_bodies, &export_cfg)?;
-        let written = step_io::write_step_text(output, &step_text)?;
+        let written = step_io::write_step_text(output, &step_text, CONVERTED)?;
         Ok((solids.len(), 0, written))
     } else if out_fmt == ConvertFormat::Iges {
         let iges_cfg = IgesConfig {
