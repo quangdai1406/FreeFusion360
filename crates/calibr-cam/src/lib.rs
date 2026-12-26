@@ -19,6 +19,7 @@ mod strategies;
 pub mod tool_library;
 pub mod toolpath;
 pub mod tools;
+mod uncut;
 
 pub use brep_features::{
     BrepHoleFeature, BrepMachiningFeatures, BrepPocketFeature, extract_brep_machining_features,
@@ -62,3 +63,4 @@ pub use toolpath::{
     generate_hole_cycle, generate_lathe_turning, generate_parallel_surface_finish,
 };
 pub use tools::{StockSpec, ToolKind, ToolSpec, ToolSpecBuilder, WorkCoordinateSystem, WorkOffset};
+pub use uncut::UncutReport;

@@ -181,6 +181,7 @@ fn linear_op(tool: ToolSpec, plane: MachiningPlane, axis: [f64; 3]) -> ToolpathO
             feed_mm_min: 100.0,
             axis,
         }],
+        stock_to_leave_mm: 0.0,
     }
 }
 

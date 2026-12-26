@@ -46,6 +46,7 @@ def test_cam_generate_accepts_tool_id_from_library(tmp_path):
     program = tmp_path / "out.nc"
     library.write_text(LIBRARY)
     subprocess.run([CALIBR, "new", str(part)], check=True)
+    part.write_text(part.read_text().replace("active_config 1", "active_config 2"))
 
     subprocess.run(
         [CALIBR, "cam", str(part), "-o", str(program), "--tools", str(library), "--tool-id", "4"],

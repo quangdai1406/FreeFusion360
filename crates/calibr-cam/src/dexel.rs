@@ -1225,6 +1225,7 @@ mod tests {
                     axis,
                 },
             ],
+            stock_to_leave_mm: 0.0,
         };
         let mut flat_grid = DexelGrid::from_stock(&stock, 0.25)?;
         flat_grid.simulate_operation(&flat_op)?;
@@ -1262,6 +1263,7 @@ mod tests {
                     axis,
                 },
             ],
+            stock_to_leave_mm: 0.0,
         };
         let mut bull_grid = DexelGrid::from_stock(&stock, 0.25)?;
         bull_grid.simulate_operation(&bull_op)?;

@@ -417,6 +417,7 @@ fn intentional_gouge_is_detected_by_dexel_verifier() -> Result<(), CamError> {
                 axis: [0.0, 0.0, 1.0],
             },
         ],
+        stock_to_leave_mm: 0.0,
     };
 
     let mut dexel = DexelGrid::from_stock(&stock, 0.5)?;

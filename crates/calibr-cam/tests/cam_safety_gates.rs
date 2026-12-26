@@ -193,6 +193,7 @@ fn tilted_ball_endmill_stamps_cylindrical_flute_above_hemisphere() -> Result<(),
                 axis,
             },
         ],
+        stock_to_leave_mm: 0.0,
     };
 
     let mut grid = DexelGrid::from_stock(&stock, 0.25)?;
@@ -543,6 +544,7 @@ fn collision_checker_catches_shank_holder_rapid_and_indexed_sphere_crashes() -> 
                 axis: Z_AXIS,
             },
         ],
+        stock_to_leave_mm: 0.0,
     };
     let explicit_retract_report =
         check_toolpath_collisions(&explicit_drill_retract, &target, 0.01)?;
@@ -618,6 +620,7 @@ fn collision_checker_catches_shank_holder_rapid_and_indexed_sphere_crashes() -> 
                 axis: Z_AXIS,
             },
         ],
+        stock_to_leave_mm: 0.0,
     };
     let rapid_report = check_toolpath_collisions(&rapid_crash_op, &target, 0.01)?;
     assert!(!rapid_report.passed);

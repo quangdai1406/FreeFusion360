@@ -1,4 +1,4 @@
-//! Safety gate runner: posts a program and runs the G-code lint, dexel gouge and collision gates.
+//! Safety gate runner: posts a program and runs the G-code lint, gouge, uncut and collision gates.
 
 use numr::dtype::DType;
 use numr::ops::{BinaryOps, ReduceOps, ScalarOps};
@@ -11,6 +11,7 @@ use crate::error::CamError;
 use crate::post::{GcodeLintReport, PostDialect, lint_gcode_safety, post_process_with_template};
 use crate::post_template::PostTemplate;
 use crate::toolpath::{CamProgram, MachiningPlane, TriangleSurface};
+use crate::uncut::{UncutReport, check_uncut, unsupported_program};
 
 /// Outcome of one safety gate.
 #[derive(Debug, Clone, PartialEq)]
@@ -56,6 +57,10 @@ pub struct SafetyGateReport {
     pub gouge: Option<GougeReport>,
     /// Result of the dexel gouge gate.
     pub gouge_result: GateResult,
+    /// Uncut material measurements, when the check reached the stock comparison.
+    pub uncut: Option<UncutReport>,
+    /// Result of the uncut material gate.
+    pub uncut_result: GateResult,
     /// Operations with a single move that cuts deeper than the tool's flute length.
     pub flute_overruns: Vec<String>,
     /// Per-operation collision result: operation name, result and report.
@@ -64,7 +69,41 @@ pub struct SafetyGateReport {
     pub passed: bool,
 }
 
-/// Runs the post, lint, dexel gouge and collision gates on the CPU.
+impl SafetyGateReport {
+    /// One line that states the uncut material result, its measurements and its notes.
+    pub fn uncut_summary(&self) -> String {
+        let measured = self.uncut.as_ref();
+        match &self.uncut_result {
+            GateResult::Passed => {
+                let mut text = "PASSED".to_string();
+                if let Some(r) = measured.filter(|r| r.corner_cells > 0) {
+                    text.push_str(&format!(
+                        "; note: {} cells left in inside corners the tool cannot reach, up to \
+                         {:.3} mm deep",
+                        r.corner_cells, r.corner_depth_mm
+                    ));
+                }
+                if let Some(r) = measured.filter(|r| r.allowance_cells > 0) {
+                    text.push_str(&format!(
+                        "; note: {} cells left within the declared stock allowance",
+                        r.allowance_cells
+                    ));
+                }
+                text
+            }
+            GateResult::Failed => match measured {
+                Some(r) => format!(
+                    "FAILED ({} cells left uncut, up to {:.3} mm deep, worst at X{:.3} Y{:.3})",
+                    r.uncut_cells, r.max_depth_mm, r.worst_xy_mm[0], r.worst_xy_mm[1]
+                ),
+                None => "FAILED".to_string(),
+            },
+            GateResult::NotChecked { reason } => format!("NOT CHECKED ({reason})"),
+        }
+    }
+}
+
+/// Runs the post, lint, dexel gouge, uncut and collision gates on the CPU.
 pub fn run_safety_gates(
     program: &CamProgram,
     target: &TriangleSurface,
@@ -88,7 +127,7 @@ pub fn run_safety_gates_with_template(
     run_gates::<CpuRuntime>(program, target, cfg, template, &client, DType::F64)
 }
 
-/// Runs the post, lint, dexel gouge and collision gates on the supplied runtime.
+/// Runs the post, lint, dexel gouge, uncut and collision gates on the supplied runtime.
 pub fn run_safety_gates_with_runtime<R>(
     program: &CamProgram,
     target: &TriangleSurface,
@@ -130,6 +169,12 @@ where
         .iter()
         .any(|op| op.plane != MachiningPlane::Xy);
     let mut flute_overruns = Vec::new();
+    let mut uncut = None;
+    let mut uncut_result = GateResult::NotChecked {
+        reason: unsupported_program(program)
+            .unwrap_or("the stock was not simulated")
+            .to_string(),
+    };
     let (gouge, gouge_result) = if has_non_milling {
         (
             None,
@@ -161,6 +206,9 @@ where
         } else {
             GateResult::Passed
         };
+        if unsupported_program(program).is_none() {
+            (uncut_result, uncut) = check_uncut(program, target, &dexel, cfg.gouge_tol_mm)?;
+        }
         (Some(report), result)
     };
 
@@ -187,6 +235,7 @@ where
 
     let all_passed = lint_result == GateResult::Passed
         && gouge_result == GateResult::Passed
+        && uncut_result == GateResult::Passed
         && flute_overruns.is_empty()
         && collisions
             .iter()
@@ -198,6 +247,8 @@ where
         lint_result,
         gouge,
         gouge_result,
+        uncut,
+        uncut_result,
         flute_overruns,
         collisions,
         passed: all_passed,

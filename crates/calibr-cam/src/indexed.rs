@@ -287,6 +287,7 @@ impl IndexedOperation {
             coolant: self.local_operation.coolant,
             safe_z_mm: self.clearance_sphere_radius_mm,
             moves: world_moves,
+            stock_to_leave_mm: self.local_operation.stock_to_leave_mm,
         })
     }
 }
