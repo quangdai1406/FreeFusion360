@@ -11,13 +11,12 @@ use calibr::accel::{
     compute_gear_geometry, compute_gear_stress,
 };
 use calibr::cam::{
-    AdaptivePocketConfig, CamProgram, Contour2dConfig, ContourSide, DexelGrid, GateResult,
-    GcodeLintReport, GcodeSummary, GougeReport, IndexedOperation, IndexedWorkPlane, PostDialect,
-    SafetyGateConfig, SafetyGateReport, SetupSheet, StockSpec, ToolLibrary, ToolSpec,
-    TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations, build_setup_sheet,
-    generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety, post_process_gcode,
-    post_process_indexed_gcode, run_safety_gates, validate_gcode,
-    verify_toolpath_gouges_with_runtime,
+    CamProgram, DexelGrid, GateResult, GcodeLintReport, GcodeSummary, GougeReport,
+    IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateReport, SetupSheet, ToolLibrary,
+    ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
+    build_setup_sheet, generate_adaptive_pocket, generate_contour_2d, lint_gcode_safety,
+    outline_milling, post_process_gcode, post_process_indexed_gcode, run_safety_gates,
+    validate_gcode, verify_toolpath_gouges_with_runtime,
 };
 use calibr::draw::{
     DrawingSheet, PartMetadata, ProjectionStandard, SheetSize, TextAlignment, TextNote,
@@ -274,69 +273,28 @@ pub fn cmd_cam(
         ));
     }
 
-    let xy_margin = (1.5 * tool_dia).max(4.0);
-    let top_allowance = 1.0;
-    let stock_min = [bmin[0] - xy_margin, bmin[1] - xy_margin, bmin[2]];
-    let stock_max = [
-        bmax[0] + xy_margin,
-        bmax[1] + xy_margin,
-        bmax[2] + top_allowance,
-    ];
-    let safe_z = stock_max[2] + 10.0;
-
-    let stock = StockSpec::BoxStock {
-        min_mm: stock_min,
-        max_mm: stock_max,
-    };
-    let flute_len = (part_height + top_allowance + 6.0).max(2.0 * tool_dia);
-    let tool = match library_tool {
-        Some(tool) => tool,
-        None => ToolSpec::flat_endmill(1, tool_dia, flute_len, 8000.0, 600.0, 200.0),
-    };
-
-    let stock_boundary_xy = vec![
-        [stock_min[0], stock_min[1]],
-        [stock_max[0], stock_min[1]],
-        [stock_max[0], stock_max[1]],
-        [stock_min[0], stock_max[1]],
-    ];
     let part_profile_xy = vec![
         [bmin[0], bmin[1]],
         [bmax[0], bmin[1]],
         [bmax[0], bmax[1]],
         [bmin[0], bmax[1]],
     ];
+    let setup = outline_milling(
+        bmin,
+        bmax,
+        tool_dia,
+        part_profile_xy,
+        (0.5 * tool_dia).min(part_height).max(0.5),
+        dialect.to_post_dialect(),
+    );
+    let (stock, stock_max, safe_z) = (setup.stock, setup.stock_max_mm, setup.safe_z_mm);
+    let tool = match library_tool {
+        Some(tool) => tool,
+        None => ToolSpec::flat_endmill(1, tool_dia, setup.flute_length_mm, 8000.0, 600.0, 200.0),
+    };
 
-    let pocket_op = generate_adaptive_pocket(
-        &tool,
-        &AdaptivePocketConfig {
-            name: "Top Face Adaptive Pocket".to_string(),
-            boundary_xy: stock_boundary_xy,
-            top_z_mm: stock_max[2],
-            bottom_z_mm: bmax[2],
-            safe_z_mm: safe_z,
-            stepover_mm: (0.45 * tool_dia).max(0.25),
-            stepdown_mm: top_allowance,
-            stock_to_leave_mm: 0.0,
-            trochoidal_pitch_mm: None,
-        },
-    )?;
-
-    let stepdown = (0.5 * tool_dia).min(part_height).max(0.5);
-    let contour_op = generate_contour_2d(
-        &tool,
-        &Contour2dConfig {
-            name: "Outer Profile 2.5D Contour".to_string(),
-            profile_xy: part_profile_xy,
-            side: ContourSide::Outer,
-            top_z_mm: bmax[2],
-            bottom_z_mm: bmin[2],
-            safe_z_mm: safe_z,
-            stepdown_mm: stepdown,
-            lead_radius_mm: (0.5 * tool_dia).max(1.0),
-            stock_to_leave_mm: 0.0,
-        },
-    )?;
+    let pocket_op = generate_adaptive_pocket(&tool, &setup.facing)?;
+    let contour_op = generate_contour_2d(&tool, &setup.contour)?;
 
     let program_name = if body.name.trim().is_empty() {
         stem_or_default(input)
@@ -351,8 +309,7 @@ pub fn cmd_cam(
         operations: vec![pocket_op, contour_op],
     };
 
-    let stock_span = (stock_max[0] - stock_min[0]).max(stock_max[1] - stock_min[1]);
-    let dexel_res = (stock_span / 48.0).clamp(0.5, 2.5);
+    let dexel_res = setup.gates.dexel_resolution_mm;
     let mut dexel = DexelGrid::from_stock(&stock, dexel_res)?;
 
     let gcode_text = if indexed {
@@ -419,15 +376,7 @@ pub fn cmd_cam(
     let safety = if indexed {
         None
     } else {
-        let gate_cfg = SafetyGateConfig {
-            dialect: dialect.to_post_dialect(),
-            min_rapid_z_mm: stock_max[2],
-            gouge_tol_mm: 0.05,
-            collision_tol_mm: 0.0,
-            dexel_resolution_mm: dexel_res,
-            expect_indexed_planes: false,
-        };
-        let safety = run_safety_gates(&program, &target_surface, &gate_cfg)?;
+        let safety = run_safety_gates(&program, &target_surface, &setup.gates)?;
         if !safety.passed {
             return Err(CliError::CheckFailed(format!(
                 "safety gates failed, nothing written: {}",

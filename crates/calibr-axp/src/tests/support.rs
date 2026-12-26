@@ -39,6 +39,19 @@ pub(super) use crate::{
 };
 pub(super) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+pub(super) fn cam_refusal(
+    eval: &calibr::features::PartEvaluation,
+    tool_mm: f64,
+    stepdown_mm: f64,
+    feed_mm_min: f64,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let tool = Some(tool_mm);
+    match crate::compute_cam_for_eval(eval, tool, Some(stepdown_mm), Some(feed_mm_min), None) {
+        Ok(data) => Err(format!("generated: {data}").into()),
+        Err(err) => Ok(err.to_string()),
+    }
+}
+
 pub(super) const SAMPLE_BOX_DOC: &str = concat!(
     "calibr 1\n",
     "units mm\n",

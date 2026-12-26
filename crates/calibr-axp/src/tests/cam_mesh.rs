@@ -61,12 +61,13 @@ fn cross_drilled_and_crossed_cylinders_write_no_gcode() -> TestResult {
 }
 
 #[test]
-fn a_good_first_body_is_machined_beside_a_bad_second_body() -> TestResult {
+fn a_bad_second_body_is_refused_with_the_good_first_body() -> TestResult {
     let body = format!(
         "body 1 \"Good\"\nbody 2 \"Bad\"\nfeature 1 box \"b\" body=1 {{\n    width = 20 mm\n    depth = 20 mm\n    height = 10 mm\n}}\n{}feature 3 hole \"h\" body=2 deps=2 {{\n    entry_point = [-10 mm, 0 mm, 10 mm]\n    direction = +x\n    diameter = 3 mm\n    depth = 40 mm\n}}\n",
         cylinder(2, 2, 10.0, "")
     );
-    crate::compute_cam_for_eval(&eval(&body)?, None, None, None, None)?;
+    let message = cam_refusal(&eval(&body)?, 6.0, 2.0, 800.0)?;
+    assert!(message.contains("this part has 2"), "{message}");
     Ok(())
 }
 

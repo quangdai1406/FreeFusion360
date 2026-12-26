@@ -24,9 +24,8 @@ fn a_hole_opening_downward_is_not_drilled_from_the_top() -> TestResult {
         let features = extract_brep_machining_features(&body.solid.model, body.solid.solid)?;
         assert_eq!(features.holes.len(), 1, "{direction}");
         assert_eq!(features.holes[0].obstructed, blocked, "{direction}");
-        let cam = crate::compute_cam_for_eval(&eval, Some(3.0), Some(2.0), Some(500.0), None);
-        let skipped = cam?["skipped_operations"].as_array().map_or(0, Vec::len);
-        assert_eq!(skipped > 0, blocked, "{direction}");
+        let message = cam_refusal(&eval, 3.0, 2.0, 500.0)?;
+        assert_eq!(message.contains("skipped Drill"), blocked, "{message}");
     }
     Ok(())
 }
@@ -122,12 +121,8 @@ fn a_contour_that_would_cut_a_side_block_is_refused() -> TestResult {
     let body = "calibr 1\nunits mm\nlifecycle in_work\n\nbody 1 \"P\"\n\nfeature 1 box \"bar\" body=1 {\n    origin = [0 mm, 0 mm, 0 mm]\n    width = 4 mm\n    depth = 50 mm\n    height = 5 mm\n}\n\nfeature 2 box \"block\" body=1 deps=1 {\n    origin = [-5 mm, 20 mm, 3 mm]\n    width = 9 mm\n    depth = 9 mm\n    height = 17 mm\n}\n";
     let doc = CstDocument::parse(body)?;
     let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
-    let cam = crate::compute_cam_for_eval(&eval, Some(3.0), Some(2.0), Some(500.0), None);
-    let data = cam?;
-    let reason = data["skipped_operations"][0]["reason"]
-        .as_str()
-        .unwrap_or_default();
-    assert!(reason.contains("extends past the outline"), "{reason}");
+    let message = cam_refusal(&eval, 3.0, 2.0, 500.0)?;
+    assert!(message.contains("extends past the outline"), "{message}");
     Ok(())
 }
 
@@ -141,13 +136,9 @@ fn a_side_hole_is_listed_as_not_machined() -> TestResult {
     ] {
         let doc = CstDocument::parse(&body)?;
         let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
-        let data = crate::compute_cam_for_eval(&eval, Some(3.0), Some(2.0), Some(500.0), None)?;
-        let listed = data["skipped_operations"].as_array().is_some_and(|list| {
-            list.iter()
-                .filter_map(|entry| entry["reason"].as_str())
-                .any(|reason| reason.contains("not near vertical"))
-        });
-        assert_eq!(listed, expected, "{}", data["skipped_operations"]);
+        let cam = crate::compute_cam_for_eval(&eval, Some(3.0), Some(2.0), Some(500.0), None);
+        let listed = cam.is_err_and(|err| err.to_string().contains("not near vertical"));
+        assert_eq!(listed, expected, "{body}");
     }
     Ok(())
 }

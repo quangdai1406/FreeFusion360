@@ -1,5 +1,6 @@
 //! End-to-end integration tests for `calibr-axp`.
 
+mod cam_gates;
 mod cam_holes;
 mod cam_mesh;
 mod cam_pockets;

@@ -2518,8 +2518,8 @@ fn cam_for_eval_extracts_non_aabb_brep_contour_and_cylindrical_holes() -> TestRe
         "lifecycle in_work\n",
         "body 1 \"Cylinder\"\n",
         "feature 1 cylinder \"Cyl\" body=1 {\n",
-        "    radius = 15 mm\n",
-        "    height = 12 mm\n",
+        "    radius = 20 mm\n",
+        "    height = 10 mm\n",
         "}\n",
     );
     let cyl_doc = CstDocument::parse(cyl_cst)?;
@@ -2529,14 +2529,16 @@ fn cam_for_eval_extracts_non_aabb_brep_contour_and_cylindrical_holes() -> TestRe
         &BTreeMap::new(),
         &EvaluatorConfig::default(),
     )?;
-    let cyl_cam = crate::compute_cam_for_eval(&cyl_eval, Some(4.0), Some(3.0), Some(800.0), None)?;
-    let outer_verts = cyl_cam["outer_profile_vertex_count"]
-        .as_u64()
-        .ok_or("missing outer_profile_vertex_count")?;
+    let cyl = cyl_eval.bodies.values().next().ok_or("no body")?;
+    let outline = calibr::cam::extract_brep_machining_features(&cyl.solid.model, cyl.solid.solid)?
+        .outer_profile_xy;
     assert!(
-        outer_verts > 4,
-        "expected non-AABB circular B-Rep outer contour (> 4 vertices), got {outer_verts}"
+        outline.len() > 4,
+        "expected non-AABB circular B-Rep outer contour (> 4 vertices), got {}",
+        outline.len()
     );
+    let message = cam_refusal(&cyl_eval, 6.0, 3.0, 800.0)?;
+    assert!(message.contains("curved face or edge"), "{message}");
 
     let hole_doc = CstDocument::parse(SAMPLE_HOLE_DOC)?;
     let hole_eval = evaluate_document(
@@ -2545,22 +2547,15 @@ fn cam_for_eval_extracts_non_aabb_brep_contour_and_cylindrical_holes() -> TestRe
         &BTreeMap::new(),
         &EvaluatorConfig::default(),
     )?;
-    let hole_cam =
-        crate::compute_cam_for_eval(&hole_eval, Some(6.0), Some(3.0), Some(800.0), None)?;
-    let hole_count = hole_cam["hole_count"]
-        .as_u64()
-        .ok_or("missing hole_count")?;
-    let op_count = hole_cam["operation_count"]
-        .as_u64()
-        .ok_or("missing operation_count")?;
+    let body = hole_eval.bodies.values().next().ok_or("no body")?;
+    let features =
+        calibr::cam::extract_brep_machining_features(&body.solid.model, body.solid.solid)?;
     assert!(
-        hole_count >= 1,
-        "expected cylindrical hole extraction on SAMPLE_HOLE_DOC, got {hole_count}"
+        !features.holes.is_empty(),
+        "expected cylindrical hole extraction on SAMPLE_HOLE_DOC"
     );
-    assert!(
-        op_count >= 3,
-        "expected Contour + Drill + Parallel Finish ops, got {op_count}"
-    );
+    let message = cam_refusal(&hole_eval, 6.0, 3.0, 800.0)?;
+    assert!(message.contains("pockets or holes"), "{message}");
     Ok(())
 }
 
