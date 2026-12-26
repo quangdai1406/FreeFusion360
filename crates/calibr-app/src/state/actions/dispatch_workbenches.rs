@@ -1330,7 +1330,7 @@ impl StudioState {
                 .as_ref()
                 .and_then(|g| g.removed_volume_mm3().ok())
                 .unwrap_or(0.0);
-            let passed = self.cam.gouge_report.is_none_or(|g| g.passed);
+            let passed = self.cam.gouge_report.is_some_and(|g| g.passed);
             (
                 self.cam
                     .status

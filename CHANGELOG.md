@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The app no longer posts CAM G-code when a collision or gouge check failed or did not run for any operation (non-XY operations are not checked, so they block posting); it says why.
 - `calibr heal` now fails, and writes nothing, when Calibr could not re-import the STEP it would write, such as two bodies from a file without Calibr history.
 - `generate_chamfer_2d` (library only) no longer sweeps an arc into the part at concave corners; it mitres them. A profile too tight for the tip offset, such as a parallel-sided notch narrower than twice the offset or a wall step shallower than the offset, is now refused.
 - `calibr check` prints a warning, and still passes, when a body's volume is not reliable.
