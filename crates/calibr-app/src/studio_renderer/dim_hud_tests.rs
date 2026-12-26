@@ -139,7 +139,11 @@ impl Ui {
         let select_all = BlitzKeyEvent {
             key: Key::Character("a".into()),
             code: Code::KeyA,
-            modifiers: Modifiers::CONTROL,
+            modifiers: if cfg!(target_os = "macos") {
+                Modifiers::META
+            } else {
+                Modifiers::CONTROL
+            },
             location: Location::Standard,
             is_auto_repeating: false,
             is_composing: false,

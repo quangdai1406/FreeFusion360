@@ -1728,9 +1728,11 @@ pub(crate) fn unit_vec2(v: [f64; 2]) -> Result<[f64; 2], CamError> {
     Ok([v[0] / len, v[1] / len])
 }
 
-/// Offsets a CCW polygon inward by `dist > 0`. Returns `None` if the offset collapses or inverts.
 /// Intersection of two offset edge lines, each a point and a unit direction.
-fn join_offset_lines((p0, d0): ([f64; 2], [f64; 2]), (p1, d1): ([f64; 2], [f64; 2])) -> [f64; 2] {
+pub(crate) fn join_offset_lines(
+    (p0, d0): ([f64; 2], [f64; 2]),
+    (p1, d1): ([f64; 2], [f64; 2]),
+) -> [f64; 2] {
     let denom = d0[0] * d1[1] - d0[1] * d1[0];
     if denom.abs() <= 1.0e-9 {
         return p1;
@@ -1739,6 +1741,7 @@ fn join_offset_lines((p0, d0): ([f64; 2], [f64; 2]), (p1, d1): ([f64; 2], [f64; 
     [p0[0] + t * d0[0], p0[1] + t * d0[1]]
 }
 
+/// Offsets a CCW polygon inward by `dist > 0`. Returns `None` if the offset collapses or inverts.
 fn offset_polygon_inward(poly: &[[f64; 2]], dist: f64) -> Option<Vec<[f64; 2]>> {
     let n = poly.len();
     if n < 3 {
