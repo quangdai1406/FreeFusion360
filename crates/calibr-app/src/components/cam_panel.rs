@@ -2,14 +2,14 @@
 //! Stock & WCS setup, Tool Library, Operations queue, 3D Backplot / Dexel Stock toggles,
 //! gouge/collision verification, and modal G-code post-processing.
 
-use calibr::cam::{ContourSide, PostDialect, StockSpec, ToolKind, WorkOffset};
+use calibr::cam::{ContourSide, PostDialect, ToolKind, WorkOffset};
 use calibr::model::{Dimension, Unit};
 use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
 use crate::cam::{
-    CamOpKind, CamWorkbenchState, open_tool_library_dialog, parse_work_offset, post_dialect_label,
-    work_offset_label,
+    CamEdit, CamOpKind, CamWorkbenchState, open_tool_library_dialog, parse_work_offset,
+    post_dialect_label, work_offset_label,
 };
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
@@ -59,6 +59,14 @@ const TOOL_KINDS: [(&str, ToolKind); 4] = [
     ("Bull Nose", ToolKind::BullNoseEndMill),
     ("Twist Drill", ToolKind::TwistDrill),
 ];
+
+/// Applies a CAM setup edit and redraws the viewport, or shows why the value was rejected.
+fn commit_edit(app: &mut StudioState, bridge: CopyValue<SharedViewportBridge>, edit: CamEdit) {
+    match app.apply_cam_edit(edit) {
+        Ok(()) => sync_bridge(&bridge.read(), app),
+        Err(message) => app.toast = Some((true, message.to_owned())),
+    }
+}
 
 /// Returns the operation's label in the operation list, with its tool number or "no tool".
 fn op_list_label(op: &crate::cam::CamOpEntry, library_loaded: bool) -> String {
@@ -190,13 +198,7 @@ fn setup_tab(
                 }
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| {
-                        let mut app = state.write();
-                        app.cam.stock_manual = false;
-                        app.sync_cam_from_eval(false);
-                        app.refresh_cam_overlays();
-                        sync_bridge(&bridge.read(), &app);
-                    },
+                    onclick: move |_| commit_edit(&mut state.write(), bridge, CamEdit::FitStock),
                     "Fit Stock"
                 }
             }
@@ -211,25 +213,7 @@ fn setup_tab(
                     on_commit: move |raw: String| {
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
-                            Ok(v) => {
-                                let (mut cur_min, cur_max) = app
-                                    .cam
-                                    .stock
-                                    .bounds_mm()
-                                    .unwrap_or(([0.0; 3], [60.0, 40.0, 20.0]));
-                                if v < cur_max[axis] - 0.1 {
-                                    cur_min[axis] = v;
-                                    app.cam.stock = StockSpec::BoxStock {
-                                        min_mm: cur_min,
-                                        max_mm: cur_max,
-                                    };
-                                    app.cam.stock_manual = true;
-                                    app.refresh_cam_overlays();
-                                    sync_bridge(&bridge.read(), &app);
-                                } else {
-                                    app.toast = Some((true, "Stock Min must be < Max".to_owned()));
-                                }
-                            }
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::StockMin(axis, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -246,25 +230,7 @@ fn setup_tab(
                     on_commit: move |raw: String| {
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
-                            Ok(v) => {
-                                let (cur_min, mut cur_max) = app
-                                    .cam
-                                    .stock
-                                    .bounds_mm()
-                                    .unwrap_or(([0.0; 3], [60.0, 40.0, 20.0]));
-                                if v > cur_min[axis] + 0.1 {
-                                    cur_max[axis] = v;
-                                    app.cam.stock = StockSpec::BoxStock {
-                                        min_mm: cur_min,
-                                        max_mm: cur_max,
-                                    };
-                                    app.cam.stock_manual = true;
-                                    app.refresh_cam_overlays();
-                                    sync_bridge(&bridge.read(), &app);
-                                } else {
-                                    app.toast = Some((true, "Stock Max must be > Min".to_owned()));
-                                }
-                            }
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::StockMax(axis, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -284,9 +250,8 @@ fn setup_tab(
                     compact: true,
                     preferred_width: Some(120.0),
                     on_select: move |raw: String| {
-                        let mut app = state.write();
                         if let Ok(off) = parse_work_offset(&raw) {
-                            app.cam.wcs.offset = off;
+                            commit_edit(&mut state.write(), bridge, CamEdit::WcsOffset(off));
                         }
                     },
                 }
@@ -302,7 +267,7 @@ fn setup_tab(
                     on_commit: move |raw: String| {
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
-                            Ok(v) => app.cam.wcs.origin_mm[axis] = v,
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::WcsOrigin(axis, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -317,7 +282,7 @@ fn setup_tab(
                 on_commit: move |raw: String| {
                     let mut app = state.write();
                     match app.eval_inline_length_mm(&raw) {
-                        Ok(v) => app.cam.safe_z_mm = v,
+                        Ok(v) => commit_edit(&mut app, bridge, CamEdit::SafeZ(v)),
                         Err(err) => app.toast = Some((true, format!("{err}"))),
                     }
                 },
@@ -403,17 +368,23 @@ fn tools_tab(
             div { style: "display: flex; flex-direction: row; gap: var(--space-4); margin-top: var(--space-4);",
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_tool(ToolKind::FlatEndMill),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddTool(ToolKind::FlatEndMill));
+                    },
                     "+ Flat"
                 }
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_tool(ToolKind::BallEndMill),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddTool(ToolKind::BallEndMill));
+                    },
                     "+ Ball"
                 }
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_tool(ToolKind::TwistDrill),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddTool(ToolKind::TwistDrill));
+                    },
                     "+ Drill"
                 }
                 button {
@@ -444,32 +415,9 @@ fn tools_tab(
                         compact: true,
                         preferred_width: Some(150.0),
                         on_select: move |raw: String| {
-                            let mut app = state.write();
-                            if let Some((_, kind)) = TOOL_KINDS.iter().find(|(lbl, _)| *lbl == raw)
-                                && let Some(t) = app.cam.edit_tool(sel_idx)
-                            {
-                                t.kind = *kind;
-                                match kind {
-                                    ToolKind::FlatEndMill | ToolKind::TwistDrill => {
-                                        t.corner_radius_mm = 0.0;
-                                    }
-                                    ToolKind::BallEndMill => {
-                                        t.corner_radius_mm = 0.5 * t.diameter_mm;
-                                    }
-                                    ToolKind::BullNoseEndMill => {
-                                        t.corner_radius_mm = (0.15 * t.diameter_mm).max(0.2);
-                                    }
-                                    ToolKind::LatheTurningInsert
-                                    | ToolKind::Tap
-                                    | ToolKind::ThreadMill
-                                    | ToolKind::ChamferMill
-                                    | ToolKind::SpotDrill
-                                    | ToolKind::FaceMill
-                                    | ToolKind::Engraver
-                                    | ToolKind::BoringBar
-                                    | ToolKind::GroovingInsert
-                                    | ToolKind::ThreadingInsert => {}
-                                }
+                            if let Some((_, kind)) = TOOL_KINDS.iter().find(|(lbl, _)| *lbl == raw) {
+                                let edit = CamEdit::ToolKind(sel_idx, *kind);
+                                commit_edit(&mut state.write(), bridge, edit);
                             }
                         },
                     }
@@ -483,17 +431,7 @@ fn tools_tab(
                     on_commit: move |raw: String| {
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
-                            Ok(v) if v > 0.05 => {
-                                if let Some(t) = app.cam.edit_tool(sel_idx) {
-                                    t.diameter_mm = v;
-                                    t.shank_diameter_mm = t.shank_diameter_mm.max(v);
-                                    t.holder_diameter_mm = t.holder_diameter_mm.max(v);
-                                    if t.kind == ToolKind::BallEndMill {
-                                        t.corner_radius_mm = 0.5 * v;
-                                    }
-                                }
-                            }
-                            Ok(_) => app.toast = Some((true, "Diameter must be > 0.05 mm".to_owned())),
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::Diameter(sel_idx, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -507,13 +445,7 @@ fn tools_tab(
                     on_commit: move |raw: String| {
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
-                            Ok(v) if v > 0.5 => {
-                                if let Some(t) = app.cam.edit_tool(sel_idx) {
-                                    t.flute_length_mm = v;
-                                    t.stickout_mm = t.stickout_mm.max(v);
-                                }
-                            }
-                            Ok(_) => app.toast = Some((true, "Flute length must be > 0.5 mm".to_owned())),
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::FluteLength(sel_idx, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -531,12 +463,7 @@ fn tools_tab(
                             Some(Dimension::DIMENSIONLESS),
                             Unit::Dimensionless,
                         ) {
-                            Ok(v) if v >= 100.0 => {
-                                if let Some(t) = app.cam.edit_tool(sel_idx) {
-                                    t.rpm = v;
-                                }
-                            }
-                            Ok(_) => app.toast = Some((true, "RPM must be >= 100".to_owned())),
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::Spindle(sel_idx, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -554,12 +481,7 @@ fn tools_tab(
                             Some(Dimension::DIMENSIONLESS),
                             Unit::Dimensionless,
                         ) {
-                            Ok(v) if v > 1.0 => {
-                                if let Some(t) = app.cam.edit_tool(sel_idx) {
-                                    t.feed_mm_min = v;
-                                }
-                            }
-                            Ok(_) => app.toast = Some((true, "Feed must be > 1 mm/min".to_owned())),
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::Feed(sel_idx, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -577,12 +499,7 @@ fn tools_tab(
                             Some(Dimension::DIMENSIONLESS),
                             Unit::Dimensionless,
                         ) {
-                            Ok(v) if v > 1.0 => {
-                                if let Some(t) = app.cam.edit_tool(sel_idx) {
-                                    t.plunge_mm_min = v;
-                                }
-                            }
-                            Ok(_) => app.toast = Some((true, "Plunge feed must be > 1".to_owned())),
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::Plunge(sel_idx, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },
@@ -615,27 +532,37 @@ fn operations_tab(
             div { style: "display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4);",
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_operation(CamOpKind::Face),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddOperation(CamOpKind::Face));
+                    },
                     "+ Face"
                 }
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_operation(CamOpKind::Contour2d),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddOperation(CamOpKind::Contour2d));
+                    },
                     "+ Contour"
                 }
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_operation(CamOpKind::AdaptivePocket),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddOperation(CamOpKind::AdaptivePocket));
+                    },
                     "+ Pocket"
                 }
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_operation(CamOpKind::Drill),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddOperation(CamOpKind::Drill));
+                    },
                     "+ Drill"
                 }
                 button {
                     class: "secondary-btn",
-                    onclick: move |_| state.write().add_cam_operation(CamOpKind::ParallelFinish),
+                    onclick: move |_| {
+                        commit_edit(&mut state.write(), bridge, CamEdit::AddOperation(CamOpKind::ParallelFinish));
+                    },
                     "+ Finish"
                 }
             }
@@ -649,9 +576,7 @@ fn operations_tab(
                             class: "checkbox-row",
                             onclick: move |_| {
                                 let mut app = state.write();
-                                if let Some(entry) = app.cam.operations.get_mut(idx) {
-                                    entry.enabled = !entry.enabled;
-                                }
+                                commit_edit(&mut app, bridge, CamEdit::ToggleOperation(idx));
                                 app.cam.selected_op_idx = idx;
                             },
                             span {
@@ -698,7 +623,7 @@ fn operations_tab(
                                 Unit::Dimensionless,
                             ) {
                                 let tid = v.round().max(1.0) as u32;
-                                app.cam.pick_operation_tool(sel_idx, tid);
+                                commit_edit(&mut app, bridge, CamEdit::PickTool(sel_idx, tid));
                             }
                         },
                     }
@@ -706,7 +631,10 @@ fn operations_tab(
                         button {
                             id: "cam.confirm_tool",
                             class: "secondary-btn",
-                            onclick: move |_| state.write().cam.pick_operation_tool(sel_idx, op.tool_id),
+                            onclick: move |_| {
+                                let edit = CamEdit::PickTool(sel_idx, op.tool_id);
+                                commit_edit(&mut state.write(), bridge, edit);
+                            },
                             "Confirm tool"
                         }
                     }
@@ -724,12 +652,7 @@ fn operations_tab(
                         on_commit: move |raw: String| {
                             let mut app = state.write();
                             match app.eval_inline_length_mm(&raw) {
-                                Ok(v) if v > 0.05 => {
-                                    if let Some(entry) = app.cam.operations.get_mut(sel_idx) {
-                                        entry.stepdown_mm = v;
-                                    }
-                                }
-                                Ok(_) => app.toast = Some((true, "Stepdown must be > 0.05 mm".to_owned())),
+                                Ok(v) => commit_edit(&mut app, bridge, CamEdit::Stepdown(sel_idx, v)),
                                 Err(err) => app.toast = Some((true, format!("{err}"))),
                             }
                         },
@@ -748,12 +671,7 @@ fn operations_tab(
                         on_commit: move |raw: String| {
                             let mut app = state.write();
                             match app.eval_inline_length_mm(&raw) {
-                                Ok(v) if v > 0.05 => {
-                                    if let Some(entry) = app.cam.operations.get_mut(sel_idx) {
-                                        entry.stepover_mm = v;
-                                    }
-                                }
-                                Ok(_) => app.toast = Some((true, "Stepover must be > 0.05 mm".to_owned())),
+                                Ok(v) => commit_edit(&mut app, bridge, CamEdit::Stepover(sel_idx, v)),
                                 Err(err) => app.toast = Some((true, format!("{err}"))),
                             }
                         },
@@ -766,9 +684,8 @@ fn operations_tab(
                                 key: "cam-side-{lbl}",
                                 class: if op.contour_side == side { "seg-btn active" } else { "seg-btn" },
                                 onclick: move |_| {
-                                    if let Some(entry) = state.write().cam.operations.get_mut(sel_idx) {
-                                        entry.contour_side = side;
-                                    }
+                                    let edit = CamEdit::ContourSide(sel_idx, side);
+                                    commit_edit(&mut state.write(), bridge, edit);
                                 },
                                 "{lbl}"
                             }
@@ -786,11 +703,7 @@ fn operations_tab(
                             let mut app = state.write();
                             let normalized = raw.trim().replace('°', " deg");
                             match app.eval_inline_expr(&normalized, Some(Dimension::ANGLE), Unit::Deg) {
-                                Ok(v) => {
-                                    if let Some(entry) = app.cam.operations.get_mut(sel_idx) {
-                                        entry.scan_angle_deg = v;
-                                    }
-                                }
+                                Ok(v) => commit_edit(&mut app, bridge, CamEdit::ScanAngle(sel_idx, v)),
                                 Err(err) => app.toast = Some((true, format!("{err}"))),
                             }
                         },
@@ -805,12 +718,7 @@ fn operations_tab(
                     on_commit: move |raw: String| {
                         let mut app = state.write();
                         match app.eval_inline_length_mm(&raw) {
-                            Ok(v) if v >= 0.0 => {
-                                if let Some(entry) = app.cam.operations.get_mut(sel_idx) {
-                                    entry.stock_to_leave_mm = v;
-                                }
-                            }
-                            Ok(_) => app.toast = Some((true, "Allowance must be >= 0".to_owned())),
+                            Ok(v) => commit_edit(&mut app, bridge, CamEdit::Allowance(sel_idx, v)),
                             Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                     },

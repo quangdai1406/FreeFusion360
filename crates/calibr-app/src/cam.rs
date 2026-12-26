@@ -84,6 +84,32 @@ pub struct CamOpEntry {
     pub picked_tool: Option<ToolSpec>,
 }
 
+/// One value typed, picked or added in CAM setup.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum CamEdit {
+    AddOperation(CamOpKind),
+    AddTool(ToolKind),
+    ToggleOperation(usize),
+    PickTool(usize, u32),
+    Stepdown(usize, f64),
+    Stepover(usize, f64),
+    Allowance(usize, f64),
+    ScanAngle(usize, f64),
+    ContourSide(usize, ContourSide),
+    ToolKind(usize, ToolKind),
+    Diameter(usize, f64),
+    FluteLength(usize, f64),
+    Spindle(usize, f64),
+    Feed(usize, f64),
+    Plunge(usize, f64),
+    StockMin(usize, f64),
+    StockMax(usize, f64),
+    FitStock,
+    WcsOffset(WorkOffset),
+    WcsOrigin(usize, f64),
+    SafeZ(f64),
+}
+
 /// Interactive CAM Workbench state stored on [`StudioState`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CamWorkbenchState {
@@ -248,9 +274,7 @@ impl CamWorkbenchState {
             entry.tool_id = tool_id;
             entry.picked_tool = picked;
         }
-        if self.library_loaded {
-            self.clear_generated_results();
-        }
+        self.clear_generated_results();
     }
 
     /// Tool number and picked tool for an operation the app seeds or adds on its own. With a
@@ -266,14 +290,18 @@ impl CamWorkbenchState {
     /// Returns tool `idx` for editing. Any edit makes the generated program stale, so the
     /// generated results are dropped first.
     pub fn edit_tool(&mut self, idx: usize) -> Option<&mut ToolSpec> {
-        if self.library_loaded {
-            self.clear_generated_results();
-        }
+        self.clear_generated_results();
         self.tools.get_mut(idx)
     }
 
+    /// Returns operation `idx` for editing, dropping the generated results first.
+    pub(crate) fn edit_operation(&mut self, idx: usize) -> Option<&mut CamOpEntry> {
+        self.clear_generated_results();
+        self.operations.get_mut(idx)
+    }
+
     /// Drops the generated program, simulation, verification and posted G-code, which were
-    /// made with the previous tool list.
+    /// made with the previous setup, tools or operations.
     fn clear_generated_results(&mut self) {
         self.program = None;
         self.dexel_grid = None;
@@ -285,6 +313,7 @@ impl CamWorkbenchState {
         self.gcode_lint = None;
         self.toolpath_length_mm = 0.0;
         self.cycle_time_min = 0.0;
+        self.status = None;
     }
 
     /// Reads a `*.calibr-tools` file and loads it with [`Self::load_tool_library_text`].
@@ -1069,6 +1098,8 @@ impl StudioState {
         };
         self.cam.operations.push(entry);
         self.cam.selected_op_idx = self.cam.operations.len().saturating_sub(1);
+        self.cam.clear_generated_results();
+        self.refresh_cam_overlays();
     }
 
     /// Appends a new cutting tool to the CAM tool library and selects it.
@@ -1105,6 +1136,162 @@ impl StudioState {
         };
         self.cam.tools.push(tool);
         self.cam.selected_tool_idx = self.cam.tools.len().saturating_sub(1);
+        self.cam.clear_generated_results();
+        self.refresh_cam_overlays();
+    }
+
+    /// Applies one CAM setup edit, or returns why its value is rejected and changes nothing.
+    pub(crate) fn apply_cam_edit(&mut self, edit: CamEdit) -> Result<(), &'static str> {
+        match edit {
+            CamEdit::AddOperation(kind) => self.add_cam_operation(kind),
+            CamEdit::AddTool(kind) => self.add_cam_tool(kind),
+            CamEdit::ToggleOperation(idx) => {
+                if let Some(entry) = self.cam.edit_operation(idx) {
+                    entry.enabled = !entry.enabled;
+                }
+            }
+            CamEdit::PickTool(idx, tool_id) => self.cam.pick_operation_tool(idx, tool_id),
+            CamEdit::Stepdown(idx, v) if v > 0.05 => {
+                if let Some(entry) = self.cam.edit_operation(idx) {
+                    entry.stepdown_mm = v;
+                }
+            }
+            CamEdit::Stepdown(..) => return Err("Stepdown must be > 0.05 mm"),
+            CamEdit::Stepover(idx, v) if v > 0.05 => {
+                if let Some(entry) = self.cam.edit_operation(idx) {
+                    entry.stepover_mm = v;
+                }
+            }
+            CamEdit::Stepover(..) => return Err("Stepover must be > 0.05 mm"),
+            CamEdit::Allowance(idx, v) if v >= 0.0 => {
+                if let Some(entry) = self.cam.edit_operation(idx) {
+                    entry.stock_to_leave_mm = v;
+                }
+            }
+            CamEdit::Allowance(..) => return Err("Allowance must be >= 0"),
+            CamEdit::ScanAngle(idx, v) => {
+                if let Some(entry) = self.cam.edit_operation(idx) {
+                    entry.scan_angle_deg = v;
+                }
+            }
+            CamEdit::ContourSide(idx, side) => {
+                if let Some(entry) = self.cam.edit_operation(idx) {
+                    entry.contour_side = side;
+                }
+            }
+            CamEdit::ToolKind(idx, kind) => {
+                if let Some(tool) = self.cam.edit_tool(idx) {
+                    tool.kind = kind;
+                    match kind {
+                        ToolKind::FlatEndMill | ToolKind::TwistDrill => {
+                            tool.corner_radius_mm = 0.0;
+                        }
+                        ToolKind::BallEndMill => {
+                            tool.corner_radius_mm = 0.5 * tool.diameter_mm;
+                        }
+                        ToolKind::BullNoseEndMill => {
+                            tool.corner_radius_mm = (0.15 * tool.diameter_mm).max(0.2);
+                        }
+                        ToolKind::LatheTurningInsert
+                        | ToolKind::Tap
+                        | ToolKind::ThreadMill
+                        | ToolKind::ChamferMill
+                        | ToolKind::SpotDrill
+                        | ToolKind::FaceMill
+                        | ToolKind::Engraver
+                        | ToolKind::BoringBar
+                        | ToolKind::GroovingInsert
+                        | ToolKind::ThreadingInsert => {}
+                    }
+                }
+            }
+            CamEdit::Diameter(idx, v) if v > 0.05 => {
+                if let Some(tool) = self.cam.edit_tool(idx) {
+                    tool.diameter_mm = v;
+                    tool.shank_diameter_mm = tool.shank_diameter_mm.max(v);
+                    tool.holder_diameter_mm = tool.holder_diameter_mm.max(v);
+                    if tool.kind == ToolKind::BallEndMill {
+                        tool.corner_radius_mm = 0.5 * v;
+                    }
+                }
+            }
+            CamEdit::Diameter(..) => return Err("Diameter must be > 0.05 mm"),
+            CamEdit::FluteLength(idx, v) if v > 0.5 => {
+                if let Some(tool) = self.cam.edit_tool(idx) {
+                    tool.flute_length_mm = v;
+                    tool.stickout_mm = tool.stickout_mm.max(v);
+                }
+            }
+            CamEdit::FluteLength(..) => return Err("Flute length must be > 0.5 mm"),
+            CamEdit::Spindle(idx, v) if v >= 100.0 => {
+                if let Some(tool) = self.cam.edit_tool(idx) {
+                    tool.rpm = v;
+                }
+            }
+            CamEdit::Spindle(..) => return Err("RPM must be >= 100"),
+            CamEdit::Feed(idx, v) if v > 1.0 => {
+                if let Some(tool) = self.cam.edit_tool(idx) {
+                    tool.feed_mm_min = v;
+                }
+            }
+            CamEdit::Feed(..) => return Err("Feed must be > 1 mm/min"),
+            CamEdit::Plunge(idx, v) if v > 1.0 => {
+                if let Some(tool) = self.cam.edit_tool(idx) {
+                    tool.plunge_mm_min = v;
+                }
+            }
+            CamEdit::Plunge(..) => return Err("Plunge feed must be > 1"),
+            CamEdit::StockMin(axis, v) => {
+                let (mut min_mm, max_mm) = self.stock_bounds_or_default();
+                if v < max_mm[axis] - 0.1 {
+                    min_mm[axis] = v;
+                    self.set_manual_stock(min_mm, max_mm);
+                } else {
+                    return Err("Stock Min must be < Max");
+                }
+            }
+            CamEdit::StockMax(axis, v) => {
+                let (min_mm, mut max_mm) = self.stock_bounds_or_default();
+                if v > min_mm[axis] + 0.1 {
+                    max_mm[axis] = v;
+                    self.set_manual_stock(min_mm, max_mm);
+                } else {
+                    return Err("Stock Max must be > Min");
+                }
+            }
+            CamEdit::FitStock => {
+                self.cam.clear_generated_results();
+                self.cam.stock_manual = false;
+                self.sync_cam_from_eval(false);
+            }
+            CamEdit::WcsOffset(offset) => {
+                self.cam.clear_generated_results();
+                self.cam.wcs.offset = offset;
+            }
+            CamEdit::WcsOrigin(axis, v) => {
+                self.cam.clear_generated_results();
+                self.cam.wcs.origin_mm[axis] = v;
+            }
+            CamEdit::SafeZ(v) => {
+                self.cam.clear_generated_results();
+                self.cam.safe_z_mm = v;
+            }
+        }
+        self.refresh_cam_overlays();
+        Ok(())
+    }
+
+    fn stock_bounds_or_default(&self) -> ([f64; 3], [f64; 3]) {
+        self.cam
+            .stock
+            .bounds_mm()
+            .unwrap_or(([0.0; 3], [60.0, 40.0, 20.0]))
+    }
+
+    fn set_manual_stock(&mut self, min_mm: [f64; 3], max_mm: [f64; 3]) {
+        self.cam.clear_generated_results();
+        self.cam.stock = StockSpec::BoxStock { min_mm, max_mm };
+        self.cam.stock_manual = true;
     }
 
     /// Loads a tool library into the active tab's CAM workbench and tells the app-hosted AXP engine.
@@ -1586,6 +1773,8 @@ impl StudioState {
     }
 }
 
+#[cfg(test)]
+mod stale_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

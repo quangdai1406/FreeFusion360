@@ -412,13 +412,13 @@ fn picking_an_operation_tool_clears_the_program() -> Result<(), AppError> {
 }
 
 #[test]
-fn editing_a_tool_without_a_library_keeps_the_program() -> Result<(), AppError> {
+fn editing_a_tool_without_a_library_clears_the_program() -> Result<(), AppError> {
     let mut state = plate_with_one_contour()?;
     state.generate_cam_workbench_program()?;
     if let Some(tool) = state.cam.edit_tool(0) {
         tool.diameter_mm = 7.0;
     }
-    assert!(state.cam.program.is_some());
+    assert!(state.cam.program.is_none());
     state.generate_cam_workbench_program()?;
     state.dispatch_action(&StudioAction::CamSimulateStock)?;
     Ok(())
