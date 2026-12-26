@@ -8,12 +8,11 @@ use cadr::brep::TessellationLod;
 use calibr::cam::{
     AdaptivePocketConfig, BrepMachiningFeatures, CamProgram, CollisionReport, Contour2dConfig,
     ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig, GcodeLintReport, GcodeSummary,
-    GougeReport, MachiningPlane, ParallelFinishConfig, PostDialect, StockSpec, ToolKind,
-    ToolLibrary, ToolMove, ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem,
-    WorkOffset, check_toolpath_collisions, extract_brep_machining_features,
-    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_face,
-    generate_parallel_surface_finish, lint_gcode_safety, post_process_gcode, validate_gcode,
-    verify_toolpath_gouges,
+    GougeReport, ParallelFinishConfig, PostDialect, StockSpec, ToolKind, ToolLibrary, ToolMove,
+    ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem, WorkOffset,
+    check_toolpath_collisions, extract_brep_machining_features, generate_adaptive_pocket,
+    generate_contour_2d, generate_drill_cycles, generate_face, generate_parallel_surface_finish,
+    lint_gcode_safety, post_process_gcode, validate_gcode, verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
 use serde::{Deserialize, Serialize};
@@ -131,6 +130,8 @@ pub struct CamWorkbenchState {
     pub gouge_report: Option<GougeReport>,
     /// Holder/shank/rapid collision report against target B-Rep surface.
     pub collision_report: Option<CollisionReport>,
+    /// Why the last verification run could not complete a gouge or collision check.
+    pub verification_error: Option<String>,
     /// Total toolpath length across operations in millimeters.
     pub toolpath_length_mm: f64,
     /// Estimated machining cycle time in minutes.
@@ -156,18 +157,48 @@ impl CamWorkbenchState {
         self.dexel_grid = None;
         self.gouge_report = None;
         self.collision_report = None;
+        self.verification_error = None;
         self.toolpath_length_mm = 0.0;
         self.cycle_time_min = 0.0;
         self.extracted_features = None;
         self.status = None;
     }
 
-    /// Returns `true` when dexel stock simulation has run with zero gouges and zero collisions.
+    /// Returns `true` when the gouge check and every operation's collision check ran and passed.
     #[must_use]
     pub fn is_verified_for_post(&self) -> bool {
-        self.dexel_grid.is_some()
-            && self.gouge_report.as_ref().is_some_and(|g| g.passed)
-            && self.collision_report.as_ref().is_none_or(|c| c.passed)
+        self.post_block_reason().is_none()
+    }
+
+    /// Returns why posting is blocked, or `None` when the program is verified.
+    #[must_use]
+    pub fn post_block_reason(&self) -> Option<String> {
+        let not_run = || Some(CAM_POST_VERIFY_GATE_MSG.to_owned());
+        if self.dexel_grid.is_none() {
+            return not_run();
+        }
+        if let Some(error) = &self.verification_error {
+            return Some(format!("Posting blocked: {error}"));
+        }
+        let Some(gouge) = &self.gouge_report else {
+            return not_run();
+        };
+        if !gouge.passed {
+            return Some(format!(
+                "Posting blocked: gouge check found {:.3} mm gouge",
+                gouge.max_gouge_mm
+            ));
+        }
+        let Some(collision) = &self.collision_report else {
+            return not_run();
+        };
+        (!collision.passed).then(|| {
+            let hits = collision
+                .shank_collision_count
+                .saturating_add(collision.holder_collision_count)
+                .saturating_add(collision.rapid_collision_count);
+            format!("Posting blocked: collision check found {hits} hits")
+        })
     }
 }
 
@@ -248,6 +279,7 @@ impl CamWorkbenchState {
         self.dexel_grid = None;
         self.gouge_report = None;
         self.collision_report = None;
+        self.verification_error = None;
         self.gcode_text.clear();
         self.gcode_summary = None;
         self.gcode_lint = None;
@@ -362,6 +394,7 @@ impl Default for CamWorkbenchState {
             gcode_lint: None,
             gouge_report: None,
             collision_report: None,
+            verification_error: None,
             toolpath_length_mm: 0.0,
             cycle_time_min: 0.0,
             extracted_features: None,
@@ -431,6 +464,58 @@ pub(crate) fn parse_work_offset(raw: &str) -> Result<WorkOffset, AppError> {
         other => Err(AppError::Cli(format!(
             "unknown work offset '{other}'; expected G54..G59"
         ))),
+    }
+}
+
+/// Gouge and collision results for one program, with why any check could not run.
+struct ProgramChecks {
+    gouge: Option<GougeReport>,
+    collision: Option<CollisionReport>,
+    error: Option<String>,
+}
+
+/// Runs the gouge check and every operation's collision check. The collision report is `None`
+/// unless every operation was checked.
+fn verify_program(
+    grid: &DexelGrid,
+    operations: &[ToolpathOperation],
+    surface: &TriangleSurface,
+) -> ProgramChecks {
+    let mut errors = Vec::new();
+    let gouge = verify_toolpath_gouges(grid, surface, 0.05)
+        .map_err(|e| errors.push(format!("gouge check failed to run: {e}")))
+        .ok();
+    let mut reports = Vec::with_capacity(operations.len());
+    for op in operations {
+        match check_toolpath_collisions(op, surface, 0.02) {
+            Ok(report) => reports.push(report),
+            Err(e) => errors.push(format!(
+                "collision check did not run for '{}': {e}",
+                op.name
+            )),
+        }
+    }
+    let all_checked = reports.len() == operations.len();
+    let collision = reports
+        .into_iter()
+        .reduce(|prev, next| CollisionReport {
+            shank_collision_count: prev
+                .shank_collision_count
+                .saturating_add(next.shank_collision_count),
+            holder_collision_count: prev
+                .holder_collision_count
+                .saturating_add(next.holder_collision_count),
+            rapid_collision_count: prev
+                .rapid_collision_count
+                .saturating_add(next.rapid_collision_count),
+            min_clearance_mm: prev.min_clearance_mm.min(next.min_clearance_mm),
+            passed: prev.passed && next.passed,
+        })
+        .filter(|_| all_checked);
+    ProgramChecks {
+        gouge,
+        collision,
+        error: (!errors.is_empty()).then(|| errors.join("; ")),
     }
 }
 
@@ -1315,6 +1400,7 @@ impl StudioState {
         self.cam.dexel_grid = None;
         self.cam.gouge_report = None;
         self.cam.collision_report = None;
+        self.cam.verification_error = None;
         self.cam.gcode_text = gcode;
         self.cam.gcode_summary = Some(summary);
         self.cam.gcode_lint = Some(lint);
@@ -1344,12 +1430,12 @@ impl StudioState {
     /// G-code output and sets a warning toast.
     pub fn post_process_cam_dialect(&mut self, dialect: PostDialect) -> Result<(), AppError> {
         self.cam.dialect = dialect;
-        if !self.cam.is_verified_for_post() {
+        if let Some(reason) = self.cam.post_block_reason() {
             self.cam.gcode_text.clear();
             self.cam.gcode_summary = None;
             self.cam.gcode_lint = None;
-            self.cam.status = Some(CAM_POST_VERIFY_GATE_MSG.to_owned());
-            self.toast = Some((true, CAM_POST_VERIFY_GATE_MSG.to_owned()));
+            self.cam.status = Some(reason.clone());
+            self.toast = Some((true, reason));
             return Ok(());
         }
         let Some(ref prog) = self.cam.program else {
@@ -1422,44 +1508,26 @@ impl StudioState {
         grid.simulate_program(program)
             .map_err(|e| AppError::Render(e.to_string()))?;
 
-        let worst_gouge = verify_toolpath_gouges(&grid, &surface, 0.05).ok();
-        let mut worst_collision: Option<CollisionReport> = None;
-        for op in &program.operations {
-            if op.plane != MachiningPlane::Xy {
-                continue;
-            }
-            if let Ok(cr) = check_toolpath_collisions(op, &surface, 0.02) {
-                worst_collision = Some(match worst_collision {
-                    None => cr,
-                    Some(prev) => CollisionReport {
-                        shank_collision_count: prev
-                            .shank_collision_count
-                            .saturating_add(cr.shank_collision_count),
-                        holder_collision_count: prev
-                            .holder_collision_count
-                            .saturating_add(cr.holder_collision_count),
-                        rapid_collision_count: prev
-                            .rapid_collision_count
-                            .saturating_add(cr.rapid_collision_count),
-                        min_clearance_mm: prev.min_clearance_mm.min(cr.min_clearance_mm),
-                        passed: prev.passed && cr.passed,
-                    },
-                });
-            }
-        }
+        let checks = verify_program(&grid, &program.operations, &surface);
 
         let removed_mm3 = grid.removed_volume_mm3().unwrap_or(0.0);
         self.cam.dexel_grid = Some(grid);
-        self.cam.gouge_report = worst_gouge;
-        self.cam.collision_report = worst_collision;
+        self.cam.gouge_report = checks.gouge;
+        self.cam.collision_report = checks.collision;
+        self.cam.verification_error = checks.error;
         self.cam.error = None;
         let msg = format!(
             "Dexel simulated: removed {:.1} mm³ (gouge {})",
             removed_mm3,
-            worst_gouge.map_or("n/a", |g| if g.passed { "PASS" } else { "WARN" })
+            checks
+                .gouge
+                .map_or("n/a", |g| if g.passed { "PASS" } else { "WARN" })
         );
+        let blocked = self.cam.post_block_reason();
+        let warn = blocked.is_some();
+        let msg = blocked.map_or_else(|| msg.clone(), |reason| format!("{msg}. {reason}"));
         self.cam.status = Some(msg.clone());
-        self.toast = Some((false, msg));
+        self.toast = Some((warn, msg));
         self.refresh_cam_overlays();
         Ok(())
     }
@@ -1520,3 +1588,5 @@ impl StudioState {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod verify_tests;
