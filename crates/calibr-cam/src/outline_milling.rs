@@ -1,5 +1,7 @@
 //! Stock, facing, outline contour and safety gate limits shared by `calibr cam`, AXP and the app.
 
+use cadr::brep::{BrepModel, Curve, SolidId, Surface};
+
 use crate::pocket_clearance::sticks_out;
 use crate::post::PostDialect;
 use crate::safety::SafetyGateConfig;
@@ -97,4 +99,39 @@ pub fn outline_milling(
             expect_indexed_planes: false,
         },
     }
+}
+
+/// Why an outline operation on a part that is not flat and straight is refused.
+pub const CURVED_REFUSAL: &str = "parts with a curved face or edge (arc, circle, spline or fillet) are not supported, because the contour follows straight segments and could cut into the curve";
+
+/// `true` only when every face of the solid is a plane and every edge is a line.
+pub fn is_flat_and_straight(model: &BrepModel, solid_id: SolidId) -> bool {
+    let Some(solid) = model.solids.get(solid_id) else {
+        return false;
+    };
+    let straight = |loop_id| {
+        model.loop_coedges(loop_id).is_ok_and(|coedges| {
+            coedges.into_iter().all(|id| {
+                model
+                    .coedges
+                    .get(id)
+                    .and_then(|coedge| model.edges.get(coedge.edge))
+                    .is_some_and(|edge| matches!(edge.curve, Curve::Line { .. }))
+            })
+        })
+    };
+    std::iter::once(&solid.outer_shell)
+        .chain(&solid.inner_shells)
+        .all(|&shell_id| {
+            model.shells.get(shell_id).is_some_and(|shell| {
+                shell.faces.iter().all(|&face_id| {
+                    model.faces.get(face_id).is_some_and(|face| {
+                        matches!(face.surface, Surface::Plane { .. })
+                            && std::iter::once(&face.outer_loop)
+                                .chain(&face.inner_loops)
+                                .all(|&loop_id| straight(loop_id))
+                    })
+                })
+            })
+        })
 }

@@ -194,6 +194,14 @@ fn every_workspace_profile_and_toolbar_button_dispatches_via_unified_action_bus(
     })?;
     assert!(!bracket_base.bodies.is_empty());
 
+    let mut box_base = StudioState::blank();
+    box_base.automation_enabled = true;
+    box_base.dispatch_action(&StudioAction::DocApplyCst {
+        cst_source: "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"P\"\nfeature 1 box \"b\" body=1 {\n    width = 40 mm\n    depth = 30 mm\n    height = 10 mm\n}\n"
+            .to_owned(),
+    })?;
+    assert!(!box_base.bodies.is_empty());
+
     let mut fea_bracket_base = StudioState::blank();
     fea_bracket_base.automation_enabled = true;
     fea_bracket_base.dispatch_action(&StudioAction::DocOpenSample {
@@ -295,6 +303,10 @@ fn every_workspace_profile_and_toolbar_button_dispatches_via_unified_action_bus(
                             && matches!(label, "Extend" | "Thicken")
                         {
                             surface_base.clone()
+                        } else if mode == WorkspaceMode::Cam
+                            && matches!(label, "Generate" | "Simulate")
+                        {
+                            box_base.clone()
                         } else if matches!(label, "Boolean") {
                             fea_bracket_base.clone()
                         } else {

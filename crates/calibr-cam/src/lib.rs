@@ -38,7 +38,7 @@ pub use error::CamError;
 pub use indexed::{
     IndexedOperation, IndexedWorkPlane, build_indexed_world_operations, safe_retract_transition,
 };
-pub use outline_milling::{OutlineMilling, outline_milling};
+pub use outline_milling::{CURVED_REFUSAL, OutlineMilling, is_flat_and_straight, outline_milling};
 pub use post::{
     GcodeLintReport, GcodeSummary, PostDialect, lint_gcode_safety, post_process_gcode,
     post_process_indexed_gcode, post_process_with_template, validate_gcode,
