@@ -10,6 +10,12 @@ use crate::tools::StockSpec;
 
 const TOP_ALLOWANCE_MM: f64 = 1.0;
 
+/// Dexel cell size that `calibr cam` and AXP use to check a program against box stock.
+pub fn gate_resolution_mm(stock_min: [f64; 3], stock_max: [f64; 3]) -> f64 {
+    let stock_span = (stock_max[0] - stock_min[0]).max(stock_max[1] - stock_min[1]);
+    (stock_span / 48.0).clamp(0.5, 2.5)
+}
+
 /// Facing and zero allowance contour setup for one part, and the gate limits that judge it.
 #[derive(Debug, Clone)]
 pub struct OutlineMilling {
@@ -54,7 +60,6 @@ pub fn outline_milling(
         bmax[2] + TOP_ALLOWANCE_MM,
     ];
     let safe_z = stock_max[2] + 10.0;
-    let stock_span = (stock_max[0] - stock_min[0]).max(stock_max[1] - stock_min[1]);
     OutlineMilling {
         stock: StockSpec::BoxStock {
             min_mm: stock_min,
@@ -95,7 +100,7 @@ pub fn outline_milling(
             min_rapid_z_mm: stock_max[2],
             gouge_tol_mm: 0.05,
             collision_tol_mm: 0.0,
-            dexel_resolution_mm: (stock_span / 48.0).clamp(0.5, 2.5),
+            dexel_resolution_mm: gate_resolution_mm(stock_min, stock_max),
             expect_indexed_planes: false,
         },
     }
