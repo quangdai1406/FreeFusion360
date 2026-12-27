@@ -1344,10 +1344,27 @@ impl StudioState {
                 json!({
                     "removed_volume_mm3": removed,
                     "gouge_passed": passed,
+                    "passed": self.cam.is_verified_for_post(),
+                    "blocked_reason": self.cam.post_block_reason(),
                 }),
             )
         };
         Ok(out)
+    }
+
+    /// Reports whether a post attempt produced G-code, replacing `success` with the block reason when it did not.
+    pub(super) fn cam_post_reply(&self, success: String, mut data: Value) -> (String, Value) {
+        let posted = !self.cam.gcode_text.is_empty();
+        let reason = (!posted).then(|| {
+            self.cam
+                .post_block_reason()
+                .unwrap_or_else(|| crate::cam::CAM_POST_VERIFY_GATE_MSG.to_owned())
+        });
+        if let Value::Object(map) = &mut data {
+            map.insert("posted".to_owned(), json!(posted));
+            map.insert("blocked_reason".to_owned(), json!(reason));
+        }
+        (reason.unwrap_or(success), data)
     }
 
     pub(super) fn action_cam_set_dialect(
@@ -1358,7 +1375,7 @@ impl StudioState {
             let parsed = crate::cam::parse_post_dialect(dialect)?;
             self.post_process_cam_dialect(parsed)?;
             let lines = self.cam.gcode_summary.as_ref().map_or(0, |s| s.line_count);
-            (
+            self.cam_post_reply(
                 format!(
                     "Set CAM post dialect to {}",
                     crate::cam::post_dialect_label(parsed)
