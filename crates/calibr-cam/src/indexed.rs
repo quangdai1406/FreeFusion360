@@ -447,7 +447,7 @@ mod tests {
         IndexedOperation, IndexedWorkPlane, build_indexed_world_operations, safe_retract_transition,
     };
     use crate::error::norm3;
-    use crate::post::{PostDialect, post_process_indexed_gcode, validate_gcode};
+    use crate::post::{PostDialect, post_process_indexed_gcode};
     use crate::toolpath::{
         Contour2dConfig, ContourSide, DrillCycleConfig, DrillHole, generate_contour_2d,
         generate_drill_cycles,
@@ -591,28 +591,7 @@ mod tests {
                 &[op1.clone(), op2.clone()],
                 dialect,
             );
-            if !matches!(dialect, PostDialect::Fanuc | PostDialect::Haas) {
-                assert!(result.is_err(), "{dialect:?} must refuse a tilted plane");
-                continue;
-            }
-            let gcode = result?;
-            let summary = validate_gcode(&gcode)?;
-            assert!(summary.has_percent_framing);
-            assert!(summary.has_program_end);
-            assert!(summary.has_safe_retract);
-            assert!(
-                summary.g_codes.contains("G68.2"),
-                "dialect {dialect:?} missing G68.2 tilted workplane activation"
-            );
-            assert!(
-                summary.g_codes.contains("G53.1"),
-                "dialect {dialect:?} missing G53.1 tilted workplane orientation"
-            );
-            assert!(
-                summary.g_codes.contains("G69"),
-                "dialect {dialect:?} missing G69 tilted workplane cancel"
-            );
-            assert!(gcode.contains("A30.000 B45.000 C15.000"));
+            assert!(result.is_err(), "{dialect:?} must refuse a tilted plane");
         }
         Ok(())
     }

@@ -437,12 +437,6 @@ pub fn cmd_cam(
     if rapids_unchecked {
         safety_gates.push_str("; not checked: rapids into stock on a tilted tool axis");
     }
-    if indexed_job
-        .as_ref()
-        .is_some_and(|(ops, _)| ops.iter().any(|op| op.workplane.is_tilted()))
-    {
-        safety_gates.push_str("; tilted-plane commands not verified against a controller manual");
-    }
     let uncut = safety.as_ref().map_or_else(
         || "not checked: the uncut material gate does not cover indexed toolpaths".to_string(),
         |safety| {
@@ -1314,7 +1308,11 @@ mod tests {
             "cam_ix_flute",
             tool,
             &[],
-            &["may cut deeper than flute length in '", "uncut stock"],
+            &[
+                "nothing written",
+                "may cut deeper than flute length in '",
+                "uncut stock",
+            ],
         )
     }
 
@@ -1371,15 +1369,30 @@ mod tests {
         assert!(
             gouging_err
                 .as_deref()
-                .is_some_and(|m| m.contains("gouge check failed"))
+                .is_some_and(|m| m.contains("tilted 3+2 indexed output is refused for fanuc: "))
         );
         assert!(!guard.0.join("gouging.nc").exists());
-        let fanuc_val: serde_json::Value = serde_json::from_str(&dispatch(fanuc_cli)?)?;
-        assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
-        assert_eq!(
-            fanuc_val["safety_gates"],
-            serde_json::json!(format!("{INDEXED_PASS}{RAPIDS_UNCHECKED}{TILT_UNVERIFIED}"))
+        let tilted_err = dispatch(fanuc_cli).err().ok_or("expected a refusal")?;
+        assert!(
+            tilted_err
+                .to_string()
+                .contains("tilted 3+2 indexed output is refused for fanuc: ")
         );
+        assert!(!fanuc_nc.exists());
+        let flat_json = dispatch(Cli::try_parse_from([
+            "calibr",
+            "cam",
+            &part_path.display().to_string(),
+            "--output",
+            &fanuc_nc.display().to_string(),
+            "--indexed",
+            "--backend",
+            "cpu",
+            "--json",
+        ])?)?;
+        let fanuc_val: serde_json::Value = serde_json::from_str(&flat_json)?;
+        assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
+        assert_eq!(fanuc_val["safety_gates"], serde_json::json!(INDEXED_PASS));
         assert_eq!(
             fanuc_val["uncut_material"],
             serde_json::json!(
@@ -1387,51 +1400,42 @@ mod tests {
             )
         );
         assert_eq!(fanuc_val["backend"], serde_json::json!("cpu"));
-        assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([0.0, -10.0, 0.0]));
-        let fanuc_gcode = fs::read_to_string(&fanuc_nc)?;
-        assert!(fanuc_gcode.contains("G68.2"));
-        assert!(fanuc_gcode.contains("G53.1"));
-        assert!(fanuc_gcode.contains("G69"));
+        assert_eq!(fanuc_val["tilt_deg"], serde_json::json!([0.0, 0.0, 0.0]));
+        assert!(!fs::read_to_string(&fanuc_nc)?.contains("G68.2"));
 
         for dialect in ["fanuc", "haas", "siemens", "grbl", "linux-cnc"] {
-            let supported = matches!(dialect, "fanuc" | "haas");
             let kept = guard.0.join(format!("{dialect}_kept.nc"));
             fs::write(&kept, b"sentinel\r\n\0")?;
             let fresh = guard.0.join(format!("{dialect}_fresh.nc"));
-            for nc_path in [&fresh, &kept] {
-                let result = dispatch(Cli::try_parse_from([
-                    "calibr",
-                    "cam",
-                    &part_path.display().to_string(),
-                    "--output",
-                    &nc_path.display().to_string(),
-                    "--dialect",
-                    dialect,
-                    "--indexed",
-                    "--tilt-b",
-                    "-10.0",
-                ])?);
-                if supported {
-                    let text = result?;
-                    let line = format!(
-                        "  safety gates: {INDEXED_PASS}{RAPIDS_UNCHECKED}{TILT_UNVERIFIED}\n"
-                    );
-                    assert!(text.contains(&line), "{text}");
-                    let gcode = fs::read_to_string(nc_path)?;
-                    assert!(gcode.contains("G68.2 X0.000 Y0.000 Z0.000 I0.000 J-10.000 K0.000"));
-                    assert!(gcode.contains("G53.1"));
-                    assert!(gcode.contains("G69"));
-                } else {
+            for (flag, angle) in [
+                ("--tilt-a", "30"),
+                ("--tilt-b", "-10.0"),
+                ("--tilt-c", "30"),
+            ] {
+                for nc_path in [&fresh, &kept] {
+                    let result = dispatch(Cli::try_parse_from([
+                        "calibr",
+                        "cam",
+                        &part_path.display().to_string(),
+                        "--output",
+                        &nc_path.display().to_string(),
+                        "--dialect",
+                        dialect,
+                        "--indexed",
+                        flag,
+                        angle,
+                    ])?);
                     let message = result.err().ok_or("expected a refusal")?.to_string();
                     let reason = format!("tilted 3+2 indexed output is refused for {dialect}: ");
                     assert!(message.contains(&reason), "{message}");
-                    assert!(message.ends_with("; use fanuc or haas"), "{message}");
+                    assert!(
+                        message.ends_with(": this post has no verified tilted-plane command"),
+                        "{message}"
+                    );
                 }
             }
-            if !supported {
-                assert!(!fresh.exists());
-                assert_eq!(fs::read(&kept)?, b"sentinel\r\n\0");
-            }
+            assert!(!fresh.exists());
+            assert_eq!(fs::read(&kept)?, b"sentinel\r\n\0");
 
             let flat = guard.0.join(format!("{dialect}_flat.nc"));
             let text = dispatch(Cli::try_parse_from([
@@ -1467,11 +1471,6 @@ mod tests {
         }
         Ok(())
     }
-
-    const TILT_UNVERIFIED: &str =
-        "; tilted-plane commands not verified against a controller manual";
-
-    const RAPIDS_UNCHECKED: &str = "; not checked: rapids into stock on a tilted tool axis";
 
     const INDEXED_PASS: &str = "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, machine retracts, rotary index moves, controller tilted-plane transform";
 
@@ -1509,7 +1508,6 @@ mod tests {
                 .err()
                 .map(|e| e.to_string())
                 .ok_or("CAM should have refused")?;
-            assert!(message.contains("nothing written"), "{message}");
             for part in expected {
                 assert!(message.contains(part), "{message}");
             }
@@ -1528,13 +1526,13 @@ mod tests {
             "cam_ix_shank",
             tool.clone(),
             &[],
-            &["collision", " 0 holder"],
+            &["nothing written", "collision", " 0 holder"],
         )?;
         assert_indexed_refusal(
             "cam_ix_tilt",
             tool,
             &["--tilt-b", "-10.0"],
-            &["collision", " 0 holder"],
+            &["tilted 3+2 indexed output is refused for fanuc: "],
         )
     }
 
@@ -1542,7 +1540,12 @@ mod tests {
     fn cli_cam_indexed_refuses_a_holder_collision() -> Result<(), Box<dyn std::error::Error>> {
         let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
         tool.stickout_mm = 8.0;
-        assert_indexed_refusal("cam_ix_holder", tool, &[], &["collision", "hit: 0 shank"])
+        assert_indexed_refusal(
+            "cam_ix_holder",
+            tool,
+            &[],
+            &["nothing written", "collision", "hit: 0 shank"],
+        )
     }
 
     #[test]

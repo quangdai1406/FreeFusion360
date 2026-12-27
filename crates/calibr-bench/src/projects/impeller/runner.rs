@@ -106,7 +106,7 @@ impl BenchProject for ImpellerBenchProject {
         )?;
 
         let cam_step1 = run_timed_stage(
-            "Step 1/4 CAM (6-channel 3+2 + G-code)",
+            "Step 1/4 CAM (6-channel 3+2)",
             "step1_cam_3plus2",
             total_t0,
             &mut timings,
@@ -118,8 +118,6 @@ impl BenchProject for ImpellerBenchProject {
                         tools: &tools,
                         imp_eval: &imp_step1,
                         assembly: &assembly,
-                        out_dir: Some(out_dir),
-                        tag: "step1",
                     },
                     &client,
                     dtype,
@@ -182,26 +180,32 @@ impl BenchProject for ImpellerBenchProject {
 
         let (cam1_max_gouge, cam1_collisions) = cam_gouge_and_collisions(&cam_step1);
         assertions.push(AssertionResult {
-            name: "step1_cam_gouge_collision_and_lint".to_string(),
+            name: "step1_cam_gouge_and_collision".to_string(),
             passed: cam_step1.total_gouge_cells == 0
                 && cam1_max_gouge <= 0.05
-                && cam1_collisions == 0
-                && cam_step1.impeller_lint.passed
-                && cam_step1.housing_lint.passed,
+                && cam1_collisions == 0,
             actual: format!(
-                "max_gouge={:.4} mm, gouge_cells={}, collisions={}, lint_ok={}",
-                cam1_max_gouge,
-                cam_step1.total_gouge_cells,
-                cam1_collisions,
-                cam_step1.impeller_lint.passed && cam_step1.housing_lint.passed
+                "max_gouge={:.4} mm, gouge_cells={}, collisions={}",
+                cam1_max_gouge, cam_step1.total_gouge_cells, cam1_collisions
             ),
-            threshold: "max_gouge <= 0.05 mm && cells == 0 && collisions == 0 && lint == true"
-                .to_string(),
+            threshold: "max_gouge <= 0.05 mm && cells == 0 && collisions == 0".to_string(),
             notes: format!(
                 "impeller_ops={}, housing_ops={}",
                 cam_step1.impeller_ops.len(),
                 cam_step1.housing_ops.len()
             ),
+        });
+
+        assertions.push(AssertionResult {
+            name: "step1_cam_tilted_posting_refused".to_string(),
+            passed: !cam_step1.impeller_post_refusal.is_empty()
+                && !cam_step1.housing_post_refusal.is_empty(),
+            actual: format!(
+                "impeller posting refused: {}; housing posting refused: {}",
+                cam_step1.impeller_post_refusal, cam_step1.housing_post_refusal
+            ),
+            threshold: "tilted setups are refused and no NC program is written".to_string(),
+            notes: "No G-code was written or linted".to_string(),
         });
 
         // -----------------------------------------------------------------
@@ -409,8 +413,6 @@ impl BenchProject for ImpellerBenchProject {
                         tools: &tools,
                         imp_eval: &imp_step4,
                         assembly: &assembly,
-                        out_dir: Some(out_dir),
-                        tag: "step4",
                     },
                     &client,
                     dtype,
@@ -433,9 +435,7 @@ impl BenchProject for ImpellerBenchProject {
                 && cam_step4.impeller_ops.len() == step4_params.blade_count * 2
                 && cam_step4.total_gouge_cells == 0
                 && cam4_max_gouge <= 0.05
-                && cam4_collisions == 0
-                && cam_step4.impeller_lint.passed
-                && cam_step4.housing_lint.passed,
+                && cam4_collisions == 0,
             actual: format!(
                 "open_edges={}/{}, dangling={}, bore=`{}`, ops7={}, gouge={:.4} mm, coll={}, pdf={}, dxf={}",
                 imp_step4.topology.open_brep_edges,
@@ -449,7 +449,7 @@ impl BenchProject for ImpellerBenchProject {
                 dxf_ok
             ),
             threshold: "0 open, 0 dangling, Ø26 H7/g6, 14 impeller ops, 0 gouges/collisions, PDF+DXF ok".to_string(),
-            notes: "Verified end-to-end CAD -> 2D PTN -> CAM regen after 6->7 blade mutation".to_string(),
+            notes: "Verified CAD -> 2D PTN -> CAM toolpath regen after 6->7 blade mutation; G-code posting refused (tilted workplanes)".to_string(),
         });
 
         // -----------------------------------------------------------------
@@ -511,19 +511,6 @@ impl BenchProject for ImpellerBenchProject {
         if let Some(ref p) = draw_step4.dxf_path {
             artifacts.insert("drawing_dxf".to_string(), p.display().to_string());
         }
-        if let Some(ref p) = cam_step1.impeller_nc_path {
-            artifacts.insert("gcode_impeller_step1".to_string(), p.display().to_string());
-        }
-        if let Some(ref p) = cam_step1.housing_nc_path {
-            artifacts.insert("gcode_housing_step1".to_string(), p.display().to_string());
-        }
-        if let Some(ref p) = cam_step4.impeller_nc_path {
-            artifacts.insert("gcode_impeller_step4".to_string(), p.display().to_string());
-        }
-        if let Some(ref p) = cam_step4.housing_nc_path {
-            artifacts.insert("gcode_housing_step4".to_string(), p.display().to_string());
-        }
-
         let shots = run_timed_stage(
             "Shots (11 viewport scenes)",
             "shots_and_scene_build",
@@ -638,7 +625,7 @@ fn build_honest_rubric(assertions: &[AssertionResult]) -> Result<RubricScorecard
     let cad_watertight = gate_passed(assertions, "step1_impeller_watertight");
     let cad_asm = gate_passed(assertions, "step1_assembly_mates_and_interference");
     let cad_draw = gate_passed(assertions, "step1_drawing_ptn_and_housing_bore");
-    let cam_ok = gate_passed(assertions, "step1_cam_gouge_collision_and_lint");
+    let cam_ok = gate_passed(assertions, "step1_cam_gouge_and_collision");
     let cae_static = gate_passed(assertions, "step2_static_equilibrium_and_fos")
         && gate_passed(assertions, "step3_stress_reduction_and_ptn_survival");
     let cae_modal = gate_passed(assertions, "step2_modal_frequencies_and_doublet");
@@ -700,8 +687,8 @@ fn build_honest_rubric(assertions: &[AssertionResult]) -> Result<RubricScorecard
             category: "CAM".to_string(),
             criterion: "Haas G-Code Post-Processing & Safety Linting".to_string(),
             max_points: 7.0,
-            score: if cam_ok { 7.0 } else { 0.0 },
-            rationale: "Balanced `G68.2`/`G69` indexed blocks, zero NaN/Inf literals, and safe rapid retracts verified via `lint_gcode_safety`.".to_string(),
+            score: 0.0,
+            rationale: "Not scored: posting of the tilted 3+2 setups is refused, so no NC program is written or linted.".to_string(),
         },
         RubricCriterion {
             category: "CAE".to_string(),

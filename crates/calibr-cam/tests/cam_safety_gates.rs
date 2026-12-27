@@ -786,20 +786,17 @@ fn gcode_safety_linter_passes_valid_dialects_and_rejects_defects() -> Result<(),
 
     let top_only_ops = &indexed_ops[..1];
     for dialect in all_dialects {
-        let tilted: &[IndexedOperation] = match dialect {
-            PostDialect::Fanuc | PostDialect::Haas => &indexed_ops,
-            _ => top_only_ops,
-        };
-        for ops in [top_only_ops, tilted] {
-            let gcode = post_process_indexed_gcode(2002, "INDEXED_SAFE", &wcs, ops, dialect)?;
-            let report = lint_gcode_safety(&gcode, 10.0, true)?;
-            assert!(
-                report.passed,
-                "indexed lint failed for {dialect:?}: {:?}",
-                report.warnings
-            );
-            assert_eq!(report.min_observed_rapid_z_mm, Some(15.0));
-        }
+        assert!(
+            post_process_indexed_gcode(2002, "INDEXED_SAFE", &wcs, &indexed_ops, dialect).is_err()
+        );
+        let gcode = post_process_indexed_gcode(2002, "INDEXED_SAFE", &wcs, top_only_ops, dialect)?;
+        let report = lint_gcode_safety(&gcode, 10.0, true)?;
+        assert!(
+            report.passed,
+            "indexed lint failed for {dialect:?}: {:?}",
+            report.warnings
+        );
+        assert_eq!(report.min_observed_rapid_z_mm, Some(15.0));
     }
 
     // Synthetic defect 1a: explicit low G00 below min_rapid_z_mm.

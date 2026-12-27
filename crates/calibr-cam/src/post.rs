@@ -144,7 +144,7 @@ pub fn post_process_with_template(
     Ok(out)
 }
 
-/// Post-processes 3+2 [`IndexedOperation`]s into G-code; tilted workplanes are refused except for Fanuc and Haas.
+/// Post-processes 3+2 [`IndexedOperation`]s into G-code; tilted workplanes are refused for every dialect.
 pub fn post_process_indexed_gcode(
     program_number: u32,
     name: &str,
@@ -162,26 +162,16 @@ pub fn post_process_indexed_gcode(
         op.validate()?;
     }
     if operations.iter().any(|op| op.workplane.is_tilted()) {
-        let refusal = match dialect {
-            PostDialect::Fanuc | PostDialect::Haas => None,
-            PostDialect::Siemens => Some((
-                "siemens",
-                "the CYCLE800 arguments this post would write are not verified against a Siemens manual",
-            )),
-            PostDialect::Grbl => Some((
-                "grbl",
-                "this post has no tilted-plane command for it, so the toolpath would run in the untilted frame",
-            )),
-            PostDialect::LinuxCnc => Some((
-                "linux-cnc",
-                "the LinuxCNC G-code reference lists no G68.2, so this post has no tilted-plane command for it",
-            )),
+        let dialect_name = match dialect {
+            PostDialect::Fanuc => "fanuc",
+            PostDialect::Haas => "haas",
+            PostDialect::Siemens => "siemens",
+            PostDialect::Grbl => "grbl",
+            PostDialect::LinuxCnc => "linux-cnc",
         };
-        if let Some((dialect_name, why)) = refusal {
-            return Err(CamError::PostProcess(format!(
-                "tilted 3+2 indexed output is refused for {dialect_name}: {why}; use fanuc or haas"
-            )));
-        }
+        return Err(CamError::PostProcess(format!(
+            "tilted 3+2 indexed output is refused for {dialect_name}: this post has no verified tilted-plane command"
+        )));
     }
 
     let template = &PostTemplate::builtin(dialect);
@@ -205,35 +195,7 @@ pub fn post_process_indexed_gcode(
         emit_safe_retract(&mut out, template)?;
         emit_tool_change(&mut out, op, template)?;
 
-        let tilted = wp.is_tilted();
-        if tilted {
-            writeln!(
-                out,
-                "G68.2 X{} Y{} Z{} I{} J{} K{}",
-                fmt_finite(wp.origin_mm[0], 3)?,
-                fmt_finite(wp.origin_mm[1], 3)?,
-                fmt_finite(wp.origin_mm[2], 3)?,
-                fmt_finite(wp.a_deg, 3)?,
-                fmt_finite(wp.b_deg, 3)?,
-                fmt_finite(wp.c_deg, 3)?,
-            )
-            .map_err(fmt_err)?;
-            writeln!(out, "G53.1").map_err(fmt_err)?;
-            writeln!(
-                out,
-                "G00 A{} B{} C{}",
-                fmt_finite(wp.a_deg, 3)?,
-                fmt_finite(wp.b_deg, 3)?,
-                fmt_finite(wp.c_deg, 3)?,
-            )
-            .map_err(fmt_err)?;
-        }
-
         emit_operation_body(&mut out, op, template)?;
-
-        if tilted {
-            writeln!(out, "G69").map_err(fmt_err)?;
-        }
     }
 
     emit_program_footer(&mut out, template)?;
@@ -1211,7 +1173,7 @@ fn fmt_err(err: std::fmt::Error) -> CamError {
 
 #[cfg(test)]
 mod tests {
-    use super::{PostDialect, post_process_indexed_gcode, validate_gcode};
+    use super::{PostDialect, post_process_indexed_gcode};
     use crate::indexed::{IndexedOperation, IndexedWorkPlane};
     use crate::toolpath::{Contour2dConfig, ContourSide, generate_contour_2d};
     use crate::tools::{ToolSpec, WorkCoordinateSystem};
@@ -1246,24 +1208,11 @@ mod tests {
     }
 
     #[test]
-    fn indexed_post_emits_native_dialect_workplane_blocks() -> Result<(), Box<dyn std::error::Error>>
-    {
+    fn indexed_post_refuses_a_tilted_workplane_in_every_dialect()
+    -> Result<(), Box<dyn std::error::Error>> {
         let op = sample_indexed_op()?;
         let ops = std::slice::from_ref(&op);
         let wcs = WorkCoordinateSystem::default();
-
-        for dialect in [PostDialect::Fanuc, PostDialect::Haas] {
-            let gcode = post_process_indexed_gcode(1001, "PART", &wcs, ops, dialect)?;
-            let summary = validate_gcode(&gcode)?;
-            assert!(summary.has_percent_framing);
-            assert!(summary.has_program_end);
-            assert!(summary.has_safe_retract);
-            assert!(gcode.contains("G68.2 X12.000 Y8.000 Z5.000 I30.000 J45.000 K15.000"));
-            assert!(gcode.contains("G53.1"));
-            assert!(summary.g_codes.contains("G68.2"));
-            assert!(summary.g_codes.contains("G53.1"));
-            assert!(summary.g_codes.contains("G69"));
-        }
 
         for (dialect, name) in REFUSING {
             let message = post_process_indexed_gcode(1001, "PART", &wcs, ops, dialect)
@@ -1274,12 +1223,17 @@ mod tests {
                 message.contains(&format!("refused for {name}: ")),
                 "{message}"
             );
-            assert!(message.ends_with("; use fanuc or haas"), "{message}");
+            assert!(
+                message.ends_with(": this post has no verified tilted-plane command"),
+                "{message}"
+            );
         }
         Ok(())
     }
 
-    const REFUSING: [(PostDialect, &str); 3] = [
+    const REFUSING: [(PostDialect, &str); 5] = [
+        (PostDialect::Fanuc, "fanuc"),
+        (PostDialect::Haas, "haas"),
         (PostDialect::Siemens, "siemens"),
         (PostDialect::Grbl, "grbl"),
         (PostDialect::LinuxCnc, "linux-cnc"),
