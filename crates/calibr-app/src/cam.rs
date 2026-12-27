@@ -10,10 +10,11 @@ use calibr::cam::{
     Contour2dConfig, ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig,
     GcodeLintReport, GcodeSummary, GougeReport, ParallelFinishConfig, PostDialect, StockSpec,
     ToolKind, ToolLibrary, ToolMove, ToolSpec, ToolpathOperation, TriangleSurface,
-    WorkCoordinateSystem, WorkOffset, check_toolpath_collisions, extract_brep_machining_features,
-    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_face,
-    generate_parallel_surface_finish, is_flat_and_straight, lint_gcode_safety, outline_milling,
-    post_process_gcode, validate_gcode, verify_toolpath_gouges,
+    WorkCoordinateSystem, WorkOffset, check_program_rapids, check_toolpath_collisions,
+    extract_brep_machining_features, generate_adaptive_pocket, generate_contour_2d,
+    generate_drill_cycles, generate_face, generate_parallel_surface_finish, is_flat_and_straight,
+    lint_gcode_safety, outline_milling, post_process_gcode, rapid_refusal_lines, validate_gcode,
+    verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
 use serde::{Deserialize, Serialize};
@@ -724,6 +725,14 @@ fn push_arc_segments(
         });
         prev = next;
     }
+}
+
+fn stock_resolution_mm(smin: [f64; 3], smax: [f64; 3]) -> f64 {
+    let span_xy = (smax[0] - smin[0])
+        .abs()
+        .max((smax[1] - smin[1]).abs())
+        .max(1.0);
+    (span_xy / 32.0).clamp(0.5, 2.5)
 }
 
 /// Builds a translucent 3D [`OverlayMesh3d`] representing a simulated [`DexelGrid`] stock heightfield.
@@ -1678,6 +1687,26 @@ impl StudioState {
             stock: self.cam.stock,
             operations: built_ops,
         };
+        let (smin, smax) = program
+            .stock
+            .bounds_mm()
+            .map_err(|e| AppError::Render(e.to_string()))?;
+        let rapids = check_program_rapids(
+            &program.stock,
+            &program.operations,
+            stock_resolution_mm(smin, smax),
+        )
+        .map_err(|e| AppError::Render(e.to_string()))?;
+        let mut refusals = rapid_refusal_lines(&rapids.hits);
+        if rapids.unchecked {
+            refusals.push("a tilted-axis rapid cannot be checked against the stock".to_owned());
+        }
+        if !refusals.is_empty() {
+            let reason = refusals.join("; ");
+            self.cam.error = Some(reason.clone());
+            self.toast = Some((true, reason.clone()));
+            return Err(AppError::Render(reason));
+        }
         let (length_mm, cycle_min) = calibr_axp::compute_toolpath_metrics(&program);
         let gcode = post_process_gcode(&program, self.cam.dialect)
             .map_err(|e| AppError::Render(e.to_string()))?;
@@ -1794,11 +1823,7 @@ impl StudioState {
             .stock
             .bounds_mm()
             .map_err(|e| AppError::Render(e.to_string()))?;
-        let span_xy = (smax[0] - smin[0])
-            .abs()
-            .max((smax[1] - smin[1]).abs())
-            .max(1.0);
-        let res_mm = (span_xy / 32.0).clamp(0.5, 2.5);
+        let res_mm = stock_resolution_mm(smin, smax);
 
         let mut grid = DexelGrid::from_stock(&program.stock, res_mm)
             .map_err(|e| AppError::Render(e.to_string()))?;
@@ -1891,6 +1916,8 @@ impl StudioState {
 mod body_tests;
 #[cfg(test)]
 mod outline_tests;
+#[cfg(test)]
+mod rapid_tests;
 #[cfg(test)]
 mod safe_z_tests;
 #[cfg(test)]

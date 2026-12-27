@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::error::CamError;
+use crate::rapid::rapid_refusal_lines;
 use crate::safety::{GateResult, SafetyGateReport};
 use crate::toolpath::{CamProgram, MachiningPlane, NcProgramGroup, OperationKind, ToolMove};
 use crate::tools::{StockSpec, ToolSpec, WorkCoordinateSystem};
@@ -123,6 +124,12 @@ impl SetupSheet {
         }
         for name in &self.safety.flute_overruns {
             lines.push(format!("  Cut deeper than flute length, {name}: FAILED"));
+        }
+        for line in rapid_refusal_lines(&self.safety.rapid_hits) {
+            lines.push(format!("  FAILED: {line}"));
+        }
+        if self.safety.rapids_unchecked {
+            lines.push("  Rapids into stock: NOT CHECKED".to_string());
         }
         lines.push(format!(
             "  All software gates: {}",

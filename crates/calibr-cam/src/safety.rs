@@ -10,6 +10,7 @@ use crate::dexel::{DexelGrid, GougeReport, verify_toolpath_gouges_with_runtime};
 use crate::error::CamError;
 use crate::post::{GcodeLintReport, PostDialect, lint_gcode_safety, post_process_with_template};
 use crate::post_template::PostTemplate;
+use crate::rapid::{RapidCheck, RapidHit, check_program_rapids};
 use crate::toolpath::{CamProgram, MachiningPlane, TriangleSurface};
 use crate::uncut::{UncutReport, check_uncut, unsupported_program};
 
@@ -63,6 +64,10 @@ pub struct SafetyGateReport {
     pub uncut_result: GateResult,
     /// Operations with a single move that cuts deeper than the tool's flute length.
     pub flute_overruns: Vec<String>,
+    /// Rapid moves and canned-cycle approaches that enter material still present.
+    pub rapid_hits: Vec<RapidHit>,
+    /// `true` when some rapid was not checked, which is never a pass.
+    pub rapids_unchecked: bool,
     /// Per-operation collision result: operation name, result and report.
     pub collisions: Vec<(String, GateResult, Option<CollisionReport>)>,
     /// `true` only when no gate failed and no gate is not checked.
@@ -212,6 +217,15 @@ where
         (Some(report), result)
     };
 
+    let rapids = if has_non_milling {
+        RapidCheck {
+            unchecked: true,
+            ..RapidCheck::default()
+        }
+    } else {
+        check_program_rapids(&program.stock, &program.operations, cfg.dexel_resolution_mm)?
+    };
+
     let mut collisions = Vec::with_capacity(program.operations.len());
     for op in &program.operations {
         if op.plane == MachiningPlane::Xy {
@@ -237,6 +251,8 @@ where
         && gouge_result == GateResult::Passed
         && uncut_result == GateResult::Passed
         && flute_overruns.is_empty()
+        && rapids.hits.is_empty()
+        && !rapids.unchecked
         && collisions
             .iter()
             .all(|(_, result, _)| *result == GateResult::Passed);
@@ -250,6 +266,8 @@ where
         uncut,
         uncut_result,
         flute_overruns,
+        rapid_hits: rapids.hits,
+        rapids_unchecked: rapids.unchecked,
         collisions,
         passed: all_passed,
     })

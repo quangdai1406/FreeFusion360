@@ -12,6 +12,7 @@ use crate::error::{
     sub3,
 };
 use crate::indexed::{IndexedOperation, IndexedWorkPlane};
+use crate::rapid::{RapidHit, is_tilted_axis};
 use crate::toolpath::{
     CamProgram, MachiningPlane, ToolMove, ToolpathOperation, TriangleSurface, arc_sweep_rad,
 };
@@ -39,6 +40,12 @@ pub struct DexelGrid {
     pub z_top: Vec<f64>,
     /// Mask (`1.0` inside initial stock footprint, `0.0` outside) per cell (`len == nx * ny`).
     pub active_mask: Vec<f64>,
+    /// Rapid moves that entered material, accumulated over every simulated operation.
+    #[serde(default)]
+    pub rapid_hits: Vec<RapidHit>,
+    /// `true` once a tilted-axis rapid or approach has been skipped.
+    #[serde(default)]
+    pub rapids_unchecked: bool,
     move_start_top: Vec<f64>,
     deepest_cut_mm: f64,
 }
@@ -118,6 +125,8 @@ impl DexelGrid {
             initial_z_top,
             z_top,
             active_mask,
+            rapid_hits: Vec::new(),
+            rapids_unchecked: false,
             move_start_top: Vec::new(),
             deepest_cut_mm: 0.0,
         })
@@ -246,6 +255,8 @@ impl DexelGrid {
             initial_z_top,
             z_top,
             active_mask,
+            rapid_hits: Vec::new(),
+            rapids_unchecked: false,
             move_start_top: Vec::new(),
             deepest_cut_mm: 0.0,
         })
@@ -298,6 +309,11 @@ impl DexelGrid {
             self.move_start_top.clone_from(&self.z_top);
             match *mv {
                 ToolMove::Rapid { target, axis } => {
+                    if is_tilted_axis(axis) || prev_axis.is_some_and(is_tilted_axis) {
+                        self.rapids_unchecked = true;
+                    } else {
+                        self.check_rapid(&op.name, &op.tool, prev_pos, target, step);
+                    }
                     prev_pos = Some(target);
                     prev_axis = Some(axis);
                 }
@@ -342,6 +358,12 @@ impl DexelGrid {
                     axis,
                     ..
                 } => {
+                    if is_tilted_axis(axis) {
+                        self.rapids_unchecked = true;
+                    } else {
+                        let approach = [x, y, retract_z];
+                        self.check_rapid(&op.name, &op.tool, prev_pos, approach, step);
+                    }
                     self.stamp_tool(&op.tool, [x, y, z_bottom], axis);
                     prev_pos = Some([x, y, retract_z]);
                     prev_axis = Some(axis);
@@ -632,7 +654,12 @@ impl DexelGrid {
         }
     }
 
-    fn cell_window(&self, cx: f64, cy: f64, radius: f64) -> (usize, usize, usize, usize) {
+    pub(crate) fn cell_window(
+        &self,
+        cx: f64,
+        cy: f64,
+        radius: f64,
+    ) -> (usize, usize, usize, usize) {
         self.cell_window_box(cx - radius, cx + radius, cy - radius, cy + radius)
     }
 
