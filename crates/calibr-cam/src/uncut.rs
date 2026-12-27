@@ -190,6 +190,7 @@ pub(crate) fn check_uncut(
         if is_rounded(&op.tool) {
             let mut alone = stock.clone();
             alone.z_top.clone_from(&alone.initial_z_top);
+            alone.forget_position();
             alone.simulate_operation(op)?;
             for (idx, flag) in rounded.iter_mut().enumerate() {
                 *flag |= alone.z_top[idx] < alone.initial_z_top[idx] - EPS;

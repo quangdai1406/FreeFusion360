@@ -242,3 +242,35 @@ fn a_tilted_rapid_is_reported_as_not_checked() -> Result<(), CamError> {
     assert!(found.hits.is_empty());
     Ok(())
 }
+
+#[test]
+fn the_first_rapid_of_a_later_operation_starts_where_the_last_one_ended() -> Result<(), CamError> {
+    let deep = hand(
+        "Deep",
+        vec![
+            rapid(10.0, 5.0, 25.0),
+            feed(10.0, 5.0, 0.0),
+            feed(10.0, 8.0, 0.0),
+        ],
+    );
+    let next = hand("Next", vec![rapid(10.0, 30.0, 25.0)]);
+    let found = check(10.0, &[deep, next.clone()])?;
+    assert!(found.hits.iter().any(|h| h.op == "Next" && h.tip_z == 0.0));
+    assert!(check(10.0, &[next])?.hits.is_empty());
+    Ok(())
+}
+
+#[test]
+fn a_tilted_end_leaves_the_next_operations_first_rapid_unchecked() -> Result<(), CamError> {
+    let tilted = ToolMove::Linear {
+        target: [20.0, 20.0, 25.0],
+        feed_mm_min: 200.0,
+        axis: [0.0, 0.6, 0.8],
+    };
+    let ops = [
+        hand("Tilted", vec![tilted]),
+        hand("Next", vec![rapid(30.0, 30.0, 25.0)]),
+    ];
+    assert!(check(10.0, &ops)?.unchecked);
+    Ok(())
+}

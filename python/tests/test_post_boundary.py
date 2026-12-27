@@ -114,3 +114,16 @@ def test_post_rejects_an_unknown_dialect():
 
     with pytest.raises(ValueError, match="Okuma"):
         calibr_py.post(FANUC.read_text(), "Okuma", program(), 5.0)
+
+
+def test_post_refuses_a_rapid_from_the_deep_end_of_the_previous_operation():
+    import calibr_py
+
+    part = program()
+    first = part["operations"][0]
+    first["moves"] = first["moves"][:-1]
+    move = {"Rapid": {"target": [10.0, 18.0, 10.0], "axis": AXIS}}
+    part["operations"].append({**first, "name": "NEXT", "moves": [move]})
+
+    with pytest.raises(ValueError, match="rapid into stock in 'NEXT'"):
+        calibr_py.post(FANUC.read_text(), "Fanuc", part, 0.0)

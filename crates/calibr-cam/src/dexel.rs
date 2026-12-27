@@ -48,6 +48,8 @@ pub struct DexelGrid {
     pub rapids_unchecked: bool,
     move_start_top: Vec<f64>,
     deepest_cut_mm: f64,
+    #[serde(default)]
+    last_move: Option<([f64; 3], [f64; 3])>,
 }
 
 /// Result of comparing simulated dexel stock against a target B-Rep triangle mesh.
@@ -129,6 +131,7 @@ impl DexelGrid {
             rapids_unchecked: false,
             move_start_top: Vec::new(),
             deepest_cut_mm: 0.0,
+            last_move: None,
         })
     }
 
@@ -259,6 +262,7 @@ impl DexelGrid {
             rapids_unchecked: false,
             move_start_top: Vec::new(),
             deepest_cut_mm: 0.0,
+            last_move: None,
         })
     }
 
@@ -273,6 +277,10 @@ impl DexelGrid {
     /// Area of a single dexel cell in square millimeters.
     pub fn cell_area_mm2(&self) -> f64 {
         self.dx_mm * self.dy_mm
+    }
+
+    pub(crate) fn forget_position(&mut self) {
+        self.last_move = None;
     }
 
     /// Simulates swept-volume material removal for every cutting move in `op`.
@@ -301,8 +309,8 @@ impl DexelGrid {
         }
 
         let step = 0.45 * self.dx_mm.min(self.dy_mm);
-        let mut prev_pos: Option<[f64; 3]> = None;
-        let mut prev_axis: Option<[f64; 3]> = None;
+        let mut prev_pos = self.last_move.map(|(pos, _)| pos);
+        let mut prev_axis = self.last_move.map(|(_, axis)| axis);
 
         self.deepest_cut_mm = 0.0;
         for mv in &op.moves {
@@ -370,6 +378,7 @@ impl DexelGrid {
                 }
             }
         }
+        self.last_move = prev_pos.zip(prev_axis);
         Ok(())
     }
 
