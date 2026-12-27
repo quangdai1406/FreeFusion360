@@ -110,14 +110,17 @@ impl StudioState {
                 )
                 .ok_or_else(|| AppError::Cli(format!("unknown toolbar tool '{label}'")))?;
                 execute_toolbar_action(self, spec.label, spec.icon)?;
-                (
-                    format!("Invoked tool: {}", spec.label),
-                    json!({
-                        "label": spec.label,
-                        "workspace": self.workspace.label(),
-                        "profile": self.active_profile.label(),
-                    }),
-                )
+                let summary = format!("Invoked tool: {}", spec.label);
+                let data = json!({
+                    "label": spec.label,
+                    "workspace": self.workspace.label(),
+                    "profile": self.active_profile.label(),
+                });
+                if spec.label == "Post G-Code" {
+                    self.cam_post_reply(summary, data)
+                } else {
+                    (summary, data)
+                }
             }
             StudioAction::SketchEnterTool { tool } => {
                 let icon = parse_sketch_tool(tool)?;
@@ -1082,10 +1085,13 @@ impl StudioState {
             StudioAction::PaletteExecute { label } => {
                 let msg = self.execute_palette_command(label)?;
                 self.command_palette = None;
-                (
-                    format!("Executed palette command: {msg}"),
-                    json!({ "label": label, "message": msg }),
-                )
+                let summary = format!("Executed palette command: {msg}");
+                let data = json!({ "label": label, "message": msg });
+                if msg == "Manufacturing NC Program" {
+                    self.cam_post_reply(summary, data)
+                } else {
+                    (summary, data)
+                }
             }
             StudioAction::PaperSheetAdd => {
                 let idx = self.add_paper_sheet();

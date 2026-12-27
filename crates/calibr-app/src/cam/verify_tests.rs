@@ -3,8 +3,9 @@
 use super::{CamOpKind, verify_program};
 use crate::error::AppError;
 use crate::state::StudioState;
-use calibr::cam::{CollisionReport, MachiningPlane, TriangleSurface};
+use calibr::cam::{CollisionReport, MachiningPlane, ToolMove, TriangleSurface};
 use calibr_axp::StudioAction;
+use serde_json::{Value, json};
 
 fn verified_plate() -> Result<StudioState, AppError> {
     let mut state = StudioState::default();
@@ -130,4 +131,154 @@ fn regenerating_drops_the_old_failure_reason() -> Result<(), AppError> {
     state.simulate_cam_stock()?;
     assert!(state.cam.is_verified_for_post());
     Ok(())
+}
+
+fn post_actions() -> [StudioAction; 3] {
+    [
+        StudioAction::CamSetDialect {
+            dialect: "grbl".to_owned(),
+        },
+        StudioAction::ToolInvoke {
+            label: "Post G-Code".to_owned(),
+        },
+        StudioAction::PaletteExecute {
+            label: "post g-code".to_owned(),
+        },
+    ]
+}
+
+#[test]
+fn refused_post_actions_do_not_claim_success() -> Result<(), AppError> {
+    let mut state = verified_plate()?;
+    add_unchecked_operation(&mut state);
+    state.simulate_cam_stock()?;
+    for action in post_actions() {
+        let result = state.dispatch_action(&action)?;
+        let reason = state.cam.post_block_reason();
+        assert_eq!(result.data["posted"], json!(false), "{action:?}");
+        assert_eq!(result.data["blocked_reason"], json!(reason), "{action:?}");
+        assert_eq!(Some(result.summary), reason, "{action:?}");
+        assert!(state.cam.gcode_text.is_empty(), "{action:?}");
+        if let Some(lines) = result.data.get("gcode_line_count") {
+            assert_eq!(*lines, json!(0));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn verified_post_actions_report_posted() -> Result<(), AppError> {
+    let mut state = verified_plate()?;
+    state.simulate_cam_stock()?;
+    for action in post_actions() {
+        let result = state.dispatch_action(&action)?;
+        assert_eq!(result.data["posted"], json!(true), "{action:?}");
+        assert_eq!(result.data["blocked_reason"], Value::Null, "{action:?}");
+        assert!(!state.cam.gcode_text.is_empty(), "{action:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn simulate_action_fails_when_only_the_gouge_check_passes() -> Result<(), AppError> {
+    let mut state = verified_plate()?;
+    add_unchecked_operation(&mut state);
+    let result = state.dispatch_action(&StudioAction::CamSimulateStock)?;
+    let reason = state.cam.post_block_reason();
+    assert_eq!(result.data["gouge_passed"], json!(true));
+    assert_eq!(result.data["passed"], json!(false));
+    assert!(reason.is_some());
+    assert_eq!(result.data["blocked_reason"], json!(reason));
+    Ok(())
+}
+
+#[test]
+fn program_with_only_side_operations_is_refused_by_name() -> Result<(), AppError> {
+    let mut state = verified_plate()?;
+    if let Some(program) = state.cam.program.as_mut() {
+        for op in &mut program.operations {
+            op.name = "Side Op".to_owned();
+            op.plane = MachiningPlane::Xz;
+        }
+    }
+    state.simulate_cam_stock()?;
+    let message = blocked_message(&mut state)?;
+    assert!(message.contains("Side Op"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn lint_warning_does_not_block_a_verified_program() -> Result<(), AppError> {
+    let mut state = verified_plate()?;
+    state.simulate_cam_stock()?;
+    if let Some(lint) = state.cam.gcode_lint.as_mut() {
+        lint.passed = false;
+    }
+    assert!(state.cam.gcode_lint.as_ref().is_some_and(|l| !l.passed));
+    let result = state.dispatch_action(&StudioAction::CamSimulateStock)?;
+    assert_eq!(result.data["passed"], json!(true));
+    assert_eq!(result.data["blocked_reason"], Value::Null);
+    assert!(state.cam.gcode_lint.as_ref().is_some_and(|l| !l.passed));
+    state.post_process_cam_dialect(state.cam.dialect)?;
+    assert!(!state.cam.gcode_text.is_empty());
+    Ok(())
+}
+
+fn centre_of_feed_moves(state: &StudioState) -> [f64; 2] {
+    let mut low = [f64::MAX; 2];
+    let mut high = [f64::MIN; 2];
+    for op in state.cam.program.iter().flat_map(|p| &p.operations) {
+        for step in &op.moves {
+            if let ToolMove::Linear { target, .. } = step {
+                for axis in 0..2 {
+                    low[axis] = low[axis].min(target[axis]);
+                    high[axis] = high[axis].max(target[axis]);
+                }
+            }
+        }
+    }
+    [(low[0] + high[0]) / 2.0, (low[1] + high[1]) / 2.0]
+}
+
+fn assert_simulate_action_refuses(state: &mut StudioState, expected: &str) -> Result<(), AppError> {
+    let result = state.dispatch_action(&StudioAction::CamSimulateStock)?;
+    let reason = state.cam.post_block_reason();
+    assert!(
+        reason.as_ref().is_some_and(|r| r.contains(expected)),
+        "{reason:?}"
+    );
+    assert_eq!(result.data["passed"], json!(false));
+    assert_eq!(result.data["blocked_reason"], json!(reason));
+    Ok(())
+}
+
+#[test]
+fn simulate_action_fails_on_a_gouge() -> Result<(), AppError> {
+    let mut state = verified_plate()?;
+    let [x, y] = centre_of_feed_moves(&state);
+    for op in state.cam.program.iter_mut().flat_map(|p| &mut p.operations) {
+        for step in &mut op.moves {
+            if let ToolMove::Linear { target, .. } = step {
+                target[0] = x;
+                target[1] = y;
+            }
+        }
+    }
+    assert_simulate_action_refuses(&mut state, "gouge")
+}
+
+#[test]
+fn simulate_action_fails_on_a_collision_hit() -> Result<(), AppError> {
+    let mut state = verified_plate()?;
+    let [x, y] = centre_of_feed_moves(&state);
+    for op in state.cam.program.iter_mut().flat_map(|p| &mut p.operations) {
+        let safe_z = op.safe_z_mm;
+        for z in [safe_z, -5.0, safe_z] {
+            op.moves.push(ToolMove::Rapid {
+                target: [x, y, z],
+                axis: [0.0, 0.0, 1.0],
+            });
+        }
+    }
+    assert_simulate_action_refuses(&mut state, "collision check found")
 }
