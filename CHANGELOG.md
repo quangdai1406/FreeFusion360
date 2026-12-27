@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Tilted 3+2 indexed G-code (any non-zero A, B or C) is now refused with a reason, and nothing is written, for the GRBL, LinuxCNC and Siemens dialects. Fanuc and Haas still write it, and the `calibr cam` report says the tilted-plane commands are not verified against a controller manual. Untilted output is unchanged.
 - The "boundary face recovery diverged" mesh error now names the run's global mesh edge size and suggests trying a smaller edge size (which may not help); the error kind and all meshing results are unchanged.
 - `calibr cam --indexed` now fails, and writes nothing, when the shank or holder, or the flute on a rapid, hits the finished part on the modelled toolpath. A passing run says so and lists what is not checked: uncut material, flute length, machine retracts, rotary index moves and the controller tilted-plane transform.
 - The app CAM workbench discards the generated program, simulation, verification and G-code when an operation, tool, stock, work offset, WCS origin or Safe Z changes, or an operation or tool is added, so a stale program can no longer be posted. Simulate builds a new one.

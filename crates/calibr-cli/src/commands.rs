@@ -302,7 +302,7 @@ pub enum Command {
         /// Flat endmill cutting diameter in millimeters (defaults to `6.0`).
         #[arg(long, default_value_t = 6.0)]
         tool_dia: f64,
-        /// Enable 3+2 indexed workplane post-processing (`G68.2`/`CYCLE800`).
+        /// Enable 3+2 indexed workplane post-processing; tilted angles need `--dialect fanuc` or `haas` (`G68.2`).
         #[arg(long)]
         indexed: bool,
         /// Indexed workplane rotary A-axis tilt in degrees.
