@@ -50,19 +50,31 @@ def test_post_returns_gcode_and_lint_report():
 
     result = calibr_py.post(FANUC.read_text(), "Fanuc", program(), 5.0)
 
+    assert result.keys() == {"gcode", "lint"}
     assert "M05" in result["gcode"]
     assert result["lint"]["passed"], result["lint"]["warnings"]
 
 
-def test_post_reports_a_template_without_spindle_stop():
+def test_post_refuses_a_template_without_spindle_stop():
     import calibr_py
 
     template = FANUC.read_text().replace("[spindle_off]\nM05", "[spindle_off]\n(NO STOP)")
 
-    result = calibr_py.post(template, "Fanuc", program(), 5.0)
+    with pytest.raises(ValueError, match="safety lint failed: .*missing M05"):
+        calibr_py.post(template, "Fanuc", program(), 5.0)
 
-    assert result["lint"]["missing_spindle_stop"]
-    assert not result["lint"]["passed"]
+
+def test_post_refuses_a_rapid_below_the_minimum_height():
+    import calibr_py
+
+    with pytest.raises(ValueError, match="safety lint failed: .*below min_rapid_z_mm"):
+        calibr_py.post(FANUC.read_text(), "Fanuc", program(), 50.0)
+
+
+def test_post_doc_names_what_is_not_checked():
+    import calibr_py
+
+    assert "not rapids into stock or flute length" in calibr_py.post.__doc__
 
 
 def test_post_rejects_an_unknown_dialect():

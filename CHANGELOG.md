@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `calibr_py.post` now raises `ValueError` with the lint warnings, and returns no G-code, when the safety lint fails; before, it returned the G-code with a failed report. The lint reads the G-code text (rapid height against `min_rapid_z_mm`, spindle and coolant state, workplane balance); `post` does not check rapids into stock or flute length (`setup_sheet` does, within its limits).
 - The app now refuses, with a reason, to open an SVG with no closed shapes or a view-only STEP with no solid bodies, and keeps the current document; before, the SVG cleared the view and reported success, and the STEP replaced the document with a blank one.
 - The app now refuses to open a mesh file in which no body has a triangle and keeps the current document, instead of replacing it with a blank one. Empty bodies among good ones are skipped with a warning, and bodies that are shown but cannot be mesh-edited are counted in a warning.
 - `calibr cam --indexed` now refuses, and writes nothing, when an operation may cut deeper than the tool's flute length ("may cut deeper than flute length"). The depth is a conservative bound measured against the uncut box stock, so material removed by earlier moves is ignored and a stepped-down path that passes without `--indexed` can be refused.

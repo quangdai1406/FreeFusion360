@@ -68,10 +68,13 @@ fn post_json(
     let template = PostTemplate::parse("python", base, template).map_err(|e| e.to_string())?;
     let gcode = post_process_with_template(&program, &template).map_err(|e| e.to_string())?;
     let lint = lint_gcode_safety(&gcode, min_rapid_z_mm, false).map_err(|e| e.to_string())?;
+    if !lint.passed {
+        return Err(format!("safety lint failed: {}", lint.warnings.join("; ")));
+    }
     Ok(serde_json::json!({ "gcode": gcode, "lint": lint }).to_string())
 }
 
-/// Posts `program` through `template` and returns the G-code and its safety lint report.
+/// Returns G-code and lint report, or raises if the lint fails; it checks the G-code text, not rapids into stock or flute length.
 #[pyfunction]
 fn post<'py>(
     py: Python<'py>,
