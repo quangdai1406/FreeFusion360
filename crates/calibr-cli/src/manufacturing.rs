@@ -15,8 +15,9 @@ use calibr::cam::{
     IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateReport, SetupSheet, ToolLibrary,
     ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
     build_setup_sheet, check_indexed_collisions, generate_adaptive_pocket, generate_contour_2d,
-    lint_gcode_safety, outline_milling, post_process_gcode, post_process_indexed_gcode,
-    run_safety_gates, validate_gcode, verify_toolpath_gouges_with_runtime,
+    indexed_flute_overruns, lint_gcode_safety, outline_milling, post_process_gcode,
+    post_process_indexed_gcode, run_safety_gates, validate_gcode,
+    verify_toolpath_gouges_with_runtime,
 };
 use calibr::draw::{
     DrawingSheet, PartMetadata, ProjectionStandard, SheetSize, TextAlignment, TextNote,
@@ -392,6 +393,19 @@ pub fn cmd_cam(
                 report.rapid_collision_count
             )));
         }
+        if let Some(first) = indexed_ops.first() {
+            let overruns = indexed_flute_overruns(
+                &stock,
+                &first.workplane,
+                indexed_ops.iter().map(|op| &op.local_operation),
+            )?;
+            if !overruns.is_empty() {
+                return Err(CliError::CheckFailed(format!(
+                    "safety gates failed, nothing written: {}",
+                    flute_failures(&overruns).join(", ")
+                )));
+            }
+        }
         None
     } else {
         let safety = run_safety_gates(&program, &target_surface, &setup.gates)?;
@@ -406,7 +420,7 @@ pub fn cmd_cam(
     let safety_gates = if safety.is_some() {
         "passed"
     } else {
-        "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform"
+        "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; flute length passed against the stock along the setup tool axis; not checked: uncut material, machine retracts, rotary index moves, controller tilted-plane transform"
     };
     let uncut = safety.as_ref().map_or_else(
         || "not checked: the uncut material gate does not cover indexed toolpaths".to_string(),
@@ -495,12 +509,7 @@ fn failed_gates(report: &SafetyGateReport) -> String {
             failed.push(format!("uncut material not checked: {reason}"));
         }
     }
-    failed.extend(
-        report
-            .flute_overruns
-            .iter()
-            .map(|name| format!("cut deeper than flute length in '{name}'")),
-    );
+    failed.extend(flute_failures(&report.flute_overruns));
     failed.extend(
         report
             .collisions
@@ -509,6 +518,13 @@ fn failed_gates(report: &SafetyGateReport) -> String {
             .map(|(name, _, _)| format!("collision in '{name}'")),
     );
     failed.join(", ")
+}
+
+fn flute_failures(overruns: &[String]) -> Vec<String> {
+    overruns
+        .iter()
+        .map(|name| format!("cut deeper than flute length in '{name}'"))
+        .collect()
 }
 
 fn is_pdf_path(path: &Path) -> bool {
@@ -1327,7 +1343,181 @@ mod tests {
         Ok(())
     }
 
-    const INDEXED_PASS: &str = "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform";
+    fn flute_names(message: &str) -> Vec<&str> {
+        message
+            .split("cut deeper than flute length in '")
+            .skip(1)
+            .filter_map(|rest| rest.split('\'').next())
+            .collect()
+    }
+
+    fn short_flute_tool() -> ToolSpec {
+        let mut tool = ToolSpec::flat_endmill(4, 8.0, 2.0, 9000.0, 700.0, 250.0);
+        tool.shank_diameter_mm = 7.9;
+        tool.stickout_mm = 20.0;
+        tool
+    }
+
+    #[test]
+    fn cli_cam_indexed_refuses_a_tilted_cut_deeper_than_the_flute()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_ix_flute")?;
+        let part_path = guard.0.join("block.calibr");
+        let tools_path = guard.0.join("tools.calibr-tools");
+        new_block(&part_path, "Fixture Block")?;
+        fs::write(
+            &tools_path,
+            ToolLibrary::new(vec![short_flute_tool()])?.to_text(),
+        )?;
+        let kept = guard.0.join("kept.nc");
+        fs::write(&kept, b"sentinel\r\n\0")?;
+        let fresh = guard.0.join("fresh.nc");
+        for nc_path in [&fresh, &kept] {
+            let cli = Cli::try_parse_from([
+                "calibr",
+                "cam",
+                &part_path.display().to_string(),
+                "--output",
+                &nc_path.display().to_string(),
+                "--tools",
+                &tools_path.display().to_string(),
+                "--tool-id",
+                "4",
+                "--indexed",
+                "--tilt-b",
+                "-10",
+            ])?;
+            let message = dispatch(cli)
+                .err()
+                .map(|e| e.to_string())
+                .ok_or("CAM should have refused")?;
+            assert!(message.contains("nothing written"), "{message}");
+            assert!(!flute_names(&message).is_empty(), "{message}");
+        }
+        assert!(!fresh.exists());
+        assert_eq!(fs::read(&kept)?, b"sentinel\r\n\0");
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_indexed_without_tilt_names_the_same_flute_overruns()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_ix_flat_flute")?;
+        let part_path = guard.0.join("block.calibr");
+        let tools_path = guard.0.join("tools.calibr-tools");
+        new_block(&part_path, "Fixture Block")?;
+        fs::write(
+            &tools_path,
+            ToolLibrary::new(vec![short_flute_tool()])?.to_text(),
+        )?;
+        let nc_path = guard.0.join("block.nc");
+        let run = |extra: &[&str]| -> Result<String, Box<dyn std::error::Error>> {
+            let mut args = vec![
+                "calibr".to_string(),
+                "cam".to_string(),
+                part_path.display().to_string(),
+                "--output".to_string(),
+                nc_path.display().to_string(),
+                "--tools".to_string(),
+                tools_path.display().to_string(),
+                "--tool-id".to_string(),
+                "4".to_string(),
+            ];
+            args.extend(extra.iter().map(|s| s.to_string()));
+            Ok(dispatch(Cli::try_parse_from(args)?)
+                .err()
+                .map(|e| e.to_string())
+                .ok_or("CAM should have refused")?)
+        };
+        let flat = run(&[])?;
+        let indexed = run(&["--indexed"])?;
+        assert!(!flute_names(&flat).is_empty(), "{flat}");
+        assert_eq!(flute_names(&indexed), flute_names(&flat), "{indexed}");
+        assert!(!nc_path.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_indexed_accepts_the_default_tool_on_the_fixture_block()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_ix_default")?;
+        let part_path = guard.0.join("block.calibr");
+        new_block(&part_path, "Fixture Block")?;
+        for dialect in ["fanuc", "siemens"] {
+            let nc_path = guard.0.join(format!("{dialect}.nc"));
+            let cli = Cli::try_parse_from([
+                "calibr",
+                "cam",
+                &part_path.display().to_string(),
+                "--output",
+                &nc_path.display().to_string(),
+                "--dialect",
+                dialect,
+                "--indexed",
+                "--tilt-b",
+                "-10",
+            ])?;
+            let text = dispatch(cli)?;
+            assert!(
+                text.contains(&format!("  safety gates: {INDEXED_PASS}\n")),
+                "{text}"
+            );
+            assert!(nc_path.exists());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_indexed_reads_the_full_tilted_depth() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_ix_depth")?;
+        let part_path = guard.0.join("block.calibr");
+        let tools_path = guard.0.join("tools.calibr-tools");
+        let nc_path = guard.0.join("block.nc");
+        new_block(&part_path, "Fixture Block")?;
+        for (diameter, tilt, too_short, long_enough) in [
+            (8.0, "-20", 4.303, 4.326),
+            (8.0, "-25", 4.823, 4.859),
+            (8.0, "-30", 5.0, 5.264),
+            (8.0, "-30", 5.247, 5.264),
+            (8.0, "-45", 5.645, 5.683),
+            (6.0, "-30", 3.747, 3.764),
+        ] {
+            for (flute, fits) in [(too_short, false), (long_enough, true)] {
+                let mut tool = ToolSpec::flat_endmill(4, diameter, flute, 9000.0, 700.0, 250.0);
+                tool.shank_diameter_mm = diameter - 0.1;
+                tool.stickout_mm = 40.0;
+                fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
+                let tilt_arg = format!("--tilt-b={tilt}");
+                let cli = Cli::try_parse_from([
+                    "calibr",
+                    "cam",
+                    &part_path.display().to_string(),
+                    "--output",
+                    &nc_path.display().to_string(),
+                    "--tools",
+                    &tools_path.display().to_string(),
+                    "--tool-id",
+                    "4",
+                    "--indexed",
+                    &tilt_arg,
+                ])?;
+                let result = dispatch(cli).map_err(|e| e.to_string());
+                if fits {
+                    assert!(result.is_ok(), "{diameter} {tilt} {flute}: {result:?}");
+                    fs::remove_file(&nc_path)?;
+                } else {
+                    assert!(
+                        result.as_ref().is_err_and(|m| m.contains("flute length")),
+                        "{diameter} {tilt} {flute}: {result:?}"
+                    );
+                    assert!(!nc_path.exists());
+                }
+            }
+        }
+        Ok(())
+    }
+
+    const INDEXED_PASS: &str = "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; flute length passed against the stock along the setup tool axis; not checked: uncut material, machine retracts, rotary index moves, controller tilted-plane transform";
 
     /// Runs `cam --indexed` with `tool` onto an existing sentinel file and a new path, expecting a collision refusal.
     fn assert_indexed_collision(

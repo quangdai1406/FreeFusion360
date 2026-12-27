@@ -13,6 +13,9 @@ use crate::post_template::PostTemplate;
 use crate::toolpath::{CamProgram, MachiningPlane, TriangleSurface};
 use crate::uncut::{UncutReport, check_uncut, unsupported_program};
 
+/// How far past the flute length a cut may read before it is an overrun.
+pub(crate) const FLUTE_TOL_MM: f64 = 1.0e-6;
+
 /// Outcome of one safety gate.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GateResult {
@@ -186,7 +189,7 @@ where
         let mut dexel = DexelGrid::from_stock(&program.stock, cfg.dexel_resolution_mm)?;
         for op in &program.operations {
             dexel.simulate_operation(op)?;
-            if dexel.deepest_cut_mm() > op.tool.flute_length_mm + 1.0e-6 {
+            if dexel.deepest_cut_mm() > op.tool.flute_length_mm + FLUTE_TOL_MM {
                 flute_overruns.push(op.name.clone());
             }
         }
