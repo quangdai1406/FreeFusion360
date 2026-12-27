@@ -252,6 +252,9 @@ pub fn cmd_cam(
     let doc = read_and_parse(input)?;
     let eval =
         crate::commands::evaluate(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    if let Some(reason) = calibr_axp::cam_body_count_refusal(eval.bodies.len()) {
+        return Err(CliError::CheckFailed(reason));
+    }
     let Some(body) = eval.bodies.values().next() else {
         return Err(CliError::CheckFailed(
             "document produced zero evaluated solid bodies".to_string(),

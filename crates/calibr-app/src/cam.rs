@@ -956,6 +956,13 @@ impl StudioState {
         self.refresh_cam_overlays();
     }
 
+    fn refuse_cam_part(&mut self, reason: String) {
+        self.cam.discard_results();
+        self.cam.error = Some(reason.clone());
+        self.toast = Some((true, reason));
+        self.refresh_cam_overlays();
+    }
+
     /// Extracts B-Rep contour/pocket/hole features from the active evaluated body and seeds default
     /// stock bounds and CAM operations when empty (or when `force_reset_ops` is `true`).
     pub fn sync_cam_from_eval(&mut self, force_reset_ops: bool) {
@@ -966,6 +973,10 @@ impl StudioState {
             self.cam.extracted_features = None;
             return;
         };
+        if let Some(reason) = calibr_axp::cam_body_count_refusal(eval.bodies.len()) {
+            self.refuse_cam_part(reason);
+            return;
+        }
         let Some(body_state) = eval.bodies.values().next() else {
             self.cam.extracted_features = None;
             return;
@@ -976,11 +987,7 @@ impl StudioState {
         ) {
             Ok(features) => features,
             Err(err) => {
-                let message = err.to_string();
-                self.cam.discard_results();
-                self.cam.error = Some(message.clone());
-                self.toast = Some((true, message));
-                self.refresh_cam_overlays();
+                self.refuse_cam_part(err.to_string());
                 return;
             }
         };
@@ -1375,6 +1382,9 @@ impl StudioState {
         let eval = self.last_eval.as_deref().ok_or_else(|| {
             AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())
         })?;
+        if let Some(reason) = calibr_axp::cam_body_count_refusal(eval.bodies.len()) {
+            return Err(AppError::Render(reason));
+        }
         let body_state = eval.bodies.values().next().ok_or_else(|| {
             AppError::Render("no evaluated 3D bodies available for CAM generation".to_owned())
         })?;
@@ -1805,7 +1815,11 @@ impl StudioState {
             self.overlay_3d_lines = calibr::view::build_toolpath_overlay_lines(&segs);
         }
 
-        if self.cam.show_dexel_preview {
+        let one_body = self
+            .last_eval
+            .as_deref()
+            .is_none_or(|eval| calibr_axp::cam_body_count_refusal(eval.bodies.len()).is_none());
+        if self.cam.show_dexel_preview && one_body {
             if let Some(ref grid) = self.cam.dexel_grid {
                 let mesh = build_dexel_preview_mesh(grid);
                 if !mesh.indices.is_empty() {
@@ -1843,6 +1857,8 @@ impl StudioState {
     }
 }
 
+#[cfg(test)]
+mod body_tests;
 #[cfg(test)]
 mod outline_tests;
 #[cfg(test)]

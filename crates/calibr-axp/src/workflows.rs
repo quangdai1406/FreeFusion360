@@ -846,6 +846,14 @@ pub fn plan_cam_for_eval(
     compute_cam(eval, &settings, output_path)
 }
 
+/// Why CAM refuses a part with `bodies` bodies, or `None` when there is at most one.
+#[must_use]
+pub fn cam_body_count_refusal(bodies: usize) -> Option<String> {
+    (bodies > 1).then(|| {
+        format!("CAM generation machines one body and this part has {bodies}, nothing written")
+    })
+}
+
 /// Why automation may not generate with its own tool while the app has a tool library loaded.
 pub const CAM_LIBRARY_LOADED_REFUSAL: &str =
     "a tool library is loaded; generate from the CAM panel";
@@ -939,11 +947,8 @@ fn compute_cam(
             "no evaluated 3D bodies available for CAM generation".to_owned(),
         )
     })?;
-    if eval.bodies.len() > 1 {
-        return Err(CalibrAxpError::InvalidInput(format!(
-            "CAM generation machines one body and this part has {}, nothing written",
-            eval.bodies.len()
-        )));
+    if let Some(reason) = cam_body_count_refusal(eval.bodies.len()) {
+        return Err(CalibrAxpError::InvalidInput(reason));
     }
 
     let features =

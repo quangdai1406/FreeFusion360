@@ -189,3 +189,22 @@ fn indexed_output_is_written_and_marked_unchecked() -> TestResult {
     assert!(text.contains("uncut material: not checked"), "{text}");
     Ok(())
 }
+
+#[test]
+fn two_bodies_are_refused_three_axis_and_tilted() -> TestResult {
+    let part = format!(
+        "body 2 \"Q\"\n{PLAIN}feature 2 box \"C\" body=2 {{\n origin = [120 mm, 0 mm, 0 mm]\n width = 20 mm\n depth = 20 mm\n height = 16 mm\n}}\n"
+    );
+    let modes: [&[&str]; 2] = [&[], &["--indexed", "--tilt-a", "30"]];
+    for extra in modes {
+        let run = run("bodies", &part, extra)?;
+        let err = String::from_utf8_lossy(&run.out.stderr).into_owned();
+        assert!(!run.out.status.success(), "{extra:?} was accepted");
+        assert!(
+            err.contains("one body and this part has 2, nothing written"),
+            "{extra:?}: {err}"
+        );
+        assert!(!run.nc.exists() && !run.sheet.exists(), "{extra:?}");
+    }
+    Ok(())
+}
