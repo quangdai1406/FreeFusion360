@@ -55,14 +55,19 @@ pub(crate) fn write_step_document(path: &Path, doc: &CstDocument) -> Result<usiz
 
 /// Writes history-free STEP text to `path`, keeping a copy of any file there; writes nothing if Calibr cannot open and regenerate `text`, and `made` names it in that error.
 pub(crate) fn write_step_text(path: &Path, text: &str, made: &str) -> Result<usize, CliError> {
+    refuse_unimportable(text, made)?;
+    create_parent(path)?;
+    write_plain_step_file(path, text)?;
+    Ok(text.len())
+}
+
+/// Refuses `text` when Calibr cannot open and regenerate it, naming it `made` in the error.
+pub(crate) fn refuse_unimportable(text: &str, made: &str) -> Result<(), CliError> {
     regenerate(text).map_err(|err| {
         CliError::CheckFailed(format!(
             "nothing written: {made}, which Calibr cannot re-import from one STEP file: {err}"
         ))
-    })?;
-    create_parent(path)?;
-    write_plain_step_file(path, text)?;
-    Ok(text.len())
+    })
 }
 
 /// Opens `text` and evaluates it as `calibr regen` does.

@@ -1283,8 +1283,16 @@ pub fn cmd_heal(
         name: stem_or_default(output),
         ..StepExportConfig::default()
     };
+    let made = format!(
+        "heal produced {} closed solid(s), {} open surface(s)",
+        step_doc.report.closed_solids, step_doc.report.open_surfaces
+    );
     let bytes_written = match step_io::read_step_history(input)? {
         Some(doc) => {
+            if step_doc.report.open_surfaces > 0 {
+                let healed_step = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
+                step_io::refuse_unimportable(&healed_step, &made)?;
+            }
             eprintln!(
                 "note: `{}` has Calibr history, so the output keeps that history and the repairs are not written",
                 input.display()
@@ -1294,10 +1302,6 @@ pub fn cmd_heal(
         None => {
             let healed_step = export_step(&step_doc.model, &step_doc.bodies, &export_cfg)?;
             let text = carry_retired_history(&raw, &healed_step)?;
-            let made = format!(
-                "heal produced {} closed solid(s), {} open surface(s)",
-                step_doc.report.closed_solids, step_doc.report.open_surfaces
-            );
             step_io::write_step_text(output, &text, &made)?
         }
     };
