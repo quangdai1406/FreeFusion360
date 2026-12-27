@@ -134,6 +134,9 @@ pub struct CamWorkbenchState {
     pub wcs: WorkCoordinateSystem,
     /// Safe rapid clearance Z height in millimeters.
     pub safe_z_mm: f64,
+    /// Whether the user typed `safe_z_mm`, so that no sync may change it.
+    #[serde(default)]
+    pub safe_z_manual: bool,
     /// Tool magazine / library available to operations.
     pub tools: Vec<ToolSpec>,
     /// Whether a tool library file has been loaded. Once it has, no operation gets a tool on its own.
@@ -432,6 +435,7 @@ impl Default for CamWorkbenchState {
             stock_manual: false,
             wcs: WorkCoordinateSystem::default(),
             safe_z_mm: 30.0,
+            safe_z_manual: false,
             tools: default_tool_library(),
             library_loaded: false,
             selected_tool_idx: 0,
@@ -1000,7 +1004,14 @@ impl StudioState {
                 min_mm: [bmin[0] - 2.0, bmin[1] - 2.0, features.z_bottom_mm - 1.0],
                 max_mm: [bmax[0] + 2.0, bmax[1] + 2.0, features.z_top_mm + 1.0],
             };
-            self.cam.safe_z_mm = features.z_top_mm + 10.0;
+        }
+        if !self.cam.safe_z_manual {
+            let part_clear = features.z_top_mm + 10.0;
+            self.cam.safe_z_mm = self
+                .cam
+                .stock
+                .bounds_mm()
+                .map_or(part_clear, |(_, smax)| part_clear.max(smax[2] + 2.0));
         }
 
         if self.cam.operations.is_empty() || force_reset_ops {
@@ -1304,10 +1315,12 @@ impl StudioState {
                 self.cam.clear_generated_results();
                 self.cam.wcs.origin_mm[axis] = v;
             }
-            CamEdit::SafeZ(v) => {
+            CamEdit::SafeZ(v) if v.is_finite() => {
                 self.cam.clear_generated_results();
                 self.cam.safe_z_mm = v;
+                self.cam.safe_z_manual = true;
             }
+            CamEdit::SafeZ(..) => return Err("Safe Z must be a finite number"),
         }
         self.refresh_cam_overlays();
         Ok(())
@@ -1324,6 +1337,7 @@ impl StudioState {
         self.cam.clear_generated_results();
         self.cam.stock = StockSpec::BoxStock { min_mm, max_mm };
         self.cam.stock_manual = true;
+        self.sync_cam_from_eval(false);
     }
 
     /// Loads a tool library into the active tab's CAM workbench and tells the app-hosted AXP engine.
@@ -1402,7 +1416,23 @@ impl StudioState {
             .abs()
             .max((bmax[1] - bmin[1]).abs())
             .max(1.0);
-        let safe_z = self.cam.safe_z_mm.max(features.z_top_mm + 2.0);
+        let (_, stock_top) = self
+            .cam
+            .stock
+            .bounds_mm()
+            .map_err(|e| AppError::Render(e.to_string()))?;
+        let stock_top = stock_top[2];
+        let safe_z = self.cam.safe_z_mm;
+        let floor = stock_top.max(features.z_top_mm) + 2.0;
+        if safe_z < floor {
+            let reason = format!(
+                "Safe Z {safe_z} mm is too low; it must be at least {floor} mm \
+                 (stock top {stock_top} mm)"
+            );
+            self.cam.error = Some(reason.clone());
+            self.toast = Some((true, reason.clone()));
+            return Err(AppError::Render(reason));
+        }
 
         let mut built_ops: Vec<ToolpathOperation> = Vec::new();
         let mut spare_ids = self.cam.tools.iter().map(|t| t.id).max().unwrap_or(0) + 1..;
@@ -1439,7 +1469,7 @@ impl StudioState {
                             bottom_z_mm: features.z_top_mm,
                             stepdown_mm: entry.stepdown_mm.max(0.1),
                             stepover_mm: entry.stepover_mm,
-                            safe_z_mm: safe_z.max(stock_max[2] + 2.0),
+                            safe_z_mm: safe_z,
                         },
                     )
                     .map_err(|e| AppError::Render(e.to_string()))?;
@@ -1861,6 +1891,8 @@ impl StudioState {
 mod body_tests;
 #[cfg(test)]
 mod outline_tests;
+#[cfg(test)]
+mod safe_z_tests;
 #[cfg(test)]
 mod stale_tests;
 #[cfg(test)]
