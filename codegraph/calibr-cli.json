@@ -699,7 +699,7 @@
       "layer": 1,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "public command: 2.5D or 3+2 indexed CNC toolpaths with dexel stock verification and G-code",
-      "what": "Checks the backend, tool diameter and tilt values. It evaluates the document and takes the first body only, tessellates it finely, and takes its bounding box. The stock is the box around the part, with a side margin of 1.5 times the tool or 4 mm, plus 1 mm on top. It makes an adaptive pocket over the whole stock top (stepover 0.45 times the tool) and a contour around the part's bounding rectangle. It simulates the program on a dexel grid (indexed mode simulates world-frame operations), post-processes G-code for the dialect, verifies gouges against the target surface at 0.05 mm, and validates the G-code before writing.",
+      "what": "Checks the backend, tool diameter and tilt values. It evaluates the document and takes the first body only, tessellates it finely, and takes its bounding box. The stock is the box around the part, with a side margin of 1.5 times the tool or 4 mm, plus 1 mm on top. It makes an adaptive pocket over the whole stock top (stepover 0.45 times the tool) and a contour around the part's bounding rectangle. It simulates the program on a dexel grid (indexed mode simulates world-frame operations), post-processes G-code for the dialect, verifies gouges against the target surface at 0.05 mm, and validates the G-code before writing. A non-zero tilt is refused at posting.",
       "why": "Gives machining output and a material-removal check from the model directly.",
       "ux": "`calibr cam <doc> <out.nc> [--dialect] [--tool-dia] [--indexed] [--tilt-a/b/c] [--backend] [--json]`.",
       "when": "Called from dispatch.",

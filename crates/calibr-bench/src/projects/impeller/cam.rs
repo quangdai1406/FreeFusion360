@@ -1,18 +1,16 @@
 //! 3+2 indexed CNC CAM toolpath generation, `numr` dexel gouge verification,
-//! tool/holder collision checks, and Haas G-code post-processing + safety linting.
+//! tool/holder collision checks, and the Haas post's refusal of tilted setups.
 
 use std::f64::consts::TAU;
-use std::fs;
-use std::path::{Path, PathBuf};
 
 use cadr::brep::TessellationLod;
 use calibr::cam::{
-    AdaptivePocketConfig, CollisionReport, Contour2dConfig, ContourSide, DrillCycleConfig,
-    DrillHole, GcodeLintReport, GougeReport, IndexedOperation, IndexedWorkPlane, MachiningPlane,
+    AdaptivePocketConfig, CamError, CollisionReport, Contour2dConfig, ContourSide,
+    DrillCycleConfig, DrillHole, GougeReport, IndexedOperation, IndexedWorkPlane, MachiningPlane,
     OperationKind, ParallelFinishConfig, PostDialect, StockSpec, ToolMove, ToolpathOperation,
     TriangleSurface, WorkCoordinateSystem, Z_AXIS, check_indexed_collisions,
     generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles,
-    generate_parallel_surface_finish, lint_gcode_safety, post_process_indexed_gcode,
+    generate_parallel_surface_finish, post_process_indexed_gcode,
     verify_indexed_operation_gouges_with_runtime,
 };
 use numr::dtype::DType;
@@ -26,7 +24,7 @@ use super::geometry::{
 use super::params::{HousingParams, ImpellerParams, ImpellerToolLibrary};
 use crate::error::BenchError;
 
-/// Complete CAM verification, collision, G-code lint, and exported NC program output.
+/// Complete CAM verification, collision, and posting outcome.
 #[derive(Debug, Clone)]
 pub struct CamSetupResult {
     /// Impeller indexed operations (`T1` adaptive channel pockets + `T2` 3+2 ball finishing).
@@ -47,21 +45,13 @@ pub struct CamSetupResult {
     pub impeller_collision: CollisionReport,
     /// Tool/shank/holder/rapid collision report for the housing setup.
     pub housing_collision: CollisionReport,
-    /// Generated Haas 5-axis indexed G-code for the impeller.
-    pub impeller_gcode: String,
-    /// Generated Haas 3+2 G-code for the bolted housing.
-    pub housing_gcode: String,
-    /// Safety lint report on [`Self::impeller_gcode`].
-    pub impeller_lint: GcodeLintReport,
-    /// Safety lint report on [`Self::housing_gcode`].
-    pub housing_lint: GcodeLintReport,
-    /// Written impeller `.nc` path, if `out_dir` was supplied.
-    pub impeller_nc_path: Option<PathBuf>,
-    /// Written housing `.nc` path, if `out_dir` was supplied.
-    pub housing_nc_path: Option<PathBuf>,
+    /// Why the Haas post refused the impeller setup.
+    pub impeller_post_refusal: String,
+    /// Why the Haas post refused the bolted housing setup.
+    pub housing_post_refusal: String,
 }
 
-/// Compact serializable CAM summary recorded in `benchmark-report.json`.
+/// Compact serializable CAM summary.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CamSummaryMetrics {
     /// Number of indexed CAM operations across impeller and housing setups.
@@ -74,9 +64,9 @@ pub struct CamSummaryMetrics {
     pub total_collisions: usize,
     /// Minimum observed tool/holder clearance in millimeters.
     pub min_clearance_mm: f64,
-    /// Total post-processed Haas G-code line count.
+    /// G-code line count of posted programs.
     pub total_gcode_lines: usize,
-    /// True when both Haas NC programs passed `lint_gcode_safety`.
+    /// True when posted programs passed `lint_gcode_safety`.
     pub lint_all_passed: bool,
 }
 
@@ -92,13 +82,9 @@ pub struct CamSuiteInput<'a> {
     pub imp_eval: &'a ImpellerEvalResult,
     /// Evaluated pump assembly containing the housing solid.
     pub assembly: &'a PumpAssemblyResult,
-    /// Optional output directory for exported Haas `.nc` files.
-    pub out_dir: Option<&'a Path>,
-    /// File and program tag identifying the workflow step (e.g. `"step1"`).
-    pub tag: &'a str,
 }
 
-/// Generates, dexel-verifies, collision-checks, post-processes, and safety-lints all CAM
+/// Generates, dexel-verifies, collision-checks, and submits to the Haas post all CAM
 /// toolpaths for the impeller (`T1` adaptive + `T2` 3+2 parallel ball) and housing
 /// (`T3` O-ring groove + `T4` peck drilling + `T1` flipped bearing bore).
 pub fn run_impeller_cam_suite<R>(
@@ -115,8 +101,6 @@ where
     let tools = input.tools;
     let imp_eval = input.imp_eval;
     let assembly = input.assembly;
-    let out_dir = input.out_dir;
-    let tag = input.tag;
     let impeller_surface = TriangleSurface::from_brep_solid(
         &imp_eval.body.solid.model,
         imp_eval.body.solid.solid,
@@ -184,35 +168,8 @@ where
     let housing_collision =
         check_indexed_collisions(&housing_ops, [0.0, 0.0, 5.0], &housing_surface, 0.05)?;
 
-    let wcs = WorkCoordinateSystem::default();
-    let impeller_gcode = post_process_indexed_gcode(
-        1001,
-        &format!("IMPELLER-{tag}-{}B", imp_params.blade_count),
-        &wcs,
-        &impeller_ops,
-        PostDialect::Haas,
-    )?;
-    let housing_gcode = post_process_indexed_gcode(
-        1002,
-        &format!("HOUSING-{tag}"),
-        &wcs,
-        &housing_ops,
-        PostDialect::Haas,
-    )?;
-
-    let impeller_lint = lint_gcode_safety(&impeller_gcode, 18.0, true)?;
-    let housing_lint = lint_gcode_safety(&housing_gcode, 18.0, true)?;
-
-    let (impeller_nc_path, housing_nc_path) = if let Some(dir) = out_dir {
-        fs::create_dir_all(dir)?;
-        let imp_file = dir.join(format!("impeller-{tag}.nc"));
-        let hsg_file = dir.join(format!("housing-{tag}.nc"));
-        fs::write(&imp_file, &impeller_gcode)?;
-        fs::write(&hsg_file, &housing_gcode)?;
-        (Some(imp_file), Some(hsg_file))
-    } else {
-        (None, None)
-    };
+    let impeller_post_refusal = haas_post_refusal(1001, "IMPELLER", &impeller_ops)?;
+    let housing_post_refusal = haas_post_refusal(1002, "HOUSING", &housing_ops)?;
 
     Ok(CamSetupResult {
         impeller_ops,
@@ -224,13 +181,25 @@ where
         total_gouge_cells,
         impeller_collision,
         housing_collision,
-        impeller_gcode,
-        housing_gcode,
-        impeller_lint,
-        housing_lint,
-        impeller_nc_path,
-        housing_nc_path,
+        impeller_post_refusal,
+        housing_post_refusal,
     })
+}
+
+/// Returns the Haas post's refusal of a tilted setup, and fails if the post writes a program.
+fn haas_post_refusal(
+    program_number: u32,
+    name: &str,
+    ops: &[IndexedOperation],
+) -> Result<String, BenchError> {
+    let wcs = WorkCoordinateSystem::default();
+    match post_process_indexed_gcode(program_number, name, &wcs, ops, PostDialect::Haas) {
+        Err(CamError::PostProcess(reason)) => Ok(reason),
+        Err(err) => Err(err.into()),
+        Ok(_) => Err(BenchError::AssertionFailed(format!(
+            "the Haas post wrote a tilted {name} program"
+        ))),
+    }
 }
 
 fn camber_rail_point(

@@ -718,7 +718,7 @@ fn shot_10_cam_toolpath_3plus2(ctx: &ImpellerShotContext<'_>) -> Result<BenchSho
     Ok(BenchShotSpec {
         slug: "10-cam-toolpath-3plus2".to_string(),
         title: "3+2 Indexed CAM Toolpaths (Rough + Ball Finish)".to_string(),
-        description: "Haas 3+2 indexed toolpaths: T1 Ø8 adaptive channel pockets and T2 Ø4 ball tilted b=8° surface finishing across all 6 blade channels with clearance retracts.".to_string(),
+        description: "3+2 indexed toolpaths (Haas posting refused): T1 Ø8 adaptive channel pockets and T2 Ø4 ball tilted b=8° surface finishing across all 6 blade channels with clearance retracts.".to_string(),
         doc_title: "Impeller_CAM_3plus2.calibr".to_string(),
         workspace: WorkspaceKind::Cam,
         scene,
@@ -732,8 +732,8 @@ fn shot_10_cam_toolpath_3plus2(ctx: &ImpellerShotContext<'_>) -> Result<BenchSho
             ("Dexel Gouges".to_string(), format!("max {:.4} mm | {} cells", ctx.cam_step1.impeller_max_gouge_mm.max(ctx.cam_step1.housing_max_gouge_mm), ctx.cam_step1.total_gouge_cells)),
             ("Collisions".to_string(), format!("shank={} holder={} rapid={}", ctx.cam_step1.impeller_collision.shank_collision_count, ctx.cam_step1.impeller_collision.holder_collision_count, ctx.cam_step1.impeller_collision.rapid_collision_count)),
         ],
-        status_left: "CAM: Haas G68.2/G69 3+2 Indexed".to_string(),
-        status_right: format!("G-Code Lint Passed: {}", ctx.cam_step1.impeller_lint.passed && ctx.cam_step1.housing_lint.passed),
+        status_left: "CAM: 3+2 Indexed Toolpaths".to_string(),
+        status_right: "Haas G-code posting: refused".to_string(),
     })
 }
 

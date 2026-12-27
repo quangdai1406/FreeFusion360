@@ -202,7 +202,7 @@ cargo run --release -p calibr-app
 | `draw` | Generate 2D shop drawings (PDF/A-2b and DXF) |
 | `dfm` / `fea` | Run DFM linting and static, modal, thermal, buckling, elastoplastic, hyperelastic, orthotropic, contact, or thermo-mechanical FEA |
 | `mbd` / `cfd` | Run rigid-body contact/IPC simulations (`--preset coin-sorter`) and 1D pipe, Aero VLM, or 3D LBM fluid checks |
-| `cam` / `accel` | Generate 2.5D or 3+2 indexed CNC G-code and run mechanical design calculators |
+| `cam` / `accel` | Generate 2.5D or indexed CNC G-code (tilted planes are refused) and run mechanical design calculators |
 | `axp` / `mcp` | Serve the embedded AXP / MCP agent interface |
 
 ### Demo Mode (`calibr-demo` / `calibr-trajectory`)

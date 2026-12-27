@@ -21,7 +21,8 @@ fn check(cond: bool, msg: impl Into<String>) -> Result<(), BenchError> {
 }
 
 #[test]
-fn impeller_end_to_end_benchmark_passes_all_gates_and_writes_artifacts() -> Result<(), BenchError> {
+fn impeller_end_to_end_benchmark_passes_gates_and_refuses_tilted_posting() -> Result<(), BenchError>
+{
     let out_dir = pick_test_out_dir();
     let _ = fs::remove_dir_all(&out_dir);
     fs::create_dir_all(&out_dir)?;
@@ -63,9 +64,21 @@ fn impeller_end_to_end_benchmark_passes_all_gates_and_writes_artifacts() -> Resu
     let nc_imp_s4 = out_dir.join("impeller-step4.nc");
     let nc_hsg_s4 = out_dir.join("housing-step4.nc");
 
-    for path in [
-        &json_path, &md_path, &pdf_path, &dxf_path, &nc_imp_s1, &nc_hsg_s1, &nc_imp_s4, &nc_hsg_s4,
-    ] {
+    for path in [&nc_imp_s1, &nc_hsg_s1, &nc_imp_s4, &nc_hsg_s4] {
+        check(
+            !path.exists(),
+            format!("refused posting still wrote {}", path.display()),
+        )?;
+    }
+    check(
+        run.report.assertions.iter().any(|a| {
+            a.name == "step1_cam_tilted_posting_refused"
+                && a.actual.contains("impeller posting refused: ")
+        }),
+        "expected the report to state that posting was refused",
+    )?;
+
+    for path in [&json_path, &md_path, &pdf_path, &dxf_path] {
         let meta = fs::metadata(path)?;
         check(
             meta.len() > 0,
