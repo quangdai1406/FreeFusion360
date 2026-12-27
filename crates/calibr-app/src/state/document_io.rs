@@ -603,26 +603,44 @@ impl StudioState {
     }
 }
 
-/// Removes mesh bodies without triangles, returning a warning, or an error if none has any.
+/// Refuses an import that brings nothing, and removes mesh bodies without triangles with a warning.
 fn drop_empty_bodies(
     path: &Path,
     res: &mut ImportedFileResult,
 ) -> Result<Option<String>, AppError> {
-    let ImportedFileResult::Meshes(bodies) = res else {
-        return Ok(None);
+    let bodies = match res {
+        ImportedFileResult::Meshes(bodies) => bodies,
+        ImportedFileResult::Svg { profiles, bodies }
+            if bodies.is_empty()
+                && profiles
+                    .iter()
+                    .all(|profile| profile_outer_points_cst(profile).is_none()) =>
+        {
+            return Err(nothing_opened(path, "no closed shapes", None));
+        }
+        ImportedFileResult::Step { bodies, notice, .. } if bodies.is_empty() => {
+            return Err(nothing_opened(path, "no solid bodies", notice.as_deref()));
+        }
+        _ => return Ok(None),
     };
     let total = bodies.len();
     bodies.retain(|(_, _, mesh)| !mesh.welded_triangles.is_empty());
     if bodies.is_empty() {
-        let file_name = path.file_name().unwrap_or(path.as_os_str());
-        return Err(AppError::Cli(format!(
-            "{}: no bodies; nothing was opened",
-            file_name.to_string_lossy()
-        )));
+        return Err(nothing_opened(path, "no bodies", None));
     }
     let skipped = total - bodies.len();
     Ok((skipped > 0)
         .then(|| format!("{skipped} of {total} bodies had no triangles and were skipped")))
+}
+
+/// The refusal for an import of `path` that would bring nothing.
+fn nothing_opened(path: &Path, missing: &str, detail: Option<&str>) -> AppError {
+    let file_name = path.file_name().unwrap_or(path.as_os_str());
+    let detail = detail.map(|text| format!(" ({text})")).unwrap_or_default();
+    AppError::Cli(format!(
+        "{}: {missing}; nothing was opened{detail}",
+        file_name.to_string_lossy()
+    ))
 }
 
 /// Toast for `text`, flagged and extended when there are import warnings.

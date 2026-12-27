@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The app now refuses, with a reason, to open an SVG with no closed shapes or a view-only STEP with no solid bodies, and keeps the current document; before, the SVG cleared the view and reported success, and the STEP replaced the document with a blank one.
 - The app now refuses to open a mesh file in which no body has a triangle and keeps the current document, instead of replacing it with a blank one. Empty bodies among good ones are skipped with a warning, and bodies that are shown but cannot be mesh-edited are counted in a warning.
 - `calibr cam --indexed` now refuses, and writes nothing, when an operation may cut deeper than the tool's flute length ("may cut deeper than flute length"). The depth is a conservative bound measured against the uncut box stock, so material removed by earlier moves is ignored and a stepped-down path that passes without `--indexed` can be refused.
 - A program whose rapid move, or drill cycle approach to its R plane, enters stock still present at that moment is now refused and nothing is written: app CAM generation, `calibr cam` (with `--indexed` too) and AXP `calibr.cam.generate`. The reason names the operation, the position and the depth. Exact touching is allowed. Typical fixes are facing before the operation, a lower stock top or a smaller stepover. Tilted-axis rapids are reported as not checked. Known limit: material narrower than a simulation cell can be missed.

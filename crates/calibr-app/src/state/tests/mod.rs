@@ -10,6 +10,7 @@ mod cam_library;
 mod cam_mesh;
 #[cfg(not(target_arch = "wasm32"))]
 mod empty_export;
+mod empty_import;
 #[cfg(not(target_arch = "wasm32"))]
 mod export_check;
 mod io;
