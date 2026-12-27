@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A Safe Z typed in the app CAM panel is now kept and used; with automatic stock it was reset to the part top + 10 mm before every generation. Generation (and Simulate) now refuses, with no program or G-code, a Safe Z lower than 2 mm above the higher of the stock top and part top, instead of raising it. A Safe Z that was never typed is the part top + 10 mm, raised to stock top + 2 mm when the stock is taller. This covers Safe Z only: pocket and drill moves between depths can still rapid into stock that stands above the part.
 - The app CAM panel (Generate, Simulate and the toolbar and sidebar commands) and `calibr cam` now refuse a part with more than one body, hidden bodies included, and write nothing; they used to machine the first body and ignore the rest.
 - App automation actions no longer report success when CAM posting is refused: `cam_set_dialect`, the "Post G-Code" toolbar tool and the NC program palette command return `posted: false`, `blocked_reason` and the reason as the message, and `cam_simulate_stock` adds `passed` and `blocked_reason` beside `gouge_passed`.
 - The app CAM panel now refuses 2D Contour and Adaptive Pocket on any part with a curved face or edge (a drilled hole counts), and 2D Contour on a part that passes the outline by more than the gouge limit. Disable the operation to generate the rest.
