@@ -4,15 +4,16 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use cadr::brep::TessellationLod;
+use cadr::brep::{BrepModel, SolidId, TessellationLod};
 use calibr::cam::{
-    AdaptivePocketConfig, BrepMachiningFeatures, CamProgram, CollisionReport, Contour2dConfig,
-    ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig, GcodeLintReport, GcodeSummary,
-    GougeReport, ParallelFinishConfig, PostDialect, StockSpec, ToolKind, ToolLibrary, ToolMove,
-    ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem, WorkOffset,
-    check_toolpath_collisions, extract_brep_machining_features, generate_adaptive_pocket,
-    generate_contour_2d, generate_drill_cycles, generate_face, generate_parallel_surface_finish,
-    lint_gcode_safety, post_process_gcode, validate_gcode, verify_toolpath_gouges,
+    AdaptivePocketConfig, BrepMachiningFeatures, CURVED_REFUSAL, CamProgram, CollisionReport,
+    Contour2dConfig, ContourSide, DexelGrid, DrillCycleConfig, DrillHole, FaceConfig,
+    GcodeLintReport, GcodeSummary, GougeReport, ParallelFinishConfig, PostDialect, StockSpec,
+    ToolKind, ToolLibrary, ToolMove, ToolSpec, ToolpathOperation, TriangleSurface,
+    WorkCoordinateSystem, WorkOffset, check_toolpath_collisions, extract_brep_machining_features,
+    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_face,
+    generate_parallel_surface_finish, is_flat_and_straight, lint_gcode_safety, outline_milling,
+    post_process_gcode, validate_gcode, verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
 use serde::{Deserialize, Serialize};
@@ -23,6 +24,16 @@ use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 const CAM_REMOVED_STOCK_RGBA: [f32; 4] = [0.22, 0.66, 0.92, 0.34];
 const CAM_STOCK_FACE_RGBA: [f32; 4] = [0.35, 0.65, 0.90, 0.18];
 const CAM_STOCK_EDGE_RGBA: [f32; 4] = [0.40, 0.72, 0.95, 0.65];
+
+/// Refuses an operation that follows straight segments on a part with a curve.
+fn refuse_curved_outline(model: &BrepModel, solid_id: SolidId) -> Result<(), AppError> {
+    if is_flat_and_straight(model, solid_id) {
+        return Ok(());
+    }
+    Err(AppError::Render(format!(
+        "{CURVED_REFUSAL}; disable that operation"
+    )))
+}
 
 /// Supported CAM operation types configurable in `InspectorPanel::CamSetup`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -1432,7 +1443,19 @@ impl StudioState {
                                 .to_owned(),
                         ));
                     }
-                    if features.outer_obstructed {
+                    refuse_curved_outline(&body_state.solid.model, body_state.solid.solid)?;
+                    let (bmin, bmax) = surface
+                        .bounds_mm()
+                        .map_err(|e| AppError::Render(e.to_string()))?;
+                    let setup = outline_milling(
+                        bmin,
+                        bmax,
+                        tool.diameter_mm,
+                        features.outer_profile_xy.clone(),
+                        entry.stepdown_mm.max(0.1),
+                        self.cam.dialect,
+                    );
+                    if features.outer_obstructed || setup.contour_would_cut(&surface) {
                         return Err(AppError::Render(
                             "the part extends past the outline the contour follows, so it would \
                              cut into the part; disable that operation"
@@ -1457,6 +1480,7 @@ impl StudioState {
                     built_ops.push(op);
                 }
                 CamOpKind::AdaptivePocket => {
+                    refuse_curved_outline(&body_state.solid.model, body_state.solid.solid)?;
                     if features.pockets.is_empty() {
                         return Err(AppError::Render(
                             "no pocket features detected in active B-Rep solid".to_owned(),
@@ -1819,6 +1843,8 @@ impl StudioState {
     }
 }
 
+#[cfg(test)]
+mod outline_tests;
 #[cfg(test)]
 mod stale_tests;
 #[cfg(test)]

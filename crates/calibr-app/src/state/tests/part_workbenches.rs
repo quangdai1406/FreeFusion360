@@ -1734,6 +1734,15 @@ fn g3_2_cam_workbench_extracts_brep_generates_backplot_dexel_and_gcode() -> Resu
         "expected vertical cylindrical hole extracted from B-Rep"
     );
 
+    let Err(err) = state.generate_cam_workbench_program() else {
+        return Err(AppError::Cli("a curved contour should refuse".to_owned()));
+    };
+    assert!(err.to_string().contains(calibr::cam::CURVED_REFUSAL));
+    assert!(state.cam.program.is_none());
+    for op in &mut state.cam.operations {
+        op.enabled &= op.kind != crate::cam::CamOpKind::Contour2d;
+    }
+
     state.generate_cam_workbench_program()?;
     assert!(state.cam.program.is_some());
     assert!(

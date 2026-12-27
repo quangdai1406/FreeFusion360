@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, PoisonError};
 
-use cadr::brep::{BrepModel, Curve, SolidId, Surface, TessellationLod};
+use cadr::brep::{BrepModel, SolidId, TessellationLod};
 use cadr::hlr::HlrConfig;
 use calibr::ai::diff_evaluations;
 use calibr::assembly::{
@@ -15,10 +15,11 @@ use calibr::assembly::{
     Se3, check_interference_and_clearance, solve_assembly,
 };
 use calibr::cam::{
-    AdaptivePocketConfig, CamProgram, DrillCycleConfig, DrillHole, GateResult, PostDialect,
-    SafetyGateReport, ToolLibrary, ToolMove, ToolSpec, TriangleSurface, WorkCoordinateSystem,
-    extract_brep_machining_features, generate_adaptive_pocket, generate_contour_2d,
-    generate_drill_cycles, outline_milling, post_process_gcode, run_safety_gates, validate_gcode,
+    AdaptivePocketConfig, CURVED_REFUSAL, CamProgram, DrillCycleConfig, DrillHole, GateResult,
+    PostDialect, SafetyGateReport, ToolLibrary, ToolMove, ToolSpec, TriangleSurface,
+    WorkCoordinateSystem, extract_brep_machining_features, generate_adaptive_pocket,
+    generate_contour_2d, generate_drill_cycles, is_flat_and_straight, outline_milling,
+    post_process_gcode, run_safety_gates, validate_gcode,
 };
 use calibr::draw::{
     DrawingSheet, HlrFilter, OrthoDirection, PartMetadata as DrawPartMetadata, ProjectionStandard,
@@ -1126,40 +1127,6 @@ fn compute_cam(
         gcode,
         output_path: output_path.map(Path::to_path_buf),
     })
-}
-
-const CURVED_REFUSAL: &str = "parts with a curved face or edge (arc, circle, spline or fillet) are not supported, because the contour follows straight segments and could cut into the curve";
-
-/// `true` only when every face of the solid is a plane and every edge is a line.
-fn is_flat_and_straight(model: &BrepModel, solid_id: SolidId) -> bool {
-    let Some(solid) = model.solids.get(solid_id) else {
-        return false;
-    };
-    let straight = |loop_id| {
-        model.loop_coedges(loop_id).is_ok_and(|coedges| {
-            coedges.into_iter().all(|id| {
-                model
-                    .coedges
-                    .get(id)
-                    .and_then(|coedge| model.edges.get(coedge.edge))
-                    .is_some_and(|edge| matches!(edge.curve, Curve::Line { .. }))
-            })
-        })
-    };
-    std::iter::once(&solid.outer_shell)
-        .chain(&solid.inner_shells)
-        .all(|&shell_id| {
-            model.shells.get(shell_id).is_some_and(|shell| {
-                shell.faces.iter().all(|&face_id| {
-                    model.faces.get(face_id).is_some_and(|face| {
-                        matches!(face.surface, Surface::Plane { .. })
-                            && std::iter::once(&face.outer_loop)
-                                .chain(&face.inner_loops)
-                                .all(|&loop_id| straight(loop_id))
-                    })
-                })
-            })
-        })
 }
 
 /// Names each unsupported shape, every gate that failed or did not run, and every skipped operation.
