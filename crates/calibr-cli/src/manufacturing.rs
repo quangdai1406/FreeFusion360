@@ -15,9 +15,9 @@ use calibr::cam::{
     IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateReport, SetupSheet, ToolLibrary,
     ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
     build_setup_sheet, check_indexed_collisions, check_program_rapids, generate_adaptive_pocket,
-    generate_contour_2d, lint_gcode_safety, outline_milling, post_process_gcode,
-    post_process_indexed_gcode, rapid_refusal_lines, run_safety_gates, validate_gcode,
-    verify_toolpath_gouges_with_runtime,
+    generate_contour_2d, indexed_flute_overruns, lint_gcode_safety, outline_milling,
+    post_process_gcode, post_process_indexed_gcode, rapid_refusal_lines, run_safety_gates,
+    validate_gcode, verify_toolpath_gouges_with_runtime,
 };
 use calibr::draw::{
     DrawingSheet, PartMetadata, ProjectionStandard, SheetSize, TextAlignment, TextNote,
@@ -398,6 +398,17 @@ pub fn cmd_cam(
                 report.rapid_collision_count
             )));
         }
+        let overruns = indexed_flute_overruns(indexed_ops, &stock)?;
+        if !overruns.is_empty() {
+            let reasons: Vec<String> = overruns
+                .iter()
+                .map(|name| format!("may {}", flute_overrun(name)))
+                .collect();
+            return Err(CliError::CheckFailed(format!(
+                "safety gates failed, nothing written: {} (measured against uncut stock)",
+                reasons.join(", ")
+            )));
+        }
         let rapids = check_program_rapids(&stock, &indexed_world_ops, dexel_res)?;
         if !rapids.hits.is_empty() {
             return Err(CliError::CheckFailed(format!(
@@ -420,7 +431,7 @@ pub fn cmd_cam(
     let mut safety_gates = if safety.is_some() {
         "passed"
     } else {
-        "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform"
+        "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, machine retracts, rotary index moves, controller tilted-plane transform"
     }
     .to_string();
     if rapids_unchecked {
@@ -504,6 +515,10 @@ pub fn cmd_cam(
     ))
 }
 
+fn flute_overrun(name: &str) -> String {
+    format!("cut deeper than flute length in '{name}'")
+}
+
 fn failed_gates(report: &SafetyGateReport) -> String {
     let mut failed = Vec::new();
     if report.lint_result != GateResult::Passed {
@@ -519,12 +534,7 @@ fn failed_gates(report: &SafetyGateReport) -> String {
             failed.push(format!("uncut material not checked: {reason}"));
         }
     }
-    failed.extend(
-        report
-            .flute_overruns
-            .iter()
-            .map(|name| format!("cut deeper than flute length in '{name}'")),
-    );
+    failed.extend(report.flute_overruns.iter().map(|name| flute_overrun(name)));
     failed.extend(rapid_refusal_lines(&report.rapid_hits));
     if report.rapids_unchecked {
         failed.push("rapids into stock not checked".to_string());
@@ -1295,6 +1305,20 @@ mod tests {
     }
 
     #[test]
+    fn cli_cam_indexed_refuses_a_cut_deeper_than_the_flute()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut tool = ToolSpec::flat_endmill(4, 8.0, 2.0, 9000.0, 700.0, 250.0);
+        tool.shank_diameter_mm = 7.9;
+        tool.stickout_mm = 20.0;
+        assert_indexed_refusal(
+            "cam_ix_flute",
+            tool,
+            &[],
+            &["may cut deeper than flute length in '", "uncut stock"],
+        )
+    }
+
+    #[test]
     fn cli_cam_accepts_a_shank_up_to_the_cutter_size() -> Result<(), Box<dyn std::error::Error>> {
         for shank in [5.97, 5.999, 6.0] {
             let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
@@ -1449,14 +1473,14 @@ mod tests {
 
     const RAPIDS_UNCHECKED: &str = "; not checked: rapids into stock on a tilted tool axis";
 
-    const INDEXED_PASS: &str = "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform";
+    const INDEXED_PASS: &str = "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, machine retracts, rotary index moves, controller tilted-plane transform";
 
-    /// Runs `cam --indexed` with `tool` onto an existing sentinel file and a new path, expecting a collision refusal.
-    fn assert_indexed_collision(
+    /// Runs `cam --indexed` with `tool` onto an existing sentinel file and a new path, expecting a refusal.
+    fn assert_indexed_refusal(
         label: &str,
         tool: ToolSpec,
         extra: &[&str],
-        hits: &str,
+        expected: &[&str],
     ) -> Result<(), Box<dyn std::error::Error>> {
         let guard = make_temp_dir(label)?;
         let part_path = guard.0.join("block.calibr");
@@ -1485,11 +1509,10 @@ mod tests {
                 .err()
                 .map(|e| e.to_string())
                 .ok_or("CAM should have refused")?;
-            assert!(
-                message.contains("collision") && message.contains("nothing written"),
-                "{message}"
-            );
-            assert!(message.contains(hits), "{message}");
+            assert!(message.contains("nothing written"), "{message}");
+            for part in expected {
+                assert!(message.contains(part), "{message}");
+            }
         }
         assert!(!fresh.exists());
         assert_eq!(fs::read(&kept)?, b"sentinel\r\n\0");
@@ -1501,15 +1524,25 @@ mod tests {
         let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
         tool.stickout_mm = 27.0;
         tool.shank_diameter_mm = 8.0;
-        assert_indexed_collision("cam_ix_shank", tool.clone(), &[], " 0 holder")?;
-        assert_indexed_collision("cam_ix_tilt", tool, &["--tilt-b", "-10.0"], " 0 holder")
+        assert_indexed_refusal(
+            "cam_ix_shank",
+            tool.clone(),
+            &[],
+            &["collision", " 0 holder"],
+        )?;
+        assert_indexed_refusal(
+            "cam_ix_tilt",
+            tool,
+            &["--tilt-b", "-10.0"],
+            &["collision", " 0 holder"],
+        )
     }
 
     #[test]
     fn cli_cam_indexed_refuses_a_holder_collision() -> Result<(), Box<dyn std::error::Error>> {
         let mut tool = ToolSpec::flat_endmill(4, 6.0, 8.0, 8000.0, 600.0, 200.0);
         tool.stickout_mm = 8.0;
-        assert_indexed_collision("cam_ix_holder", tool, &[], "hit: 0 shank")
+        assert_indexed_refusal("cam_ix_holder", tool, &[], &["collision", "hit: 0 shank"])
     }
 
     #[test]
