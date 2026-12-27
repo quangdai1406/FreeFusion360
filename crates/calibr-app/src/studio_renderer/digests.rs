@@ -294,6 +294,13 @@ pub(super) fn state_render_digests(
     hash_str(&mut dom_h, &state.cam.tab);
     dom_h.update(&(state.cam.operations.len() as u64).to_le_bytes());
     dom_h.update(&(state.cam.tools.len() as u64).to_le_bytes());
+    if let Ok(bytes) = serde_json::to_vec(&(
+        &state.cam.tools,
+        state.cam.selected_tool_idx,
+        &state.cam.advice,
+    )) {
+        dom_h.update(&bytes);
+    }
     dom_h.update(&(state.recent_files.len() as u64).to_le_bytes());
     hash_str(&mut dom_h, &sim.material_id);
     hash_str(&mut dom_h, &sim.material_name);

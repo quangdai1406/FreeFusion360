@@ -8,8 +8,9 @@ use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 
 use crate::cam::{
-    CamEdit, CamOpKind, CamWorkbenchState, open_tool_library_dialog, parse_work_offset,
-    post_dialect_label, save_tool_library_dialog, work_offset_label,
+    AdviceReadout, CamEdit, CamOpKind, CamWorkbenchState, open_cutting_data_dialog,
+    open_tool_library_dialog, parse_work_offset, post_dialect_label, save_tool_library_dialog,
+    work_offset_label,
 };
 use crate::components::icons::{CadIcon, CadIconSvg};
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
@@ -514,6 +515,107 @@ fn tools_tab(
                         }
                     },
                 }
+            }
+            {advice_section(state, bridge, cam, tool.id)}
+        }
+    }
+}
+
+fn advice_section(
+    mut state: Signal<StudioState>,
+    bridge: CopyValue<SharedViewportBridge>,
+    cam: &CamWorkbenchState,
+    tool_id: u32,
+) -> Element {
+    let readout = cam.selected_tool_advice();
+    let flutes = cam.advice.flutes.get(&tool_id).cloned().unwrap_or_default();
+    let row_cls = flat_row_class();
+
+    rsx! {
+        div { class: "inspector-flat-section",
+            {flat_section_head("Feeds & Speeds Advice")}
+            div { style: "display: flex; flex-direction: row; gap: var(--space-4); margin-bottom: var(--space-4);",
+                button {
+                    class: "secondary-btn",
+                    onclick: move |_| {
+                        if let Some(path) = open_cutting_data_dialog() {
+                            let _ = state.write().cam.load_cutting_data_file(&path);
+                        }
+                    },
+                    "Load Cutting Data"
+                }
+            }
+            if readout == AdviceReadout::NoTable {
+                div { class: "field-label", "No cutting data loaded" }
+            } else {
+                UnitExprInput {
+                    id: Some("cam.advice_material".to_owned()),
+                    label: "Material".to_owned(),
+                    value: cam.advice.material.clone(),
+                    wrapper_class: row_cls.clone(),
+                    on_commit: move |raw: String| {
+                        state.write().cam.advice.material = raw;
+                    },
+                }
+                UnitExprInput {
+                    id: Some("cam.advice_flutes".to_owned()),
+                    label: "Flutes".to_owned(),
+                    value: flutes,
+                    wrapper_class: row_cls.clone(),
+                    on_commit: move |raw: String| {
+                        state.write().cam.advice.flutes.insert(tool_id, raw);
+                    },
+                }
+                UnitExprInput {
+                    id: Some("cam.advice_max_rpm".to_owned()),
+                    label: "Max Spindle".to_owned(),
+                    value: cam.advice.max_rpm.clone(),
+                    unit: "rpm".to_owned(),
+                    wrapper_class: row_cls,
+                    on_commit: move |raw: String| {
+                        state.write().cam.advice.max_rpm = raw;
+                    },
+                }
+            }
+            match readout {
+                AdviceReadout::NoTable => rsx! {},
+                AdviceReadout::Ask(message) => rsx! {
+                    div { class: "field-label", "{message}" }
+                },
+                AdviceReadout::NoData => rsx! {
+                    div { class: "field-label", "no data" }
+                },
+                AdviceReadout::Error(message) => rsx! {
+                    div { class: "error-box",
+                        div { class: "error-detail", "{message}" }
+                    }
+                },
+                AdviceReadout::Advice { rpm, feed_mm_min, source } => rsx! {
+                    div { class: "inspector-flat-row readout-row",
+                        span { class: "field-label", "Spindle" }
+                        span { class: "field-value mono", "{rpm:.0} rpm" }
+                    }
+                    div { class: "inspector-flat-row readout-row",
+                        span { class: "field-label", "Feed" }
+                        span { class: "field-value mono", "{feed_mm_min:.0} mm/min" }
+                    }
+                    div { class: "inspector-flat-row readout-row field-stacked",
+                        span { class: "field-label", "Source" }
+                        span { class: "field-value", "{source}" }
+                    }
+                    button {
+                        id: "cam.advice_confirm",
+                        class: "secondary-btn",
+                        onclick: move |_| {
+                            let mut app = state.write();
+                            if app.cam.confirm_advice() {
+                                app.refresh_cam_overlays();
+                                sync_bridge(&bridge.read(), &app);
+                            }
+                        },
+                        "Confirm"
+                    }
+                },
             }
         }
     }
