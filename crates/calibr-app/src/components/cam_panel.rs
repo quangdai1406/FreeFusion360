@@ -553,7 +553,7 @@ fn advice_section(
                     label: "Material".to_owned(),
                     value: cam.advice.material.clone(),
                     wrapper_class: row_cls.clone(),
-                    on_commit: move |raw: String| {
+                    on_input: move |raw: String| {
                         state.write().cam.advice.material = raw;
                     },
                 }
@@ -562,7 +562,7 @@ fn advice_section(
                     label: "Flutes".to_owned(),
                     value: flutes,
                     wrapper_class: row_cls.clone(),
-                    on_commit: move |raw: String| {
+                    on_input: move |raw: String| {
                         state.write().cam.advice.flutes.insert(tool_id, raw);
                     },
                 }
@@ -572,7 +572,7 @@ fn advice_section(
                     value: cam.advice.max_rpm.clone(),
                     unit: "rpm".to_owned(),
                     wrapper_class: row_cls,
-                    on_commit: move |raw: String| {
+                    on_input: move |raw: String| {
                         state.write().cam.advice.max_rpm = raw;
                     },
                 }

@@ -262,3 +262,70 @@ fn typing_the_inputs_and_clicking_confirm_sets_the_tool() -> Result<(), String> 
     assert_eq!(state.cam.tools[0].feed_mm_min, feed_mm_min);
     Ok(())
 }
+
+fn panel() -> Result<(crate::state::StudioState, PersistentStudioRenderer), String> {
+    let mut state = plate_with_one_contour().map_err(|e| e.to_string())?;
+    state.inspector = InspectorPanel::CamSetup;
+    state.cam.tab = "Tools".to_owned();
+    state
+        .cam
+        .load_cutting_data_text(&rows())
+        .map_err(|e| e.to_string())?;
+    state.cam.advice.material = "TESTMAT".to_owned();
+    state.cam.advice.flutes.insert(1, "7".to_owned());
+    let mut renderer = PersistentStudioRenderer::new(&state, 1600, 1600, 1.0)?;
+    renderer.render_frame(&state, false, None)?;
+    Ok((state, renderer))
+}
+
+fn type_then_confirm(field: &str, text: &str) -> Result<(), String> {
+    let (mut state, mut renderer) = panel()?;
+    let old = state.cam.selected_tool_advice();
+    renderer.ui_type_into_id(field, text, false, &mut state)?;
+    renderer.render_frame(&state, false, None)?;
+    let shown = state.cam.selected_tool_advice();
+    assert_ne!(shown, old, "{field}");
+    let before = state.cam.tools[0].clone();
+    let clicked = renderer.ui_click_id("cam.advice_confirm", &mut state);
+    let tool = &state.cam.tools[0];
+    match shown {
+        AdviceReadout::Advice {
+            rpm, feed_mm_min, ..
+        } => {
+            clicked?;
+            assert_eq!((tool.rpm, tool.feed_mm_min), (rpm, feed_mm_min), "{field}");
+        }
+        _ => {
+            assert!(clicked.is_err(), "{field}");
+            assert_eq!(*tool, before, "{field}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn confirm_uses_a_max_spindle_typed_without_enter() -> Result<(), String> {
+    type_then_confirm("cam.advice_max_rpm", "123")
+}
+
+#[test]
+fn confirm_uses_a_flute_count_typed_without_enter() -> Result<(), String> {
+    type_then_confirm("cam.advice_flutes", "3")
+}
+
+#[test]
+fn a_material_typed_without_enter_withdraws_confirm() -> Result<(), String> {
+    type_then_confirm("cam.advice_material", "OTHER")
+}
+
+#[test]
+fn typing_key_by_key_keeps_every_character() -> Result<(), String> {
+    let (mut state, mut renderer) = panel()?;
+    renderer.ui_type_into_id("cam.advice_max_rpm", "1", false, &mut state)?;
+    for key in ["2", ".", "5"] {
+        renderer.render_frame(&state, false, None)?;
+        renderer.ui_key_press(key, &mut state)?;
+    }
+    assert_eq!(state.cam.advice.max_rpm, "12.5");
+    Ok(())
+}
