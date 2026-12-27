@@ -201,3 +201,66 @@ fn two_bodies_with_history_are_written() -> TestResult {
     let _ = std::fs::remove_dir_all(&dir);
     Ok(())
 }
+
+fn with_history(dir: &Path, source: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
+    let doc = dir.join("history.calibr");
+    let step = dir.join("history.step");
+    for (from, to) in [(source, &doc), (&doc, &step)] {
+        let out = calibr(&["convert", &text(from), &text(to)])?;
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    assert!(std::fs::read_to_string(&step)?.contains("/* CALIBR1 "));
+    Ok(step)
+}
+
+#[test]
+fn history_solid_and_open_shell_is_refused() -> TestResult {
+    let dir = scratch("h1-input")?;
+    let input = with_history(&dir, &fixture("box_and_open_face.step"))?;
+    let counts = "1 closed solid(s), 1 open surface(s)";
+    assert_refused(&input, "h1", counts, &[])?;
+    assert_refused(&input, "h2", counts, &["--json"])?;
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+#[test]
+fn history_refusal_leaves_an_existing_output_alone() -> TestResult {
+    let inputs = scratch("h3-input")?;
+    let input = with_history(&inputs, &fixture("box_and_open_face.step"))?;
+    let dir = scratch("h3")?;
+    let output = dir.join("healed.step");
+    let original = std::fs::read(fixture("open_face.step"))?;
+    std::fs::write(&output, &original)?;
+    let out = calibr(&["heal", &text(&input), &text(&output)])?;
+    assert!(!out.status.success());
+    assert_eq!(std::fs::read(&output)?, original);
+    assert_eq!(std::fs::read_dir(&dir)?.count(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&inputs);
+    Ok(())
+}
+
+#[test]
+fn history_two_open_surfaces_are_refused() -> TestResult {
+    let dir = scratch("h4-input")?;
+    let input = with_history(&dir, &two_open_surfaces(&dir)?)?;
+    assert_refused(&input, "h4", "0 closed solid(s), 2 open surface(s)", &[])?;
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+#[test]
+fn history_single_open_shell_is_written() -> TestResult {
+    let dir = scratch("h5")?;
+    let input = with_history(&dir, &fixture("open_face.step"))?;
+    let healed = dir.join("healed.step");
+    heal(&input, &healed)?;
+    assert!(std::fs::read_to_string(&healed)?.contains("/* CALIBR1 "));
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}
