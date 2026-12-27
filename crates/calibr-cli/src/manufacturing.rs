@@ -400,7 +400,10 @@ pub fn cmd_cam(
         }
         let overruns = indexed_flute_overruns(indexed_ops, &stock)?;
         if !overruns.is_empty() {
-            let reasons: Vec<String> = overruns.iter().map(|name| flute_overrun(name)).collect();
+            let reasons: Vec<String> = overruns
+                .iter()
+                .map(|name| format!("may {}", flute_overrun(name)))
+                .collect();
             return Err(CliError::CheckFailed(format!(
                 "safety gates failed, nothing written: {} (measured against uncut stock)",
                 reasons.join(", ")
@@ -1311,7 +1314,7 @@ mod tests {
             "cam_ix_flute",
             tool,
             &[],
-            &["cut deeper than flute length in '", "uncut stock"],
+            &["may cut deeper than flute length in '", "uncut stock"],
         )
     }
 
