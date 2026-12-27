@@ -2,7 +2,26 @@
 
 use std::collections::BTreeSet;
 
-use super::{is_face_locked, is_obtuse_tri_edges, should_abort_face_recovery_divergence};
+use super::{
+    add_edge_size_to_divergence, is_face_locked, is_obtuse_tri_edges,
+    should_abort_face_recovery_divergence,
+};
+use crate::error::SimError;
+
+#[test]
+fn face_recovery_divergence_error_names_edge_size_and_keeps_other_errors() {
+    let diverged =
+        SimError::MeshQuality("boundary face recovery diverged (9 unrecovered faces)".into());
+    let out = add_edge_size_to_divergence(diverged, 4.0);
+    assert!(matches!(
+        &out,
+        SimError::MeshQuality(m) if m == "boundary face recovery diverged (9 unrecovered faces) at mesh edge size 4.000 mm; try a smaller edge size (this may not help)"
+    ));
+
+    let other = SimError::MeshQuality("boundary edge recovery failed".into());
+    let out = add_edge_size_to_divergence(other, 4.0);
+    assert!(matches!(&out, SimError::MeshQuality(m) if m == "boundary edge recovery failed"));
+}
 
 #[test]
 fn face_recovery_divergence_guard_allows_small_clusters_and_aborts_blowup() {

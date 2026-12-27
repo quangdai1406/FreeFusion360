@@ -621,6 +621,19 @@ pub fn generate_tet_mesh_from_solid(
     Ok(mesh)
 }
 
+/// Adds the run's global edge size and a try-smaller hint to a face-recovery divergence error;
+/// every other error passes through unchanged.
+fn add_edge_size_to_divergence(err: SimError, h_global: f64) -> SimError {
+    match err {
+        SimError::MeshQuality(m) if m.starts_with("boundary face recovery diverged") => {
+            SimError::MeshQuality(format!(
+                "{m} at mesh edge size {h_global:.3} mm; try a smaller edge size (this may not help)"
+            ))
+        }
+        other => other,
+    }
+}
+
 pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
     model: &BrepModel,
     solid: SolidId,
@@ -789,7 +802,7 @@ pub(crate) fn generate_tet_mesh_from_solid_with_sizing(
         );
         *t = std::time::Instant::now();
     }
-    face_res?;
+    face_res.map_err(|e| add_edge_size_to_divergence(e, sizing.h_global))?;
 
     del.eliminate_interior_slivers(trace)?;
     del.optimize_mesh_quality(model, trace)?;
