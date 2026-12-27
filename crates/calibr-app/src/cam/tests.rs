@@ -717,3 +717,22 @@ fn saving_keeps_links_and_permissions() -> TestResult {
     assert!(!gone.exists());
     Ok(())
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn file_that_cannot_be_opened_for_writing_is_not_replaced() -> TestResult {
+    let running = std::env::current_exe()?;
+    let dir = running.with_file_name(format!("calibr_camsave_{}_busy", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir)?;
+    let scratch = Scratch(dir);
+    let path = scratch.file("shop.calibr-tools");
+    std::fs::hard_link(&running, &path)?;
+    let size = std::fs::metadata(&path)?.len();
+    let mut state = one_tool_state();
+    assert!(state.save_cam_tool_library(&path).is_err());
+    assert_write_failed(&state);
+    assert_eq!(std::fs::metadata(&path)?.len(), size);
+    assert_eq!(std::fs::read_dir(&scratch.0)?.count(), 1);
+    Ok(())
+}

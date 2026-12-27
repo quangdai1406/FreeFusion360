@@ -707,7 +707,8 @@ pub fn write_output_file(
 }
 
 /// [`write_output_file`] for an output that must never be left half written: a new file is swapped
-/// in, keeping permissions. A missing folder, a read-only target or a dangling link is refused.
+/// in, keeping permissions. A missing folder, a target that cannot be opened for
+/// writing or a dangling link is refused.
 ///
 /// # Errors
 ///
@@ -735,6 +736,9 @@ pub fn replace_output_file(
     let permissions = std::fs::metadata(&target).ok().map(|m| m.permissions());
     if permissions.as_ref().is_some_and(|p| p.readonly()) {
         return refuse("is read-only");
+    }
+    if permissions.is_some() {
+        std::fs::OpenOptions::new().write(true).open(&target)?;
     }
     calibr::model::write_atomic(&target, bytes)?;
     if let Some(permissions) = permissions {
