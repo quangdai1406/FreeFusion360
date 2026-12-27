@@ -19,7 +19,7 @@ use calibr::cam::{
     PostDialect, SafetyGateReport, ToolLibrary, ToolMove, ToolSpec, TriangleSurface,
     WorkCoordinateSystem, extract_brep_machining_features, generate_adaptive_pocket,
     generate_contour_2d, generate_drill_cycles, is_flat_and_straight, outline_milling,
-    post_process_gcode, run_safety_gates, validate_gcode,
+    post_process_gcode, rapid_refusal_lines, run_safety_gates, validate_gcode,
 };
 use calibr::draw::{
     DrawingSheet, HlrFilter, OrthoDirection, PartMetadata as DrawPartMetadata, ProjectionStandard,
@@ -1157,6 +1157,10 @@ fn cam_refusal(report: &SafetyGateReport, unsupported: &[&str], skipped: &[Value
             .iter()
             .map(|name| format!("cut deeper than flute length in '{name}'")),
     );
+    failed.extend(rapid_refusal_lines(&report.rapid_hits));
+    if report.rapids_unchecked {
+        failed.push("rapids into stock not checked".to_owned());
+    }
     for (name, result, _) in &report.collisions {
         match result {
             GateResult::Passed => {}
@@ -2178,5 +2182,57 @@ impl CadSessionEngine {
         }
 
         Ok(listing)
+    }
+}
+
+#[cfg(test)]
+mod rapid_refusal_tests {
+    use super::cam_refusal;
+    use calibr::cam::{
+        CamProgram, MachiningPlane, OperationKind, PostDialect, SafetyGateConfig, StockSpec,
+        ToolMove, ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem,
+        run_safety_gates,
+    };
+
+    #[test]
+    fn a_rapid_into_stock_is_named_in_the_refusal() -> Result<(), Box<dyn std::error::Error>> {
+        let program = CamProgram {
+            program_number: 1,
+            name: "p".to_string(),
+            wcs: WorkCoordinateSystem::default(),
+            stock: StockSpec::BoxStock {
+                min_mm: [0.0, 0.0, 0.0],
+                max_mm: [20.0, 20.0, 10.0],
+            },
+            operations: vec![ToolpathOperation {
+                name: "Buried".to_string(),
+                kind: OperationKind::AdaptivePocket,
+                plane: MachiningPlane::Xy,
+                tool: ToolSpec::flat_endmill(1, 6.0, 20.0, 8000.0, 600.0, 200.0),
+                coolant: false,
+                safe_z_mm: 20.0,
+                moves: vec![ToolMove::Rapid {
+                    target: [10.0, 10.0, 8.0],
+                    axis: [0.0, 0.0, 1.0],
+                }],
+                stock_to_leave_mm: 0.0,
+            }],
+        };
+        let target = TriangleSurface::new(
+            vec![[0.0, 0.0, 0.0], [20.0, 0.0, 0.0], [0.0, 20.0, 0.0]],
+            vec![[0, 1, 2]],
+        )?;
+        let cfg = SafetyGateConfig {
+            dialect: PostDialect::Fanuc,
+            min_rapid_z_mm: 10.0,
+            gouge_tol_mm: 0.05,
+            collision_tol_mm: 0.0,
+            dexel_resolution_mm: 1.0,
+            expect_indexed_planes: false,
+        };
+        let text = cam_refusal(&run_safety_gates(&program, &target, &cfg)?, &[], &[]);
+        assert!(text.contains("rapid into stock in 'Buried'"), "{text}");
+        assert!(text.contains("nothing written"), "{text}");
+        Ok(())
     }
 }

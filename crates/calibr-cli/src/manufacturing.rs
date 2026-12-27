@@ -14,9 +14,10 @@ use calibr::cam::{
     CamProgram, DexelGrid, GateResult, GcodeLintReport, GcodeSummary, GougeReport,
     IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateReport, SetupSheet, ToolLibrary,
     ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
-    build_setup_sheet, check_indexed_collisions, generate_adaptive_pocket, generate_contour_2d,
-    lint_gcode_safety, outline_milling, post_process_gcode, post_process_indexed_gcode,
-    run_safety_gates, validate_gcode, verify_toolpath_gouges_with_runtime,
+    build_setup_sheet, check_indexed_collisions, check_program_rapids, generate_adaptive_pocket,
+    generate_contour_2d, lint_gcode_safety, outline_milling, post_process_gcode,
+    post_process_indexed_gcode, rapid_refusal_lines, run_safety_gates, validate_gcode,
+    verify_toolpath_gouges_with_runtime,
 };
 use calibr::draw::{
     DrawingSheet, PartMetadata, ProjectionStandard, SheetSize, TextAlignment, TextNote,
@@ -315,6 +316,7 @@ pub fn cmd_cam(
     let dexel_res = setup.gates.dexel_resolution_mm;
     let mut dexel = DexelGrid::from_stock(&stock, dexel_res)?;
 
+    let mut indexed_world_ops = Vec::new();
     let (gcode_text, indexed_job) = if indexed {
         let diag = (span_x * span_x + span_y * span_y + part_height * part_height).sqrt();
         let clearance_r = (diag * 1.5).max(safe_z + 20.0);
@@ -340,8 +342,8 @@ pub fn cmd_cam(
             0.5 * (bmin[1] + bmax[1]),
             0.5 * (bmin[2] + bmax[2]),
         ];
-        let world_ops = build_indexed_world_operations(&indexed_ops, center)?;
-        for wop in &world_ops {
+        indexed_world_ops = build_indexed_world_operations(&indexed_ops, center)?;
+        for wop in &indexed_world_ops {
             dexel.simulate_operation(wop)?;
         }
         let text = post_process_indexed_gcode(
@@ -380,6 +382,7 @@ pub fn cmd_cam(
             lint.warnings.join("; ")
         )));
     }
+    let mut rapids_unchecked = false;
     let safety = if let Some((indexed_ops, center)) = &indexed_job {
         let report = check_indexed_collisions(
             indexed_ops,
@@ -395,6 +398,14 @@ pub fn cmd_cam(
                 report.rapid_collision_count
             )));
         }
+        let rapids = check_program_rapids(&stock, &indexed_world_ops, dexel_res)?;
+        if !rapids.hits.is_empty() {
+            return Err(CliError::CheckFailed(format!(
+                "safety gates failed, nothing written: {}",
+                rapid_refusal_lines(&rapids.hits).join(", ")
+            )));
+        }
+        rapids_unchecked = rapids.unchecked;
         None
     } else {
         let safety = run_safety_gates(&program, &target_surface, &setup.gates)?;
@@ -412,6 +423,9 @@ pub fn cmd_cam(
         "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform"
     }
     .to_string();
+    if rapids_unchecked {
+        safety_gates.push_str("; not checked: rapids into stock on a tilted tool axis");
+    }
     if indexed_job
         .as_ref()
         .is_some_and(|(ops, _)| ops.iter().any(|op| op.workplane.is_tilted()))
@@ -511,6 +525,10 @@ fn failed_gates(report: &SafetyGateReport) -> String {
             .iter()
             .map(|name| format!("cut deeper than flute length in '{name}'")),
     );
+    failed.extend(rapid_refusal_lines(&report.rapid_hits));
+    if report.rapids_unchecked {
+        failed.push("rapids into stock not checked".to_string());
+    }
     failed.extend(
         report
             .collisions
@@ -1135,6 +1153,54 @@ mod tests {
     }
 
     #[test]
+    fn a_rapid_into_stock_is_named_in_the_cli_refusal() -> Result<(), Box<dyn std::error::Error>> {
+        use super::failed_gates;
+        use calibr::cam::{
+            CamProgram, MachiningPlane, OperationKind, PostDialect, SafetyGateConfig, StockSpec,
+            ToolMove, ToolSpec, ToolpathOperation, TriangleSurface, WorkCoordinateSystem,
+            run_safety_gates,
+        };
+        let program = CamProgram {
+            program_number: 1,
+            name: "p".to_string(),
+            wcs: WorkCoordinateSystem::default(),
+            stock: StockSpec::BoxStock {
+                min_mm: [0.0, 0.0, 0.0],
+                max_mm: [20.0, 20.0, 10.0],
+            },
+            operations: vec![ToolpathOperation {
+                name: "Buried".to_string(),
+                kind: OperationKind::AdaptivePocket,
+                plane: MachiningPlane::Xy,
+                tool: ToolSpec::flat_endmill(1, 6.0, 20.0, 8000.0, 600.0, 200.0),
+                coolant: false,
+                safe_z_mm: 20.0,
+                moves: vec![ToolMove::Rapid {
+                    target: [10.0, 10.0, 8.0],
+                    axis: [0.0, 0.0, 1.0],
+                }],
+                stock_to_leave_mm: 0.0,
+            }],
+        };
+        let target = TriangleSurface::new(
+            vec![[0.0, 0.0, 0.0], [20.0, 0.0, 0.0], [0.0, 20.0, 0.0]],
+            vec![[0, 1, 2]],
+        )?;
+        let cfg = SafetyGateConfig {
+            dialect: PostDialect::Fanuc,
+            min_rapid_z_mm: 10.0,
+            gouge_tol_mm: 0.05,
+            collision_tol_mm: 0.0,
+            dexel_resolution_mm: 1.0,
+            expect_indexed_planes: false,
+        };
+        let safety = run_safety_gates(&program, &target, &cfg)?;
+        let text = failed_gates(&safety);
+        assert!(text.contains("rapid into stock in 'Buried'"), "{text}");
+        Ok(())
+    }
+
+    #[test]
     fn cli_cam_uses_tool_from_library() -> Result<(), Box<dyn std::error::Error>> {
         let guard = make_temp_dir("cam_tools")?;
         let part_path = guard.0.join("block.calibr");
@@ -1288,7 +1354,7 @@ mod tests {
         assert_eq!(fanuc_val["indexed"], serde_json::json!(true));
         assert_eq!(
             fanuc_val["safety_gates"],
-            serde_json::json!(format!("{INDEXED_PASS}{TILT_UNVERIFIED}"))
+            serde_json::json!(format!("{INDEXED_PASS}{RAPIDS_UNCHECKED}{TILT_UNVERIFIED}"))
         );
         assert_eq!(
             fanuc_val["uncut_material"],
@@ -1323,7 +1389,9 @@ mod tests {
                 ])?);
                 if supported {
                     let text = result?;
-                    let line = format!("  safety gates: {INDEXED_PASS}{TILT_UNVERIFIED}\n");
+                    let line = format!(
+                        "  safety gates: {INDEXED_PASS}{RAPIDS_UNCHECKED}{TILT_UNVERIFIED}\n"
+                    );
                     assert!(text.contains(&line), "{text}");
                     let gcode = fs::read_to_string(nc_path)?;
                     assert!(gcode.contains("G68.2 X0.000 Y0.000 Z0.000 I0.000 J-10.000 K0.000"));
@@ -1378,6 +1446,8 @@ mod tests {
 
     const TILT_UNVERIFIED: &str =
         "; tilted-plane commands not verified against a controller manual";
+
+    const RAPIDS_UNCHECKED: &str = "; not checked: rapids into stock on a tilted tool axis";
 
     const INDEXED_PASS: &str = "lint, gouge, and shank, holder and rapid-flute collision passed against the finished part on the modelled toolpath; not checked: uncut material, flute length, machine retracts, rotary index moves, controller tilted-plane transform";
 

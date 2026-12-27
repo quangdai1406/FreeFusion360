@@ -14,6 +14,7 @@ mod path_bounds;
 mod pocket_clearance;
 pub mod post;
 pub mod post_template;
+mod rapid;
 pub mod safety;
 pub mod setup_sheet;
 mod strategies;
@@ -44,6 +45,7 @@ pub use post::{
     post_process_indexed_gcode, post_process_with_template, validate_gcode,
 };
 pub use post_template::PostTemplate;
+pub use rapid::{RapidCheck, RapidHit, check_program_rapids, rapid_refusal_lines};
 pub use safety::{
     GateResult, SafetyGateConfig, SafetyGateReport, run_safety_gates,
     run_safety_gates_with_runtime, run_safety_gates_with_template,
