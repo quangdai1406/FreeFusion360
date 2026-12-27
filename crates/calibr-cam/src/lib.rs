@@ -6,6 +6,7 @@ pub mod collision;
 pub mod cutting_data;
 pub mod dexel;
 pub mod error;
+mod flute;
 mod hole_features;
 pub mod indexed;
 mod mesh_check;
@@ -36,6 +37,7 @@ pub use dexel::{
     verify_toolpath_gouges_with_runtime,
 };
 pub use error::CamError;
+pub use flute::indexed_flute_overruns;
 pub use indexed::{
     IndexedOperation, IndexedWorkPlane, build_indexed_world_operations, safe_retract_transition,
 };
