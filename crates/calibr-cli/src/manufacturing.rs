@@ -14,8 +14,8 @@ use calibr::cam::{
     CamProgram, DexelGrid, GateResult, GcodeLintReport, GcodeSummary, GougeReport,
     IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateReport, SetupSheet, ToolLibrary,
     ToolSpec, TriangleSurface, WorkCoordinateSystem, build_indexed_world_operations,
-    build_setup_sheet, check_indexed_collisions, flute_overruns, generate_adaptive_pocket,
-    generate_contour_2d, lint_gcode_safety, outline_milling, post_process_gcode,
+    build_setup_sheet, check_indexed_collisions, generate_adaptive_pocket, generate_contour_2d,
+    indexed_flute_overruns, lint_gcode_safety, outline_milling, post_process_gcode,
     post_process_indexed_gcode, run_safety_gates, validate_gcode,
     verify_toolpath_gouges_with_runtime,
 };
@@ -394,13 +394,9 @@ pub fn cmd_cam(
             )));
         }
         if let Some(first) = indexed_ops.first() {
-            let mut setup_stock = DexelGrid::from_stock_in_workplane(
+            let overruns = indexed_flute_overruns(
                 &stock,
                 &first.workplane,
-                setup.gates.dexel_resolution_mm,
-            )?;
-            let overruns = flute_overruns(
-                &mut setup_stock,
                 indexed_ops.iter().map(|op| &op.local_operation),
             )?;
             if !overruns.is_empty() {
@@ -1467,6 +1463,56 @@ mod tests {
                 "{text}"
             );
             assert!(nc_path.exists());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn cli_cam_indexed_reads_the_full_tilted_depth() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_ix_depth")?;
+        let part_path = guard.0.join("block.calibr");
+        let tools_path = guard.0.join("tools.calibr-tools");
+        let nc_path = guard.0.join("block.nc");
+        new_block(&part_path, "Fixture Block")?;
+        for (diameter, tilt, too_short, long_enough) in [
+            (8.0, "-20", 4.303, 4.326),
+            (8.0, "-25", 4.823, 4.859),
+            (8.0, "-30", 5.0, 5.264),
+            (8.0, "-30", 5.247, 5.264),
+            (8.0, "-45", 5.645, 5.683),
+            (6.0, "-30", 3.747, 3.764),
+        ] {
+            for (flute, fits) in [(too_short, false), (long_enough, true)] {
+                let mut tool = ToolSpec::flat_endmill(4, diameter, flute, 9000.0, 700.0, 250.0);
+                tool.shank_diameter_mm = diameter - 0.1;
+                tool.stickout_mm = 40.0;
+                fs::write(&tools_path, ToolLibrary::new(vec![tool])?.to_text())?;
+                let tilt_arg = format!("--tilt-b={tilt}");
+                let cli = Cli::try_parse_from([
+                    "calibr",
+                    "cam",
+                    &part_path.display().to_string(),
+                    "--output",
+                    &nc_path.display().to_string(),
+                    "--tools",
+                    &tools_path.display().to_string(),
+                    "--tool-id",
+                    "4",
+                    "--indexed",
+                    &tilt_arg,
+                ])?;
+                let result = dispatch(cli).map_err(|e| e.to_string());
+                if fits {
+                    assert!(result.is_ok(), "{diameter} {tilt} {flute}: {result:?}");
+                    fs::remove_file(&nc_path)?;
+                } else {
+                    assert!(
+                        result.as_ref().is_err_and(|m| m.contains("flute length")),
+                        "{diameter} {tilt} {flute}: {result:?}"
+                    );
+                    assert!(!nc_path.exists());
+                }
+            }
         }
         Ok(())
     }
