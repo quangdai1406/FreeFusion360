@@ -49,7 +49,7 @@ feed_mm_min = 700
 plunge_mm_min = 250
 ";
 
-fn plate_with_one_contour() -> Result<StudioState, AppError> {
+pub(super) fn plate_with_one_contour() -> Result<StudioState, AppError> {
     let mut state = StudioState::default();
     state.dispatch_action(&StudioAction::DocApplyCst {
         cst_source: PLATE.to_owned(),

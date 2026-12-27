@@ -22,6 +22,9 @@ use serde::{Deserialize, Serialize};
 use crate::error::AppError;
 use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 
+mod advice;
+pub use advice::{AdviceInputs, AdviceReadout, CuttingRow, open_cutting_data_dialog};
+
 const CAM_REMOVED_STOCK_RGBA: [f32; 4] = [0.22, 0.66, 0.92, 0.34];
 const CAM_STOCK_FACE_RGBA: [f32; 4] = [0.35, 0.65, 0.90, 0.18];
 const CAM_STOCK_EDGE_RGBA: [f32; 4] = [0.40, 0.72, 0.95, 0.65];
@@ -183,6 +186,9 @@ pub struct CamWorkbenchState {
     pub status: Option<String>,
     /// Most recent CAM generation or simulation error message.
     pub error: Option<String>,
+    /// Cutting data and inputs of the feeds and speeds advice.
+    #[serde(default)]
+    pub advice: AdviceInputs,
 }
 
 /// Warning message shown when posting CNC G-code is requested before dexel gouge/collision verification passes.
@@ -267,6 +273,7 @@ impl CamWorkbenchState {
                 }
                 self.tools = tools;
                 self.library_loaded = true;
+                self.advice.flutes.clear();
                 self.selected_tool_idx = 0;
                 self.clear_generated_results();
                 self.error = None;
@@ -459,6 +466,7 @@ impl Default for CamWorkbenchState {
             extracted_features: None,
             status: None,
             error: None,
+            advice: AdviceInputs::default(),
         }
     }
 }
@@ -1912,6 +1920,8 @@ impl StudioState {
     }
 }
 
+#[cfg(test)]
+mod advice_tests;
 #[cfg(test)]
 mod body_tests;
 #[cfg(test)]

@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The CAM Tools tab can load a cutting data file (JSON rows of `source`, `tool_kind`, `material`, `diameter_min_mm`, `diameter_max_mm`, `vc_m_min`, `fz_mm`, with `tool_kind` such as `FlatEndMill`; none are shipped) and, from a typed material, flute count and optional maximum spindle speed, shows the advised spindle speed and feed with the row's source. Confirm writes them to the selected tool only.
+
 ### Fixed
 
 - The app now refuses, with a reason, to open an SVG with no closed shapes or a view-only STEP with no solid bodies, and keeps the current document; before, the SVG cleared the view and reported success, and the STEP replaced the document with a blank one.
