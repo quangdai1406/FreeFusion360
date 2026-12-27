@@ -51,7 +51,7 @@ pub struct CamSetupResult {
     pub housing_post_refusal: String,
 }
 
-/// Compact serializable CAM summary recorded in `benchmark-report.json`.
+/// Compact serializable CAM summary.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CamSummaryMetrics {
     /// Number of indexed CAM operations across impeller and housing setups.
@@ -64,9 +64,9 @@ pub struct CamSummaryMetrics {
     pub total_collisions: usize,
     /// Minimum observed tool/holder clearance in millimeters.
     pub min_clearance_mm: f64,
-    /// Total post-processed Haas G-code line count.
+    /// G-code line count of posted programs.
     pub total_gcode_lines: usize,
-    /// True when both Haas NC programs passed `lint_gcode_safety`.
+    /// True when posted programs passed `lint_gcode_safety`.
     pub lint_all_passed: bool,
 }
 

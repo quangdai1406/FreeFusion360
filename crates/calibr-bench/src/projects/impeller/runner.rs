@@ -401,7 +401,7 @@ impl BenchProject for ImpellerBenchProject {
         )?;
 
         let cam_step4 = run_timed_stage(
-            "Step 4/4 CAM (7-channel 3+2 + Haas NC)",
+            "Step 4/4 CAM (7-channel 3+2)",
             "step4_cam_regen_7ch",
             total_t0,
             &mut timings,
@@ -723,7 +723,7 @@ fn build_honest_rubric(assertions: &[AssertionResult]) -> Result<RubricScorecard
             criterion: "Deterministic Outputs, Viewport Shots & Artifacts".to_string(),
             max_points: 7.0,
             score: if wf_shots && wf_regen { 7.0 } else { 0.0 },
-            rationale: "Deterministic `BTreeMap`/`BTreeSet` pipeline emitting JSON, Markdown, PDF/A-2b, DXF, Haas NC files, and 11 `BenchShotSpec`s.".to_string(),
+            rationale: "Deterministic `BTreeMap`/`BTreeSet` pipeline emitting JSON, Markdown, PDF/A-2b, DXF, and 11 `BenchShotSpec`s.".to_string(),
         },
     ];
 
