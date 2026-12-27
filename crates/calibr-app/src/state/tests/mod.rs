@@ -13,6 +13,7 @@ mod empty_export;
 #[cfg(not(target_arch = "wasm32"))]
 mod export_check;
 mod io;
+mod mesh_open;
 mod part;
 mod part_workbenches;
 mod sim;

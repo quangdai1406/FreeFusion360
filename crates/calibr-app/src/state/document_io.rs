@@ -187,9 +187,10 @@ impl StudioState {
     pub fn apply_imported_file_result(
         &mut self,
         path: &Path,
-        res: ImportedFileResult,
+        mut res: ImportedFileResult,
     ) -> Result<(), AppError> {
-        let applied = self.replace_with_imported(path, res);
+        let skipped = drop_empty_bodies(path, &mut res)?;
+        let applied = self.replace_with_imported(path, res, skipped);
         self.publish_new_document();
         applied
     }
@@ -209,6 +210,7 @@ impl StudioState {
         &mut self,
         path: &Path,
         res: ImportedFileResult,
+        skipped: Option<String>,
     ) -> Result<(), AppError> {
         self.copilot_discard_pending_patch();
         self.close_explode_panel();
@@ -340,22 +342,29 @@ impl StudioState {
             ImportedFileResult::Meshes(bodies) => {
                 self.doc_title = file_name.clone();
                 self.reset_history_to_blank();
+                let mut uneditable = 0_usize;
                 for (bid, _, mesh) in &bodies {
-                    if let Ok(he) = tessellated_to_half_edge(mesh) {
-                        self.mesh_bodies.insert(*bid, he);
+                    match tessellated_to_half_edge(mesh) {
+                        Ok(he) => {
+                            self.mesh_bodies.insert(*bid, he);
+                        }
+                        Err(_) => uneditable += 1,
                     }
                 }
                 self.replace_scene_bodies(bodies)?;
-                let text = format!(
-                    "Imported {file_name} ({} mesh bodies)",
-                    self.mesh_bodies.len()
-                );
+                let shown = self.bodies.len();
+                let text = format!("Imported {file_name} ({shown} mesh bodies)");
                 let is_3dm = path
                     .extension()
                     .is_some_and(|ext| ext.eq_ignore_ascii_case("3dm"));
+                let cannot_edit = (uneditable > 0).then(|| {
+                    format!("{uneditable} of {shown} bodies are shown but cannot be mesh-edited")
+                });
                 let warnings: Vec<String> = is_3dm
                     .then(|| THREE_DM_UNITS_WARNING.to_owned())
                     .into_iter()
+                    .chain(skipped)
+                    .chain(cannot_edit)
                     .collect();
                 self.toast = Some(with_warnings(text, &warnings));
             }
@@ -592,6 +601,28 @@ impl StudioState {
         ));
         Ok(bytes)
     }
+}
+
+/// Removes mesh bodies without triangles, returning a warning, or an error if none has any.
+fn drop_empty_bodies(
+    path: &Path,
+    res: &mut ImportedFileResult,
+) -> Result<Option<String>, AppError> {
+    let ImportedFileResult::Meshes(bodies) = res else {
+        return Ok(None);
+    };
+    let total = bodies.len();
+    bodies.retain(|(_, _, mesh)| !mesh.welded_triangles.is_empty());
+    if bodies.is_empty() {
+        let file_name = path.file_name().unwrap_or(path.as_os_str());
+        return Err(AppError::Cli(format!(
+            "{}: no bodies; nothing was opened",
+            file_name.to_string_lossy()
+        )));
+    }
+    let skipped = total - bodies.len();
+    Ok((skipped > 0)
+        .then(|| format!("{skipped} of {total} bodies had no triangles and were skipped")))
 }
 
 /// Toast for `text`, flagged and extended when there are import warnings.
