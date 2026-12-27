@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The app CAM panel (Generate, Simulate and the toolbar and sidebar commands) and `calibr cam` now refuse a part with more than one body, hidden bodies included, and write nothing; they used to machine the first body and ignore the rest.
 - App automation actions no longer report success when CAM posting is refused: `cam_set_dialect`, the "Post G-Code" toolbar tool and the NC program palette command return `posted: false`, `blocked_reason` and the reason as the message, and `cam_simulate_stock` adds `passed` and `blocked_reason` beside `gouge_passed`.
 - The app CAM panel now refuses 2D Contour and Adaptive Pocket on any part with a curved face or edge (a drilled hole counts), and 2D Contour on a part that passes the outline by more than the gouge limit. Disable the operation to generate the rest.
 - Tilted 3+2 indexed G-code (any non-zero A, B or C) is now refused with a reason, and nothing is written, for the GRBL, LinuxCNC and Siemens dialects. Fanuc and Haas still write it, and the `calibr cam` report says the tilted-plane commands are not verified against a controller manual. Untilted output is unchanged.
