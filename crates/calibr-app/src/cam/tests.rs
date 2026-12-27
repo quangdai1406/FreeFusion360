@@ -626,3 +626,113 @@ fn view_only_target_is_refused_and_unchanged() -> TestResult {
     assert_eq!(std::fs::read(&path)?, b"STEP-BYTES");
     Ok(())
 }
+
+fn one_tool_state() -> StudioState {
+    let mut state = StudioState::default();
+    state.cam.tools = saved_tools();
+    state
+}
+
+fn assert_write_failed(state: &StudioState) {
+    assert!(
+        matches!(&state.toast, Some((true, message)) if message.starts_with("Write failed")),
+        "{:?}",
+        state.toast
+    );
+}
+
+#[test]
+fn saving_swaps_in_a_new_file_and_leaves_no_temporary_file() -> TestResult {
+    let scratch = Scratch::new("swap")?;
+    let path = scratch.file("shop.calibr-tools");
+    let witness = scratch.file("witness");
+    std::fs::write(&path, "OLD")?;
+    std::fs::hard_link(&path, &witness)?;
+    let mut state = one_tool_state();
+    state.save_cam_tool_library(&path)?;
+    assert!(matches!(&state.toast, Some((false, message)) if message.starts_with("Saved")));
+    assert_eq!(std::fs::read(&witness)?, b"OLD");
+    assert_ne!(std::fs::read(&path)?, b"OLD");
+    assert_eq!(std::fs::read_dir(&scratch.0)?.count(), 2);
+    Ok(())
+}
+
+#[test]
+fn write_that_cannot_finish_keeps_the_existing_file() -> TestResult {
+    let scratch = Scratch::new("unfinished")?;
+    let path = scratch.file(&format!("{}.calibr-tools", "a".repeat(235)));
+    std::fs::write(&path, "OLD")?;
+    let mut state = one_tool_state();
+    assert!(state.save_cam_tool_library(&path).is_err());
+    assert_write_failed(&state);
+    assert_eq!(std::fs::read(&path)?, b"OLD");
+    assert_eq!(std::fs::read_dir(&scratch.0)?.count(), 1);
+    Ok(())
+}
+
+#[test]
+fn read_only_file_is_refused_and_unchanged() -> TestResult {
+    let scratch = Scratch::new("readonly")?;
+    let path = scratch.file("shop.calibr-tools");
+    std::fs::write(&path, "OLD")?;
+    let mut permissions = std::fs::metadata(&path)?.permissions();
+    permissions.set_readonly(true);
+    std::fs::set_permissions(&path, permissions)?;
+    let mut state = one_tool_state();
+    assert!(state.save_cam_tool_library(&path).is_err());
+    assert_write_failed(&state);
+    assert_eq!(std::fs::read(&path)?, b"OLD");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn saving_keeps_links_and_permissions() -> TestResult {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let scratch = Scratch::new("links")?;
+    let real = scratch.file("real.calibr-tools");
+    let link = scratch.file("link.calibr-tools");
+    std::fs::write(&real, "OLD")?;
+    std::fs::set_permissions(&real, std::fs::Permissions::from_mode(0o640))?;
+    symlink(&real, &link)?;
+    one_tool_state().save_cam_tool_library(&link)?;
+    assert!(std::fs::symlink_metadata(&link)?.file_type().is_symlink());
+    assert_ne!(std::fs::read(&real)?, b"OLD");
+    assert_eq!(
+        std::fs::metadata(&real)?.permissions().mode() & 0o777,
+        0o640
+    );
+
+    let gone = scratch.file("gone.calibr-tools");
+    let dangling = scratch.file("dangling.calibr-tools");
+    symlink(&gone, &dangling)?;
+    let mut state = one_tool_state();
+    assert!(state.save_cam_tool_library(&dangling).is_err());
+    assert_write_failed(&state);
+    assert!(
+        std::fs::symlink_metadata(&dangling)?
+            .file_type()
+            .is_symlink()
+    );
+    assert!(!gone.exists());
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn file_that_cannot_be_opened_for_writing_is_not_replaced() -> TestResult {
+    let running = std::env::current_exe()?;
+    let dir = running.with_file_name(format!("calibr_camsave_{}_busy", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir)?;
+    let scratch = Scratch(dir);
+    let path = scratch.file("shop.calibr-tools");
+    std::fs::hard_link(&running, &path)?;
+    let size = std::fs::metadata(&path)?.len();
+    let mut state = one_tool_state();
+    assert!(state.save_cam_tool_library(&path).is_err());
+    assert_write_failed(&state);
+    assert_eq!(std::fs::metadata(&path)?.len(), size);
+    assert_eq!(std::fs::read_dir(&scratch.0)?.count(), 1);
+    Ok(())
+}

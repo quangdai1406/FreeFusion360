@@ -19,6 +19,7 @@ use calibr::cam::{
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
 use serde::{Deserialize, Serialize};
 
+use crate::document::replace_output_file;
 use crate::error::AppError;
 use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 
@@ -1381,9 +1382,14 @@ impl StudioState {
                 return Err(AppError::Render(message));
             }
         };
-        let bytes = self.write_user_output(path, library.to_text().as_bytes())?;
+        let text = library.to_text();
+        let view_only = self.view_only_source.as_deref();
+        if let Err(err) = replace_output_file(path, text.as_bytes(), view_only) {
+            self.toast = Some((true, format!("Write failed: {err}")));
+            return Err(err);
+        }
         self.toast = Some((false, format!("Saved tool library {}", path.display())));
-        Ok(bytes)
+        Ok(text.len())
     }
 
     /// Checks the CAM tool list with [`ToolLibrary::new`], naming the first tool that fails.
