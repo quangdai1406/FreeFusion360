@@ -706,6 +706,43 @@ pub fn write_output_file(
     }
 }
 
+/// [`write_output_file`] for an output that must never be left half written: a new file is swapped
+/// in, keeping permissions. A missing folder, a read-only target or a dangling link is refused.
+///
+/// # Errors
+///
+/// Returns [`AppError`] if the target is refused or writing fails.
+pub fn replace_output_file(
+    path: &Path,
+    bytes: &[u8],
+    view_only: Option<&Path>,
+) -> Result<(), AppError> {
+    if is_document_output(path) {
+        return write_output_file(path, bytes, view_only);
+    }
+    refuse_view_only_target(path, view_only)?;
+    let target = resolved_output_path(path);
+    let refuse = |why: &str| Err(AppError::Cli(format!("{} {why}", path.display())));
+    if target.is_symlink() {
+        return refuse("is a link to a file that does not exist");
+    }
+    if let Some(parent) = target.parent()
+        && !parent.as_os_str().is_empty()
+        && !parent.is_dir()
+    {
+        return refuse("is in a folder that does not exist");
+    }
+    let permissions = std::fs::metadata(&target).ok().map(|m| m.permissions());
+    if permissions.as_ref().is_some_and(|p| p.readonly()) {
+        return refuse("is read-only");
+    }
+    calibr::model::write_atomic(&target, bytes)?;
+    if let Some(permissions) = permissions {
+        let _ = std::fs::set_permissions(&target, permissions);
+    }
+    Ok(())
+}
+
 /// Whether `path` or the file it resolves to is a `.calibr`, `.step` or `.stp` document.
 #[must_use]
 pub(crate) fn is_document_output(path: &Path) -> bool {
