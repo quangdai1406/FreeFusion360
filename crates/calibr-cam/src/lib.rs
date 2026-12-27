@@ -45,7 +45,7 @@ pub use post::{
 };
 pub use post_template::PostTemplate;
 pub use safety::{
-    GateResult, SafetyGateConfig, SafetyGateReport, run_safety_gates,
+    GateResult, SafetyGateConfig, SafetyGateReport, flute_overruns, run_safety_gates,
     run_safety_gates_with_runtime, run_safety_gates_with_template,
 };
 pub use setup_sheet::{

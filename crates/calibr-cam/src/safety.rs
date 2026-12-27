@@ -10,7 +10,7 @@ use crate::dexel::{DexelGrid, GougeReport, verify_toolpath_gouges_with_runtime};
 use crate::error::CamError;
 use crate::post::{GcodeLintReport, PostDialect, lint_gcode_safety, post_process_with_template};
 use crate::post_template::PostTemplate;
-use crate::toolpath::{CamProgram, MachiningPlane, TriangleSurface};
+use crate::toolpath::{CamProgram, MachiningPlane, ToolpathOperation, TriangleSurface};
 use crate::uncut::{UncutReport, check_uncut, unsupported_program};
 
 /// Outcome of one safety gate.
@@ -143,6 +143,21 @@ where
     run_gates::<R>(program, target, cfg, &template, client, dtype)
 }
 
+/// Simulates `operations` in order on `dexel`, the stock of one setup, and returns those with a move that cuts deeper than the tool's flute length.
+pub fn flute_overruns<'a>(
+    dexel: &mut DexelGrid,
+    operations: impl IntoIterator<Item = &'a ToolpathOperation>,
+) -> Result<Vec<String>, CamError> {
+    let mut overruns = Vec::new();
+    for op in operations {
+        dexel.simulate_operation(op)?;
+        if dexel.deepest_cut_mm() > op.tool.flute_length_mm + 1.0e-6 {
+            overruns.push(op.name.clone());
+        }
+    }
+    Ok(overruns)
+}
+
 fn run_gates<R>(
     program: &CamProgram,
     target: &TriangleSurface,
@@ -168,7 +183,7 @@ where
         .operations
         .iter()
         .any(|op| op.plane != MachiningPlane::Xy);
-    let mut flute_overruns = Vec::new();
+    let mut overruns = Vec::new();
     let mut uncut = None;
     let mut uncut_result = GateResult::NotChecked {
         reason: unsupported_program(program)
@@ -184,12 +199,7 @@ where
         )
     } else {
         let mut dexel = DexelGrid::from_stock(&program.stock, cfg.dexel_resolution_mm)?;
-        for op in &program.operations {
-            dexel.simulate_operation(op)?;
-            if dexel.deepest_cut_mm() > op.tool.flute_length_mm + 1.0e-6 {
-                flute_overruns.push(op.name.clone());
-            }
-        }
+        overruns = flute_overruns(&mut dexel, &program.operations)?;
         let report = verify_toolpath_gouges_with_runtime::<R>(
             &dexel,
             target,
@@ -236,7 +246,7 @@ where
     let all_passed = lint_result == GateResult::Passed
         && gouge_result == GateResult::Passed
         && uncut_result == GateResult::Passed
-        && flute_overruns.is_empty()
+        && overruns.is_empty()
         && collisions
             .iter()
             .all(|(_, result, _)| *result == GateResult::Passed);
@@ -249,7 +259,7 @@ where
         gouge_result,
         uncut,
         uncut_result,
-        flute_overruns,
+        flute_overruns: overruns,
         collisions,
         passed: all_passed,
     })
