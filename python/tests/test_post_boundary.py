@@ -71,10 +71,42 @@ def test_post_refuses_a_rapid_below_the_minimum_height():
         calibr_py.post(FANUC.read_text(), "Fanuc", program(), 50.0)
 
 
-def test_post_doc_names_what_is_not_checked():
+def test_post_refuses_a_rapid_into_stock():
     import calibr_py
 
-    assert "not rapids into stock or flute length" in calibr_py.post.__doc__
+    part = program()
+    part["operations"][0]["moves"].append({"Rapid": {"target": [0.0, 10.0, 2.0], "axis": AXIS}})
+
+    with pytest.raises(ValueError, match="rapid into stock in 'SLOT'"):
+        calibr_py.post(FANUC.read_text(), "Fanuc", part, 0.0)
+
+
+def test_post_refuses_a_tilted_tool_axis():
+    import calibr_py
+
+    part = program()
+    tilted = {"target": [10.0, 10.0, 0.0], "feed_mm_min": 1200.0, "axis": [0.0, 0.6, 0.8]}
+    part["operations"][0]["moves"].append({"Linear": tilted})
+
+    with pytest.raises(ValueError, match="not checked: the program has tilted tool axis moves"):
+        calibr_py.post(FANUC.read_text(), "Fanuc", part, 0.0)
+
+
+def test_post_refuses_a_plane_the_stock_check_cannot_judge():
+    import calibr_py
+
+    part = program()
+    part["operations"][0]["plane"] = "Xz"
+
+    with pytest.raises(ValueError, match="not checked: .*G17 XY operations only"):
+        calibr_py.post(FANUC.read_text(), "Fanuc", part, 0.0)
+
+
+def test_post_doc_names_what_is_checked():
+    import calibr_py
+
+    assert "rapids into stock" in calibr_py.post.__doc__
+    assert "not flute length" in calibr_py.post.__doc__
 
 
 def test_post_rejects_an_unknown_dialect():

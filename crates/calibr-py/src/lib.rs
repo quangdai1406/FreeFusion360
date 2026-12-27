@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use calibr::cam::{
-    CamProgram, PostDialect, PostTemplate, ToolLibrary, lint_gcode_safety,
-    post_process_with_template,
+    CamProgram, MachiningPlane, PostDialect, PostTemplate, ToolLibrary, check_program_rapids,
+    gate_resolution_mm, lint_gcode_safety, post_process_with_template, rapid_refusal_lines,
 };
 use calibr::features::{EvaluatorConfig, Opened, evaluate_document, open_step};
 use calibr::model::CstDocument;
@@ -56,6 +56,29 @@ fn regen<'py>(py: Python<'py>, path: &str) -> PyResult<Bound<'py, PyAny>> {
     py.import("json")?.call_method1("loads", (text,))
 }
 
+fn refuse_unchecked_or_struck_stock(program: &CamProgram) -> Result<(), String> {
+    let unchecked = |why: &str| Err(format!("rapids into stock not checked: {why}"));
+    let operations = &program.operations;
+    if operations.iter().any(|op| op.plane != MachiningPlane::Xy) {
+        return unchecked("the dexel simulation covers G17 XY operations only");
+    }
+    let vertical = |a: [f64; 3]| a[0].abs() <= 1e-9 && a[1].abs() <= 1e-9 && a[2] > 0.0;
+    let mut moves = operations.iter().flat_map(|op| &op.moves);
+    if !moves.all(|mv| vertical(mv.axis())) {
+        return unchecked("the program has tilted tool axis moves");
+    }
+    let (min, max) = program.stock.bounds_mm().map_err(|e| e.to_string())?;
+    let rapids = check_program_rapids(&program.stock, operations, gate_resolution_mm(min, max))
+        .map_err(|e| e.to_string())?;
+    if !rapids.hits.is_empty() {
+        return Err(rapid_refusal_lines(&rapids.hits).join("; "));
+    }
+    if rapids.unchecked {
+        return unchecked("a rapid could not be judged");
+    }
+    Ok(())
+}
+
 fn post_json(
     template: &str,
     dialect: &str,
@@ -71,10 +94,11 @@ fn post_json(
     if !lint.passed {
         return Err(format!("safety lint failed: {}", lint.warnings.join("; ")));
     }
+    refuse_unchecked_or_struck_stock(&program)?;
     Ok(serde_json::json!({ "gcode": gcode, "lint": lint }).to_string())
 }
 
-/// Returns G-code and lint report, or raises if the lint fails; it checks the G-code text, not rapids into stock or flute length.
+/// Returns G-code and lint report; raises on a failed lint, on rapids into stock or ones it cannot check, not flute length.
 #[pyfunction]
 fn post<'py>(
     py: Python<'py>,
