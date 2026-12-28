@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Sketch `Collinear` constraint (both ends of the second line lie on the infinite first line), in the app constraint tool and overlay. A solve that would collapse either line to zero length is refused.
 - `calibr_cam::drill_cycle_for_hole` maps an extracted B-Rep hole to one peck drill step with a library twist drill of the same diameter and enough flute length, or returns the reason it is not drilled.
 - `calibr_cam::check_lathe_collisions` (library only): tests a G18 turning path against a caller-given chuck face and radius. An empty hit list means not checked, not safe: insert outline, holder, turret, tailstock, stock and the first approach are not modelled.
 - `calibr_cam::generate_waterline` (library only; no CLI, app, AXP or post access): constant-Z finishing with a ball end mill around one closed convex boss whose only downward faces lie at the mesh bottom; other meshes and tools are refused. It assumes roughed stock, does not check stock, fixtures or table, and does not finish flat tops.

@@ -122,6 +122,7 @@ pub(super) fn render_tool_setup(
             "Coincident",
             "Tangent",
             "Parallel",
+            "Collinear",
             "Perpendicular",
             "Equal",
             "Concentric",

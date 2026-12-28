@@ -36,6 +36,8 @@ pub enum BadgeKind {
     Vertical,
     /// Parallel lines constraint.
     Parallel,
+    /// Collinear lines constraint.
+    Collinear,
     /// Perpendicular lines constraint.
     Perpendicular,
     /// Angular dimension constraint.
@@ -653,6 +655,7 @@ const fn constraint_badge_kind(c: &SketchConstraint) -> BadgeKind {
         SketchConstraint::Horizontal(_) => BadgeKind::Horizontal,
         SketchConstraint::Vertical(_) => BadgeKind::Vertical,
         SketchConstraint::Parallel(_, _) => BadgeKind::Parallel,
+        SketchConstraint::Collinear(_, _) => BadgeKind::Collinear,
         SketchConstraint::Perpendicular(_, _) => BadgeKind::Perpendicular,
         SketchConstraint::Angle(_, _, _) => BadgeKind::Angle,
         SketchConstraint::PointOnLine(_, _) | SketchConstraint::PointOnCircle(_, _) => {
@@ -1046,5 +1049,12 @@ mod tests {
         assert_eq!(lines.len(), 1);
         assert_eq!(lines[0].start, valid.start);
         assert_eq!(lines[0].end, valid.end);
+    }
+
+    #[test]
+    fn collinear_has_its_own_badge() {
+        use calibr_sketch::SketchSegmentId;
+        let c = SketchConstraint::Collinear(SketchSegmentId(0), SketchSegmentId(1));
+        assert_eq!(constraint_badge_kind(&c), BadgeKind::Collinear);
     }
 }

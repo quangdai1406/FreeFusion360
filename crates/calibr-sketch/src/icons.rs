@@ -189,7 +189,9 @@ const fn constraint_priority(c: &SketchConstraint) -> u8 {
         | SketchConstraint::Angle(_, _, _) => 90,
         SketchConstraint::Coincident(_, _) => 80,
         SketchConstraint::Tangent(_, _) | SketchConstraint::Concentric(_, _) => 75,
-        SketchConstraint::Perpendicular(_, _) | SketchConstraint::Parallel(_, _) => 70,
+        SketchConstraint::Perpendicular(_, _)
+        | SketchConstraint::Parallel(_, _)
+        | SketchConstraint::Collinear(_, _) => 70,
         SketchConstraint::Horizontal(_) | SketchConstraint::Vertical(_) => 65,
         SketchConstraint::EqualLength(_, _)
         | SketchConstraint::EqualRadius(_, _)
@@ -220,7 +222,8 @@ fn constraint_anchor(sketch: &Sketch2d, c: &SketchConstraint) -> Option<[f64; 2]
         | SketchConstraint::Angle(a, b, _)
         | SketchConstraint::Tangent(a, b)
         | SketchConstraint::EqualLength(a, b)
-        | SketchConstraint::EqualRadius(a, b) => {
+        | SketchConstraint::EqualRadius(a, b)
+        | SketchConstraint::Collinear(a, b) => {
             let ma = seg_mid(a)?;
             let mb = seg_mid(b)?;
             Some([0.5 * (ma[0] + mb[0]), 0.5 * (ma[1] + mb[1])])
@@ -325,6 +328,23 @@ mod tests {
         };
         let hidden = compute_constraint_icons(&sk, &cfg_hidden);
         assert!(hidden.iter().all(|i| i.lod == IconLodTier::Hidden));
+        Ok(())
+    }
+
+    #[test]
+    fn collinear_icon_matches_parallel_priority_and_anchor() -> Result<(), SketchError> {
+        let mut sk = Sketch2d::xy();
+        let a = sk.add_line([0.0, 0.0], [10.0, 0.0], false, false)?;
+        let b = sk.add_line([2.0, 1.0], [7.0, 3.0], false, false)?;
+        let parallel = sk.add_constraint(SketchConstraint::Parallel(a, b))?;
+        let collinear = sk.add_constraint(SketchConstraint::Collinear(a, b))?;
+        let icons = compute_constraint_icons(&sk, &IconCullConfig::default());
+        let find = |id| icons.iter().find(|i| i.constraint_id == id);
+        let (Some(p), Some(c)) = (find(parallel), find(collinear)) else {
+            return Err(SketchError::UnknownEntity("missing icon".to_string()));
+        };
+        assert_eq!(c.priority, 70);
+        assert_eq!((c.priority, c.anchor_uv), (p.priority, p.anchor_uv));
         Ok(())
     }
 }

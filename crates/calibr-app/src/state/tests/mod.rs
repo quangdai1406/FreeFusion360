@@ -18,6 +18,7 @@ mod mesh_open;
 mod part;
 mod part_workbenches;
 mod sim;
+mod sketch_collinear;
 mod step;
 #[cfg(not(target_arch = "wasm32"))]
 mod step_warnings;

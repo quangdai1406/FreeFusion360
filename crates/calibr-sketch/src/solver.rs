@@ -258,6 +258,7 @@ where
 
     let (status, residual_norm) =
         evaluate_global_status::<R>(client, &compiled, dtype, consistency_tol)?;
+    compiled.reject_collapsed_collinear(sketch, consistency_tol)?;
     compiled.writeback(sketch)?;
     sketch.update_driven_constraint_values()?;
     sketch.clear_dirty();
@@ -441,6 +442,7 @@ where
 
     let (status, residual_norm) =
         evaluate_global_status::<R>(client, &compiled, dtype, consistency_tol)?;
+    compiled.reject_collapsed_collinear(sketch, consistency_tol)?;
     compiled.writeback(sketch)?;
     sketch.update_driven_constraint_values()?;
     sketch.clear_dirty();
@@ -1850,12 +1852,14 @@ mod tests {
     use numr::runtime::cpu::{CpuClient, CpuDevice, CpuRuntime};
 
     use super::{
-        DragTarget, SketchSolverConfig, commit_exit, drag_solve, solve_if_immediate, solve_sketch,
+        DragTarget, SketchSolveReport, SketchSolverConfig, commit_exit, drag_solve,
+        solve_if_immediate, solve_sketch,
     };
-    use crate::constraints::SketchConstraint;
+    use crate::constraints::{CompiledSketchSystem, SketchConstraint};
+    use crate::diagnostics::{ConflictKind, analyze_sketch};
     use crate::error::SketchError;
     use crate::geometry::{RecomputeMode, Sketch2d, SketchSegmentKind, dist2};
-    use crate::ids::{PointHandle, SketchEntityRef};
+    use crate::ids::{PointHandle, SketchEntityRef, SketchSegmentId};
 
     fn cpu_client() -> CpuClient {
         let device = CpuDevice::new();
@@ -2462,6 +2466,204 @@ mod tests {
         }
         if let SketchSegmentKind::Polygon { radius, .. } = sk.get_segment(poly)?.kind {
             assert!((radius - 4.0).abs() < 1e-8);
+        }
+        Ok(())
+    }
+
+    type Ends = ([f64; 2], [f64; 2]);
+
+    fn line_ends(sk: &Sketch2d, id: SketchSegmentId) -> Result<Ends, SketchError> {
+        match sk.get_segment(id)?.kind {
+            SketchSegmentKind::Line { start, end } => Ok((start, end)),
+            _ => Err(SketchError::InvalidOperation("not a line".to_string())),
+        }
+    }
+
+    fn solve_f64(sk: &mut Sketch2d) -> Result<SketchSolveReport, SketchError> {
+        solve_sketch::<CpuRuntime>(
+            sk,
+            &cpu_client(),
+            DType::F64,
+            &SketchSolverConfig::default(),
+        )
+    }
+
+    fn two_lines(
+        first_fixed: bool,
+        second_fixed: bool,
+        second: Ends,
+    ) -> Result<(Sketch2d, SketchSegmentId, SketchSegmentId), SketchError> {
+        let mut sk = Sketch2d::xy();
+        let a = sk.add_line([0.0, 0.0], [10.0, 0.0], first_fixed, false)?;
+        let b = sk.add_line(second.0, second.1, second_fixed, false)?;
+        Ok((sk, a, b))
+    }
+
+    const SLANTED: Ends = ([2.0, 1.0], [7.0, 3.0]);
+
+    #[test]
+    fn collinear_solves() -> Result<(), SketchError> {
+        let (mut sk, a, b) = two_lines(true, false, SLANTED)?;
+        sk.add_constraint(SketchConstraint::Collinear(a, b))?;
+        let rep = solve_f64(&mut sk)?;
+        assert_eq!(rep.status, ConstraintStatus::UnderConstrained { dof: 2 });
+        let (start, end) = line_ends(&sk, b)?;
+        assert!(start[1].abs() <= 1e-6 && end[1].abs() <= 1e-6);
+        assert!((start[0] - 2.0).abs() <= 1e-6 && (end[0] - 7.0).abs() <= 1e-6);
+        assert_eq!(line_ends(&sk, a)?, ([0.0, 0.0], [10.0, 0.0]));
+        Ok(())
+    }
+
+    #[test]
+    fn collinear_degrees_of_freedom() -> Result<(), SketchError> {
+        let (mut sk, a, b) = two_lines(false, false, SLANTED)?;
+        sk.add_constraint(SketchConstraint::Collinear(a, b))?;
+        let dof = analyze_sketch(&sk, 1e-9)?.dof;
+        assert_eq!(
+            (dof.total_vars, dof.total_equations, dof.remaining),
+            (8, 2, 6)
+        );
+        assert_eq!(dof.over_constrained, 0);
+        let rep = solve_f64(&mut sk)?;
+        assert_eq!(rep.status, ConstraintStatus::UnderConstrained { dof: 6 });
+        for id in [a, b] {
+            let (start, end) = line_ends(&sk, id)?;
+            assert!(dist2(start, end) > 1.0);
+        }
+
+        let (mut sk, a, b) = two_lines(false, false, SLANTED)?;
+        sk.add_constraint(SketchConstraint::Collinear(a, b))?;
+        sk.add_constraint(SketchConstraint::Fixed(SketchEntityRef::Segment(a)))?;
+        let dof = analyze_sketch(&sk, 1e-9)?.dof;
+        assert_eq!((dof.total_equations, dof.remaining), (6, 2));
+
+        let mut sk = Sketch2d::xy();
+        let a = sk.add_line(SLANTED.0, SLANTED.1, false, false)?;
+        let b = sk.add_line([0.0, 0.0], [10.0, 0.0], true, false)?;
+        sk.add_constraint(SketchConstraint::Collinear(b, a))?;
+        solve_f64(&mut sk)?;
+        let (start, end) = line_ends(&sk, a)?;
+        assert!(start[1].abs() <= 1e-6 && end[1].abs() <= 1e-6);
+        assert!(dist2(start, end) > 1.0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn collinear_over_constraint_is_reported() -> Result<(), SketchError> {
+        let (mut sk, a, b) = two_lines(true, true, ([0.0, 5.0], [10.0, 5.0]))?;
+        let id = sk.add_constraint(SketchConstraint::Collinear(a, b))?;
+        let before = sk.segments.clone();
+        let rep = solve_f64(&mut sk)?;
+        assert_eq!(rep.status, ConstraintStatus::Inconsistent);
+        assert!(rep.residual_norm > 1.0);
+        assert!(
+            rep.diagnostics
+                .conflicts
+                .iter()
+                .any(|d| d.id == id && d.kind == ConflictKind::Inconsistent)
+        );
+        assert_eq!(sk.segments, before);
+
+        let (mut sk, a, b) = two_lines(false, false, SLANTED)?;
+        sk.add_constraint(SketchConstraint::Collinear(a, b))?;
+        solve_f64(&mut sk)?;
+        sk.add_constraint(SketchConstraint::Parallel(a, b))?;
+        let rep = solve_f64(&mut sk)?;
+        assert_eq!(
+            rep.status,
+            ConstraintStatus::OverConstrained { redundant: 1 }
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn collinear_rejects_invalid_and_zero_length_lines() -> Result<(), SketchError> {
+        let (mut sk, a, b) = two_lines(false, false, SLANTED)?;
+        let circle = sk.add_circle([1.0, 1.0], 1.0, false, false)?;
+        let unknown = SketchSegmentId(999);
+        for (x, y) in [(a, circle), (circle, a), (a, unknown), (unknown, a), (a, a)] {
+            assert!(
+                sk.add_constraint(SketchConstraint::Collinear(x, y))
+                    .is_err()
+            );
+        }
+        assert!(sk.constraints.is_empty());
+
+        let point_line = SketchSegmentKind::Line {
+            start: [1.0, 1.0],
+            end: [1.0, 1.0 + 1e-13],
+        };
+        for bad in [a, b] {
+            let mut broken = sk.clone();
+            if let Some(seg) = broken.segments.get_mut(&bad) {
+                seg.kind = point_line.clone();
+            }
+            let err = broken.add_constraint(SketchConstraint::Collinear(a, b));
+            assert!(err.is_err_and(|e| e.to_string().contains("zero-length")));
+            assert!(broken.constraints.is_empty());
+
+            for fixed in [false, true] {
+                let mut late = sk.clone();
+                late.add_constraint(SketchConstraint::Collinear(a, b))?;
+                if let Some(seg) = late.segments.get_mut(&bad) {
+                    seg.kind = point_line.clone();
+                    seg.fixed = fixed;
+                }
+                let before = late.segments.clone();
+                assert!(solve_f64(&mut late).is_err());
+                assert_eq!(late.segments, before);
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn collinear_that_would_collapse_a_line_is_an_error() -> Result<(), SketchError> {
+        for prevent_flips in [true, false] {
+            for swap in [false, true] {
+                let (mut sk, a, b) = two_lines(true, false, ([5.0, 1.0], [5.0, 3.0]))?;
+                let pair = if swap { (b, a) } else { (a, b) };
+                sk.add_constraint(SketchConstraint::Collinear(pair.0, pair.1))?;
+                let cfg = SketchSolverConfig {
+                    prevent_flips,
+                    ..SketchSolverConfig::default()
+                };
+                let result = solve_sketch::<CpuRuntime>(&mut sk, &cpu_client(), DType::F64, &cfg);
+                let (start, end) = line_ends(&sk, b)?;
+                assert!(start.iter().chain(&end).all(|v| v.is_finite()));
+                let success = result.is_ok_and(|r| r.status != ConstraintStatus::Inconsistent);
+                assert!(!success || dist2(start, end) > 1e-6, "{start:?} {end:?}");
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn collinear_is_never_delegated_and_skips_inactive_entries() -> Result<(), SketchError> {
+        let (mut sk, a, b) = two_lines(true, false, SLANTED)?;
+        let id = sk.add_constraint(SketchConstraint::Collinear(a, b))?;
+        assert!(!CompiledSketchSystem::compile(&sk)?.can_delegate_to_cadr(&sk));
+        if let Some(entry) = sk.constraints.get_mut(&id) {
+            entry.enabled = false;
+        }
+        assert_eq!(CompiledSketchSystem::compile(&sk)?.num_equations(), 0);
+        if let Some(entry) = sk.constraints.get_mut(&id) {
+            entry.enabled = true;
+            entry.driven = true;
+        }
+        assert_eq!(CompiledSketchSystem::compile(&sk)?.num_equations(), 0);
+
+        assert!(SketchConstraint::Collinear(a, b).references_entity(SketchEntityRef::Segment(a)));
+        assert!(SketchConstraint::Collinear(a, b).references_entity(SketchEntityRef::Segment(b)));
+        let other = sk.add_line([0.0, 1.0], [1.0, 1.0], false, false)?;
+        assert!(
+            !SketchConstraint::Collinear(a, b).references_entity(SketchEntityRef::Segment(other))
+        );
+        for gone in [a, b] {
+            let mut cut = sk.clone();
+            cut.remove_segment(gone)?;
+            assert!(cut.constraints.is_empty());
         }
         Ok(())
     }
