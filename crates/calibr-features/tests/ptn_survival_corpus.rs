@@ -1019,3 +1019,45 @@ fn part_20_configs_suppression_and_rollback_corpus_gate() -> Result<(), Box<dyn 
     )?;
     Ok(())
 }
+
+#[test]
+fn scale_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
+    let base = concat!(
+        "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"B\"\n",
+        "feature 1 box \"Base\" body=1 { width = 10 mm; depth = 20 mm; height = 30 mm }\n",
+    );
+    let scaled = format!("{base}feature 2 scale \"S\" body=1 deps=1 {{ factor = k }}\n");
+    let none = BTreeMap::new();
+    let before = eval_ops_doc(base, None, &none, &BTreeMap::new())?;
+    let mut roles = vec![
+        LocalRole::CapStart { index: 0 },
+        LocalRole::CapEnd { index: 0 },
+    ];
+    roles.extend((0..4).map(|index| LocalRole::Side { index }));
+    for k in [2, 3] {
+        let after = eval_ops_doc(
+            &format!("param k = {k}\n{scaled}"),
+            None,
+            &none,
+            &BTreeMap::new(),
+        )?;
+        for &role in &roles {
+            let anchor = make_face_anchor(1, 0, role);
+            let old = body1(&before)?;
+            let new = body1(&after)?;
+            let old_sig = old.solid.face_signature(resolve_face_ok(old, &anchor)?)?;
+            let new_sig = new.solid.face_signature(resolve_face_ok(new, &anchor)?)?;
+            for axis in 0..3 {
+                assert!((old_sig.normal[axis] - new_sig.normal[axis]).abs() < 1e-9);
+                let want = old_sig.centroid[axis] * f64::from(k);
+                assert!((new_sig.centroid[axis] - want).abs() < 1e-6, "{role:?}");
+            }
+            if k == 2 && role == (LocalRole::CapEnd { index: 0 }) {
+                for (got, want) in new_sig.centroid.iter().zip([10.0, 20.0, 60.0]) {
+                    assert!((got - want).abs() < 1e-6);
+                }
+            }
+        }
+    }
+    Ok(())
+}

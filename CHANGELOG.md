@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A `scale` feature (`feature 2 scale "S" body=1 deps=1 { factor = 2 }`) scales one body uniformly about `center` (default the origin) by a finite, positive, unitless `factor`; faces keep their persistent names. A factor other than 1 is refused on a body with sheet-metal flat pattern or tapped-hole data. No app UI.
 - `calibr_features::kernel_forming_tool` and `calibr_sim::forming_draft_check` (library only): a forming tool is the part scaled by `1 / (1 - shrink_percent / 100)` about a given origin, and the draft check takes the caller's minimum draft angle and pull direction.
 - `calibr_cam::drill_cycle_for_hole` maps an extracted B-Rep hole to one peck drill step with a library twist drill of the same diameter and enough flute length, or returns the reason it is not drilled.
 - `calibr_cam::check_lathe_collisions` (library only): tests a G18 turning path against a caller-given chuck face and radius. An empty hit list means not checked, not safe: insert outline, holder, turret, tailstock, stock and the first approach are not modelled.

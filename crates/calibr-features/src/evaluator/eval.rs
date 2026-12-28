@@ -29,7 +29,7 @@ use crate::spec::{
 
 use super::features::{
     eval_align_feature, eval_boolean_feature, eval_drop_to_workplane_feature, eval_extrude_feature,
-    eval_group_feature, eval_revolve_feature,
+    eval_group_feature, eval_revolve_feature, eval_scale_feature,
 };
 use super::operations::{
     dist3, eval_boundary_surface_feature, eval_chamfer_feature, eval_datum_axis_feature,
@@ -341,6 +341,10 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
         FeatureOp::DropToWorkplane(d) => {
             touch.reads.insert(d.body);
             touch.writes.insert(d.body);
+        }
+        FeatureOp::Scale(s) => {
+            touch.reads.insert(s.body);
+            touch.writes.insert(s.body);
         }
         FeatureOp::Hole(h) => {
             touch.reads.insert(h.target_body);
@@ -665,6 +669,8 @@ fn evaluate_dag_waves(
             datums: &datums,
             sheet_models: &sheet_models,
             chained_sheets: &chained_sheets,
+            contour_sheets: &contour_sheets,
+            tapped_holes: &tapped_holes,
             parallel: cfg.parallel,
             payloads,
         };
@@ -869,6 +875,7 @@ fn evaluate_single_feature(
         FeatureOp::Group(g) => eval_group_feature(fid, g, slots, origin),
         FeatureOp::Align(a) => eval_align_feature(fid, a, slots, origin),
         FeatureOp::DropToWorkplane(d) => eval_drop_to_workplane_feature(fid, d, slots, origin),
+        FeatureOp::Scale(s) => eval_scale_feature(fid, s, ctx, origin),
         FeatureOp::Hole(h) => eval_hole_feature(fid, h, slots, origin),
         FeatureOp::Fillet(fil) => eval_fillet_feature(fid, fil, slots, origin),
         FeatureOp::Chamfer(ch) => eval_chamfer_feature(fid, ch, slots, origin),
