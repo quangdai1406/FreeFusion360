@@ -11,10 +11,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::FeatureError;
 use crate::kernel::{
-    HistoryRoleKind, KernelSolid, SweptBand, enrich_step_history, ensure_exact_cylinder_offset,
-    kernel_boolean, kernel_draft, kernel_extrude, kernel_extrude_cylinder_or_ring,
-    kernel_offset_curved_face, offset_refusal, retarget_direct_edit_history,
-    shift_profile_along_normal,
+    HistoryRoleKind, KernelSolid, SweptBand, cylinder_cap_ends, enrich_step_history,
+    ensure_exact_cylinder_offset, kernel_boolean, kernel_draft, kernel_extrude,
+    kernel_extrude_cylinder_or_ring, kernel_offset_curved_face, offset_refusal,
+    retarget_direct_edit_history, shift_profile_along_normal,
 };
 use crate::spec::DraftSpec;
 
@@ -502,21 +502,28 @@ fn apply_cylindrical_face_offset(
     let expected_volume = old_volume + side * annulus * (s_max - s_min);
 
     let grows = delta_radius > 0.0;
-    let (inner, outer, pad) = match (is_exterior_boss, grows) {
-        (true, true) => (None, new_radius, 0.0),
-        (true, false) => (
-            Some(new_radius),
-            radius + 0.5 * (radius - new_radius).max(0.5),
-            0.0,
-        ),
-        (false, true) => (None, new_radius, 0.5 * (s_max - s_min).clamp(0.1, 2.0)),
-        (false, false) => (Some(new_radius), radius, 0.0),
+    let pad = 0.5 * (s_max - s_min).clamp(0.1, 2.0);
+    let (inner, outer, (pad_low, pad_high)) = match (is_exterior_boss, grows) {
+        (true, true) => (None, new_radius, (0.0, 0.0)),
+        (true, false) => {
+            let (low_cap, high_cap) = cylinder_cap_ends(body, face_id)?;
+            (
+                Some(new_radius),
+                radius + 0.5 * (radius - new_radius).max(0.5),
+                (
+                    if low_cap { pad } else { 0.0 },
+                    if high_cap { pad } else { 0.0 },
+                ),
+            )
+        }
+        (false, true) => (None, new_radius, (pad, pad)),
+        (false, false) => (Some(new_radius), radius, (0.0, 0.0)),
     };
     let band = SweptBand {
         inner,
         outer,
-        low: s_min - pad,
-        high: s_max + pad,
+        low: s_min - pad_low,
+        high: s_max + pad_high,
     };
     ensure_exact_cylinder_offset(body, face_id, new_radius, &band)?;
     let bool_op = if is_exterior_boss == grows {
@@ -545,7 +552,11 @@ fn apply_cylindrical_face_offset(
             ))
         })?;
 
-    let (out_solid, mut bool_hist) = kernel_boolean(body, &delta_solid, bool_op)?;
+    let (out_solid, mut bool_hist) =
+        kernel_boolean(body, &delta_solid, bool_op).map_err(|err| match err {
+            FeatureError::UnsupportedFeature(why) => offset_refusal(why),
+            other => other,
+        })?;
     let volume = out_solid.mass_properties(1.0)?.volume;
     let tolerance = DELTA_VOLUME_REL_TOL * (annulus * (s_max - s_min)).abs()
         + BODY_VOLUME_REL_TOL * old_volume.abs();

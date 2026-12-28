@@ -29,6 +29,7 @@ use super::helpers::{
 };
 use super::primitives::kernel_extrude;
 use super::sheet_metal::vpt;
+use super::sliver::{has_new_sliver, sliver_refusal};
 use super::solid::{KernelSolid, shift_profile_along_normal};
 use super::transform::{
     KernelTransform, build_transform_history, collect_adjacency, transform_solid,
@@ -60,7 +61,13 @@ pub fn kernel_boolean_multi(
     op: BooleanOp,
 ) -> Result<(Vec<KernelSolid>, EvolutionHistory), FeatureError> {
     match boolean_solids(&a.model, a.solid, &b.model, b.solid, op) {
-        Ok((out_model, hist)) => finalize_boolean_output(out_model, hist),
+        Ok((out_model, hist)) => {
+            let (solids, hist) = finalize_boolean_output(out_model, hist)?;
+            if solids.iter().any(|s| has_new_sliver(s, [a, b])) {
+                return Err(sliver_refusal());
+            }
+            Ok((solids, hist))
+        }
         Err(orig_err @ BrepError::BooleanError(_)) => {
             boolean_solids_perturbed_fallback(a, b, op, orig_err)
         }

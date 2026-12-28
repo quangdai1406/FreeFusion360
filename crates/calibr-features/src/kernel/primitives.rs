@@ -21,6 +21,7 @@ use super::helpers::{
     HistoryRoleKind, add3, check_finite3, cross3, dot3, enrich_step_history, neg3, norm3,
     normalize3, orthonormal_basis_from_normal, scale3, sub3,
 };
+use super::sliver::{has_new_sliver, sliver_refusal};
 use super::solid::KernelSolid;
 use super::transform::{KernelTransform, transform_solid};
 
@@ -649,6 +650,9 @@ pub fn kernel_hole(
     let (model, solid, hist) = hole_feature(&target.model, target.solid, spec)?;
     let ks = KernelSolid::new(model, solid)?;
     ks.validate()?;
+    if has_new_sliver(&ks, [target, target]) {
+        return Err(sliver_refusal());
+    }
     Ok((ks, hist))
 }
 

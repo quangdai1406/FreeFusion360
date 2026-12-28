@@ -183,6 +183,32 @@ pub(crate) struct SweptBand {
     pub high: f64,
 }
 
+/// Whether the low and the high end of the full cylinder `face` close with a cap inside its rim.
+pub(crate) fn cylinder_cap_ends(
+    body: &KernelSolid,
+    face: FaceId,
+) -> Result<(bool, bool), FeatureError> {
+    let info = body.face_cylinder_info(face)?;
+    let axis = Axis {
+        origin: info.origin,
+        dir: info.axis,
+    };
+    let middle = 0.5 * (info.s_min + info.s_max);
+    let mut ends = (false, false);
+    for rim in full_rims(body, face, axis)? {
+        let mut capped = true;
+        for flat in flat_neighbours(body, face, &rim, axis)? {
+            capped &= face_bounds(body, flat, axis)?.radial.1 <= info.radius + LEN_TOL;
+        }
+        if rim.station < middle {
+            ends.0 = capped;
+        } else {
+            ends.1 = capped;
+        }
+    }
+    Ok(ends)
+}
+
 /// Checks that `face` is a full cylinder between flat faces and that `band` meets no other face.
 pub(crate) fn ensure_exact_cylinder_offset(
     body: &KernelSolid,
