@@ -9,6 +9,7 @@ use calibr_model::{
 use crate::direct_edit::DirectEditOp;
 use crate::error::FeatureError;
 
+use super::outline::refuse_crossing_points;
 use super::parse_helpers::{
     eval_len_expr, missing_param, opt_angle, opt_body_id, opt_bool, opt_deg, opt_dir_vec3, opt_len,
     opt_len_vec2, opt_len_vec3, opt_mm_expr, opt_string, opt_usize, parse_body_id_list,
@@ -22,6 +23,7 @@ use super::parse_helpers::{
     target_merge_preference,
 };
 use super::pipe::parse_pipe_op;
+use super::position::refuse_unread_position_keys;
 use super::sheet_metal::{
     opt_dir_vec2, parse_sheet_base_flange_op, parse_sheet_chained_flange_op,
     parse_sheet_contour_flange_op, parse_sheet_edge_flange_op, parse_sheet_hem_op,
@@ -51,8 +53,18 @@ pub fn parse_feature_op(
     let default_body = decl.body.unwrap_or(BodyId(1));
     let kind = decl.kind.trim().to_ascii_lowercase();
     refuse_cut_without_boolean(decl, &kind)?;
+    let op = parse_kind(decl, params, &kind, default_body)?;
+    refuse_unread_position_keys(decl, &kind, &op)?;
+    Ok(op)
+}
 
-    match kind.as_str() {
+fn parse_kind(
+    decl: &FeatureDecl,
+    params: &ParameterTable,
+    kind: &str,
+    default_body: BodyId,
+) -> Result<FeatureOp, FeatureError> {
+    match kind {
         "sketch" => {
             let inline_profile = if decl.params.contains_key("width")
                 || decl.params.contains_key("radius")
@@ -599,6 +611,11 @@ fn parse_nurbs_sweep_op(
         let degree = opt_usize(decl, params, &["profile_degree", "degree"])?.unwrap_or(3);
         NurbsSectionSpec::Points { points_mm, degree }
     };
+    if profile_sketch.is_none()
+        && let NurbsSectionSpec::Points { points_mm, .. } = &profile
+    {
+        refuse_crossing_points(points_mm)?;
+    }
 
     let spine_points = if let Some(raw_spine) =
         opt_string(decl, "spine_points").or_else(|| opt_string(decl, "spine"))
@@ -657,6 +674,13 @@ fn parse_nurbs_loft_op(
     } else {
         Vec::new()
     };
+    if section_sketches.is_empty() {
+        for section in &sections {
+            if let NurbsSectionSpec::Points { points_mm, .. } = section {
+                refuse_crossing_points(points_mm)?;
+            }
+        }
+    }
     if sections.len() < 2 && section_sketches.len() < 2 {
         return Err(FeatureError::InvalidParameter(format!(
             "nurbs_loft feature {} `{}` requires at least 2 sections or section_sketches",
@@ -1098,8 +1122,7 @@ fn parse_cylinder_op(
         0.5 * req_len(decl, params, &["diameter", "d"])?
     };
     let distance_mm = req_len(decl, params, &["height", "distance", "length"])?;
-    let plane = parse_plane_spec(decl, params)?;
-    let center_uv_mm = opt_len_vec2(decl, params, &["center", "center_uv"])?.unwrap_or([0.0, 0.0]);
+    let (plane, center_uv_mm) = parse_cylinder_base(decl, params)?;
     let symmetric = opt_bool(decl, "symmetric")?.unwrap_or(false);
     let cut = opt_bool(decl, "cut")?.unwrap_or(false);
     let target = resolve_generative_target(decl, default_body, cut)?;
@@ -1122,6 +1145,40 @@ fn parse_cylinder_op(
         end_condition: ExtrudeEndCondition::Blind,
         direction2: None,
     }))
+}
+
+fn parse_cylinder_base(
+    decl: &FeatureDecl,
+    params: &ParameterTable,
+) -> Result<(SketchPlaneSpec, [f64; 2]), FeatureError> {
+    let Some(origin_mm) = opt_len_vec3(decl, params, &["origin"])? else {
+        let plane = parse_plane_spec(decl, params)?;
+        let center = opt_len_vec2(decl, params, &["center", "center_uv"])?.unwrap_or([0.0, 0.0]);
+        return Ok((plane, center));
+    };
+    let conflict = [
+        "plane",
+        "plane_origin",
+        "plane_offset",
+        "z",
+        "offset",
+        "center",
+        "center_uv",
+    ]
+    .into_iter()
+    .find(|key| decl.params.contains_key(*key));
+    if let Some(other) = conflict {
+        return Err(FeatureError::InvalidParameter(format!(
+            "cylinder feature {} `{}` cannot combine `origin` with `{other}`",
+            decl.id, decl.name
+        )));
+    }
+    let plane = SketchPlaneSpec::Custom {
+        origin_mm,
+        u_axis: [1.0, 0.0, 0.0],
+        v_axis: [0.0, 1.0, 0.0],
+    };
+    Ok((plane, [0.0, 0.0]))
 }
 
 fn parse_extrude_rect_op(

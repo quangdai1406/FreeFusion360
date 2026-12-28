@@ -602,13 +602,13 @@ struct HalfEdge {
     source_id: SketchSegmentId,
 }
 
-struct VertexSpatialGrid {
+pub(crate) struct VertexSpatialGrid {
     cell_size: f64,
     cells: BTreeMap<(i64, i64), Vec<usize>>,
 }
 
 impl VertexSpatialGrid {
-    fn new(cell_size: f64) -> Self {
+    pub(crate) fn new(cell_size: f64) -> Self {
         Self {
             cell_size: cell_size.max(SNAP_TOL * 2.0),
             cells: BTreeMap::new(),
@@ -623,7 +623,7 @@ impl VertexSpatialGrid {
         )
     }
 
-    fn intern(&mut self, vertices: &mut Vec<[f64; 2]>, pt: [f64; 2]) -> usize {
+    pub(crate) fn intern(&mut self, vertices: &mut Vec<[f64; 2]>, pt: [f64; 2]) -> usize {
         let (cx, cy) = self.cell_coords(pt);
         let mut best: Option<usize> = None;
         for dx in -1_i64..=1_i64 {

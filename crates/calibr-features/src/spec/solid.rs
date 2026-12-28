@@ -11,6 +11,7 @@ use crate::direct_edit::DirectEditOp;
 use crate::error::FeatureError;
 use crate::hole_standards::HoleStandardRef;
 
+use super::outline::{refuse_crossing_inline, refuse_crossing_sketch};
 use super::pipe::PipeSpec;
 use super::sheet_metal::{
     SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec,
@@ -226,6 +227,7 @@ impl ProfileSource {
                 let sketch = sketches
                     .get(name)
                     .ok_or_else(|| FeatureError::MissingSketch(name.clone()))?;
+                refuse_crossing_sketch(name, sketch)?;
                 let extracted = extract_profiles(sketch)?;
                 extracted
                     .into_iter()
@@ -247,6 +249,7 @@ impl ProfileSource {
                             .to_string(),
                     )
                 })?;
+                refuse_crossing_inline(self)?;
                 let sp = plane.to_sketch_plane()?;
                 let mut sk = Sketch2d::new(sp);
                 populate_inline_profile_sketch(self, &mut sk)?;
