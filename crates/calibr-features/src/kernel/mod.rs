@@ -9,6 +9,7 @@ mod pinch;
 mod pipe;
 mod primitives;
 mod sheet_metal;
+mod sliver;
 mod solid;
 mod split;
 mod step_import;
@@ -28,7 +29,9 @@ pub use helpers::{
     HistoryRoleKind, enrich_step_history, kernel_combine_mass, propagate_tangent_chain,
     retarget_direct_edit_history,
 };
-pub(crate) use offset_exact::{SweptBand, ensure_exact_cylinder_offset, offset_refusal};
+pub(crate) use offset_exact::{
+    SweptBand, cylinder_cap_ends, ensure_exact_cylinder_offset, offset_refusal,
+};
 pub use offset_thicken::{
     kernel_offset_curved_face, kernel_offset_open_shell, kernel_offset_solid, kernel_thicken,
 };

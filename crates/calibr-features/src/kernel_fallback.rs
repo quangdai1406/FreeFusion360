@@ -7,6 +7,7 @@ use cadr::brep::{
     VertexId, boolean_solids, chamfer_edges,
 };
 
+use super::sliver::{has_new_sliver, sliver_refusal};
 use super::*;
 
 /// Finalizes boolean output model and evolution history into verified kernel solids.
@@ -175,6 +176,7 @@ pub(crate) fn boolean_solids_perturbed_fallback(
     // (first along the centroid-to-centroid axis so flush faces overlap cleanly, then across all
     // 8 octants), preferring a single connected watertight manifold solid before falling back.
     let offsets = boolean_perturbation_offsets(a, b);
+    let mut slivered = false;
     let mut multi_fallback: Option<(Vec<KernelSolid>, EvolutionHistory)> = None;
 
     for delta in offsets {
@@ -191,6 +193,10 @@ pub(crate) fn boolean_solids_perturbed_fallback(
         let Ok((solids, mut hist)) = finalize_boolean_output(out_model, hist) else {
             continue;
         };
+        if solids.iter().any(|s| has_new_sliver(s, [a, &shifted_b])) {
+            slivered = true;
+            continue;
+        }
         remap_perturbed_tool_history(&xform_hist, &mut hist);
         if solids.len() == 1 {
             return Ok((solids, hist));
@@ -202,6 +208,7 @@ pub(crate) fn boolean_solids_perturbed_fallback(
 
     match multi_fallback {
         Some(res) => Ok(res),
+        None if slivered => Err(sliver_refusal()),
         None => Err(orig_err.into()),
     }
 }
