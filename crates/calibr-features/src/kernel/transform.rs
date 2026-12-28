@@ -575,6 +575,7 @@ pub fn transform_solid(
                 is_plane: matches!(old_face.surface, Surface::Plane { .. }),
                 negate_pcurve_u,
                 scale,
+                uv_scale: surface_uv_scale(&old_face.surface, scale),
             };
             let new_outer_lid = copy_transformed_loop(
                 &src.model,
@@ -619,6 +620,7 @@ struct LoopTransformCtx<'a> {
     is_plane: bool,
     negate_pcurve_u: bool,
     scale: f64,
+    uv_scale: [f64; 2],
 }
 
 struct TransformedCoEdgeSpec {
@@ -671,7 +673,7 @@ fn copy_transformed_loop(
         } else {
             match &old_ce.pcurve {
                 Some(pc) => Some(transform_pcurve(
-                    pc,
+                    &scale_pcurve(pc, ctx.uv_scale)?,
                     old_edge.t_range,
                     ctx.negate_pcurve_u,
                     if is_line_3d { ctx.scale } else { 1.0 },
@@ -902,6 +904,43 @@ fn transform_surface(
             .map_err(BrepError::from)?;
             let new_sense = if is_mirror { !old_sense } else { old_sense };
             Ok((Surface::Nurbs(new_ns), new_sense, false))
+        }
+    }
+}
+
+fn surface_uv_scale(surface: &Surface, scale: f64) -> [f64; 2] {
+    match surface {
+        Surface::Plane { .. } => [scale, scale],
+        Surface::Cylinder { .. } | Surface::Cone { .. } => [1.0, scale],
+        Surface::Sphere { .. } | Surface::Torus { .. } | Surface::Nurbs(_) => [1.0, 1.0],
+    }
+}
+
+fn scale_pcurve(pc: &Curve2d, [su, sv]: [f64; 2]) -> Result<Curve2d, FeatureError> {
+    if su == 1.0 && sv == 1.0 {
+        return Ok(pc.clone());
+    }
+    match pc {
+        Curve2d::Line { origin, dir } => Ok(Curve2d::line(
+            [origin[0] * su, origin[1] * sv],
+            [dir[0] * su, dir[1] * sv],
+        )?),
+        Curve2d::Circle { center, radius } if su == sv => Ok(Curve2d::circle(
+            [center[0] * su, center[1] * sv],
+            radius * su,
+        )?),
+        Curve2d::Circle { .. } => Err(FeatureError::UnsupportedFeature(
+            "cannot scale a circular pcurve on a curved face".to_string(),
+        )),
+        Curve2d::Nurbs(nc) => {
+            let ctrl = nc
+                .control_points()
+                .iter()
+                .map(|&[wu, wv, w]| [wu * su, wv * sv, w])
+                .collect();
+            let scaled = NurbsCurve2d::new(nc.degree(), nc.knots().to_vec(), ctrl)
+                .map_err(BrepError::from)?;
+            Ok(Curve2d::Nurbs(scaled))
         }
     }
 }

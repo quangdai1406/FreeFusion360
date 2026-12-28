@@ -11,7 +11,9 @@ use crate::error::CamError;
 use crate::hole_features::CylinderFaces;
 use crate::mesh_check::checked_solid_mesh;
 use crate::pocket_clearance::{is_obstructed, sticks_out};
-use crate::toolpath::TriangleSurface;
+use crate::tool_library::ToolLibrary;
+use crate::toolpath::{DrillCycleKind, TriangleSurface};
+use crate::tools::{ToolKind, ToolSpec};
 
 /// How far the part may pass the outer profile: the stock a contour leaves on it.
 const PROFILE_ALLOWANCE_MM: f64 = 0.2;
@@ -30,6 +32,46 @@ pub struct BrepHoleFeature {
     /// `true` when a drill cannot run straight from the top: material in its way, partial or tilted.
     #[serde(default)]
     pub obstructed: bool,
+}
+
+/// Peck drilling with a library twist drill of the hole's own size; no tap, counterbore, through/blind test or tip allowance, as B-Rep shows no intent.
+pub fn drill_cycle_for_hole(
+    hole: &BrepHoleFeature,
+    tools: &ToolLibrary,
+) -> Result<Vec<(ToolSpec, DrillCycleKind)>, CamError> {
+    let [x, y] = hole.center_xy;
+    let diameter = hole.diameter_mm;
+    let refuse = |reason: &str| {
+        CamError::InvalidParameter(format!(
+            "hole D{diameter} mm at X{x} Y{y} is not drilled: {reason}"
+        ))
+    };
+    if hole.obstructed {
+        return Err(refuse("it is covered, partial, tilted or opens downward"));
+    }
+    if !diameter.is_finite() || diameter <= 0.2 {
+        return Err(refuse("the diameter must be finite and above 0.2 mm"));
+    }
+    if !hole.depth_mm.is_finite() || hole.depth_mm <= 0.0 {
+        return Err(refuse("the depth must be finite and positive"));
+    }
+    if !x.is_finite() || !y.is_finite() || !hole.top_z_mm.is_finite() {
+        return Err(refuse("the position must be finite"));
+    }
+    let drill = tools
+        .tools
+        .iter()
+        .filter(|tool| {
+            tool.kind == ToolKind::TwistDrill
+                && (tool.diameter_mm - diameter).abs() <= 0.001
+                && tool.flute_length_mm >= hole.depth_mm
+        })
+        .min_by_key(|tool| tool.id)
+        .ok_or_else(|| {
+            refuse("the library has no twist drill of this diameter with enough flute length")
+        })?;
+    let q_mm = (1.5 * diameter).max(2.0);
+    Ok(vec![(drill.clone(), DrillCycleKind::Peck { q_mm })])
 }
 
 /// Closed 2D pocket feature extracted from an inner loop or recessed planar floor.
@@ -176,7 +218,8 @@ pub fn extract_brep_machining_features(
         ));
     }
     let z_top_mm = z_max;
-    let z_bottom_mm = z_min.min(z_top_mm - 0.5);
+    let z_bottom_mm = z_min;
+    let floor_limit_z = z_min.min(z_top_mm - 0.5);
 
     // Choose the horizontal planar outer loop with the largest enclosed XY area (breaking ties by
     // highest Z) so stepped parts capture their full footprint and cylinders keep their circular
@@ -271,7 +314,7 @@ pub fn extract_brep_machining_features(
         if Some(fid) != primary_face_id
             && nz > 0.85
             && z_face < z_top_mm - 0.1
-            && z_face > z_bottom_mm + 0.1
+            && z_face > floor_limit_z + 0.1
             && signed_area_xy(poly).abs() < signed_area_xy(&outer_profile_xy).abs() - 1.0e-3
         {
             let mut pocket_poly = poly.clone();
