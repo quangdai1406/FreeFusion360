@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `calibr_cam::generate_waterline` (library only; no CLI, app, AXP or post access): constant-Z finishing with a ball end mill around one closed convex boss whose only downward faces lie at the mesh bottom; other meshes and tools are refused. It assumes roughed stock, does not check stock, fixtures or table, and does not finish flat tops.
 - The CAM Tools tab can load a cutting data file (JSON rows of `source`, `tool_kind`, `material`, `diameter_min_mm`, `diameter_max_mm`, `vc_m_min`, `fz_mm`, with `tool_kind` such as `FlatEndMill`; none are shipped) and, from a typed material, flute count and optional maximum spindle speed, shows the advised spindle speed and feed with the row's source. Confirm writes them to the selected tool only.
 
 ### Fixed
