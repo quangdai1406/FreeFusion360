@@ -168,6 +168,9 @@ pub fn post_process_indexed_gcode(
     for op in operations {
         op.validate()?;
     }
+    if operations.iter().any(|op| op.local_operation.is_lathe()) {
+        return Err(CamError::PostProcess(LATHE_REFUSAL.to_string()));
+    }
     if operations.iter().any(|op| op.workplane.is_tilted()) {
         let dialect_name = match dialect {
             PostDialect::Fanuc => "fanuc",

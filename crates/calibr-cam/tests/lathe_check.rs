@@ -1,9 +1,10 @@
 //! Lathe chuck keep-out check.
 
 use calibr_cam::{
-    CamError, LatheChuck, LatheProfilePoint, LatheTurningConfig, MachiningPlane, OperationKind,
-    ToolKind, ToolMove, ToolSpec, ToolpathOperation, check_lathe_collisions,
-    generate_lathe_turning,
+    CamError, IndexedOperation, IndexedWorkPlane, LatheChuck, LatheProfilePoint,
+    LatheTurningConfig, MachiningPlane, OperationKind, PostDialect, ToolKind, ToolMove, ToolSpec,
+    ToolpathOperation, WorkCoordinateSystem, check_lathe_collisions, generate_lathe_turning,
+    post_process_indexed_gcode,
 };
 
 const AXIS: [f64; 3] = [1.0, 0.0, 0.0];
@@ -179,5 +180,34 @@ fn unsupported_input_is_an_error() -> Result<(), CamError> {
         };
         assert!(check_lathe_collisions(&good, &chuck).is_err(), "{chuck:?}");
     }
+    Ok(())
+}
+
+#[test]
+fn indexed_post_refuses_a_lathe_operation_relabelled_to_xy() -> Result<(), CamError> {
+    let mut op = shaft()?;
+    op.plane = MachiningPlane::Xy;
+    let indexed = IndexedOperation {
+        workplane: IndexedWorkPlane {
+            name: "TOP".to_string(),
+            origin_mm: [0.0, 0.0, 0.0],
+            a_deg: 0.0,
+            b_deg: 0.0,
+            c_deg: 0.0,
+        },
+        local_operation: op,
+        clearance_sphere_radius_mm: 100.0,
+    };
+    let result = post_process_indexed_gcode(
+        1,
+        "LATHE",
+        &WorkCoordinateSystem::default(),
+        &[indexed],
+        PostDialect::Fanuc,
+    );
+    assert!(
+        matches!(&result, Err(CamError::PostProcess(m)) if m.contains("lathe output not checked")),
+        "{result:?}"
+    );
     Ok(())
 }
