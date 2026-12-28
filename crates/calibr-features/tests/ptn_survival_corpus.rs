@@ -1021,6 +1021,88 @@ fn part_20_configs_suppression_and_rollback_corpus_gate() -> Result<(), Box<dyn 
 }
 
 #[test]
+fn part_21_split_body_faces_survive_a_length_change() -> Result<(), Box<dyn std::error::Error>> {
+    let source = concat!(
+        "calibr 1\nunits mm\nlifecycle in_work\n",
+        "param len = 40 mm\n",
+        "body 1 \"Block\"\n",
+        "body 2 \"Offcut\"\n",
+        "feature 1 box \"Base\" body=1 { width = len; depth = 30 mm; height = 20 mm }\n",
+        "feature 2 split_body \"Cut\" body=1 deps=1 {\n",
+        "    target = 1\n",
+        "    new_body = 2\n",
+        "    plane_origin = [10 mm, 0 mm, 0 mm]\n",
+        "    plane_normal = [1, 0, 0]\n",
+        "}\n",
+        "feature 3 offset_face \"Far\" body=1 deps=2 { target = face:1:0:cap_end:0; distance = 1 mm }\n",
+        "feature 4 offset_face \"Near\" body=2 deps=2 { target = face:1:0:cap_end:0; distance = 2 mm }\n",
+    );
+    for (length, far) in [("40", 18000.0), ("50", 24000.0)] {
+        let src = source.replace("len = 40", &format!("len = {length}"));
+        let eval = eval_ops_doc(&src, None, &BTreeMap::new(), &BTreeMap::new())?;
+        let one = body1(&eval)?;
+        let two = eval.bodies.get(&BodyId(2)).ok_or("missing body 2")?;
+        assert_vol_close(one.mass.volume, far + far / 20.0, 1e-6, "part_21_target")?;
+        assert_vol_close(two.mass.volume, 6600.0, 1e-6, "part_21_new")?;
+        let cut = |step| {
+            make_face_anchor(
+                2,
+                step,
+                LocalRole::Intersection {
+                    a_slot: 0,
+                    b_slot: 0,
+                    branch: 0,
+                },
+            )
+        };
+        for (body, own) in [(one, 0), (two, 1)] {
+            let face = resolve_face_ok(body, &cut(own))?;
+            let normal = body.solid.face_signature(face)?.normal;
+            assert!((normal[0].abs() - 1.0).abs() < 1e-9);
+            assert!((body.solid.face_signature(face)?.centroid[0] - 10.0).abs() < 1e-6);
+            assert_eq!(
+                body.history.last().and_then(|h| h.face_result_ref(face)),
+                Some(PersistentRef::root(
+                    OriginFeature::new(2, own),
+                    EntityKind::Face,
+                    LocalRole::Intersection {
+                        a_slot: 0,
+                        b_slot: 0,
+                        branch: 0,
+                    },
+                ))
+            );
+            for role in [
+                LocalRole::CapStart { index: 0 },
+                LocalRole::CapEnd { index: 0 },
+            ] {
+                resolve_face_ok(body, &make_face_anchor(1, 0, role))?;
+            }
+        }
+        let sides: Vec<(usize, usize)> = (0..4)
+            .map(|index| {
+                let anchor = make_face_anchor(1, 0, LocalRole::Side { index });
+                (
+                    usize::from(resolve_face_ok(one, &anchor).is_ok()),
+                    usize::from(resolve_face_ok(two, &anchor).is_ok()),
+                )
+            })
+            .collect();
+        assert_eq!(
+            sides.iter().filter(|s| **s == (1, 1)).count(),
+            2,
+            "{sides:?}"
+        );
+        assert_eq!(
+            sides.iter().filter(|s| s.0 + s.1 == 1).count(),
+            2,
+            "{sides:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn scale_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
     let base = concat!(
         "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"B\"\n",

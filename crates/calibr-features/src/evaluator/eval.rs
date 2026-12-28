@@ -47,6 +47,7 @@ use super::patterns::{
     eval_circular_pattern_feature, eval_linear_pattern_feature, eval_mirror_op,
     resolve_edge_selector, resolve_profile,
 };
+use super::split::eval_split_body_feature;
 use super::types::{
     BodyState, BodyTouch, DagEvalState, DatumRegistry, EvalOutput, EvaluatorConfig,
     FinalizedBodies, KG_M3_TO_KG_MM3, LiveBodySlot, PartEvaluation, RegenCacheStats,
@@ -499,6 +500,12 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
                 touch.global_alloc = true;
             }
         }
+        FeatureOp::SplitBody(s) => {
+            touch.reads.insert(s.target_body);
+            touch.writes.insert(s.target_body);
+            touch.writes.insert(s.new_body);
+            touch.global_alloc = true;
+        }
         FeatureOp::Mirror(m) => {
             touch.reads.insert(m.source_body);
             touch.touch_target(m.target);
@@ -912,6 +919,7 @@ fn evaluate_single_feature(
             origin,
         ),
         FeatureOp::Boolean(b) => eval_boolean_feature(fid, b, slots, origin),
+        FeatureOp::SplitBody(s) => eval_split_body_feature(fid, s, ctx),
         FeatureOp::LinearPattern(lp) => {
             eval_linear_pattern_feature(fid, lp, ctx, origin, ctx.parallel, next_auto_body_id)
         }

@@ -4,6 +4,7 @@ mod eval;
 mod features;
 mod operations;
 mod patterns;
+mod split;
 mod types;
 
 pub use eval::{

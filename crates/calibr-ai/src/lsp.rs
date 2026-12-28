@@ -58,6 +58,7 @@ const FEATURE_KINDS: &[&str] = &[
     "sheet_jog",
     "shell",
     "sketch",
+    "split_body",
     "variable_fillet",
 ];
 
