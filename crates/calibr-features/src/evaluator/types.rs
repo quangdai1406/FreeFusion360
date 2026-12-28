@@ -282,6 +282,7 @@ pub(super) struct WaveEvalCtx<'a> {
     pub(super) datums: &'a DatumRegistry,
     pub(super) sheet_models: &'a BTreeMap<BodyId, SheetMetalModel>,
     pub(super) chained_sheets: &'a BTreeMap<BodyId, ChainedSheetMetalPart>,
+    pub(super) contour_sheets: &'a BTreeMap<BodyId, ContourFlangeSpec>,
     pub(super) parallel: bool,
     pub(super) payloads: &'a BTreeMap<String, String>,
 }
