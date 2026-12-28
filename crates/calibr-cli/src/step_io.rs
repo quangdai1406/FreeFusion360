@@ -6,6 +6,7 @@ use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 
 use crate::commands::Command;
+use crate::forming_cmd::FormingCommand;
 use calibr::features::{
     EvaluatorConfig, FeatureError, Opened, carry_retired_history, evaluate_document,
     export_geometry_only, open_step, save_step_file_with_copy, write_keeping_copy,
@@ -109,7 +110,10 @@ pub(crate) fn refuse_output_is_input(command: &Command) -> Result<(), CliError> 
         | Command::Heal { input, output, .. }
         | Command::Draw { input, output, .. }
         | Command::Cam { input, output, .. }
-        | Command::Export { input, output, .. } => vec![(input.as_path(), output.as_path())],
+        | Command::Export { input, output, .. }
+        | Command::Forming {
+            command: FormingCommand::Tool { input, output, .. },
+        } => vec![(input.as_path(), output.as_path())],
         Command::Fea {
             input,
             export_msh,
@@ -123,7 +127,8 @@ pub(crate) fn refuse_output_is_input(command: &Command) -> Result<(), CliError> 
         _ => Vec::new(),
     };
     for (input, output) in pairs {
-        if matches!(command, Command::Export { .. }) && in_missing_directory(output) {
+        let creates_directory = matches!(command, Command::Export { .. } | Command::Forming { .. });
+        if creates_directory && in_missing_directory(output) {
             continue;
         }
         if same_file(input, output)? {
