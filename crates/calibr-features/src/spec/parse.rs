@@ -50,6 +50,7 @@ pub fn parse_feature_op(
 ) -> Result<FeatureOp, FeatureError> {
     let default_body = decl.body.unwrap_or(BodyId(1));
     let kind = decl.kind.trim().to_ascii_lowercase();
+    refuse_cut_without_boolean(decl, &kind)?;
 
     match kind.as_str() {
         "sketch" => {
@@ -1527,6 +1528,43 @@ fn parse_pattern_common(
         subtract,
         consume_source,
     })
+}
+
+fn refuse_cut_without_boolean(decl: &FeatureDecl, kind: &str) -> Result<(), FeatureError> {
+    if !matches!(
+        kind,
+        "sphere"
+            | "cone"
+            | "frustum"
+            | "torus"
+            | "wedge"
+            | "prism"
+            | "polygon_prism"
+            | "text3d"
+            | "text_3d"
+            | "text"
+            | "sheet_base_flange"
+            | "sheet_contour_flange"
+            | "contour_flange"
+            | "import"
+            | "loft_surface"
+            | "surface_loft"
+            | "sweep_surface"
+            | "surface_sweep"
+            | "boundary_surface"
+            | "fill_surface"
+    ) {
+        return Ok(());
+    }
+    let cut = opt_bool(decl, "cut")?.unwrap_or(false)
+        || opt_string(decl, "mode").is_some_and(|mode| mode.trim().eq_ignore_ascii_case("cut"));
+    if cut {
+        return Err(FeatureError::InvalidParameter(format!(
+            "{kind} feature {} `{}` cannot cut: it performs no boolean; remove `cut`/`mode = cut`, or use a feature that cuts, such as `extrude`",
+            decl.id, decl.name
+        )));
+    }
+    Ok(())
 }
 
 fn resolve_generative_target(
