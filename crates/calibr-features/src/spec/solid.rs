@@ -683,6 +683,19 @@ pub struct BooleanOpSpec {
     pub consume_tool: bool,
 }
 
+/// Split of one planar-faced body by a plane into two bodies.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SplitBodyOp {
+    /// Body that is split and keeps the side the normal points to.
+    pub target_body: BodyId,
+    /// Unused body id that receives the other side.
+    pub new_body: BodyId,
+    /// Point on the cutting plane in millimeters.
+    pub plane_origin_mm: [f64; 3],
+    /// Cutting plane normal vector.
+    pub plane_normal: [f64; 3],
+}
+
 /// Linear solid or feature pattern specification (1D or 2D grid).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LinearPatternOp {
@@ -1339,6 +1352,17 @@ pub struct ImportBodySpec {
     pub payload_id: String,
 }
 
+/// Uniform scaling of one body about a center point.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ScaleSpec {
+    /// Body that is scaled.
+    pub body: BodyId,
+    /// Unitless scale factor, finite and positive.
+    pub factor: f64,
+    /// Fixed point of the scaling in millimeters.
+    pub center_mm: [f64; 3],
+}
+
 /// Typed parametric 3D feature operation supported by the Calibr feature evaluator.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum FeatureOp {
@@ -1372,6 +1396,8 @@ pub enum FeatureOp {
     Align(AlignSpec),
     /// Drop a body along Z so its exact `z_min` equals `plane_z`.
     DropToWorkplane(DropToWorkplaneSpec),
+    /// Uniform scaling of one body.
+    Scale(ScaleSpec),
     /// Simple, counterbored, or countersunk hole feature.
     Hole(HoleOp),
     /// Constant-radius rolling-ball edge fillet.
@@ -1424,6 +1450,8 @@ pub enum FeatureOp {
     SheetChainedFlange(SheetChainedFlangeSpec),
     /// Multi-body Boolean operation.
     Boolean(BooleanOpSpec),
+    /// Planar split of one body into two.
+    SplitBody(SplitBodyOp),
     /// Linear solid pattern.
     LinearPattern(LinearPatternOp),
     /// Circular solid pattern.

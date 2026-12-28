@@ -1,4 +1,4 @@
-//! Forming tool geometry: a part scaled up to compensate material shrinkage.
+//! Uniform scaling about a point, and forming tools scaled up to compensate material shrinkage.
 
 use cadr::brep::{EvolutionHistory, OriginFeature};
 
@@ -22,14 +22,30 @@ pub fn kernel_forming_tool(
             "shrink_percent must be finite and in [0, 100), got {shrink_percent}"
         )));
     }
-    check_finite3(scale_origin_mm, "forming tool scale origin")?;
     let k = 1.0 / (1.0 - shrink_percent / 100.0);
-    let [tx, ty, tz] = scale_origin_mm.map(|o| o - k * o);
+    kernel_scale(part, k, scale_origin_mm, origin)
+}
+
+/// Returns a copy of `solid` scaled uniformly by `factor` (finite and positive) about `center_mm`.
+pub fn kernel_scale(
+    solid: &KernelSolid,
+    factor: f64,
+    center_mm: [f64; 3],
+    origin: OriginFeature,
+) -> Result<(KernelSolid, EvolutionHistory), FeatureError> {
+    if !factor.is_finite() || factor <= 0.0 {
+        return Err(FeatureError::InvalidParameter(format!(
+            "scale factor must be finite and positive, got {factor}"
+        )));
+    }
+    check_finite3(center_mm, "scale center")?;
+    let k = factor;
+    let [tx, ty, tz] = center_mm.map(|c| c - k * c);
     let xform = KernelTransform::from_matrix([
         [k, 0.0, 0.0, tx],
         [0.0, k, 0.0, ty],
         [0.0, 0.0, k, tz],
         [0.0, 0.0, 0.0, 1.0],
     ])?;
-    transform_solid(part, &xform, origin)
+    transform_solid(solid, &xform, origin)
 }

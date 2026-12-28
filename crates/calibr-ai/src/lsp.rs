@@ -52,12 +52,14 @@ const FEATURE_KINDS: &[&str] = &[
     "pipe",
     "revolve",
     "rib",
+    "scale",
     "sheet_base_flange",
     "sheet_edge_flange",
     "sheet_hem",
     "sheet_jog",
     "shell",
     "sketch",
+    "split_body",
     "variable_fillet",
 ];
 

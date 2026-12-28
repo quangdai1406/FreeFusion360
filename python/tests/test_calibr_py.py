@@ -80,3 +80,22 @@ def test_regen_evaluates_a_pipe(tmp_path):
     report = calibr_py.regen(str(part))
 
     assert report["bodies"][0]["volume_mm3"] == pytest.approx(900 * math.pi, rel=1e-5)
+
+
+def test_regen_scales_a_body(tmp_path):
+    import calibr_py
+
+    part = tmp_path / "scaled.calibr"
+    part.write_text(
+        'calibr 1\nunits mm\nlifecycle in_work\nbody 1 "B"\n'
+        'feature 1 box "Base" body=1 { width = 10 mm; depth = 20 mm; height = 30 mm }\n'
+        'feature 2 scale "S" body=1 deps=1 { factor = 2 }\n'
+    )
+
+    report = calibr_py.regen(str(part))
+
+    cli = subprocess.run(
+        [CALIBR, "regen", str(part), "--json"], check=True, capture_output=True, text=True
+    )
+    assert report == json.loads(cli.stdout)
+    assert [round(body["volume_mm3"], 6) for body in report["bodies"]] == [48000.0]

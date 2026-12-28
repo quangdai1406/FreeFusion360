@@ -34,9 +34,9 @@ use super::solid::{
     ExtrudeEndCondition, ExtrudeOp, FeatureOp, FeatureTargetBody, FilletOp, FilletRadiusLaw,
     GroupSpec, HelixThreadSpec, ImportBodySpec, LinearPatternOp, MirrorOp, NurbsLoftEndCondition,
     NurbsLoftFeatureSpec, NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PrismSpec,
-    ProfileHoleSpec, ProfileSource, RevolveOp, RibSide, RibSpec, ShellSpec, SketchFeatureOp,
-    SketchPlaneSpec, SphereSpec, Text3dSpec, ThreadClearancePreset, TorusSpec, VariableFilletSpec,
-    WedgeSpec, default_tangent_angle_tol_deg,
+    ProfileHoleSpec, ProfileSource, RevolveOp, RibSide, RibSpec, ScaleSpec, ShellSpec,
+    SketchFeatureOp, SketchPlaneSpec, SphereSpec, SplitBodyOp, Text3dSpec, ThreadClearancePreset,
+    TorusSpec, VariableFilletSpec, WedgeSpec, default_tangent_angle_tol_deg,
 };
 use super::surface::{
     parse_boundary_surface_op, parse_loft_surface_op, parse_surface_extend_op,
@@ -157,6 +157,7 @@ pub fn parse_feature_op(
         "group" => parse_group_op(decl, default_body),
         "align" => parse_align_op(decl),
         "drop_to_workplane" | "drop" => parse_drop_to_workplane_op(decl, params, default_body),
+        "scale" => parse_scale_op(decl, params, default_body),
         "hole" => parse_hole_op(decl, params, default_body),
         "import" => parse_import_body_op(decl, default_body),
         "fillet" => {
@@ -289,6 +290,12 @@ pub fn parse_feature_op(
                 extra_bodies,
             }))
         }
+        "split_body" => Ok(FeatureOp::SplitBody(SplitBodyOp {
+            target_body: req_body_id(decl, &["target", "target_body"])?,
+            new_body: req_body_id(decl, &["new_body"])?,
+            plane_origin_mm: req_len_vec3(decl, params, &["plane_origin", "origin"])?,
+            plane_normal: parse_mirror_normal(decl, params)?,
+        })),
         "offset_face" => {
             let target_str = req_string(decl, &["target", "face"])?;
             let target = parse_entity_anchor(&target_str, EntityKindDto::Face)?;
@@ -1405,6 +1412,28 @@ fn parse_drop_to_workplane_op(
     }))
 }
 
+fn parse_scale_op(
+    decl: &FeatureDecl,
+    params: &ParameterTable,
+    default_body: BodyId,
+) -> Result<FeatureOp, FeatureError> {
+    let body = opt_body_id(decl, &["body", "target", "target_body"])?.unwrap_or(default_body);
+    let raw = req_string(decl, &["factor"])?;
+    let qty = params.eval_expr(&raw)?;
+    if qty.dim != Dimension::DIMENSIONLESS {
+        return Err(FeatureError::InvalidParameter(format!(
+            "scale feature {} `{}` factor must be unitless, got `{raw}`",
+            decl.id, decl.name
+        )));
+    }
+    let center_mm = opt_len_vec3(decl, params, &["center"])?.unwrap_or([0.0, 0.0, 0.0]);
+    Ok(FeatureOp::Scale(ScaleSpec {
+        body,
+        factor: qty.value,
+        center_mm,
+    }))
+}
+
 fn opt_body_role(decl: &FeatureDecl) -> Result<BodyRole, FeatureError> {
     let Some(raw) = opt_string(decl, "role") else {
         return Ok(BodyRole::Solid);
@@ -1845,8 +1874,8 @@ fn parse_mirror_normal(
         }
     }
     Err(FeatureError::InvalidParameter(format!(
-        "mirror feature {} missing `plane_normal` or `plane`",
-        decl.id
+        "{} feature {} missing `plane_normal` or `plane`",
+        decl.kind, decl.id
     )))
 }
 

@@ -29,7 +29,7 @@ use crate::spec::{
 
 use super::features::{
     eval_align_feature, eval_boolean_feature, eval_drop_to_workplane_feature, eval_extrude_feature,
-    eval_group_feature, eval_revolve_feature,
+    eval_group_feature, eval_revolve_feature, eval_scale_feature,
 };
 use super::operations::{
     dist3, eval_boundary_surface_feature, eval_chamfer_feature, eval_datum_axis_feature,
@@ -47,6 +47,7 @@ use super::patterns::{
     eval_circular_pattern_feature, eval_linear_pattern_feature, eval_mirror_op,
     resolve_edge_selector, resolve_profile,
 };
+use super::split::eval_split_body_feature;
 use super::types::{
     BodyState, BodyTouch, DagEvalState, DatumRegistry, EvalOutput, EvaluatorConfig,
     FinalizedBodies, KG_M3_TO_KG_MM3, LiveBodySlot, PartEvaluation, RegenCacheStats,
@@ -342,6 +343,10 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
             touch.reads.insert(d.body);
             touch.writes.insert(d.body);
         }
+        FeatureOp::Scale(s) => {
+            touch.reads.insert(s.body);
+            touch.writes.insert(s.body);
+        }
         FeatureOp::Hole(h) => {
             touch.reads.insert(h.target_body);
             touch.writes.insert(h.target_body);
@@ -495,6 +500,12 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
             if !cp.source_features.is_empty() || !cp.extra_bodies.is_empty() {
                 touch.global_alloc = true;
             }
+        }
+        FeatureOp::SplitBody(s) => {
+            touch.reads.insert(s.target_body);
+            touch.writes.insert(s.target_body);
+            touch.writes.insert(s.new_body);
+            touch.global_alloc = true;
         }
         FeatureOp::Mirror(m) => {
             touch.reads.insert(m.source_body);
@@ -666,6 +677,8 @@ fn evaluate_dag_waves(
             datums: &datums,
             sheet_models: &sheet_models,
             chained_sheets: &chained_sheets,
+            contour_sheets: &contour_sheets,
+            tapped_holes: &tapped_holes,
             parallel: cfg.parallel,
             payloads,
         };
@@ -870,6 +883,7 @@ fn evaluate_single_feature(
         FeatureOp::Group(g) => eval_group_feature(fid, g, slots, origin),
         FeatureOp::Align(a) => eval_align_feature(fid, a, slots, origin),
         FeatureOp::DropToWorkplane(d) => eval_drop_to_workplane_feature(fid, d, slots, origin),
+        FeatureOp::Scale(s) => eval_scale_feature(fid, s, ctx, origin),
         FeatureOp::Hole(h) => eval_hole_feature(fid, h, slots, origin),
         FeatureOp::Fillet(fil) => eval_fillet_feature(fid, fil, slots, origin),
         FeatureOp::Chamfer(ch) => eval_chamfer_feature(fid, ch, slots, origin),
@@ -907,6 +921,7 @@ fn evaluate_single_feature(
             origin,
         ),
         FeatureOp::Boolean(b) => eval_boolean_feature(fid, b, slots, origin),
+        FeatureOp::SplitBody(s) => eval_split_body_feature(fid, s, ctx),
         FeatureOp::LinearPattern(lp) => {
             eval_linear_pattern_feature(fid, lp, ctx, origin, ctx.parallel, next_auto_body_id)
         }
