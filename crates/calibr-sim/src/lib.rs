@@ -18,6 +18,7 @@ pub mod multiphysics;
 pub mod nonlinear;
 pub mod orthotropic;
 pub mod print_preflight;
+mod thermoform_thickness;
 pub mod thermomech;
 pub mod tolerance;
 
@@ -27,7 +28,7 @@ pub use dfm::{
     DfmConfig, DfmFinding, DfmFindingKind, DfmReport, MoldFaceZone, MoldToolingReport,
     PartingLineLoop, analyze_mold_tooling, run_dfm_check,
 };
-pub use dfm_draft::design_advice;
+pub use dfm_draft::{design_advice, forming_draft_check};
 pub use error::{CsrMatrix, SimError};
 pub use fcm::{FcmBoundaryCondition, FcmConfig, FcmResult, solve_immersed_fcm};
 pub use fea::{
@@ -74,6 +75,10 @@ pub use orthotropic::{
 pub use print_preflight::{
     BodyPreflightFinding, PrintBodyInput, PrintPreflightConfig, PrintPreflightReport,
     analyze_print_preflight,
+};
+pub use thermoform_thickness::{
+    ClampFrame, EstimateBasis, FormingToolType, ThicknessError, ThicknessTool,
+    UniformStretchEstimate, estimate_uniform_stretch_thickness,
 };
 pub use thermomech::{
     ConvectionBc, ThermalMechanicalSpec, ThermoMechanicalResult, solve_tet_thermomechanical,

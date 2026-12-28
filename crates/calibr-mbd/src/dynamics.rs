@@ -10,6 +10,7 @@ use crate::error::{
     MbdError, add3, cross3, dot3, mul_mat3, mul_mat3_vec3, norm3, normalize3, orthonormal_basis,
     orthonormalize_rot, scale3, skew3, solve_dense_linear_system, sub3, transpose3,
 };
+use crate::limits::{JointLimit, LimitStop, LimitTracker};
 
 /// Rigid body inertial and initial kinematic specification in consistent SI units
 /// (`m`, `kg`, `s`, `N`, `N*m`, `rad`).
@@ -904,6 +905,16 @@ pub fn simulate_mbd(
     dt_s: f64,
     steps: usize,
 ) -> Result<MbdSimulationResult, MbdError> {
+    simulate_mbd_with_limits(system, dt_s, steps, &[]).map(|(result, _)| result)
+}
+
+/// [`simulate_mbd`] that ends at the last frame before any joint in `limits` leaves its range.
+pub fn simulate_mbd_with_limits(
+    system: &MbdSystem,
+    dt_s: f64,
+    steps: usize,
+    limits: &[JointLimit],
+) -> Result<(MbdSimulationResult, Option<LimitStop>), MbdError> {
     validate_system(system)?;
     if !dt_s.is_finite() || dt_s <= 0.0 {
         return Err(MbdError::InvalidParameter(format!(
@@ -929,7 +940,9 @@ pub fn simulate_mbd(
     let mut max_violation = init_eval.max_violation;
     let init_step = snapshot_step(system, &states, 0.0, init_eval.reactions);
     let e0 = init_step.total_energy_j;
+    let mut tracker = LimitTracker::new(system, limits, &init_step)?;
     history.push(init_step);
+    let mut stop = None;
 
     let mut max_energy_drift_j = 0.0_f64;
     for step_idx in 1..=steps {
@@ -938,15 +951,25 @@ pub fn simulate_mbd(
         let (next_states, _) = step_rk4(system, &states, t_prev, dt_s)?;
         states = next_states;
         let eval_curr = evaluate_accelerations(system, &states, t_curr)?;
-        max_violation = max_violation.max(eval_curr.max_violation);
         let snap = snapshot_step(system, &states, t_curr, eval_curr.reactions);
+        if let Some((joint_index, side, limit)) = tracker.passed(&snap) {
+            stop = Some(LimitStop {
+                joint_index,
+                side,
+                limit,
+                time_s: t_prev,
+            });
+            break;
+        }
+        max_violation = max_violation.max(eval_curr.max_violation);
         max_energy_drift_j = max_energy_drift_j.max((snap.total_energy_j - e0).abs());
         history.push(snap);
     }
 
-    Ok(MbdSimulationResult {
+    let result = MbdSimulationResult {
         steps: history,
         max_energy_drift_j,
         max_constraint_violation: max_violation,
-    })
+    };
+    Ok((result, stop))
 }
