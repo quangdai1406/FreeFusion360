@@ -208,6 +208,14 @@ fn build_sketch_constraint_item(
                 seg_name(b, seg_labels)
             ),
         ),
+        SketchConstraint::Collinear(a, b) => (
+            false,
+            format!(
+                "Collinear · {}, {}",
+                seg_name(a, seg_labels),
+                seg_name(b, seg_labels)
+            ),
+        ),
         SketchConstraint::Perpendicular(a, b) => (
             false,
             format!(
@@ -1105,5 +1113,31 @@ pub(super) fn SketchBrowser() -> Element {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use calibr::sketch::{SketchConstraint, SketchConstraintId, SketchSegmentId};
+
+    use super::build_sketch_constraint_item;
+
+    #[test]
+    fn collinear_label_names_both_lines() {
+        let (a, b) = (SketchSegmentId(0), SketchSegmentId(1));
+        let names = BTreeMap::from([(a, "Line 1".to_owned()), (b, "Line 2".to_owned())]);
+        let item = build_sketch_constraint_item(
+            SketchConstraintId(0),
+            &SketchConstraint::Collinear(a, b),
+            true,
+            false,
+            None,
+            false,
+            &names,
+            &BTreeMap::new(),
+        );
+        assert_eq!(item.label, "Collinear · Line 1, Line 2");
     }
 }
