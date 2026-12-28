@@ -3,18 +3,19 @@
 use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
-use cadr::brep::{BrepError, Curve, Edge, EdgeId, FaceId, SurfaceKind};
+use cadr::brep::{BrepError, Curve, Edge, EdgeId, FaceId, Surface, SurfaceKind};
 use calibr_model::BodyId;
 
 use crate::error::FeatureError;
 use crate::spec::{BodyRole, ConeSpec};
 
-use super::helpers::{add3, dot3, norm3, normalize3, scale3, sub3};
+use super::helpers::{add3, dot3, norm3, normalize3, orthonormal_basis_from_normal, scale3, sub3};
 use super::solid::KernelSolid;
 
 const LEN_TOL: f64 = 1e-6;
 const ANGLE_TOL: f64 = 1e-6;
 const CURVE_SAMPLES: u32 = 720;
+const RAY_ANGLE: f64 = 0.734_512;
 
 /// Builds the error for an `OffsetFace` that cannot be proven exact.
 pub(crate) fn offset_refusal(reason: impl std::fmt::Display) -> FeatureError {
@@ -170,22 +171,38 @@ fn radial_range(body: &KernelSolid, id: EdgeId, axis: Axis) -> Result<(f64, f64)
     Ok(range)
 }
 
-/// Checks that `face` is a full cylinder between flat faces whose other edges `new_radius` misses.
+/// The solid of revolution a cylinder edit's boolean tool occupies, in the face's axial frame.
+pub(crate) struct SweptBand {
+    /// Inner radius, or `None` for a solid tool.
+    pub inner: Option<f64>,
+    /// Outer radius.
+    pub outer: f64,
+    /// Lower axial station.
+    pub low: f64,
+    /// Upper axial station.
+    pub high: f64,
+}
+
+/// Checks that `face` is a full cylinder between flat faces and that `band` meets no other face.
 pub(crate) fn ensure_exact_cylinder_offset(
     body: &KernelSolid,
     face: FaceId,
     new_radius: f64,
+    band: &SweptBand,
 ) -> Result<(), FeatureError> {
     let info = body.face_cylinder_info(face)?;
     let axis = Axis {
         origin: info.origin,
         dir: info.axis,
     };
+    let enlarges_bore = !info.is_exterior_boss && new_radius > info.radius;
     let own: BTreeSet<EdgeId> = body.face_edge_ids(face)?.into_iter().collect();
+    let mut ends = BTreeSet::from([face]);
     for rim in full_rims(body, face, axis)? {
         if (rim.radius - info.radius).abs() > LEN_TOL {
             return Err(offset_refusal("an end circle does not match the radius"));
         }
+        let mut open = false;
         for flat in flat_neighbours(body, face, &rim, axis)? {
             for edge in body.face_edge_ids(flat)? {
                 if own.contains(&edge) {
@@ -194,15 +211,301 @@ pub(crate) fn ensure_exact_cylinder_offset(
                 let (min, max) = radial_range(body, edge, axis)?;
                 let clear_outside = min > info.radius + LEN_TOL && new_radius < min - LEN_TOL;
                 let clear_inside = max < info.radius - LEN_TOL && new_radius > max + LEN_TOL;
-                if !(clear_outside || clear_inside) {
+                if !(clear_outside || (clear_inside && !enlarges_bore)) {
                     return Err(offset_refusal(
                         "the new radius reaches another edge of an adjacent flat face",
                     ));
                 }
+                open |= clear_outside;
             }
+            ends.insert(flat);
+        }
+        if enlarges_bore && !open {
+            return Err(offset_refusal("the bore ends in a floor"));
+        }
+    }
+    for other in body.face_ids() {
+        if !ends.contains(&other) && band.meets(&face_bounds(body, other, axis)?) {
+            return Err(offset_refusal(
+                "other geometry lies in or too near the space swept by the edit",
+            ));
         }
     }
     Ok(())
+}
+
+struct Bounds {
+    radial: (f64, f64),
+    axial: (f64, f64),
+}
+
+impl SweptBand {
+    fn meets(&self, face: &Bounds) -> bool {
+        let radial = face.radial.0 < self.outer + LEN_TOL
+            && self
+                .inner
+                .is_none_or(|inner| face.radial.1 > inner - LEN_TOL);
+        let (min, max) = face.axial;
+        let axial = if max - min <= LEN_TOL {
+            max >= self.low - LEN_TOL && min <= self.high + LEN_TOL
+        } else {
+            min < self.high - LEN_TOL && max > self.low + LEN_TOL
+        };
+        radial && axial
+    }
+}
+
+struct Samples {
+    points: Vec<[f64; 3]>,
+    segments: Vec<([f64; 3], [f64; 3])>,
+    radial_margin: f64,
+    axial_margin: f64,
+}
+
+fn face_samples(body: &KernelSolid, face: FaceId, axis: Axis) -> Result<Samples, FeatureError> {
+    let data = body
+        .model
+        .faces
+        .get(face)
+        .ok_or_else(|| BrepError::InvalidEntityId(format!("missing face {face:?}")))?;
+    let mut out = Samples {
+        points: Vec::new(),
+        segments: Vec::new(),
+        radial_margin: 0.0,
+        axial_margin: 0.0,
+    };
+    for lid in std::iter::once(data.outer_loop).chain(data.inner_loops.iter().copied()) {
+        for ce_id in body.model.loop_coedges(lid)? {
+            let ce =
+                body.model.coedges.get(ce_id).ok_or_else(|| {
+                    BrepError::InvalidEntityId(format!("missing coedge {ce_id:?}"))
+                })?;
+            let edge = edge_of(body, ce.edge)?;
+            let (t0, t1) = edge.t_range;
+            let steps = if matches!(edge.curve, Curve::Line { .. }) {
+                1
+            } else {
+                CURVE_SAMPLES
+            };
+            let (inexact_radial, inexact_axial) = match edge.curve {
+                Curve::Line { .. } => (false, false),
+                Curve::Circle {
+                    center,
+                    axis: normal,
+                    ..
+                } if axis.is_parallel(normal) => (norm3(axis.radial(center)) > LEN_TOL, false),
+                _ => (true, true),
+            };
+            let mut previous = edge.curve.try_eval(t0)?;
+            out.points.push(previous);
+            for i in 1..=steps {
+                let t = t0 + (t1 - t0) * f64::from(i) / f64::from(steps);
+                let point = edge.curve.try_eval(t)?;
+                let half_chord = norm3(sub3(point, previous)) / 2.0;
+                if inexact_radial {
+                    out.radial_margin = out.radial_margin.max(half_chord);
+                }
+                if inexact_axial {
+                    out.axial_margin = out.axial_margin.max(half_chord);
+                }
+                out.segments.push((previous, point));
+                out.points.push(point);
+                previous = point;
+            }
+        }
+    }
+    if out.points.is_empty() {
+        return Err(offset_refusal("a face has no boundary to bound it by"));
+    }
+    Ok(out)
+}
+
+fn extent(values: impl Iterator<Item = f64>) -> (f64, f64) {
+    values.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
+        (lo.min(v), hi.max(v))
+    })
+}
+
+fn segment_distance(a: [f64; 3], b: [f64; 3]) -> f64 {
+    let ab = sub3(b, a);
+    let len2 = dot3(ab, ab);
+    let t = if len2 > 0.0 {
+        (-dot3(a, ab) / len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    norm3(add3(a, scale3(ab, t)))
+}
+
+fn face_bounds(body: &KernelSolid, face: FaceId, axis: Axis) -> Result<Bounds, FeatureError> {
+    let surface = &body
+        .model
+        .faces
+        .get(face)
+        .ok_or_else(|| BrepError::InvalidEntityId(format!("missing face {face:?}")))?
+        .surface;
+    match *surface {
+        Surface::Plane { origin, normal, .. } => {
+            let samples = face_samples(body, face, axis)?;
+            if axis.is_parallel(normal) {
+                Ok(level_plane_bounds(&samples, axis, axis.station(origin))?)
+            } else {
+                let margins = (samples.radial_margin, samples.axial_margin);
+                Ok(box_bounds(&samples.points, margins, axis)?)
+            }
+        }
+        Surface::Cylinder {
+            origin,
+            axis: own,
+            radius,
+            ..
+        } => ruled_bounds(body, face, axis, origin, own, Some(radius)),
+        Surface::Cone {
+            apex, axis: own, ..
+        } => ruled_bounds(body, face, axis, apex, own, None),
+        Surface::Sphere { center, radius, .. } => Ok(ball_bounds(axis, center, radius)),
+        Surface::Torus {
+            center,
+            axis: own,
+            major_radius,
+            minor_radius,
+            ..
+        } => {
+            if !axis.is_parallel(own) {
+                return Ok(ball_bounds(axis, center, major_radius + minor_radius));
+            }
+            let off = norm3(axis.radial(center));
+            let outer = major_radius + minor_radius;
+            let hole = major_radius - minor_radius;
+            let station = axis.station(center);
+            Ok(Bounds {
+                radial: ((off - outer).max(hole - off).max(0.0), off + outer),
+                axial: (station - minor_radius, station + minor_radius),
+            })
+        }
+        Surface::Nurbs(ref ns) => {
+            let mut points = Vec::new();
+            for &[x, y, z, w] in ns.control_points() {
+                if w <= 0.0 {
+                    return Err(offset_refusal("a NURBS face cannot be bounded"));
+                }
+                points.push([x / w, y / w, z / w]);
+            }
+            box_bounds(&points, (0.0, 0.0), axis)
+        }
+    }
+}
+
+fn ball_bounds(axis: Axis, center: [f64; 3], radius: f64) -> Bounds {
+    let off = norm3(axis.radial(center));
+    let station = axis.station(center);
+    Bounds {
+        radial: ((off - radius).max(0.0), off + radius),
+        axial: (station - radius, station + radius),
+    }
+}
+
+fn frame(axis: Axis) -> Result<([f64; 3], [f64; 3]), FeatureError> {
+    orthonormal_basis_from_normal(axis.dir)
+}
+
+fn box_bounds(
+    points: &[[f64; 3]],
+    margins: (f64, f64),
+    axis: Axis,
+) -> Result<Bounds, FeatureError> {
+    let (u, v) = frame(axis)?;
+    let across = |dir: [f64; 3]| extent(points.iter().map(|&p| dot3(sub3(p, axis.origin), dir)));
+    let (u0, u1) = across(u);
+    let (v0, v1) = across(v);
+    let (s0, s1) = across(axis.dir);
+    let (margin, axial_margin) = margins;
+    let near = |lo: f64, hi: f64| (lo - margin).max(-hi - margin).max(0.0);
+    let far = |lo: f64, hi: f64| lo.abs().max(hi.abs()) + margin;
+    Ok(Bounds {
+        radial: (
+            near(u0, u1).hypot(near(v0, v1)),
+            far(u0, u1).hypot(far(v0, v1)),
+        ),
+        axial: (s0 - axial_margin, s1 + axial_margin),
+    })
+}
+
+fn level_plane_bounds(samples: &Samples, axis: Axis, station: f64) -> Result<Bounds, FeatureError> {
+    let (u, v) = frame(axis)?;
+    let (sin, cos) = RAY_ANGLE.sin_cos();
+    let flat = |p: [f64; 3]| {
+        let rel = sub3(p, axis.origin);
+        let (x, y) = (dot3(rel, u), dot3(rel, v));
+        [cos * x - sin * y, sin * x + cos * y, 0.0]
+    };
+    let mut near = f64::INFINITY;
+    let mut far = 0.0_f64;
+    let mut covers_axis = false;
+    for &(a, b) in &samples.segments {
+        let (a, b) = (flat(a), flat(b));
+        near = near.min(segment_distance(a, b));
+        far = far.max(norm3(a)).max(norm3(b));
+        if (a[1] > 0.0) != (b[1] > 0.0) && a[0] - a[1] * (b[0] - a[0]) / (b[1] - a[1]) > 0.0 {
+            covers_axis = !covers_axis;
+        }
+    }
+    let near = if covers_axis {
+        0.0
+    } else {
+        (near - samples.radial_margin).max(0.0)
+    };
+    Ok(Bounds {
+        radial: (near, far + samples.radial_margin),
+        axial: (station, station),
+    })
+}
+
+fn ruled_bounds(
+    body: &KernelSolid,
+    face: FaceId,
+    axis: Axis,
+    base: [f64; 3],
+    direction: [f64; 3],
+    radius: Option<f64>,
+) -> Result<Bounds, FeatureError> {
+    let samples = face_samples(body, face, axis)?;
+    let own = Axis {
+        origin: base,
+        dir: normalize3(direction, "face axis")?,
+    };
+    let margin = samples.radial_margin;
+    let along = if axis.is_parallel(own.dir) {
+        samples.axial_margin
+    } else {
+        samples.axial_margin.max(margin)
+    };
+    let (t0, t1) = extent(samples.points.iter().map(|&p| own.station(p)));
+    let (thin, wide) = match radius {
+        Some(r) => (r, r),
+        None => {
+            let (lo, hi) = extent(samples.points.iter().map(|&p| norm3(own.radial(p))));
+            ((lo - margin).max(0.0), hi + margin)
+        }
+    };
+    let ends = [t0 - along, t1 + along].map(|t| add3(own.origin, scale3(own.dir, t)));
+    let stations = extent(ends.iter().map(|&p| axis.station(p)));
+    if axis.is_parallel(own.dir) {
+        let off = norm3(axis.radial(own.origin));
+        return Ok(Bounds {
+            radial: ((off - wide).max(thin - off).max(0.0), off + wide),
+            axial: stations,
+        });
+    }
+    let [a, b] = ends.map(|p| axis.radial(p));
+    let tilt = norm3(axis.radial(own.dir));
+    Ok(Bounds {
+        radial: (
+            (segment_distance(a, b) - wide).max(0.0),
+            norm3(a).max(norm3(b)) + wide,
+        ),
+        axial: (stations.0 - wide * tilt, stations.1 + wide * tilt),
+    })
 }
 
 /// Returns the offset frustum of a body made of one full cone face and two flat circular caps.

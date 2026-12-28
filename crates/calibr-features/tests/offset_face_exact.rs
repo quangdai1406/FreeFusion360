@@ -137,6 +137,33 @@ fn c4_inexact_cylinder_booleans_are_refused() -> TestResult {
     refused(&stepped(), 2, "face:1:0:side:3", 12.0)
 }
 
+fn lipped_bore(radius: f64, lip: f64) -> String {
+    let (wide, outer) = (radius * 1.4, radius * 1.5);
+    revolve(
+        &format!(
+            "{radius},0 {outer},0 {outer},12 {lip},12 {lip},10.5 {wide},10.5 {wide},10 {radius},10"
+        ),
+        "",
+    )
+}
+
+fn lipped_boss(radius: f64, lip: f64, thick: f64) -> String {
+    let (base, pocket, top) = (radius * 1.2, radius * 1.18, 16.0 + thick);
+    revolve(
+        &format!(
+            "0,0 {base},0 {base},{top} {lip},{top} {lip},16 {pocket},16 {pocket},10 {radius},10 {radius},20 0,20"
+        ),
+        "",
+    )
+}
+
+#[test]
+fn c4_cuts_into_a_nearby_lip_are_refused() -> TestResult {
+    refused(&lipped_boss(500.0, 500.1, 1.0), 2, "face:1:0:side:7", -1.0)?;
+    refused(&lipped_boss(100.0, 100.4, 0.5), 2, "face:1:0:side:7", -1.0)?;
+    refused(&lipped_bore(100.0, 101.35), 2, "face:1:0:side:7", 1.5)
+}
+
 #[test]
 fn c5_cylinders_between_flat_faces_offset_exactly() -> TestResult {
     exact(&hole("through"), 3, "face:2:0:hole_wall", 1.5, 8049.7)?;
