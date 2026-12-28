@@ -1047,6 +1047,7 @@ impl StudioState {
         gravity_m_s2: Option<f64>,
     ) -> Result<(String, Value), AppError> {
         let out = {
+            self.refuse_ignored_joint_limits()?;
             if self.last_eval.is_none() && !self.history.doc.features().is_empty() {
                 let _ = self.evaluate_and_sync_scene()?;
             }
@@ -1454,6 +1455,7 @@ impl StudioState {
                 json!({
                     "step_count": steps,
                     "joint_count": self.motion.joints.len(),
+                    "limit_stop": self.motion.limit_stop,
                 }),
             )
         };
@@ -1495,15 +1497,22 @@ impl StudioState {
                 self.run_motion_simulation()?;
             }
             self.motion.playing = !self.motion.playing;
+            let mut summary = if self.motion.playing {
+                "Motion playback started".to_owned()
+            } else {
+                "Motion playback paused".to_owned()
+            };
+            if self.motion.limit_stop.is_some()
+                && let Some(status) = &self.motion.status
+            {
+                summary = format!("{summary}; {status}");
+            }
             (
-                if self.motion.playing {
-                    "Motion playback started".to_owned()
-                } else {
-                    "Motion playback paused".to_owned()
-                },
+                summary,
                 json!({
                     "playing": self.motion.playing,
                     "playback_step": self.motion.playback_step,
+                    "limit_stop": self.motion.limit_stop,
                 }),
             )
         };

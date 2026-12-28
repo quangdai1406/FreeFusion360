@@ -6,13 +6,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use cadr::brep::TessellatedMesh;
 use calibr::assembly::{KinematicJointKind, MateKind, Se3};
 use calibr::mbd::{
-    JointMotorKind, JointMotorSpec, MbdSimulationResult, MbdSystem, RigidBodySpec, simulate_mbd,
+    JointMotorKind, JointMotorSpec, MbdSimulationResult, MbdSystem, RigidBodySpec,
+    simulate_mbd_with_limits,
 };
 use calibr::model::BodyId;
 use calibr_axp::brep_inertia_kg_m2;
 use serde::{Deserialize, Serialize};
 
 use crate::error::AppError;
+use crate::motion_limits::MotionLimitStop;
 use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 
 /// Supported rigid-body joint/driver types in `MotionWorkbenchState`.
@@ -111,6 +113,8 @@ pub struct MotionWorkbenchState {
     pub status: Option<String>,
     /// Most recent MBD solver or validation error message.
     pub error: Option<String>,
+    /// Joint limit that ended the most recent run early.
+    pub limit_stop: Option<MotionLimitStop>,
 }
 
 impl Default for MotionWorkbenchState {
@@ -132,6 +136,7 @@ impl Default for MotionWorkbenchState {
             playing: false,
             status: None,
             error: None,
+            limit_stop: None,
         }
     }
 }
@@ -173,7 +178,7 @@ fn mat3_mul_vec3(a: &[[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
     ]
 }
 
-fn normalize_axis_or(axis: [f64; 3], fallback: [f64; 3]) -> [f64; 3] {
+pub(crate) fn normalize_axis_or(axis: [f64; 3], fallback: [f64; 3]) -> [f64; 3] {
     let n = (axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]).sqrt();
     if n.is_finite() && n > 1.0e-9 {
         [axis[0] / n, axis[1] / n, axis[2] / n]
@@ -345,10 +350,20 @@ impl StudioState {
                 }
                 KinematicJointKind::Prismatic { .. } => MotionJointKind::SliderForce,
             };
-            let parent_se3 = parent_body
-                .and_then(|pbid| self.assembly_instance_transforms.get(&pbid))
-                .copied()
-                .unwrap_or_else(Se3::identity);
+            let (anchor_parent_mm, anchor_child_mm, axis) =
+                if matches!(kj.kind, KinematicJointKind::Continuous { .. }) {
+                    let parent_se3 = parent_body
+                        .and_then(|pbid| self.assembly_instance_transforms.get(&pbid))
+                        .copied()
+                        .unwrap_or_else(Se3::identity);
+                    (
+                        kj.origin_local_mm,
+                        [0.0, 0.0, 0.0],
+                        normalize_axis_or(parent_se3.apply_dir(kj.axis_local), [0.0, 0.0, 1.0]),
+                    )
+                } else {
+                    self.bounded_joint_geometry(kj)
+                };
             entries.push(MotionJointEntry {
                 id: next_id,
                 name: kj.name.clone(),
@@ -356,9 +371,9 @@ impl StudioState {
                 enabled: true,
                 parent_body,
                 child_body,
-                anchor_parent_mm: kj.origin_local_mm,
-                anchor_child_mm: [0.0, 0.0, 0.0],
-                axis: normalize_axis_or(parent_se3.apply_dir(kj.axis_local), [0.0, 0.0, 1.0]),
+                anchor_parent_mm,
+                anchor_child_mm,
+                axis,
                 motor_torque_nm: 0.0,
                 target_omega_rad_s: None,
                 motor_gain: 1.0,
@@ -507,7 +522,7 @@ impl StudioState {
         Ok(id)
     }
 
-    fn joint_anchor_in_parent_mm(
+    pub(crate) fn joint_anchor_in_parent_mm(
         &self,
         parent: Option<BodyId>,
         child: BodyId,
@@ -588,6 +603,7 @@ impl StudioState {
     pub fn run_motion_simulation(&mut self) -> Result<(), AppError> {
         self.restore_motion_baseline();
         self.motion.playing = false;
+        self.motion.limit_stop = None;
 
         if self.last_eval.is_none() && !self.history.doc.features().is_empty() {
             let _ = self.evaluate_and_sync_scene()?;
@@ -618,6 +634,9 @@ impl StudioState {
                 "no evaluated 3D bodies available for MBD simulation".to_owned(),
             ));
         }
+
+        let body_ids: BTreeSet<BodyId> = sources.iter().map(|s| s.body_id).collect();
+        let limit_plan = self.plan_joint_limits(&body_ids)?;
 
         if self.motion.fixed_bodies.is_empty()
             && let Some(base_bid) = self.auto_ground_base_body_id()
@@ -681,7 +700,8 @@ impl StudioState {
         }
 
         let mut mbd_joints: Vec<JointMotorSpec> = Vec::new();
-        for entry in &self.motion.joints {
+        let mut limits = Vec::new();
+        for (entry_idx, entry) in self.motion.joints.iter().enumerate() {
             if !entry.enabled {
                 continue;
             }
@@ -761,6 +781,7 @@ impl StudioState {
                     rest_length_m: entry.rest_length_mm.max(0.0) * 1.0e-3,
                 },
             };
+            limits.extend(limit_plan.limits_for(entry_idx, mbd_joints.len()));
             mbd_joints.push(JointMotorSpec {
                 name: entry.name.clone(),
                 kind,
@@ -783,7 +804,7 @@ impl StudioState {
             joints: mbd_joints,
             gravity_m_s2: [0.0, 0.0, -self.motion.gravity_m_s2.abs()],
         };
-        let res = simulate_mbd(&system, dt_s, steps).map_err(|e| {
+        let (res, stop) = simulate_mbd_with_limits(&system, dt_s, steps, &limits).map_err(|e| {
             let msg = e.to_string();
             self.motion.error = Some(msg.clone());
             AppError::Render(msg)
@@ -796,14 +817,23 @@ impl StudioState {
         self.motion.simulated_base_rots = simulated_base_rots;
         self.motion.playback_step = 0;
         self.motion.error = None;
-        let msg = format!(
+        let mut msg = format!(
             "Simulated {} steps ({} bodies, {} joints)",
             total_steps.saturating_sub(1),
             system.bodies.len(),
             system.joints.len()
         );
+        if let Some(stop) = stop {
+            let stop = MotionLimitStop::new(&system, &stop);
+            msg = format!("{}; {msg}", stop.describe(self.motion.duration_s));
+            self.motion.limit_stop = Some(stop);
+        }
+        for note in &limit_plan.not_applied {
+            msg = format!("{msg}; {note}");
+        }
+        let warn = self.motion.limit_stop.is_some() || !limit_plan.not_applied.is_empty();
         self.motion.status = Some(msg.clone());
-        self.toast = Some((false, msg));
+        self.toast = Some((warn, msg));
         Ok(())
     }
 
@@ -923,6 +953,7 @@ impl StudioState {
         self.motion.playing = false;
         self.motion.playback_step = 0;
         self.motion.result = None;
+        self.motion.limit_stop = None;
         self.motion.fixed_bodies.clear();
         self.motion.simulated_body_ids.clear();
         self.motion.simulated_base_coms_mm.clear();

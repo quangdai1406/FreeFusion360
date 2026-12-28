@@ -452,6 +452,9 @@ impl StudioState {
                 duration_s,
                 gravity_m_s2,
             } => {
+                if let Err(err) = self.refuse_ignored_joint_limits() {
+                    return PreparedLiveAction::Immediate(Box::new(Err(err.to_string())));
+                }
                 if self.last_eval.is_none()
                     && !self.history.doc.features().is_empty()
                     && let Err(err) = self.evaluate_and_sync_scene()
