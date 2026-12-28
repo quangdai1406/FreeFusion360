@@ -34,8 +34,8 @@ use super::solid::{
     GroupSpec, HelixThreadSpec, ImportBodySpec, LinearPatternOp, MirrorOp, NurbsLoftEndCondition,
     NurbsLoftFeatureSpec, NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PrismSpec,
     ProfileHoleSpec, ProfileSource, RevolveOp, RibSide, RibSpec, ShellSpec, SketchFeatureOp,
-    SketchPlaneSpec, SphereSpec, Text3dSpec, ThreadClearancePreset, TorusSpec, VariableFilletSpec,
-    WedgeSpec, default_tangent_angle_tol_deg,
+    SketchPlaneSpec, SphereSpec, SplitBodyOp, Text3dSpec, ThreadClearancePreset, TorusSpec,
+    VariableFilletSpec, WedgeSpec, default_tangent_angle_tol_deg,
 };
 use super::surface::{
     parse_boundary_surface_op, parse_loft_surface_op, parse_surface_extend_op,
@@ -288,6 +288,12 @@ pub fn parse_feature_op(
                 extra_bodies,
             }))
         }
+        "split_body" => Ok(FeatureOp::SplitBody(SplitBodyOp {
+            target_body: req_body_id(decl, &["target", "target_body"])?,
+            new_body: req_body_id(decl, &["new_body"])?,
+            plane_origin_mm: req_len_vec3(decl, params, &["plane_origin", "origin"])?,
+            plane_normal: parse_mirror_normal(decl, params)?,
+        })),
         "offset_face" => {
             let target_str = req_string(decl, &["target", "face"])?;
             let target = parse_entity_anchor(&target_str, EntityKindDto::Face)?;
@@ -1843,8 +1849,8 @@ fn parse_mirror_normal(
         }
     }
     Err(FeatureError::InvalidParameter(format!(
-        "mirror feature {} missing `plane_normal` or `plane`",
-        decl.id
+        "{} feature {} missing `plane_normal` or `plane`",
+        decl.kind, decl.id
     )))
 }
 

@@ -21,8 +21,8 @@ pub use solid::{
     ImportBodySpec, LinearPatternOp, MirrorOp, NurbsLoftEndCondition, NurbsLoftFeatureSpec,
     NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PrismSpec, ProfileHoleSpec,
     ProfileSource, RevolveOp, RibSide, RibSpec, ShellSpec, SketchFeatureOp, SketchPlaneSpec,
-    SphereSpec, Text3dSpec, ThreadClearancePreset, TorusSpec, VariableFilletSpec, VertexSelector,
-    WedgeSpec,
+    SphereSpec, SplitBodyOp, Text3dSpec, ThreadClearancePreset, TorusSpec, VariableFilletSpec,
+    VertexSelector, WedgeSpec,
 };
 pub use surface::{
     BoundaryContinuitySpec, BoundarySurfaceSpec, LoftSurfaceSpec, SurfaceExtendSideSpec,

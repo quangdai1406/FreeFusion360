@@ -7,6 +7,7 @@ mod offset_thicken;
 mod primitives;
 mod sheet_metal;
 mod solid;
+mod split;
 mod step_import;
 mod surface;
 mod transform;
@@ -34,6 +35,7 @@ pub use primitives::{
     text3d_analytical_volume,
 };
 pub use solid::{CylinderFaceInfo, KernelSolid, bboxes_overlap, shift_profile_along_normal};
+pub use split::kernel_split;
 pub use step_import::{ImportedStepBodies, kernel_import_step_bodies};
 pub(crate) use surface::{copy_body_faces_into_model, copy_solid_keeping_voids};
 pub use surface::{
