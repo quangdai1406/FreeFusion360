@@ -34,6 +34,23 @@ pub fn design_advice(
     Ok(findings)
 }
 
+/// Draft and tool-access findings of [`design_advice`] for a forming tool, with the caller's
+/// `min_draft_deg` (degrees, finite, in `[0, 90)`) and `pull_direction`; a wall at the limit passes.
+pub fn forming_draft_check(
+    model: &BrepModel,
+    solid: SolidId,
+    min_draft_deg: f64,
+    pull_direction: [f64; 3],
+) -> Result<Vec<DfmFinding>, SimError> {
+    let cfg = DfmConfig {
+        min_draft_deg,
+        pull_direction,
+        five_axis: false,
+        ..DfmConfig::default()
+    };
+    design_advice(model, solid, &cfg)
+}
+
 struct FaceDraft {
     wall_min: f64,
     front_min: f64,
