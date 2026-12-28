@@ -1412,7 +1412,7 @@ impl StudioState {
     }
 
     /// Applies a named geometric constraint (`"horizontal"`, `"vertical"`, `"coincident"`,
-    /// `"tangent"`, `"parallel"`, `"perpendicular"`, `"equal"`, `"concentric"`, `"fixed"`) to the
+    /// `"tangent"`, `"parallel"`, `"collinear"`, `"perpendicular"`, `"equal"`, `"concentric"`, `"fixed"`) to the
     /// currently selected sketch segment(s) and solves.
     ///
     /// # Errors
@@ -1457,6 +1457,12 @@ impl StudioState {
                         AppError::Cli("Parallel requires 2 selected segments".to_owned())
                     })?;
                     SketchConstraint::Parallel(sids[0], b)
+                }
+                "collinear" => {
+                    let b = *sids.get(1).ok_or_else(|| {
+                        AppError::Cli("Collinear requires 2 selected segments".to_owned())
+                    })?;
+                    SketchConstraint::Collinear(sids[0], b)
                 }
                 "perpendicular" => {
                     let b = *sids.get(1).ok_or_else(|| {

@@ -55,6 +55,8 @@ pub enum SketchConstraint {
     Radius(SketchSegmentId, f64),
     /// Constrains the diameter (`2 * radius`) of an arc, circle, slot, or polygon to `f64`.
     Diameter(SketchSegmentId, f64),
+    /// Constrains both endpoints of the second line onto the infinite first line (`2` scalar equations).
+    Collinear(SketchSegmentId, SketchSegmentId),
 }
 
 impl SketchConstraint {
@@ -77,7 +79,8 @@ impl SketchConstraint {
             | Self::Tangent(a, b)
             | Self::EqualLength(a, b)
             | Self::EqualRadius(a, b)
-            | Self::Concentric(a, b) => matches_seg(a) || matches_seg(b),
+            | Self::Concentric(a, b)
+            | Self::Collinear(a, b) => matches_seg(a) || matches_seg(b),
             Self::PointOnLine(h, s) | Self::PointOnCircle(h, s) | Self::Midpoint(h, s) => {
                 matches_handle(h) || matches_seg(s)
             }
@@ -294,6 +297,26 @@ pub fn validate_constraint(
                 return Err(SketchError::InvalidOperation(format!(
                     "diameter must be finite and positive, got {d}"
                 )));
+            }
+            Ok(())
+        }
+        SketchConstraint::Collinear(a, b) => {
+            check_line(a)?;
+            check_line(b)?;
+            if a == b {
+                return Err(SketchError::InvalidOperation(format!(
+                    "collinear constraint requires two different lines, got {a} twice"
+                )));
+            }
+            for id in [a, b] {
+                if let SketchSegmentKind::Line { start, end } = sketch.get_segment(id)?.kind {
+                    let len = dist2(start, end);
+                    if !len.is_finite() || len <= DEGEN_LEN_TOL {
+                        return Err(SketchError::DegenerateGeometry(format!(
+                            "collinear constraint on zero-length line {id}"
+                        )));
+                    }
+                }
             }
             Ok(())
         }
@@ -1517,6 +1540,34 @@ impl CompiledSketchSystem {
         Ok(px)
     }
 
+    /// Errors when an active collinear constraint has a solved line no longer than `tol`.
+    pub(crate) fn reject_collapsed_collinear(
+        &self,
+        sketch: &Sketch2d,
+        tol: f64,
+    ) -> Result<(), SketchError> {
+        for entry in sketch.constraints.values() {
+            let SketchConstraint::Collinear(a, b) = entry.constraint else {
+                continue;
+            };
+            if !entry.enabled || entry.driven {
+                continue;
+            }
+            for id in [a, b] {
+                if let Some(&SegmentVarSpan::Line(i)) = self.seg_spans.get(&id) {
+                    let start = [self.vars[i], self.vars[i + 1]];
+                    let end = [self.vars[i + 2], self.vars[i + 3]];
+                    if dist2(start, end) <= tol {
+                        return Err(SketchError::DegenerateGeometry(format!(
+                            "collinear solve would collapse {id} to a zero-length line"
+                        )));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Writes `self.vars` back into `sketch`'s point and segment geometry.
     pub fn writeback(&self, sketch: &mut Sketch2d) -> Result<(), SketchError> {
         for (&pid, &span) in &self.pt_spans {
@@ -1720,7 +1771,8 @@ impl CompiledSketchSystem {
                 | SketchConstraint::Concentric(_, _)
                 | SketchConstraint::Midpoint(_, _)
                 | SketchConstraint::Symmetric(_, _, _)
-                | SketchConstraint::Radius(_, _) => return false,
+                | SketchConstraint::Radius(_, _)
+                | SketchConstraint::Collinear(_, _) => return false,
             }
         }
         true
@@ -2607,6 +2659,18 @@ impl ExprBuilder<'_> {
                     target,
                 }));
             }
+            SketchConstraint::Collinear(s1, s2) => {
+                let l = self.line_endpoints(s1)?;
+                let (start, end) = self.line_endpoints(s2)?;
+                out.push(CompiledEquation::new(EquationKind::PointOnLine {
+                    p: start,
+                    l,
+                }));
+                out.push(CompiledEquation::new(EquationKind::PointOnLine {
+                    p: end,
+                    l,
+                }));
+            }
         }
         Ok(())
     }
@@ -2694,6 +2758,7 @@ mod tests {
             l1,
         ))?;
         sk.add_constraint(SketchConstraint::Radius(circ, 2.0))?;
+        sk.add_constraint(SketchConstraint::Collinear(l0, l1))?;
 
         let compiled = CompiledSketchSystem::compile(&sk)?;
         let eqs: Vec<usize> = (0..compiled.num_equations()).collect();

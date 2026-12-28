@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Sketch `Collinear` constraint (both ends of the second line lie on the infinite first line), in the app constraint tool and overlay. A solve that would collapse either line to zero length is refused.
 - `calibr_sim::estimate_uniform_stretch_thickness` (library only): average formed sheet thickness `t * A_sheet / A_formed` for a male forming tool in a rectangular clamp frame. It is an estimate not compared with real parts and gives no local or minimum thickness; female tools, undercuts, through holes and several bodies are refused, and tool self-intersection is not checked.
 - `calibr_features::kernel_forming_tool` and `calibr_sim::forming_draft_check` (library only): a forming tool is the part scaled by `1 / (1 - shrink_percent / 100)` about a given origin, and the draft check takes the caller's minimum draft angle and pull direction.
 - `calibr_cam::drill_cycle_for_hole` maps an extracted B-Rep hole to one peck drill step with a library twist drill of the same diameter and enough flute length, or returns the reason it is not drilled.
