@@ -7,6 +7,7 @@
 
 pub mod constitutive;
 pub mod dfm;
+mod dfm_draft;
 pub mod error;
 pub mod fcm;
 pub mod fea;
@@ -26,6 +27,7 @@ pub use dfm::{
     DfmConfig, DfmFinding, DfmFindingKind, DfmReport, MoldFaceZone, MoldToolingReport,
     PartingLineLoop, analyze_mold_tooling, run_dfm_check,
 };
+pub use dfm_draft::design_advice;
 pub use error::{CsrMatrix, SimError};
 pub use fcm::{FcmBoundaryCondition, FcmConfig, FcmResult, solve_immersed_fcm};
 pub use fea::{

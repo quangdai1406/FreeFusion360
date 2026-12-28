@@ -863,14 +863,17 @@ pub fn audit_hygiene(doc: &CstDocument, evaluation: Option<&PartEvaluation>) -> 
                 }
             }
 
-            if let Ok(report) =
-                run_dfm_check::<CpuRuntime>(model, solid, &dfm_cfg, &client, DType::F64)
-            {
-                for finding in report.findings {
-                    dfm_warnings.push(format!(
-                        "body `{}` ({:?}): {}",
-                        body.name, finding.kind, finding.message
-                    ));
+            match run_dfm_check::<CpuRuntime>(model, solid, &dfm_cfg, &client, DType::F64) {
+                Ok(report) => {
+                    for finding in report.findings {
+                        dfm_warnings.push(format!(
+                            "body `{}` ({:?}): {}",
+                            body.name, finding.kind, finding.message
+                        ));
+                    }
+                }
+                Err(e) => {
+                    dfm_warnings.push(format!("body `{}`: DFM not checked: {e}", body.name));
                 }
             }
         }
