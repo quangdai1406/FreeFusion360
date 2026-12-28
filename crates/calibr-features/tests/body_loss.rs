@@ -446,3 +446,45 @@ fn c7_later_feature_does_not_overtake_the_consumer_that_frees_its_body() -> Test
     }
     Ok(())
 }
+
+#[test]
+fn c7_feature_waiting_on_deps_keeps_document_order() -> TestResult {
+    let waiting = |id: u32, kind: &str, params: &str| {
+        format!("feature {id} {kind} \"W\" body=2 deps=1 {{ {params} }}\n")
+    };
+    let valid = document(&(block(1, 1) + &waiting(2, "sphere", "radius = 4 mm") + &block(3, 2)));
+    let refused = document(
+        &(block(1, 1)
+            + &waiting(2, "box", "width = 3 mm, depth = 3 mm, height = 3 mm")
+            + &feature(3, "sphere", 2, "radius = 4 mm")),
+    );
+    for parallel in [false, true] {
+        let doc = CstDocument::parse(&valid)?;
+        let part = evaluate_document(&doc, None, &BTreeMap::new(), &config(parallel))?;
+        assert_eq!(part.bodies.len(), 2);
+        let doc = CstDocument::parse(&refused)?;
+        let result = evaluate_document(&doc, None, &BTreeMap::new(), &config(parallel));
+        let message = result.err().ok_or("accepted")?.to_string();
+        assert!(
+            message.contains("sphere feature 3 would discard existing body 2;"),
+            "{message}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn c7_forward_and_cyclic_deps_do_not_deadlock() -> TestResult {
+    let forward = document(
+        &(format!("feature 1 box \"A\" body=2 deps=3 {{ {BLOCK} }}\n")
+            + &block(2, 2)
+            + &block(3, 1)),
+    );
+    assert_eq!(evaluate(&forward)?.bodies.len(), 2);
+    let cyclic = document(
+        &(format!("feature 1 box \"A\" body=1 deps=2 {{ {BLOCK} }}\n")
+            + &format!("feature 2 box \"B\" body=1 deps=1 {{ {BLOCK} }}\n")),
+    );
+    assert!(refusal(&cyclic)?.contains("cycle"));
+    Ok(())
+}

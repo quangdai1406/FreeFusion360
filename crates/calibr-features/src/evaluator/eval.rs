@@ -483,6 +483,7 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
             );
             for &eb in &lp.extra_bodies {
                 touch.reads.insert(eb);
+                touch.writes.insert(eb);
             }
             if !lp.source_features.is_empty() || !lp.extra_bodies.is_empty() {
                 touch.global_alloc = true;
@@ -497,6 +498,7 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
             );
             for &eb in &cp.extra_bodies {
                 touch.reads.insert(eb);
+                touch.writes.insert(eb);
             }
             if !cp.source_features.is_empty() || !cp.extra_bodies.is_empty() {
                 touch.global_alloc = true;
@@ -513,6 +515,7 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
             touch.touch_target(m.target);
             for &eb in &m.extra_bodies {
                 touch.reads.insert(eb);
+                touch.writes.insert(eb);
             }
             if (m.keep_original && !m.merge)
                 || !m.source_features.is_empty()
@@ -576,11 +579,6 @@ fn evaluate_dag_waves(
                 .get(&fid)
                 .ok_or(FeatureError::MissingFeature(fid))?;
             let deps_ready = node.deps.iter().all(|dep| completed.contains(dep));
-            if !deps_ready {
-                next_remaining.push(fid);
-                continue;
-            }
-
             let op = ops.get(&fid).ok_or(FeatureError::MissingFeature(fid))?;
             let touch = feature_touch(op);
 
@@ -594,7 +592,7 @@ fn evaluate_dag_waves(
                     || !touch.reads.is_disjoint(&wave_writes)
             };
 
-            if conflicts_with_wave {
+            if !deps_ready || conflicts_with_wave {
                 wave_reads.extend(touch.reads);
                 wave_writes.extend(touch.writes);
                 next_remaining.push(fid);
