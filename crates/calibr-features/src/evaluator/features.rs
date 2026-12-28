@@ -15,12 +15,13 @@ use crate::error::FeatureError;
 use crate::kernel::{
     HistoryRoleKind, KernelSolid, KernelTransform, bboxes_overlap, enrich_step_history,
     kernel_boolean, kernel_boolean_multi, kernel_extrude, kernel_extrude_drafted, kernel_revolve,
-    kernel_sew_flush_solids, make_thin_wall_profile, shift_profile_along_normal, transform_solid,
+    kernel_scale, kernel_sew_flush_solids, make_thin_wall_profile, shift_profile_along_normal,
+    transform_solid,
 };
 use crate::spec::{
     AlignMode, AlignSpec, BodyRole, BooleanKind, BooleanOpSpec, DropToWorkplaneSpec,
     ExtrudeEndCondition, ExtrudeOp, FaceSelector, FeatureTargetBody, GroupSpec, HoleKindSpec,
-    HoleOp, ProfileSource, RevolveOp, VertexSelector,
+    HoleOp, ProfileSource, RevolveOp, ScaleSpec, VertexSelector,
 };
 
 use super::patterns::{resolve_face_selector, resolve_profile};
@@ -318,6 +319,42 @@ pub(super) fn eval_drop_to_workplane_feature(
     Ok(EvalOutput {
         updated_bodies: vec![UpdatedBody {
             id: d.body,
+            name: None,
+            role: None,
+            solid: out_solid,
+            history: next_hist,
+        }],
+        emitted_histories: vec![hist],
+        ..EvalOutput::empty(fid)
+    })
+}
+
+pub(super) fn eval_scale_feature(
+    fid: FeatureId,
+    s: &ScaleSpec,
+    ctx: &WaveEvalCtx<'_>,
+    origin: OriginFeature,
+) -> Result<EvalOutput, FeatureError> {
+    let slot = ctx
+        .slots
+        .get(&s.body)
+        .ok_or(FeatureError::MissingBody(s.body))?;
+    let (out_solid, hist) = kernel_scale(&slot.solid, s.factor, s.center_mm, origin)?;
+    let has_sized_metadata = ctx.sheet_models.contains_key(&s.body)
+        || ctx.chained_sheets.contains_key(&s.body)
+        || ctx.contour_sheets.contains_key(&s.body)
+        || ctx.tapped_holes.contains_key(&s.body);
+    if s.factor != 1.0 && has_sized_metadata {
+        return Err(FeatureError::InvalidParameter(format!(
+            "scale feature {fid} cannot scale body {}: its sheet-metal flat pattern or tapped-hole data would keep the old size",
+            s.body
+        )));
+    }
+    let mut next_hist = slot.history.clone();
+    next_hist.push(hist.clone());
+    Ok(EvalOutput {
+        updated_bodies: vec![UpdatedBody {
+            id: s.body,
             name: None,
             role: None,
             solid: out_solid,

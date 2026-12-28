@@ -33,9 +33,9 @@ use super::solid::{
     ExtrudeEndCondition, ExtrudeOp, FeatureOp, FeatureTargetBody, FilletOp, FilletRadiusLaw,
     GroupSpec, HelixThreadSpec, ImportBodySpec, LinearPatternOp, MirrorOp, NurbsLoftEndCondition,
     NurbsLoftFeatureSpec, NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PrismSpec,
-    ProfileHoleSpec, ProfileSource, RevolveOp, RibSide, RibSpec, ShellSpec, SketchFeatureOp,
-    SketchPlaneSpec, SphereSpec, SplitBodyOp, Text3dSpec, ThreadClearancePreset, TorusSpec,
-    VariableFilletSpec, WedgeSpec, default_tangent_angle_tol_deg,
+    ProfileHoleSpec, ProfileSource, RevolveOp, RibSide, RibSpec, ScaleSpec, ShellSpec,
+    SketchFeatureOp, SketchPlaneSpec, SphereSpec, SplitBodyOp, Text3dSpec, ThreadClearancePreset,
+    TorusSpec, VariableFilletSpec, WedgeSpec, default_tangent_angle_tol_deg,
 };
 use super::surface::{
     parse_boundary_surface_op, parse_loft_surface_op, parse_surface_extend_op,
@@ -156,6 +156,7 @@ pub fn parse_feature_op(
         "group" => parse_group_op(decl, default_body),
         "align" => parse_align_op(decl),
         "drop_to_workplane" | "drop" => parse_drop_to_workplane_op(decl, params, default_body),
+        "scale" => parse_scale_op(decl, params, default_body),
         "hole" => parse_hole_op(decl, params, default_body),
         "import" => parse_import_body_op(decl, default_body),
         "fillet" => {
@@ -1406,6 +1407,28 @@ fn parse_drop_to_workplane_op(
     Ok(FeatureOp::DropToWorkplane(DropToWorkplaneSpec {
         body,
         plane_z,
+    }))
+}
+
+fn parse_scale_op(
+    decl: &FeatureDecl,
+    params: &ParameterTable,
+    default_body: BodyId,
+) -> Result<FeatureOp, FeatureError> {
+    let body = opt_body_id(decl, &["body", "target", "target_body"])?.unwrap_or(default_body);
+    let raw = req_string(decl, &["factor"])?;
+    let qty = params.eval_expr(&raw)?;
+    if qty.dim != Dimension::DIMENSIONLESS {
+        return Err(FeatureError::InvalidParameter(format!(
+            "scale feature {} `{}` factor must be unitless, got `{raw}`",
+            decl.id, decl.name
+        )));
+    }
+    let center_mm = opt_len_vec3(decl, params, &["center"])?.unwrap_or([0.0, 0.0, 0.0]);
+    Ok(FeatureOp::Scale(ScaleSpec {
+        body,
+        factor: qty.value,
+        center_mm,
     }))
 }
 

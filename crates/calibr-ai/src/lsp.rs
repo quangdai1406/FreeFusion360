@@ -51,6 +51,7 @@ const FEATURE_KINDS: &[&str] = &[
     "offset_solid",
     "revolve",
     "rib",
+    "scale",
     "sheet_base_flange",
     "sheet_edge_flange",
     "sheet_hem",
