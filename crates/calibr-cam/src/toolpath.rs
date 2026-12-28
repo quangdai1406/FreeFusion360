@@ -309,6 +309,11 @@ pub struct ToolpathOperation {
 }
 
 impl ToolpathOperation {
+    /// True for an operation on the G18 XZ plane or of the lathe turning kind.
+    pub(crate) fn is_lathe(&self) -> bool {
+        self.plane == MachiningPlane::Xz || self.kind == OperationKind::LatheTurning
+    }
+
     /// Checks tool, clearance height, and every move in the operation.
     pub fn validate(&self) -> Result<(), CamError> {
         self.tool.validate()?;

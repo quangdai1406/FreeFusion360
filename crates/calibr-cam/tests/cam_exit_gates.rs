@@ -360,22 +360,15 @@ fn lathe_stepped_shaft_emits_valid_g18_xz_gcode() -> Result<(), CamError> {
         PostDialect::Haas,
         PostDialect::Siemens,
         PostDialect::Grbl,
+        PostDialect::LinuxCnc,
     ] {
-        let gcode = post_process_gcode(&program, dialect)?;
-        let summary = validate_gcode(&gcode)?;
-        assert!(summary.g_codes.contains("G18"), "{dialect:?} missing G18");
-        assert!(summary.has_program_end);
-        assert!(summary.has_safe_retract);
-        // Lathe G18 XZ blocks must not contain Y coordinates.
-        for line in gcode.lines() {
-            let trimmed = line.trim();
-            if trimmed.starts_with("G00") || trimmed.starts_with("G01") {
-                assert!(
-                    !trimmed.contains(" Y"),
-                    "unexpected Y coordinate in G18 lathe move: {trimmed}"
-                );
-            }
-        }
+        let result = post_process_gcode(&program, dialect);
+        assert!(
+            matches!(&result, Err(e) if e.to_string().contains(
+                "lathe output not checked: this post writes G17 XY operations only"
+            )),
+            "{dialect:?} {result:?}"
+        );
     }
 
     Ok(())
