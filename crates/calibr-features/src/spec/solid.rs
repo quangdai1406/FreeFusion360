@@ -1351,6 +1351,17 @@ pub struct ImportBodySpec {
     pub payload_id: String,
 }
 
+/// Uniform scaling of one body about a center point.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ScaleSpec {
+    /// Body that is scaled.
+    pub body: BodyId,
+    /// Unitless scale factor, finite and positive.
+    pub factor: f64,
+    /// Fixed point of the scaling in millimeters.
+    pub center_mm: [f64; 3],
+}
+
 /// Typed parametric 3D feature operation supported by the Calibr feature evaluator.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum FeatureOp {
@@ -1384,6 +1395,8 @@ pub enum FeatureOp {
     Align(AlignSpec),
     /// Drop a body along Z so its exact `z_min` equals `plane_z`.
     DropToWorkplane(DropToWorkplaneSpec),
+    /// Uniform scaling of one body.
+    Scale(ScaleSpec),
     /// Simple, counterbored, or countersunk hole feature.
     Hole(HoleOp),
     /// Constant-radius rolling-ball edge fillet.
