@@ -26,7 +26,8 @@ pub mod tools;
 mod uncut;
 
 pub use brep_features::{
-    BrepHoleFeature, BrepMachiningFeatures, BrepPocketFeature, extract_brep_machining_features,
+    BrepHoleFeature, BrepMachiningFeatures, BrepPocketFeature, drill_cycle_for_hole,
+    extract_brep_machining_features,
 };
 pub use collision::{
     CollisionReport, DEFAULT_HOLDER_LENGTH_MM, check_indexed_collisions, check_toolpath_collisions,
