@@ -256,3 +256,35 @@ fn repeat_serial_parallel_cached_and_union_agree() -> TestResult {
     assert!((body.mass.volume - 24000.0).abs() < 1e-6);
     Ok(())
 }
+
+#[test]
+fn a_side_joined_only_along_an_edge_or_at_a_point_is_refused() -> TestResult {
+    let ell = "feature 1 extrude \"L\" body=1 { points = [[0 mm, 0 mm], [30 mm, 0 mm], [30 mm, 10 mm], [10 mm, 10 mm], [10 mm, 20 mm], [0 mm, 20 mm]]; distance = 10 mm }\n";
+    let notched = "feature 1 extrude \"U\" body=1 { points = [[0 mm, 0 mm], [30 mm, 0 mm], [30 mm, 20 mm], [20 mm, 20 mm], [20 mm, 10 mm], [10 mm, 10 mm], [10 mm, 20 mm], [0 mm, 20 mm]]; distance = 10 mm }\n";
+    for (shape, origin, normal) in [
+        (ell, "[10 mm, 10 mm, 0 mm]", "[1, 1, 0]"),
+        (ell, "[10 mm, 10 mm, 0 mm]", "[-1, -1, 0]"),
+        (notched, "[10 mm, 10 mm, 5 mm]", "[1, 2, 0]"),
+        (ell, "[10 mm, 10 mm, 10 mm]", "[1, 1, 1]"),
+        (ell, "[10 mm, 10 mm, 10 mm]", "[-1, -1, -1]"),
+    ] {
+        let message = refusal(&format!("{shape}{}", split(origin, normal)))?;
+        assert!(
+            message.contains("split_body refused"),
+            "{origin} {normal}: {message}"
+        );
+    }
+    for (shape, origin, normal) in [
+        (ell, "[10 mm, 0 mm, 0 mm]", "[1, 0, 0]"),
+        (ell, "[0 mm, 10 mm, 0 mm]", "[0, 1, 0]"),
+        (ell, "[0 mm, 0 mm, 0 mm]", "[1, -1, 0]"),
+        (ell, "[0 mm, 0 mm, 5 mm]", "[0, 0, 1]"),
+        (notched, "[10 mm, 0 mm, 0 mm]", "[1, 0, 0]"),
+        (notched, "[15 mm, 0 mm, 0 mm]", "[1, 0, 0]"),
+        (notched, "[0 mm, 0 mm, 5 mm]", "[0, 0, 1]"),
+    ] {
+        let part = eval(&document(&format!("{shape}{}", split(origin, normal))))?;
+        assert_eq!(part.bodies.len(), 2, "{origin} {normal}");
+    }
+    Ok(())
+}

@@ -4,6 +4,7 @@ mod booleans;
 mod forming;
 mod helpers;
 mod offset_thicken;
+mod pinch;
 mod primitives;
 mod sheet_metal;
 mod solid;

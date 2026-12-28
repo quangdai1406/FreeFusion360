@@ -12,6 +12,7 @@ use super::booleans::kernel_boolean_multi;
 use super::helpers::{
     add3, check_finite3, dot3, norm3, normalize3, orthonormal_basis_from_normal, scale3, sub3,
 };
+use super::pinch::touches_itself;
 use super::primitives::kernel_extrude;
 use super::solid::KernelSolid;
 
@@ -158,7 +159,15 @@ fn one_side(
     let (mut solids, history) = kernel_boolean_multi(target, cutter, op)?;
     let pieces = solids.len();
     match solids.pop() {
-        Some(solid) if pieces == 1 => Ok((solid, history)),
+        Some(solid) if pieces == 1 => {
+            if touches_itself(&solid)? {
+                return Err(FeatureError::NonManifold(format!(
+                    "split_body refused: the {side} side is not one manifold piece, \
+                     it is joined only along an edge or at a point"
+                )));
+            }
+            Ok((solid, history))
+        }
         _ => Err(FeatureError::NonManifold(format!(
             "split_body refused: the {side} side has {pieces} pieces, expected exactly 1"
         ))),
