@@ -6,8 +6,9 @@ use std::f64::consts::{FRAC_PI_2, PI};
 
 use calibr_assembly::Se3;
 use calibr_mbd::{
-    EasingKind, JointMotorKind, JointMotorSpec, MbdSystem, RigidBodySpec, StoryboardPartSpec,
-    build_collision_aware_exploded_storyboard, simulate_mbd,
+    EasingKind, JointLimit, JointMotorKind, JointMotorSpec, LimitSide, MbdSystem, RigidBodySpec,
+    StoryboardPartSpec, build_collision_aware_exploded_storyboard, simulate_mbd,
+    simulate_mbd_with_limits,
 };
 
 #[test]
@@ -344,5 +345,120 @@ fn collision_aware_exploded_storyboard_helical_unthread() -> Result<(), Box<dyn 
 
     // Sanity check FRAC_PI_2 easing symmetry.
     let _ = FRAC_PI_2;
+    Ok(())
+}
+
+fn limited_slider(force_n: f64) -> MbdSystem {
+    MbdSystem {
+        bodies: vec![RigidBodySpec::new_diagonal(
+            "slider",
+            1.0,
+            [0.01, 0.01, 0.01],
+            Se3::identity(),
+        )],
+        joints: vec![JointMotorSpec {
+            name: "Slide".to_owned(),
+            kind: JointMotorKind::SliderForce {
+                parent_body: None,
+                child_body: 0,
+                anchor_parent: [0.0; 3],
+                anchor_child: [0.0; 3],
+                axis_parent: [0.0, 0.0, 1.0],
+                force_n,
+                damping_n_s_per_m: 0.0,
+            },
+        }],
+        gravity_m_s2: [0.0, 0.0, -9.80665],
+    }
+}
+
+#[test]
+fn slider_stops_at_each_limit() -> Result<(), Box<dyn std::error::Error>> {
+    let limit = JointLimit {
+        joint_index: 0,
+        lower: -0.05,
+        upper: 0.05,
+    };
+    for (force, sign, side) in [
+        (0.0, -1.0, LimitSide::Lower),
+        (19.6133, 1.0, LimitSide::Upper),
+    ] {
+        let (res, stop) = simulate_mbd_with_limits(&limited_slider(force), 0.005, 200, &[limit])?;
+        let stop = stop.ok_or("no stop")?;
+        assert_eq!(stop.side, side);
+        assert!(
+            res.steps
+                .iter()
+                .all(|s| s.poses[0].trans[2].abs() <= 0.05 + 1e-9)
+        );
+        let last = res.steps.last().ok_or("no frames")?;
+        assert!((0.100 - 1e-12..=0.101).contains(&last.time_s));
+        assert_eq!(stop.time_s, last.time_s);
+        assert!((0.049..=0.05).contains(&(sign * last.poses[0].trans[2])));
+    }
+    Ok(())
+}
+
+#[test]
+fn revolute_stops_at_unwrapped_upper_limit() -> Result<(), Box<dyn std::error::Error>> {
+    let system = MbdSystem {
+        bodies: vec![RigidBodySpec::new_diagonal(
+            "rotor",
+            1.0,
+            [0.01, 0.01, 0.01],
+            Se3::identity(),
+        )],
+        joints: vec![JointMotorSpec {
+            name: "Hinge".to_owned(),
+            kind: JointMotorKind::RevoluteMotor {
+                parent_body: None,
+                child_body: 0,
+                anchor_parent: [0.0; 3],
+                anchor_child: [0.0; 3],
+                axis_parent: [0.0, 0.0, 1.0],
+                axis_child: [0.0, 0.0, 1.0],
+                motor_torque_nm: 0.2,
+                target_omega_rad_s: None,
+                motor_gain_nm_s_per_rad: 0.0,
+                damping_nm_s_per_rad: 0.0,
+            },
+        }],
+        gravity_m_s2: [0.0, 0.0, -9.80665],
+    };
+    for (upper, times, angles) in [
+        (FRAC_PI_2, 0.395..=0.397, 1.560..=FRAC_PI_2),
+        (4.0, 0.630..=0.633, 3.96..=4.0),
+    ] {
+        let limit = JointLimit {
+            joint_index: 0,
+            lower: -0.1,
+            upper,
+        };
+        let (res, stop) = simulate_mbd_with_limits(&system, 0.005, 200, &[limit])?;
+        assert_eq!(stop.ok_or("no stop")?.side, LimitSide::Upper);
+        let mut q = 0.0_f64;
+        for step in &res.steps {
+            let wrapped = step.poses[0].rot[1][0].atan2(step.poses[0].rot[0][0]);
+            q = wrapped + 2.0 * PI * ((q - wrapped) / (2.0 * PI)).round();
+            assert!(q <= upper + 1e-9);
+        }
+        let last = res.steps.last().ok_or("no frames")?;
+        assert!(times.contains(&last.time_s), "{}", last.time_s);
+        assert!(angles.contains(&q), "{q}");
+    }
+    Ok(())
+}
+
+#[test]
+fn unreached_limits_leave_the_trajectory_unchanged() -> Result<(), Box<dyn std::error::Error>> {
+    let limit = JointLimit {
+        joint_index: 0,
+        lower: -100.0,
+        upper: 100.0,
+    };
+    let system = limited_slider(0.0);
+    let (res, stop) = simulate_mbd_with_limits(&system, 0.005, 200, &[limit])?;
+    assert!(stop.is_none());
+    assert_eq!(res, simulate_mbd(&system, 0.005, 200)?);
     Ok(())
 }
