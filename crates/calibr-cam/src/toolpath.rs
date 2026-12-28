@@ -66,6 +66,8 @@ pub enum OperationKind {
     Chamfer2d,
     /// Offset pocket clearing around optional islands.
     Pocket2d,
+    /// Constant-Z ball end mill finishing of a convex boss.
+    Waterline,
 }
 
 /// Canned hole cycle carried by [`ToolMove::DrillCycle`].
