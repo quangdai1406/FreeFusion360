@@ -1,7 +1,10 @@
 import json
+import math
 import os
 import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 CALIBR = os.environ.get("CALIBR_BIN", str(ROOT / "target" / "debug" / "calibr"))
@@ -61,6 +64,22 @@ def test_regen_raises_for_missing_file(tmp_path):
         assert "absent.calibr" in str(error)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_regen_evaluates_a_pipe(tmp_path):
+    import calibr_py
+
+    part = tmp_path / "pipe.calibr"
+    part.write_text(
+        'calibr 1\nunits mm\nlifecycle in_work\nbody 1 "P"\n'
+        'feature 1 pipe "P" body=1 {\n'
+        " start = [0 mm, 0 mm, 0 mm]\n end = [100 mm, 0 mm, 0 mm]\n"
+        " outer_diameter = 10 mm\n wall_thickness = 1 mm\n}\n"
+    )
+
+    report = calibr_py.regen(str(part))
+
+    assert report["bodies"][0]["volume_mm3"] == pytest.approx(900 * math.pi, rel=1e-5)
 
 
 def test_regen_scales_a_body(tmp_path):
