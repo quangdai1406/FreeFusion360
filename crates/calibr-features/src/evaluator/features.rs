@@ -1013,6 +1013,61 @@ pub(super) fn build_extrude_tool_solid(
             };
         }
 
+        let above = a1.abs() <= 1e-6 && a2.abs() <= 1e-6;
+        let below = b1.abs() <= 1e-6 && b2.abs() <= 1e-6;
+        if (ex.draft_deg.is_some() || dir2.draft_deg.is_some())
+            && (above || below)
+            && !s1
+            && !s2
+            && norm_profile.holes.is_empty()
+            && let [ProfileSegment2d::Circle { center, radius, .. }] =
+                norm_profile.outer.segments[..]
+        {
+            let spans = [(&p1, d1, ex.draft_deg), (&p2, d2, dir2.draft_deg)];
+            let angle = |deg: Option<f64>| deg.unwrap_or(0.0);
+            for (held, holder) in [(1, 0), (0, 1)] {
+                let (profile, length, draft) = spans[holder];
+                if angle(draft) <= angle(spans[held].2) + 1e-9 && length >= spans[held].1 - 1e-6 {
+                    return match draft.filter(|deg| deg.abs() > 1e-9) {
+                        Some(deg) => drafted(profile, length, false, deg, origin),
+                        None => kernel_extrude(profile, ExtrudeConfig::new(length, false, origin)),
+                    };
+                }
+            }
+            let (short, long) = if d1 < d2 {
+                (spans[0], spans[1])
+            } else {
+                (spans[1], spans[0])
+            };
+            let radius_at =
+                |deg: Option<f64>, depth: f64| radius - depth * angle(deg).to_radians().tan();
+            let step = [
+                [0.0, 0.0],
+                [radius, 0.0],
+                [radius_at(short.2, short.1), short.1],
+                [radius_at(long.2, short.1), short.1],
+                [radius_at(long.2, long.1), long.1],
+                [0.0, long.1],
+            ];
+            if step[2][0] > 1e-6 && step[3][0] > 1e-6 && step[4][0] > 1e-6 {
+                let (u, v) = (norm_profile.u_axis, norm_profile.v_axis);
+                let base = norm_profile.plane_origin;
+                let middle = [
+                    base[0] + center[0] * u[0] + center[1] * v[0],
+                    base[1] + center[0] * u[1] + center[1] * v[1],
+                    base[2] + center[0] * u[2] + center[1] * v[2],
+                ];
+                let axis = if above {
+                    n_hat
+                } else {
+                    [-n_hat[0], -n_hat[1], -n_hat[2]]
+                };
+                let section =
+                    Profile2d::new(middle, u, axis, ProfileLoop2d::polygon(&step)?, Vec::new())?;
+                return kernel_revolve(&section, RevolveConfig::new(middle, axis, TAU, origin));
+            }
+        }
+
         let same_side = (a1 >= -1e-6 && a2 >= -1e-6) || (b1 <= 1e-6 && b2 <= 1e-6);
         if let Some((draft1, draft2)) = ex.draft_deg.zip(dir2.draft_deg)
             && norm_profile.holes.is_empty()
@@ -1054,6 +1109,17 @@ pub(super) fn build_extrude_tool_solid(
                 Err(err) => return Err(err),
             }
         };
+        if (ex.draft_deg.is_some() || dir2.draft_deg.is_some())
+            && merged
+                .model
+                .solids
+                .get(merged.solid)
+                .is_some_and(|s| !s.inner_shells.is_empty())
+        {
+            return Err(FeatureError::InvalidParameter(format!(
+                "extrude {fid} would leave a sealed void between its two drafted directions"
+            )));
+        }
         enrich_step_history(
             Some((&solid1, std::slice::from_ref(&hist1))),
             Some((&solid2, std::slice::from_ref(&hist2))),

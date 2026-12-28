@@ -163,7 +163,7 @@ fn c3_direction2_spans_measure_from_the_sketch_plane() -> TestResult {
     assert_volume(
         BOX,
         &format!("{primary}, {second}, direction2_draft = 5"),
-        23322.523,
+        23322.538,
     )?;
     assert_volume(
         BOX,
@@ -275,4 +275,22 @@ fn a_drafted_circle_cut_both_ways_from_mid_body_is_exact() -> TestResult {
         "plane = xy@18 mm, center = [20 mm, 15 mm], radius = 5 mm, up_to_face = \"{BOTTOM}\", draft = 2, direction2_up_to_face = \"{TOP}\", direction2_draft = 2, cut = true"
     );
     assert_volume(BOX, &params, 22601.665)
+}
+
+#[test]
+fn nested_and_stepped_tapers_leave_no_sealed_pocket() -> TestResult {
+    let deep = format!(
+        "{CIRCLE}, z = 20 mm, distance = 5, draft = 5, direction2_distance = 10, direction2_draft = 2, cut = true"
+    );
+    let stepped = format!(
+        "{CIRCLE}, z = 20 mm, distance = 5, draft = 2, direction2_distance = 10, direction2_draft = 5, cut = true"
+    );
+    for (params, volume, area) in [(deep, 23268.178, 5492.786), (stepped, 23324.212, 5474.089)] {
+        let got = measure(BOX, &params)?;
+        assert!(
+            (got.0 - volume).abs() < 0.01 && (got.1 - area).abs() < 0.01,
+            "{params}: {got:?}"
+        );
+    }
+    Ok(())
 }
