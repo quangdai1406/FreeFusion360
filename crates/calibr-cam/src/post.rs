@@ -98,8 +98,12 @@ impl ModalMotion {
     }
 }
 
+/// Refusal text for a program with a lathe operation.
+pub(crate) const LATHE_REFUSAL: &str =
+    "lathe output not checked: this post writes G17 XY operations only";
+
 /// Post-processes a validated [`CamProgram`] into modal G-code text for the selected controller
-/// [`PostDialect`].
+/// [`PostDialect`]; a program with any lathe operation is refused.
 pub fn post_process_gcode(program: &CamProgram, dialect: PostDialect) -> Result<String, CamError> {
     post_process_with_template(program, &PostTemplate::builtin(dialect))
 }
@@ -110,6 +114,9 @@ pub fn post_process_with_template(
     template: &PostTemplate,
 ) -> Result<String, CamError> {
     program.validate()?;
+    if program.operations.iter().any(ToolpathOperation::is_lathe) {
+        return Err(CamError::PostProcess(LATHE_REFUSAL.to_string()));
+    }
     let dialect = template.base;
 
     let mut out = String::with_capacity(4096);

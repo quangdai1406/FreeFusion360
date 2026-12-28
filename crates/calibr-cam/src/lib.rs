@@ -9,6 +9,7 @@ pub mod error;
 mod flute;
 mod hole_features;
 pub mod indexed;
+pub mod lathe;
 mod mesh_check;
 mod outline_milling;
 mod path_bounds;
@@ -41,6 +42,7 @@ pub use flute::indexed_flute_overruns;
 pub use indexed::{
     IndexedOperation, IndexedWorkPlane, build_indexed_world_operations, safe_retract_transition,
 };
+pub use lathe::{LatheChuck, LatheCollisionReport, check_lathe_collisions};
 pub use outline_milling::{
     CURVED_REFUSAL, OutlineMilling, gate_resolution_mm, is_flat_and_straight, outline_milling,
 };
