@@ -1046,12 +1046,21 @@ fn compute_cam(
                 }));
                 continue;
             }
+            let depth_mm = features.z_top_mm - hole.top_z_mm + hole.depth_mm;
+            if depth_mm <= 0.0 {
+                let [x, y] = hole.center_xy;
+                skipped.push(json!({
+                    "name": format!("Drill D{:.2}mm at X{x:.1} Y{y:.1}", hole.diameter_mm),
+                    "reason": "the hole has no depth"
+                }));
+                continue;
+            }
             let key = (hole.diameter_mm * 100.0).round() as i64;
             group_diams.entry(key).or_insert(hole.diameter_mm);
             hole_groups.entry(key).or_default().push(DrillHole {
                 center_xy: hole.center_xy,
                 top_z_mm: features.z_top_mm,
-                depth_mm: features.z_top_mm - hole.top_z_mm + hole.depth_mm,
+                depth_mm,
             });
         }
         for (key, holes) in hole_groups {

@@ -9,10 +9,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `calibr_cam::drill_cycle_for_hole` maps an extracted B-Rep hole to one peck drill step with a library twist drill of the same diameter and enough flute length, or returns the reason it is not drilled.
 - The CAM Tools tab can load a cutting data file (JSON rows of `source`, `tool_kind`, `material`, `diameter_min_mm`, `diameter_max_mm`, `vc_m_min`, `fz_mm`, with `tool_kind` such as `FlatEndMill`; none are shipped) and, from a typed material, flute count and optional maximum spindle speed, shows the advised spindle speed and feed with the row's source. Confirm writes them to the selected tool only.
 
 ### Fixed
 
+- B-Rep CAM feature extraction no longer deepens shallow holes or thin parts to 0.5 mm: hole depth and part bottom are the real geometry, so drilling, contouring and pocketing stop there. Through pockets in parts thinner than 0.5 mm are now found.
 - The rapid-into-stock check now starts each operation where the previous one ended, so a first rapid that leaves a deep cut without a retract is refused (`calibr cam`, the app, AXP and `calibr_py`); before, it was not checked. The simulation also sweeps a feed move that opens an operation from that position.
 - `calibr_py.post` now raises `ValueError` with the lint warnings, and returns no G-code, when the safety lint fails; before, it returned the G-code with a failed report. The lint reads the G-code text (rapid height against `min_rapid_z_mm`, spindle and coolant state, workplane balance); It also raises on a rapid or drill approach into stock (same check and cell size as `calibr cam`), and on programs that check cannot judge: any non-XY operation, or any tool axis off +Z (before, G-code with `B` and `C` words came back). `post` does not check flute length (`setup_sheet` does, within its limits). Known limit: material narrower than a simulation cell can be missed.
 - The app now refuses, with a reason, to open an SVG with no closed shapes or a view-only STEP with no solid bodies, and keeps the current document; before, the SVG cleared the view and reported success, and the STEP replaced the document with a blank one.
