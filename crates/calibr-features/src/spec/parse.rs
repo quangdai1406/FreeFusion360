@@ -9,6 +9,7 @@ use calibr_model::{
 use crate::direct_edit::DirectEditOp;
 use crate::error::FeatureError;
 
+use super::coil::parse_coil_op;
 use super::outline::refuse_crossing_points;
 use super::parse_helpers::{
     eval_len_expr, missing_param, opt_angle, opt_body_id, opt_bool, opt_deg, opt_dir_vec3, opt_len,
@@ -423,6 +424,7 @@ fn parse_kind(
         "nurbs_sweep" => parse_nurbs_sweep_op(decl, params, default_body),
         "nurbs_loft" => parse_nurbs_loft_op(decl, params, default_body),
         "pipe" => parse_pipe_op(decl, params, default_body),
+        "coil" => parse_coil_op(decl, params, default_body),
         "datum_plane" => parse_datum_plane_op(decl, params, default_body),
         "datum_axis" => parse_datum_axis_op(decl, params, default_body),
         "datum_point" => parse_datum_point_op(decl, params, default_body),

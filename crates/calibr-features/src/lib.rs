@@ -30,7 +30,7 @@ pub use import_solids::{ImportSolid, mesh_solid, solids_document};
 pub use kernel::{
     CylinderFaceInfo, HistoryRoleKind, KernelSolid, KernelTransform, bboxes_overlap,
     enrich_step_history, kernel_boolean, kernel_boolean_multi, kernel_boundary_surface,
-    kernel_chamfer, kernel_combine_mass, kernel_cone, kernel_draft, kernel_extrude,
+    kernel_chamfer, kernel_coil, kernel_combine_mass, kernel_cone, kernel_draft, kernel_extrude,
     kernel_extrude_cylinder_or_ring, kernel_extrude_drafted, kernel_fillet, kernel_forming_tool,
     kernel_helix_thread, kernel_hole, kernel_loft_surface, kernel_nurbs_loft, kernel_nurbs_sweep,
     kernel_offset_curved_face, kernel_offset_open_shell, kernel_offset_solid, kernel_pipe,
@@ -62,11 +62,11 @@ pub use sheet_metal::{
 };
 pub use spec::{
     AlignMode, AlignSpec, BodyRole, BooleanKind, BooleanOpSpec, BoundaryContinuitySpec,
-    BoundarySurfaceSpec, ChamferMode, ChamferOp, CircularPatternOp, ConeSpec, DatumAxisSource,
-    DatumAxisSpec, DatumPlaneRef, DatumPlaneSpec, DatumPointSource, DatumPointSpec, DraftSpec,
-    DropToWorkplaneSpec, EdgeSelection, EdgeSelector, ExtrudeDirection2, ExtrudeEndCondition,
-    ExtrudeOp, FaceSelector, FarSideSeatSpec, FeatureOp, FeatureTargetBody, FilletOp,
-    FilletRadiusLaw, GroupSpec, HelixThreadSpec, HoleKindSpec, HoleOp, LinearPatternOp,
+    BoundarySurfaceSpec, ChamferMode, ChamferOp, CircularPatternOp, CoilSpec, ConeSpec,
+    DatumAxisSource, DatumAxisSpec, DatumPlaneRef, DatumPlaneSpec, DatumPointSource,
+    DatumPointSpec, DraftSpec, DropToWorkplaneSpec, EdgeSelection, EdgeSelector, ExtrudeDirection2,
+    ExtrudeEndCondition, ExtrudeOp, FaceSelector, FarSideSeatSpec, FeatureOp, FeatureTargetBody,
+    FilletOp, FilletRadiusLaw, GroupSpec, HelixThreadSpec, HoleKindSpec, HoleOp, LinearPatternOp,
     LoftSurfaceSpec, MirrorOp, NurbsLoftEndCondition, NurbsLoftFeatureSpec, NurbsSectionSpec,
     NurbsSweepFeatureSpec, OffsetSolidSpec, PipePath, PipeSpec, PrismSpec, ProfileHoleSpec,
     ProfileSource, RevolveOp, RibSide, RibSpec, ScaleSpec, SheetBaseFlangeSpec,

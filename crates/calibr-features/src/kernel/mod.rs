@@ -1,6 +1,7 @@
 //! Strict kernel boundary isolating all `cadr::brep` arena, topology, and transform operations.
 
 mod booleans;
+mod coil;
 mod forming;
 mod helpers;
 mod offset_exact;
@@ -24,6 +25,7 @@ pub use booleans::{
     kernel_helix_thread, kernel_nurbs_loft, kernel_nurbs_sweep, kernel_rib, kernel_shell,
     kernel_sweep_profile_along_chain, kernel_variable_fillet,
 };
+pub use coil::kernel_coil;
 pub use forming::{kernel_forming_tool, kernel_scale};
 pub use helpers::{
     HistoryRoleKind, enrich_step_history, kernel_combine_mass, propagate_tangent_chain,
