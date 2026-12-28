@@ -175,6 +175,18 @@ fn c3_direction2_spans_measure_from_the_sketch_plane() -> TestResult {
 }
 
 #[test]
+fn c3_direction2_nested_in_the_same_taper_is_the_longer_span() -> TestResult {
+    let cut = format!(
+        "{CIRCLE}, z = -2 mm, distance = 5 mm, draft = -30, cut = true, direction2_distance = 3 mm, direction2_draft = -30"
+    );
+    assert_volume(BOX, &cut, 23533.091)?;
+    let boss = format!(
+        "{CIRCLE}, z = 22 mm, up_to_face = \"{BOTTOM}\", face_tol = 8 mm, draft = 10, merge = true, direction2_distance = 3 mm, direction2_draft = 10"
+    );
+    assert_volume(BOX, &boss, 24146.261)
+}
+
+#[test]
 fn c4_symmetric_through_all_is_one_taper_about_the_sketch_plane() -> TestResult {
     let params =
         format!("{CIRCLE}, z = 10 mm, through_all = true, symmetric = true, draft = 5, cut = true");

@@ -1013,6 +1013,23 @@ pub(super) fn build_extrude_tool_solid(
             };
         }
 
+        let same_side = (a1 >= -1e-6 && a2 >= -1e-6) || (b1 <= 1e-6 && b2 <= 1e-6);
+        if let Some((draft1, draft2)) = ex.draft_deg.zip(dir2.draft_deg)
+            && norm_profile.holes.is_empty()
+            && matches!(
+                norm_profile.outer.segments[..],
+                [ProfileSegment2d::Circle { .. }]
+            )
+            && (draft1 - draft2).abs() <= 1e-9
+            && same_side
+        {
+            return if d1 >= d2 {
+                drafted(&p1, d1, s1, draft1, origin)
+            } else {
+                drafted(&p2, d2, s2, draft2, origin)
+            };
+        }
+
         let (solid1, hist1) = if let Some(draft_deg) = ex.draft_deg {
             drafted(&p1, d1, s1, draft_deg, origin)?
         } else {
