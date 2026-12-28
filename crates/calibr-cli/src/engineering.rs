@@ -2018,7 +2018,7 @@ fn effective_fea_backend(requested: CliBackend, study: CliFeaStudy) -> CliBacken
     }
 }
 
-fn dfm_kind_str(kind: DfmFindingKind) -> &'static str {
+pub(crate) fn dfm_kind_str(kind: DfmFindingKind) -> &'static str {
     match kind {
         DfmFindingKind::SmallInternalRadius => "small_internal_radius",
         DfmFindingKind::DeepPocketLd => "deep_pocket_ld",

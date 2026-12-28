@@ -5,6 +5,7 @@ mod commands;
 #[cfg(test)]
 mod draft_tests;
 mod engineering;
+mod forming_cmd;
 mod manufacturing;
 mod physics;
 mod step_io;
