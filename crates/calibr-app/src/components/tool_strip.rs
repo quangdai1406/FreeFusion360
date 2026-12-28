@@ -1549,14 +1549,16 @@ pub fn execute_toolbar_action(
                 app.run_motion_simulation()?;
             }
             app.motion.playing = !app.motion.playing;
-            app.toast = Some((
-                false,
-                if app.motion.playing {
-                    "Motion playback running".to_owned()
-                } else {
-                    "Motion playback paused".to_owned()
-                },
-            ));
+            let mut note = if app.motion.playing {
+                "Motion playback running".to_owned()
+            } else {
+                "Motion playback paused".to_owned()
+            };
+            let stopped = app.motion.limit_stop.is_some();
+            if stopped && let Some(status) = &app.motion.status {
+                note = format!("{note}; {status}");
+            }
+            app.toast = Some((stopped, note));
         }
         "Reset" => {
             app.open_motion_setup();
