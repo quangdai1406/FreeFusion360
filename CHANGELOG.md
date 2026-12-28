@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `pipe` feature: a circular solid or hollow pipe (`outer_diameter`, optional `wall_thickness`) along one straight line (`end`) or one circular arc (`arc_center`, `arc_axis`, `arc_angle`). Impossible dimensions and unsupported parameters are refused.
 - New feature kind `split_body` (`target`, `new_body`, `plane_origin`, `plane_normal`; no app UI): splits a planar-faced solid by a plane into two bodies; the side the normal points to stays in `target`. Curved, holed, hole-role, open-shell and sheet-metal bodies, planes that miss or only touch, and cuts giving more than one piece on a side are refused.
 - A `scale` feature (`feature 2 scale "S" body=1 deps=1 { factor = 2 }`) scales one body uniformly about `center` (default the origin) by a finite, positive, unitless `factor`; faces keep their persistent names. A factor other than 1 is refused on a body with sheet-metal flat pattern or tapped-hole data. No app UI.
 - Sketch `Collinear` constraint (both ends of the second line lie on the infinite first line), in the app constraint tool and overlay. A solve that would collapse either line to zero length is refused.
