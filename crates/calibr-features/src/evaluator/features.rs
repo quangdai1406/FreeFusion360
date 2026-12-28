@@ -14,9 +14,9 @@ use calibr_sketch::{Sketch2d, SketchSegmentKind};
 use crate::error::FeatureError;
 use crate::kernel::{
     HistoryRoleKind, KernelSolid, KernelTransform, bboxes_overlap, enrich_step_history,
-    kernel_boolean, kernel_boolean_multi, kernel_extrude, kernel_extrude_drafted, kernel_revolve,
-    kernel_scale, kernel_sew_flush_solids, make_thin_wall_profile, shift_profile_along_normal,
-    transform_solid,
+    kernel_boolean, kernel_boolean_multi, kernel_extrude, kernel_extrude_drafted_about,
+    kernel_revolve, kernel_scale, kernel_sew_flush_solids, make_thin_wall_profile,
+    shift_profile_along_normal, transform_solid,
 };
 use crate::spec::refuse_crossing_sketch;
 use crate::spec::{
@@ -916,6 +916,20 @@ pub(super) fn build_extrude_tool_solid(
     let norm_profile = profile.validate_and_normalize()?;
     let n_hat = norm_profile.plane_normal()?;
 
+    if ex.neg_depth.is_some_and(|d| d > 0.0) && ex.draft_deg.is_some_and(|a| a.abs() > 1e-9) {
+        return Err(FeatureError::InvalidParameter(format!(
+            "extrude {fid} cannot combine positive neg_depth with a nonzero draft; use direction2_distance with draft and direction2_draft instead"
+        )));
+    }
+
+    let drafted = |p: &Profile2d, d: f64, s: bool, deg: f64, at: OriginFeature| {
+        let n = p.plane_normal()?;
+        let neutral_mm = (0..3)
+            .map(|i| (norm_profile.plane_origin[i] - p.plane_origin[i]) * n[i])
+            .sum();
+        kernel_extrude_drafted_about(p, d, s, deg, neutral_mm, at)
+    };
+
     if let Some(ref dir2) = ex.direction2 {
         let (p1, d1, s1) = resolve_extrude_span_for_condition(
             fid,
@@ -986,27 +1000,27 @@ pub(super) fn build_extrude_tool_solid(
         }
         if d2 <= 1e-6 {
             return if let Some(draft_deg) = ex.draft_deg {
-                kernel_extrude_drafted(&p1, d1, s1, draft_deg, origin)
+                drafted(&p1, d1, s1, draft_deg, origin)
             } else {
                 kernel_extrude(&p1, ExtrudeConfig::new(d1, s1, origin))
             };
         }
         if d1 <= 1e-6 {
             return if let Some(draft2) = dir2.draft_deg {
-                kernel_extrude_drafted(&p2, d2, s2, draft2, origin)
+                drafted(&p2, d2, s2, draft2, origin)
             } else {
                 kernel_extrude(&p2, ExtrudeConfig::new(d2, s2, origin))
             };
         }
 
         let (solid1, hist1) = if let Some(draft_deg) = ex.draft_deg {
-            kernel_extrude_drafted(&p1, d1, s1, draft_deg, origin)?
+            drafted(&p1, d1, s1, draft_deg, origin)?
         } else {
             kernel_extrude(&p1, ExtrudeConfig::new(d1, s1, origin))?
         };
         let step_origin = OriginFeature::new(origin.feature_id, origin.step.saturating_add(1));
         let (solid2, hist2) = if let Some(draft2) = dir2.draft_deg {
-            kernel_extrude_drafted(&p2, d2, s2, draft2, step_origin)?
+            drafted(&p2, d2, s2, draft2, step_origin)?
         } else {
             kernel_extrude(&p2, ExtrudeConfig::new(d2, s2, step_origin))?
         };
@@ -1040,7 +1054,7 @@ pub(super) fn build_extrude_tool_solid(
     )?;
 
     if let Some(draft_deg) = ex.draft_deg {
-        kernel_extrude_drafted(
+        drafted(
             &work_profile,
             effective_dist,
             effective_sym,
