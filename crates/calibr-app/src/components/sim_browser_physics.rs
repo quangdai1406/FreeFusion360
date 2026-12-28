@@ -398,7 +398,7 @@ pub(super) fn render_empty_state(ctx: &PhysicsRenderCtx, mut study_open: Signal<
         div {
             id: "sim.browser.empty_state",
             "data-semantic-id": "sim.browser.empty_state",
-            style: "margin: 6px 8px 8px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-subtle); background-color: var(--bg-elevated); display: flex; flex-direction: column; gap: 8px;",
+            style: "margin: 4px 8px 8px; padding: 8px; border-radius: 6px; border: 1px solid var(--border-subtle); background-color: var(--bg-elevated); display: flex; flex-direction: column; gap: 8px;",
             onmounted: move |evt| {
                 register_mounted_node(
                     mounted_nodes,
