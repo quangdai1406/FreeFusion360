@@ -1,7 +1,7 @@
 //! Solid and open-shell offsetting, thickening, and curved-face offset operations.
 
 use cadr::brep::{
-    BooleanOp, BrepError, BrepModel, Curve, Curve2d, EdgeId, EvolutionHistory, EvolutionKind, Face,
+    BrepError, BrepModel, Curve, Curve2d, EdgeId, EvolutionHistory, EvolutionKind, Face,
     FaceEvolution, FaceId, OriginFeature, SewConfig, ShellId, Surface, TopoTag, VertexId,
     offset_solid, sew_faces, thicken_open_shell,
 };
@@ -9,14 +9,11 @@ use cadr::nurbs::{NurbsCurve, NurbsSurface};
 use calibr_model::BodyId;
 
 use crate::error::FeatureError;
-use crate::spec::{ConeSpec, SphereSpec, ThickenSpec, TorusSpec};
+use crate::spec::{SphereSpec, ThickenSpec, TorusSpec};
 
-use super::booleans::kernel_boolean;
-use super::helpers::{
-    HistoryRoleKind, add3, dot3, enrich_step_history, norm3, normalize3, scale3, sub3,
-};
+use super::helpers::{HistoryRoleKind, add3, dot3, enrich_step_history, norm3, scale3, sub3};
+use super::offset_exact::{exact_frustum_offset, offset_refusal};
 use super::primitives::{kernel_cone, kernel_sphere, kernel_torus};
-use super::sheet_metal::vpt;
 use super::solid::KernelSolid;
 use super::surface::{
     build_open_nurbs_face_solid, build_open_nurbs_face_solid_with_sense,
@@ -1080,82 +1077,66 @@ pub fn kernel_offset_curved_face(
     } else {
         -distance_mm
     };
-    let offset_surf = face.surface.offset(signed_dist)?;
     let orig_kind = face.surface.kind();
+    let lone_face = body.face_ids().len() == 1;
+    let closed = body.validate().is_ok();
 
-    let (out_solid, mut hist) = match offset_surf {
-        Surface::Sphere { center, radius, .. } if body.face_ids().len() == 1 => {
-            let spec = SphereSpec {
-                body: BodyId(0),
-                center,
-                radius,
-                role: crate::spec::BodyRole::Solid,
-            };
-            kernel_sphere(&spec, origin)?
-        }
-        Surface::Torus {
-            center,
-            axis,
-            major_radius,
-            minor_radius,
-            ..
-        } if body.face_ids().len() == 1 => {
-            let spec = TorusSpec {
-                body: BodyId(0),
-                center,
-                axis,
-                major_radius,
-                minor_radius,
-                role: crate::spec::BodyRole::Solid,
-            };
-            kernel_torus(&spec, origin)?
-        }
-        Surface::Cone {
-            apex,
-            axis,
-            half_angle,
-            ..
-        } if body.face_ids().len() <= 3 => {
-            let a_hat = normalize3(axis, "cone axis")?;
-            let mut s_min = f64::INFINITY;
-            let mut s_max = f64::NEG_INFINITY;
-            for vid in body.vertex_ids() {
-                let pt = vpt(&body.model, vid)?;
-                let s = dot3(sub3(pt, apex), a_hat);
-                s_min = s_min.min(s);
-                s_max = s_max.max(s);
+    let (out_solid, mut hist) = match face.surface {
+        Surface::Sphere { .. } | Surface::Torus { .. } if lone_face && closed => {
+            match face.surface.offset(signed_dist)? {
+                Surface::Sphere { center, radius, .. } => {
+                    let spec = SphereSpec {
+                        body: BodyId(0),
+                        center,
+                        radius,
+                        role: crate::spec::BodyRole::Solid,
+                    };
+                    kernel_sphere(&spec, origin)?
+                }
+                Surface::Torus {
+                    center,
+                    axis,
+                    major_radius,
+                    minor_radius,
+                    ..
+                } => {
+                    let spec = TorusSpec {
+                        body: BodyId(0),
+                        center,
+                        axis,
+                        major_radius,
+                        minor_radius,
+                        role: crate::spec::BodyRole::Solid,
+                    };
+                    kernel_torus(&spec, origin)?
+                }
+                _ => return Err(offset_refusal("the offset changed the surface type")),
             }
-            if !s_min.is_finite() || !s_max.is_finite() || s_max - s_min <= 1e-6 {
-                return Err(FeatureError::NonManifold(
-                    "conical face has degenerate axial span".to_string(),
-                ));
-            }
-            let tan_a = half_angle.tan();
-            let r_lo = (s_min * tan_a).max(0.0);
-            let r_hi = (s_max * tan_a).max(0.0);
-            let base_center = add3(apex, scale3(a_hat, s_min));
-            let spec = ConeSpec {
-                body: BodyId(0),
-                base_center,
-                axis: a_hat,
-                bottom_radius: r_lo,
-                top_radius: r_hi,
-                height: s_max - s_min,
-                role: crate::spec::BodyRole::Solid,
-            };
+        }
+        Surface::Cone { apex, axis, .. } => {
+            let spec = exact_frustum_offset(body, face_id, apex, axis, distance_mm)?;
             kernel_cone(&spec, origin)?
         }
-        Surface::Nurbs(ns) if body.validate().is_err() => build_open_nurbs_face_solid(ns, origin)?,
-        _ => {
-            let mut work = body.model.clone();
-            let delta_sid = thicken_open_shell(&mut work, &[face_id], distance_mm, false, 1e-2)?;
-            let delta_ks = KernelSolid::new(work, delta_sid)?;
-            let bool_op = if distance_mm > 0.0 {
-                BooleanOp::Union
-            } else {
-                BooleanOp::Difference
-            };
-            kernel_boolean(body, &delta_ks, bool_op)?
+        Surface::Nurbs(ref ns)
+            if lone_face && !closed && is_full_domain_nurbs_face(&body.model, face, ns) =>
+        {
+            match face.surface.offset(signed_dist)? {
+                Surface::Nurbs(offset) => build_open_nurbs_face_solid(offset, origin)?,
+                _ => return Err(offset_refusal("the offset changed the surface type")),
+            }
+        }
+        Surface::Sphere { .. } | Surface::Torus { .. } => {
+            return Err(offset_refusal(
+                "a sphere or torus face is only supported when it is the whole solid",
+            ));
+        }
+        Surface::Nurbs(_) => {
+            return Err(offset_refusal(
+                "a NURBS face is only supported as a single untrimmed open surface",
+            ));
+        }
+        Surface::Plane { .. } | Surface::Cylinder { .. } => {
+            return Err(offset_refusal("this is not a supported curved face"));
         }
     };
 
@@ -1193,7 +1174,7 @@ pub fn kernel_offset_curved_face(
         HistoryRoleKind::DirectEdit,
         &mut hist,
     )?;
-    if body.validate().is_ok() {
+    if closed {
         out_solid.validate()?;
     }
     Ok((out_solid, hist))

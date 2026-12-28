@@ -11,14 +11,17 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::FeatureError;
 use crate::kernel::{
-    HistoryRoleKind, KernelSolid, enrich_step_history, kernel_boolean, kernel_draft,
-    kernel_extrude, kernel_extrude_cylinder_or_ring, kernel_offset_curved_face,
-    retarget_direct_edit_history, shift_profile_along_normal,
+    HistoryRoleKind, KernelSolid, enrich_step_history, ensure_exact_cylinder_offset,
+    kernel_boolean, kernel_draft, kernel_extrude, kernel_extrude_cylinder_or_ring,
+    kernel_offset_curved_face, offset_refusal, retarget_direct_edit_history,
+    shift_profile_along_normal,
 };
 use crate::spec::DraftSpec;
 
 const MIN_EDIT_MAG_MM: f64 = 1e-6;
 const DIRECT_EDIT_TOL_MM: f64 = 1e-6;
+const BOOLEAN_SLIVER_MM: f64 = 2e-3;
+const VOLUME_REL_TOL: f64 = 1e-8;
 
 /// Non-destructive direct-edit delta operation layered on top of a parametric solid body.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -31,7 +34,7 @@ pub enum DirectEditOp {
         delta_mm: [f64; 3],
     },
     /// Offset a resolved face (`Plane`, `Cylinder`, `Sphere`, `Cone`, `Torus`, or `Nurbs`)
-    /// along its outward unit normal by `distance_mm`.
+    /// along its outward unit normal by `distance_mm`; curved cases not provably exact are refused.
     OffsetFace {
         /// Persistent topological anchor resolving strictly to the face to offset.
         target: EntityAnchor,
@@ -493,6 +496,11 @@ fn apply_cylindrical_face_offset(
             "cylindrical OffsetFace produces non-positive radius {new_radius} (from {radius} + {delta_radius})"
         )));
     }
+    ensure_exact_cylinder_offset(body, face_id, new_radius)?;
+    let side = if is_exterior_boss { 1.0 } else { -1.0 };
+    let old_volume = body.mass_properties(1.0)?.volume;
+    let annulus = std::f64::consts::PI * (new_radius * new_radius - radius * radius);
+    let expected_volume = old_volume + side * annulus * (s_max - s_min);
 
     let (delta_solid, delta_hist, bool_op, target_side_role) = if is_exterior_boss {
         if delta_radius > 0.0 {
@@ -566,6 +574,15 @@ fn apply_cylindrical_face_offset(
         })?;
 
     let (out_solid, mut bool_hist) = kernel_boolean(body, &delta_solid, bool_op)?;
+    let volume = out_solid.mass_properties(1.0)?.volume;
+    let widest = radius.max(new_radius);
+    let tolerance = BOOLEAN_SLIVER_MM * std::f64::consts::PI * widest * widest
+        + VOLUME_REL_TOL * old_volume.abs();
+    if (volume - expected_volume).abs() > tolerance {
+        return Err(offset_refusal(format!(
+            "the cylinder edit would give {volume} mm3, the exact offset is {expected_volume} mm3"
+        )));
+    }
     retarget_direct_edit_history(&mut bool_hist, &out_solid, face_id, delta_cyl_fid);
     enrich_and_validate_direct_edit(body, history_chain, out_solid, bool_hist, origin)
 }
