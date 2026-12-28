@@ -294,3 +294,36 @@ fn nested_and_stepped_tapers_leave_no_sealed_pocket() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn a_step_between_two_tapers_on_a_body_face_leaves_no_skin() -> TestResult {
+    let through =
+        format!("{CIRCLE}, z = 0 mm, distance = 20 mm, direction2_distance = 25 mm, cut = true");
+    assert_volume(BOX, &format!("{through}, direction2_draft = 5"), 22429.204)?;
+    let top = format!(
+        "{CIRCLE}, z = 20 mm, distance = 20 mm, draft = -5, direction2_end_condition = \"through_all\", cut = true"
+    );
+    assert_volume(BOX, &top, 21815.372)?;
+    let inside = format!(
+        "plane = xy, center = [13 mm, 17 mm], radius = 8 mm, z = 3 mm, up_to_face = \"{BOTTOM}\", face_tol = 30 mm, direction2_distance = 10 mm, direction2_draft = 5, cut = true"
+    );
+    assert_volume(BOX, &inside, 23396.814)
+}
+
+#[test]
+fn a_step_between_two_tapers_on_an_inner_floor_is_refused() -> TestResult {
+    let pocket = format!(
+        "{BOX}feature 3 extrude \"Pk\" body=1 deps=1 {{ plane = xy, origin_uv = [5 mm, 0 mm], width = 30 mm, height = 30 mm, z = 20 mm, distance = 10 mm, cut = true }}\n"
+    );
+    let params = format!(
+        "{CIRCLE}, z = 20 mm, distance = 10 mm, draft = -5, direction2_distance = 15 mm, cut = true"
+    );
+    let source = format!(
+        "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"B\"\n{pocket}feature 4 extrude \"E\" body=1 deps=3 {{ {params} }}\n"
+    );
+    let doc = CstDocument::parse(&source)?;
+    let part = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default());
+    let message = format!("{:?}", part.map(|p| p.bodies.len()));
+    assert!(message.contains("lies on a face of the body"), "{message}");
+    Ok(())
+}

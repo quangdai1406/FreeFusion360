@@ -10,6 +10,7 @@ mod pipe;
 mod primitives;
 mod sheet_metal;
 mod sliver;
+pub(crate) use sliver::flat_faces_meet;
 mod solid;
 mod split;
 mod step_import;
