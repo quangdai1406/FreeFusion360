@@ -4,6 +4,7 @@ mod booleans;
 mod forming;
 mod helpers;
 mod offset_thicken;
+mod pipe;
 mod primitives;
 mod sheet_metal;
 mod solid;
@@ -27,6 +28,7 @@ pub use helpers::{
 pub use offset_thicken::{
     kernel_offset_curved_face, kernel_offset_open_shell, kernel_offset_solid, kernel_thicken,
 };
+pub use pipe::kernel_pipe;
 pub use primitives::{
     kernel_cone, kernel_extrude, kernel_extrude_cylinder_or_ring, kernel_extrude_drafted,
     kernel_hole, kernel_prism, kernel_revolve, kernel_sphere, kernel_teardrop_hole, kernel_text3d,

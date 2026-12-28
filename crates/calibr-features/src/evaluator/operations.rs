@@ -16,10 +16,10 @@ use crate::kernel::{
     HistoryRoleKind, KernelSolid, enrich_step_history, kernel_boundary_surface, kernel_chamfer,
     kernel_draft, kernel_far_side_seat, kernel_fillet, kernel_helix_thread, kernel_hole,
     kernel_import_step_bodies, kernel_loft_surface, kernel_nurbs_loft, kernel_nurbs_sweep,
-    kernel_offset_open_shell, kernel_offset_solid, kernel_rib, kernel_shell, kernel_surface_extend,
-    kernel_surface_knit, kernel_surface_trim, kernel_sweep_profile_chain_solid,
-    kernel_sweep_surface, kernel_teardrop_hole, kernel_thicken, kernel_variable_fillet,
-    profile2d_to_nurbs_section, propagate_tangent_chain,
+    kernel_offset_open_shell, kernel_offset_solid, kernel_pipe, kernel_rib, kernel_shell,
+    kernel_surface_extend, kernel_surface_knit, kernel_surface_trim,
+    kernel_sweep_profile_chain_solid, kernel_sweep_surface, kernel_teardrop_hole, kernel_thicken,
+    kernel_variable_fillet, profile2d_to_nurbs_section, propagate_tangent_chain,
 };
 use crate::sheet_metal::{
     ChainedFlangeSpec, ChainedSheetMetalPart, ContourFlangeSpec, FlangeEdge, FlangeSpec, HemSpec,
@@ -30,7 +30,7 @@ use crate::spec::{
     BodyRole, BoundarySurfaceSpec, ChamferMode, ChamferOp, DatumAxisSource, DatumAxisSpec,
     DatumPlaneRef, DatumPlaneSpec, DatumPointSource, DatumPointSpec, DraftSpec, FilletOp,
     HelixThreadSpec, HoleKindSpec, HoleOp, ImportBodySpec, LoftSurfaceSpec, NurbsLoftFeatureSpec,
-    NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, ProfileSource, RibSpec,
+    NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PipeSpec, ProfileSource, RibSpec,
     SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec,
     SheetHemSpec, SheetJogSpec, ShellSpec, SketchPlaneSpec, SurfaceExtendSpec, SurfaceKnitSpec,
     SurfaceTrimSpec, SweepSurfaceSpec, ThickenSpec, VariableFilletSpec,
@@ -637,6 +637,33 @@ pub(super) fn eval_nurbs_sweep_feature(
         origin,
         tool_solid,
         tool_hist,
+        ctx.slots,
+    )
+}
+
+pub(super) fn eval_pipe_feature(
+    fid: FeatureId,
+    pipe: &PipeSpec,
+    ctx: &WaveEvalCtx<'_>,
+    origin: OriginFeature,
+) -> Result<EvalOutput, FeatureError> {
+    let (solid, mut hist) = kernel_pipe(pipe, origin)?;
+    enrich_step_history(
+        None,
+        None,
+        &solid,
+        origin,
+        HistoryRoleKind::Sweep,
+        &mut hist,
+    )?;
+    apply_generative_target(
+        pipe.target,
+        false,
+        BodyRole::Solid,
+        fid,
+        origin,
+        solid,
+        hist,
         ctx.slots,
     )
 }

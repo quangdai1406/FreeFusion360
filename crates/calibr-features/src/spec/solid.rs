@@ -11,6 +11,7 @@ use crate::direct_edit::DirectEditOp;
 use crate::error::FeatureError;
 use crate::hole_standards::HoleStandardRef;
 
+use super::pipe::PipeSpec;
 use super::sheet_metal::{
     SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec,
     SheetHemSpec, SheetJogSpec,
@@ -1391,6 +1392,8 @@ pub enum FeatureOp {
     VariableFillet(VariableFilletSpec),
     /// Curved NURBS solid sweep along a 3D spine.
     NurbsSweep(NurbsSweepFeatureSpec),
+    /// Circular pipe along one line or arc.
+    Pipe(PipeSpec),
     /// Curved NURBS solid loft through ordered closed sections and optional guide rails.
     NurbsLoft(NurbsLoftFeatureSpec),
     /// Open NURBS loft surface body.

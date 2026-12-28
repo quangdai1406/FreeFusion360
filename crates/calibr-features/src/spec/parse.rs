@@ -21,6 +21,7 @@ use super::parse_helpers::{
     req_len_vec3, req_string, req_usize, split_top_level_items, strip_quotes,
     target_merge_preference,
 };
+use super::pipe::parse_pipe_op;
 use super::sheet_metal::{
     opt_dir_vec2, parse_sheet_base_flange_op, parse_sheet_chained_flange_op,
     parse_sheet_contour_flange_op, parse_sheet_edge_flange_op, parse_sheet_hem_op,
@@ -401,6 +402,7 @@ pub fn parse_feature_op(
         "variable_fillet" => parse_variable_fillet_op(decl, params, default_body),
         "nurbs_sweep" => parse_nurbs_sweep_op(decl, params, default_body),
         "nurbs_loft" => parse_nurbs_loft_op(decl, params, default_body),
+        "pipe" => parse_pipe_op(decl, params, default_body),
         "datum_plane" => parse_datum_plane_op(decl, params, default_body),
         "datum_axis" => parse_datum_axis_op(decl, params, default_body),
         "datum_point" => parse_datum_point_op(decl, params, default_body),

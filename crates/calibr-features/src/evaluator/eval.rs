@@ -36,7 +36,7 @@ use super::operations::{
     eval_datum_plane_feature, eval_datum_point_feature, eval_draft_feature, eval_fillet_feature,
     eval_helix_thread_feature, eval_hole_feature, eval_import_body_feature,
     eval_loft_surface_feature, eval_nurbs_loft_feature, eval_nurbs_sweep_feature,
-    eval_offset_solid_feature, eval_rib_feature, eval_sheet_base_flange_feature,
+    eval_offset_solid_feature, eval_pipe_feature, eval_rib_feature, eval_sheet_base_flange_feature,
     eval_sheet_chained_flange_feature, eval_sheet_contour_flange_feature,
     eval_sheet_edge_flange_feature, eval_sheet_hem_feature, eval_sheet_jog_feature,
     eval_shell_feature, eval_surface_extend_feature, eval_surface_knit_feature,
@@ -376,6 +376,7 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
             touch.writes.insert(vf.body);
         }
         FeatureOp::NurbsSweep(sw) => touch.touch_target(sw.target),
+        FeatureOp::Pipe(p) => touch.touch_target(p.target),
         FeatureOp::NurbsLoft(lf) => touch.touch_target(lf.target),
         FeatureOp::LoftSurface(ls) => {
             for (bid, _) in &ls.section_edges {
@@ -880,6 +881,7 @@ fn evaluate_single_feature(
         FeatureOp::VariableFillet(vf) => eval_variable_fillet_feature(fid, vf, slots, origin),
         FeatureOp::NurbsSweep(sw) => eval_nurbs_sweep_feature(fid, sw, ctx, origin),
         FeatureOp::NurbsLoft(lf) => eval_nurbs_loft_feature(fid, lf, ctx, origin),
+        FeatureOp::Pipe(p) => eval_pipe_feature(fid, p, ctx, origin),
         FeatureOp::LoftSurface(ls) => eval_loft_surface_feature(fid, ls, ctx, origin),
         FeatureOp::SweepSurface(ss) => eval_sweep_surface_feature(fid, ss, ctx, origin),
         FeatureOp::BoundarySurface(bs) => eval_boundary_surface_feature(fid, bs, ctx, origin),
