@@ -16,7 +16,7 @@ use crate::spec::{
     TorusSpec, WedgeSpec,
 };
 
-use super::booleans::{kernel_boolean, kernel_draft};
+use super::booleans::{draft_faces, kernel_boolean};
 use super::helpers::{
     HistoryRoleKind, add3, check_finite3, cross3, dot3, enrich_step_history, neg3, norm3,
     normalize3, orthonormal_basis_from_normal, scale3, sub3,
@@ -1547,7 +1547,15 @@ pub(crate) fn kernel_extrude_drafted_about(
         angle_deg: draft_deg,
         faces: Vec::new(),
     };
-    kernel_draft(&base_solid, &draft_spec, neutral_origin, pull, &[], origin)
+    draft_faces(
+        &base_solid,
+        &draft_spec,
+        neutral_origin,
+        pull,
+        &[],
+        origin,
+        backward,
+    )
 }
 
 /// Converts a validated closed [`Profile2d`] into a [`NurbsSectionSpec`] either in local

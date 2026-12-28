@@ -1044,7 +1044,15 @@ pub(super) fn build_extrude_tool_solid(
         let (merged, mut bool_hist) = if (a1 - b2).abs() <= 1e-6 {
             kernel_sew_flush_solids(&solid1, &solid2, p1.plane_origin, n_hat, step_origin)?
         } else {
-            kernel_boolean(&solid1, &solid2, BooleanOp::Union)?
+            match kernel_boolean(&solid1, &solid2, BooleanOp::Union) {
+                Ok(joined) => joined,
+                Err(err) if (a2 - b1).abs() <= 1e-6 => {
+                    let seam = shift_profile_along_normal(&norm_profile, b1)?;
+                    kernel_sew_flush_solids(&solid2, &solid1, seam.plane_origin, n_hat, step_origin)
+                        .map_err(|_| err)?
+                }
+                Err(err) => return Err(err),
+            }
         };
         enrich_step_history(
             Some((&solid1, std::slice::from_ref(&hist1))),

@@ -259,3 +259,20 @@ fn c8_drafted_rectangle_booleans_are_exact_or_refused() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn a_drafted_cut_wider_than_the_body_still_cuts() -> TestResult {
+    assert_volume(
+        BOX,
+        "plane = xy@22 mm, origin_uv = [-10 mm, -10 mm], width = 60 mm, height = 50 mm, distance = 5, draft = 2, cut = true",
+        20400.0,
+    )
+}
+
+#[test]
+fn a_drafted_circle_cut_both_ways_from_mid_body_is_exact() -> TestResult {
+    let params = format!(
+        "plane = xy@18 mm, center = [20 mm, 15 mm], radius = 5 mm, up_to_face = \"{BOTTOM}\", draft = 2, direction2_up_to_face = \"{TOP}\", direction2_draft = 2, cut = true"
+    );
+    assert_volume(BOX, &params, 22601.665)
+}
