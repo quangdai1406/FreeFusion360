@@ -1461,6 +1461,18 @@ pub fn kernel_extrude_drafted(
     draft_deg: f64,
     origin: OriginFeature,
 ) -> Result<(KernelSolid, EvolutionHistory), FeatureError> {
+    kernel_extrude_drafted_about(profile, distance_mm, symmetric, draft_deg, 0.0, origin)
+}
+
+/// Like [`kernel_extrude_drafted`], with the sketch plane `neutral_mm` along the normal from the profile; a span ending there tapers along `-plane_normal`.
+pub(crate) fn kernel_extrude_drafted_about(
+    profile: &Profile2d,
+    distance_mm: f64,
+    symmetric: bool,
+    draft_deg: f64,
+    neutral_mm: f64,
+    origin: OriginFeature,
+) -> Result<(KernelSolid, EvolutionHistory), FeatureError> {
     if !draft_deg.is_finite() || draft_deg.abs() >= 89.0 {
         return Err(FeatureError::InvalidParameter(format!(
             "extrude draft_deg must be finite and in (-89, 89), got {draft_deg}"
@@ -1472,6 +1484,12 @@ pub fn kernel_extrude_drafted(
 
     let norm = profile.validate_and_normalize()?;
     let n_hat = norm.plane_normal()?;
+    let backward = !symmetric && neutral_mm > 1e-6 && neutral_mm >= distance_mm - 1e-6;
+    let pull = if backward {
+        [-n_hat[0], -n_hat[1], -n_hat[2]]
+    } else {
+        n_hat
+    };
 
     // Exact analytical frustum for circular profiles.
     if norm.holes.is_empty()
@@ -1479,12 +1497,10 @@ pub fn kernel_extrude_drafted(
         && let ProfileSegment2d::Circle { center, radius, .. } = norm.outer.segments[0]
     {
         let tan_a = draft_deg.to_radians().tan();
-        let (z_bot, r_bot, r_top) = if symmetric {
-            let half = 0.5 * distance_mm;
-            (-half, radius + half * tan_a, radius - half * tan_a)
-        } else {
-            (0.0, radius, radius - distance_mm * tan_a)
-        };
+        let z_bot = if symmetric { -0.5 * distance_mm } else { 0.0 };
+        let taper = if backward { -tan_a } else { tan_a };
+        let r_bot = radius - (z_bot - neutral_mm) * taper;
+        let r_top = radius - (z_bot + distance_mm - neutral_mm) * taper;
         if r_bot <= 1e-6 || r_top < 0.0 || (r_top <= 1e-6 && r_bot <= 1e-6) {
             return Err(FeatureError::InvalidParameter(format!(
                 "extrude draft_deg ({draft_deg}) collapses circular profile (r_bot={r_bot}, r_top={r_top})"
@@ -1518,22 +1534,20 @@ pub fn kernel_extrude_drafted(
 
     let (base_solid, _base_hist) =
         kernel_extrude(&norm, ExtrudeConfig::new(distance_mm, symmetric, origin))?;
+    let neutral_origin = [
+        norm.plane_origin[0] + neutral_mm * n_hat[0],
+        norm.plane_origin[1] + neutral_mm * n_hat[1],
+        norm.plane_origin[2] + neutral_mm * n_hat[2],
+    ];
     let draft_spec = DraftSpec {
         body: BodyId(0),
-        pull_direction: n_hat,
-        neutral_plane_origin_mm: norm.plane_origin,
+        pull_direction: pull,
+        neutral_plane_origin_mm: neutral_origin,
         neutral_face: None,
         angle_deg: draft_deg,
         faces: Vec::new(),
     };
-    kernel_draft(
-        &base_solid,
-        &draft_spec,
-        norm.plane_origin,
-        n_hat,
-        &[],
-        origin,
-    )
+    kernel_draft(&base_solid, &draft_spec, neutral_origin, pull, &[], origin)
 }
 
 /// Converts a validated closed [`Profile2d`] into a [`NurbsSectionSpec`] either in local

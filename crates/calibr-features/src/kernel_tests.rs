@@ -1007,3 +1007,21 @@ fn kernel_thicken_curved_loft_after_knit_completes_valid_solid()
     assert!(props.volume > 800.0 && props.volume < 2000.0);
     Ok(())
 }
+
+#[test]
+fn drafted_rectangle_ending_at_the_sketch_plane_narrows_away_from_it()
+-> Result<(), Box<dyn std::error::Error>> {
+    let outer = ProfileLoop2d::polygon(&[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]])?;
+    let below = shift_profile_along_normal(&Profile2d::xy(outer, Vec::new())?, -5.0)?;
+    let origin = OriginFeature::new(1, 0);
+    let (solid, _) = kernel_extrude_drafted_about(&below, 5.0, false, 10.0, 5.0, origin)?;
+    solid.validate()?;
+    let mass = solid.mass_properties(1.0)?;
+    assert!(
+        (mass.volume - 417.018).abs() < 0.001,
+        "volume {}",
+        mass.volume
+    );
+    assert!(mass.centroid[2] > -2.5, "centroid {:?}", mass.centroid);
+    Ok(())
+}
