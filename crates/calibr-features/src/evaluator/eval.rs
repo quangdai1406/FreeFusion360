@@ -27,6 +27,7 @@ use crate::spec::{
     ProfileSource, parse_feature_op,
 };
 
+use super::body_loss::refuse_body_loss;
 use super::features::{
     eval_align_feature, eval_boolean_feature, eval_drop_to_workplane_feature, eval_extrude_feature,
     eval_group_feature, eval_revolve_feature, eval_scale_feature,
@@ -594,6 +595,8 @@ fn evaluate_dag_waves(
             };
 
             if conflicts_with_wave {
+                wave_reads.extend(touch.reads);
+                wave_writes.extend(touch.writes);
                 next_remaining.push(fid);
                 continue;
             }
@@ -725,6 +728,8 @@ fn evaluate_dag_waves(
 
         for out in wave_outputs {
             let fid = out.feature_id;
+            let op = ops.get(&fid).ok_or(FeatureError::MissingFeature(fid))?;
+            refuse_body_loss(op, &out, &slots, &body_names)?;
             warnings.extend(out.warnings);
             let key_hash = wave_cp_keys
                 .get(&fid)
