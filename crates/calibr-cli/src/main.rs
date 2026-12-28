@@ -2,6 +2,8 @@
 
 mod axp_cmd;
 mod commands;
+#[cfg(test)]
+mod draft_tests;
 mod engineering;
 mod manufacturing;
 mod physics;

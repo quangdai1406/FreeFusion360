@@ -13,6 +13,7 @@ use numr::ops::{
 use numr::runtime::{Runtime, RuntimeClient};
 use serde::{Deserialize, Serialize};
 
+use crate::dfm_draft::draft_findings;
 use crate::error::{
     SimError, add3, check_float_dtype, cross3, dot3, norm3, scale3, solid_angle_winding, sub3,
     tensor_from_f64, tensor_to_f64,
@@ -70,7 +71,7 @@ pub struct DfmFinding {
     pub kind: DfmFindingKind,
     /// Offending B-Rep face identifier.
     pub face: FaceId,
-    /// Measured geometric metric (radius mm, L/D ratio, wall mm, draft deg, or overhang cos).
+    /// Measured geometric metric (radius mm, L/D ratio, wall mm, or signed draft deg).
     pub measured: f64,
     /// Configured limit threshold that was violated.
     pub limit: f64,
@@ -105,29 +106,8 @@ where
     check_float_dtype::<R>(dtype)?;
     validate_dfm_config(cfg)?;
 
-    match model.check_manifold_and_euler(solid) {
-        Ok(_) => {}
-        Err(
-            e @ (BrepError::OpenShell(_)
-            | BrepError::NonManifoldEdge(_)
-            | BrepError::EulerMismatch(_)),
-        ) => {
-            return Err(SimError::NonWatertight(e.to_string()));
-        }
-        Err(other) => return Err(SimError::Brep(other)),
-    }
-
-    let solid_ref = model.solids.get(solid).ok_or_else(|| {
-        SimError::Brep(BrepError::InvalidEntityId(format!(
-            "missing solid {solid:?}"
-        )))
-    })?;
-    let mut face_ids = Vec::new();
-    for &sh_id in std::iter::once(&solid_ref.outer_shell).chain(solid_ref.inner_shells.iter()) {
-        if let Some(sh) = model.shells.get(sh_id) {
-            face_ids.extend(sh.faces.iter().copied());
-        }
-    }
+    check_watertight(model, solid)?;
+    let face_ids = solid_face_ids(model, solid)?;
     let faces_checked = face_ids.len();
 
     let pull_len = norm3(cfg.pull_direction);
@@ -145,18 +125,20 @@ where
 
     // Group triangles per FaceId and compute axial extent along pull_direction.
     let mut face_tris: BTreeMap<FaceId, Vec<[usize; 3]>> = BTreeMap::new();
-    let mut d_min = f64::INFINITY;
     let mut d_max = f64::NEG_INFINITY;
     for &p in pts {
         let proj = dot3(p, pull_dir);
-        d_min = d_min.min(proj);
         d_max = d_max.max(proj);
     }
     for (&tri, &fid) in tris.iter().zip(tri_faces.iter()) {
         face_tris.entry(fid).or_default().push(tri);
     }
 
-    let mut findings = Vec::new();
+    let mut findings = draft_findings(model, &face_ids, &tess, cfg)?;
+    let d_min = pts
+        .iter()
+        .map(|&p| dot3(p, pull_dir))
+        .fold(f64::INFINITY, f64::min);
 
     // 1. Exact internal radius and cylindrical pocket L/D checks on B-Rep analytic/NURBS surfaces.
     for &fid in &face_ids {
@@ -263,11 +245,6 @@ where
 
     let p_t = tensor_from_f64::<R>(&p_flat, &[m, 3], dtype, device)?;
     let n_t = tensor_from_f64::<R>(&n_flat, &[m, 3], dtype, device)?;
-    let pull_t = tensor_from_f64::<R>(&pull_dir, &[3, 1], dtype, device)?;
-
-    // Vectorized draft alignment: pull_dots = N @ d  ([M, 1]).
-    let pull_dots_t = client.matmul(&n_t.contiguous()?, &pull_t.contiguous()?)?;
-    let pull_dots = tensor_to_f64(&pull_dots_t)?;
 
     // Vectorized pairwise Euclidean distances & opposing normal products ([M, M]).
     let dist_t = client.cdist(
@@ -298,7 +275,6 @@ where
     let neg_delta_n = tensor_to_f64(&neg_delta_n_t)?;
 
     // Aggregate per-face minimum wall thickness verified inside the solid.
-    let mesh_bvh = TriangleBvh::from_mesh(pts, tris);
     let face_bvhs: BTreeMap<FaceId, TriangleBvh> = face_tris
         .iter()
         .map(|(&fid, tris_f)| (fid, TriangleBvh::from_mesh(pts, tris_f)))
@@ -364,75 +340,7 @@ where
         }
     }
 
-    // 3. Aggregate per-face draft angles and 3-axis tool-access checks.
     let tol_z = 1e-3 * (d_max - d_min).max(1.0);
-    let mut draft_per_face: BTreeMap<FaceId, f64> = BTreeMap::new();
-    let mut undercut_per_face: BTreeMap<FaceId, f64> = BTreeMap::new();
-
-    for i in 0..m {
-        let fid = sample_faces[i];
-        let nd = pull_dots[i];
-        let p = sample_pts[i];
-        let proj = dot3(p, pull_dir);
-
-        // Side/angled walls (not horizontal caps/floors).
-        if nd.abs() < 0.985 {
-            let draft_deg = nd.abs().clamp(0.0, 1.0).asin().to_degrees();
-            if draft_deg + 1e-6 < cfg.min_draft_deg {
-                draft_per_face
-                    .entry(fid)
-                    .and_modify(|cur| *cur = cur.min(draft_deg))
-                    .or_insert(draft_deg);
-            }
-        }
-
-        if !cfg.five_axis {
-            let is_bottom_base = nd <= -0.985 && (proj - d_min).abs() <= tol_z;
-            if !is_bottom_base
-                && (nd < -1e-3
-                    || ray_hits_overhang(
-                        p,
-                        sample_normals[i],
-                        fid,
-                        pull_dir,
-                        pts,
-                        tris,
-                        tri_faces,
-                        &mesh_bvh,
-                    ))
-            {
-                undercut_per_face
-                    .entry(fid)
-                    .and_modify(|cur| *cur = cur.min(nd))
-                    .or_insert(nd);
-            }
-        }
-    }
-
-    for (fid, measured) in draft_per_face {
-        findings.push(DfmFinding {
-            kind: DfmFindingKind::InsufficientDraft,
-            face: fid,
-            measured,
-            limit: cfg.min_draft_deg,
-            message: format!(
-                "wall draft angle {measured:.2} deg is below minimum {:.2} deg",
-                cfg.min_draft_deg
-            ),
-        });
-    }
-
-    for (fid, measured) in undercut_per_face {
-        findings.push(DfmFinding {
-            kind: DfmFindingKind::UndercutToolAccess,
-            face: fid,
-            measured,
-            limit: 0.0,
-            message: format!(
-                "face is inaccessible or shadowed along 3-axis pull direction (cos = {measured:.3})"
-            ),
-        });
-    }
 
     // 4. Planar recessed pocket depth-to-width check.
     for &fid in &face_ids {
@@ -511,7 +419,34 @@ where
     })
 }
 
-fn validate_dfm_config(cfg: &DfmConfig) -> Result<(), SimError> {
+pub(crate) fn check_watertight(model: &BrepModel, solid: SolidId) -> Result<(), SimError> {
+    match model.check_manifold_and_euler(solid) {
+        Ok(_) => Ok(()),
+        Err(
+            e @ (BrepError::OpenShell(_)
+            | BrepError::NonManifoldEdge(_)
+            | BrepError::EulerMismatch(_)),
+        ) => Err(SimError::NonWatertight(e.to_string())),
+        Err(other) => Err(SimError::Brep(other)),
+    }
+}
+
+pub(crate) fn solid_face_ids(model: &BrepModel, solid: SolidId) -> Result<Vec<FaceId>, SimError> {
+    let solid_ref = model.solids.get(solid).ok_or_else(|| {
+        SimError::Brep(BrepError::InvalidEntityId(format!(
+            "missing solid {solid:?}"
+        )))
+    })?;
+    let mut face_ids = Vec::new();
+    for &sh_id in std::iter::once(&solid_ref.outer_shell).chain(solid_ref.inner_shells.iter()) {
+        if let Some(sh) = model.shells.get(sh_id) {
+            face_ids.extend(sh.faces.iter().copied());
+        }
+    }
+    Ok(face_ids)
+}
+
+pub(crate) fn validate_dfm_config(cfg: &DfmConfig) -> Result<(), SimError> {
     if !cfg.min_internal_radius_mm.is_finite() || cfg.min_internal_radius_mm <= 0.0 {
         return Err(SimError::InvalidParameter(
             "min_internal_radius_mm must be finite and > 0".to_string(),
@@ -532,7 +467,8 @@ fn validate_dfm_config(cfg: &DfmConfig) -> Result<(), SimError> {
             "min_draft_deg must be finite and in [0, 90)".to_string(),
         ));
     }
-    if norm3(cfg.pull_direction) <= 1e-12 {
+    let pull_len = norm3(cfg.pull_direction);
+    if !pull_len.is_finite() || pull_len <= 1e-12 {
         return Err(SimError::InvalidParameter(
             "pull_direction must have non-zero norm".to_string(),
         ));
@@ -739,37 +675,6 @@ fn nurbs_min_concave_radius(face: &cadr::brep::Face, u: f64, v: f64) -> Option<f
     } else {
         None
     }
-}
-
-#[allow(clippy::too_many_arguments)]
-fn ray_hits_overhang(
-    origin: [f64; 3],
-    origin_normal: [f64; 3],
-    origin_face: FaceId,
-    dir: [f64; 3],
-    pts: &[[f64; 3]],
-    tris: &[[usize; 3]],
-    tri_faces: &[FaceId],
-    bvh: &TriangleBvh,
-) -> bool {
-    let start = [
-        origin[0] + 1e-3 * dir[0] + 1e-3 * origin_normal[0],
-        origin[1] + 1e-3 * dir[1] + 1e-3 * origin_normal[1],
-        origin[2] + 1e-3 * dir[2] + 1e-3 * origin_normal[2],
-    ];
-    for hit in bvh.ray_intersect_all(start, dir, 1e-3, f64::INFINITY, 1e-12, 0.0) {
-        let ti = hit.triangle_index;
-        if tri_faces[ti] == origin_face {
-            continue;
-        }
-        let [i0, i1, i2] = tris[ti];
-        let tri_n = cross3(sub3(pts[i1], pts[i0]), sub3(pts[i2], pts[i0]));
-        let tri_n_len = norm3(tri_n);
-        if tri_n_len > 1e-15 && dot3(tri_n, dir) < -1e-4 * tri_n_len {
-            return true;
-        }
-    }
-    false
 }
 
 /// Mold tooling visibility and draft classification for a surface mesh triangle.
