@@ -11,14 +11,17 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::FeatureError;
 use crate::kernel::{
-    HistoryRoleKind, KernelSolid, enrich_step_history, kernel_boolean, kernel_draft,
-    kernel_extrude, kernel_extrude_cylinder_or_ring, kernel_offset_curved_face,
-    retarget_direct_edit_history, shift_profile_along_normal,
+    HistoryRoleKind, KernelSolid, SweptBand, enrich_step_history, ensure_exact_cylinder_offset,
+    kernel_boolean, kernel_draft, kernel_extrude, kernel_extrude_cylinder_or_ring,
+    kernel_offset_curved_face, offset_refusal, retarget_direct_edit_history,
+    shift_profile_along_normal,
 };
 use crate::spec::DraftSpec;
 
 const MIN_EDIT_MAG_MM: f64 = 1e-6;
 const DIRECT_EDIT_TOL_MM: f64 = 1e-6;
+const DELTA_VOLUME_REL_TOL: f64 = 1e-3;
+const BODY_VOLUME_REL_TOL: f64 = 1e-9;
 
 /// Non-destructive direct-edit delta operation layered on top of a parametric solid body.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -31,7 +34,7 @@ pub enum DirectEditOp {
         delta_mm: [f64; 3],
     },
     /// Offset a resolved face (`Plane`, `Cylinder`, `Sphere`, `Cone`, `Torus`, or `Nurbs`)
-    /// along its outward unit normal by `distance_mm`.
+    /// along its outward unit normal by `distance_mm`; curved cases not provably exact are refused.
     OffsetFace {
         /// Persistent topological anchor resolving strictly to the face to offset.
         target: EntityAnchor,
@@ -493,63 +496,40 @@ fn apply_cylindrical_face_offset(
             "cylindrical OffsetFace produces non-positive radius {new_radius} (from {radius} + {delta_radius})"
         )));
     }
+    let side = if is_exterior_boss { 1.0 } else { -1.0 };
+    let old_volume = body.mass_properties(1.0)?.volume;
+    let annulus = std::f64::consts::PI * (new_radius * new_radius - radius * radius);
+    let expected_volume = old_volume + side * annulus * (s_max - s_min);
 
-    let (delta_solid, delta_hist, bool_op, target_side_role) = if is_exterior_boss {
-        if delta_radius > 0.0 {
-            let (cyl, hist) = kernel_extrude_cylinder_or_ring(
-                cyl_origin, axis, s_min, s_max, new_radius, None, origin,
-            )?;
-            (cyl, hist, BooleanOp::Union, LocalRole::Side { index: 0 })
-        } else {
-            let outer_trim = radius + 0.5 * (radius - new_radius).max(0.5);
-            let (ring, hist) = kernel_extrude_cylinder_or_ring(
-                cyl_origin,
-                axis,
-                s_min,
-                s_max,
-                outer_trim,
-                Some(new_radius),
-                origin,
-            )?;
-            (
-                ring,
-                hist,
-                BooleanOp::Difference,
-                LocalRole::Side { index: 1 },
-            )
-        }
-    } else if delta_radius > 0.0 {
-        // Enlarging an interior bore from `radius` to `new_radius`: subtract cylinder of `new_radius`.
-        // Pad open axial ends slightly so the cutting cylinder caps never graze coplanar planar faces.
-        let pad = 0.5 * (s_max - s_min).clamp(0.1, 2.0);
-        let (cyl, hist) = kernel_extrude_cylinder_or_ring(
-            cyl_origin,
-            axis,
-            s_min - pad,
-            s_max + pad,
-            new_radius,
-            None,
-            origin,
-        )?;
-        (
-            cyl,
-            hist,
-            BooleanOp::Difference,
-            LocalRole::Side { index: 0 },
-        )
-    } else {
-        // Shrinking an interior bore from `radius` to `new_radius`: union annular sleeve `[new_radius, radius]`.
-        let (ring, hist) = kernel_extrude_cylinder_or_ring(
-            cyl_origin,
-            axis,
-            s_min,
-            s_max,
-            radius,
+    let grows = delta_radius > 0.0;
+    let (inner, outer, pad) = match (is_exterior_boss, grows) {
+        (true, true) => (None, new_radius, 0.0),
+        (true, false) => (
             Some(new_radius),
-            origin,
-        )?;
-        (ring, hist, BooleanOp::Union, LocalRole::Side { index: 1 })
+            radius + 0.5 * (radius - new_radius).max(0.5),
+            0.0,
+        ),
+        (false, true) => (None, new_radius, 0.5 * (s_max - s_min).clamp(0.1, 2.0)),
+        (false, false) => (Some(new_radius), radius, 0.0),
     };
+    let band = SweptBand {
+        inner,
+        outer,
+        low: s_min - pad,
+        high: s_max + pad,
+    };
+    ensure_exact_cylinder_offset(body, face_id, new_radius, &band)?;
+    let bool_op = if is_exterior_boss == grows {
+        BooleanOp::Union
+    } else {
+        BooleanOp::Difference
+    };
+    let target_side_role = LocalRole::Side {
+        index: u32::from(inner.is_some()),
+    };
+    let (delta_solid, delta_hist) = kernel_extrude_cylinder_or_ring(
+        cyl_origin, axis, band.low, band.high, outer, inner, origin,
+    )?;
 
     let delta_cyl_fid = delta_solid
         .find_face_by_origin_role(&delta_hist, origin, target_side_role)
@@ -566,6 +546,14 @@ fn apply_cylindrical_face_offset(
         })?;
 
     let (out_solid, mut bool_hist) = kernel_boolean(body, &delta_solid, bool_op)?;
+    let volume = out_solid.mass_properties(1.0)?.volume;
+    let tolerance = DELTA_VOLUME_REL_TOL * (annulus * (s_max - s_min)).abs()
+        + BODY_VOLUME_REL_TOL * old_volume.abs();
+    if (volume - expected_volume).abs() > tolerance {
+        return Err(offset_refusal(format!(
+            "the cylinder edit would give {volume} mm3, the exact offset is {expected_volume} mm3"
+        )));
+    }
     retarget_direct_edit_history(&mut bool_hist, &out_solid, face_id, delta_cyl_fid);
     enrich_and_validate_direct_edit(body, history_chain, out_solid, bool_hist, origin)
 }
