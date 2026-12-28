@@ -99,7 +99,7 @@ impl CylinderFaces {
                             center_xy: hole.center,
                             diameter_mm: hole.diameter,
                             top_z_mm: hole.z_max,
-                            depth_mm: (hole.z_max - hole.z_min).max(0.5),
+                            depth_mm: hole.z_max - hole.z_min,
                             obstructed: !hole.vertical || gap > FULL_GAP,
                         },
                         bottom_z: hole.z_min,

@@ -1,5 +1,6 @@
 //! Drilling cycle tests: chip break, tap, bore and fine bore.
 
+use calibr_cam::{BrepHoleFeature, ToolLibrary, drill_cycle_for_hole};
 use calibr_cam::{
     CamError, CamProgram, DrillCycleConfig, DrillCycleKind, DrillHole, GateResult,
     IndexedOperation, IndexedWorkPlane, PostDialect, SafetyGateConfig, StockSpec, ToolKind,
@@ -234,6 +235,169 @@ fn hole_cycles_cut_cleanly_but_leave_the_floor_uncut() -> Result<(), CamError> {
             assert!(report.flute_overruns.is_empty(), "{report:?}");
             assert_eq!(report.uncut_result, GateResult::Failed, "{report:?}");
             assert!(!report.passed, "{report:?}");
+        }
+    }
+    Ok(())
+}
+
+fn brep_hole(diameter_mm: f64) -> BrepHoleFeature {
+    BrepHoleFeature {
+        center_xy: [10.0, 12.5],
+        diameter_mm,
+        top_z_mm: 10.0,
+        depth_mm: 8.0,
+        obstructed: false,
+    }
+}
+
+fn twist(id: u32, diameter_mm: f64, flute_mm: f64) -> ToolSpec {
+    ToolSpec::twist_drill(id, diameter_mm, flute_mm, 500.0, 500.0)
+}
+
+fn refusal(hole: &BrepHoleFeature, tools: &ToolLibrary) -> Result<String, String> {
+    match drill_cycle_for_hole(hole, tools) {
+        Ok(steps) => Err(format!("{hole:?} accepted: {steps:?}")),
+        Err(err) => Ok(err.to_string()),
+    }
+}
+
+#[test]
+fn a_brep_hole_gets_one_unaltered_twist_drill_and_a_peck() -> Result<(), CamError> {
+    let tap = ToolSpec::builder(ToolKind::Tap)
+        .id(1)
+        .diameter_mm(5.0)
+        .flute_length_mm(20.0)
+        .thread_pitch_mm(0.8)
+        .rpm(500.0)
+        .feed_mm_min(400.0)
+        .plunge_mm_min(400.0)
+        .validate()?;
+    let sizes = [(4.134, 6.201), (4.2, 6.3), (1.0, 2.0), (6.0, 9.0)];
+    for (diameter, q_mm) in sizes {
+        let drill = twist(7, diameter, 8.0);
+        let tools = ToolLibrary::new(vec![tap.clone(), drill.clone()])?;
+        let steps = drill_cycle_for_hole(&brep_hole(diameter), &tools)?;
+        let [(tool, DrillCycleKind::Peck { q_mm: q })] = steps.as_slice() else {
+            return Err(CamError::InvalidParameter(format!("{steps:?}")));
+        };
+        assert_eq!(tool, &drill);
+        assert!((q - q_mm).abs() < 1.0e-9, "{q}");
+    }
+    Ok(())
+}
+
+#[test]
+fn only_an_exact_long_enough_twist_drill_is_chosen_by_lowest_id() -> Result<(), CamError> {
+    let spot = ToolSpec::builder(ToolKind::SpotDrill)
+        .id(1)
+        .diameter_mm(6.0)
+        .flute_length_mm(20.0)
+        .point_angle_deg(90.0)
+        .rpm(500.0)
+        .feed_mm_min(500.0)
+        .plunge_mm_min(500.0)
+        .validate()?;
+    let mill = ToolSpec::flat_endmill(2, 6.0, 20.0, 500.0, 500.0, 500.0);
+    let wrong = [
+        spot,
+        mill,
+        twist(3, 5.998, 20.0),
+        twist(4, 6.002, 20.0),
+        twist(5, 6.0, 7.999),
+    ];
+    let none = ToolLibrary::new(wrong.to_vec())?;
+    let message = refusal(&brep_hole(6.0), &none).map_err(CamError::InvalidParameter)?;
+    for part in ["D6 mm", "X10", "Y12.5", "no twist drill"] {
+        assert!(message.contains(part), "{message}");
+    }
+    let mut all = wrong.to_vec();
+    all.extend([twist(9, 6.0, 30.0), twist(8, 6.0005, 8.0)]);
+    let steps = drill_cycle_for_hole(&brep_hole(6.0), &ToolLibrary::new(all)?)?;
+    assert_eq!(steps.iter().map(|s| s.0.id).collect::<Vec<_>>(), [8]);
+    Ok(())
+}
+
+#[test]
+fn obstructed_tiny_and_non_finite_holes_are_refused_with_a_reason() -> Result<(), CamError> {
+    let tools = ToolLibrary::new(vec![
+        twist(1, 6.0, 20.0),
+        twist(2, 0.2, 20.0),
+        twist(3, 0.1, 20.0),
+    ])?;
+    let good = brep_hole(6.0);
+    let mut bad = vec![
+        BrepHoleFeature {
+            obstructed: true,
+            ..good
+        },
+        brep_hole(0.2),
+        brep_hole(0.1),
+        brep_hole(0.0),
+        brep_hole(-6.0),
+        brep_hole(f64::NAN),
+        brep_hole(f64::INFINITY),
+    ];
+    for value in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        bad.push(BrepHoleFeature {
+            depth_mm: value,
+            ..good
+        });
+    }
+    for value in [f64::NAN, f64::NEG_INFINITY] {
+        bad.push(BrepHoleFeature {
+            top_z_mm: value,
+            ..good
+        });
+        bad.push(BrepHoleFeature {
+            center_xy: [value, 12.5],
+            ..good
+        });
+        bad.push(BrepHoleFeature {
+            center_xy: [10.0, value],
+            ..good
+        });
+    }
+    for hole in bad {
+        let message = refusal(&hole, &tools).map_err(CamError::InvalidParameter)?;
+        let [x, y] = hole.center_xy;
+        for part in [
+            format!("D{} mm", hole.diameter_mm),
+            format!("X{x} Y{y}"),
+            "is not drilled: ".to_string(),
+        ] {
+            assert!(message.contains(&part), "{message}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn an_accepted_brep_hole_posts_g83_to_its_true_depth() -> Result<(), CamError> {
+    for (depth_mm, z_word) in [(8.0, "Z2.000"), (0.3, "Z9.700")] {
+        let hole = BrepHoleFeature {
+            depth_mm,
+            ..brep_hole(6.0)
+        };
+        let tools = ToolLibrary::new(vec![drill_tool()])?;
+        for (tool, cycle) in drill_cycle_for_hole(&hole, &tools)? {
+            let cfg = DrillCycleConfig {
+                name: "HOLE".to_string(),
+                holes: vec![DrillHole {
+                    center_xy: hole.center_xy,
+                    top_z_mm: hole.top_z_mm,
+                    depth_mm: hole.depth_mm,
+                }],
+                peck_depth_mm: None,
+                retract_clearance_mm: 2.0,
+                safe_z_mm: 20.0,
+            };
+            let op = generate_hole_cycle(&tool, &cfg, cycle)?;
+            let code = post_process_gcode(&program(op), PostDialect::Fanuc)?;
+            let line = code.lines().find(|l| l.starts_with("G83"));
+            assert!(
+                line.is_some_and(|l| l.contains(z_word) && l.contains("Q9.000")),
+                "{code}"
+            );
         }
     }
     Ok(())

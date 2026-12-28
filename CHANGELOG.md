@@ -9,12 +9,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `calibr_cam::drill_cycle_for_hole` maps an extracted B-Rep hole to one peck drill step with a library twist drill of the same diameter and enough flute length, or returns the reason it is not drilled.
 - `calibr_cam::check_lathe_collisions` (library only): tests a G18 turning path against a caller-given chuck face and radius. An empty hit list means not checked, not safe: insert outline, holder, turret, tailstock, stock and the first approach are not modelled.
 - `calibr_cam::generate_waterline` (library only; no CLI, app, AXP or post access): constant-Z finishing with a ball end mill around one closed convex boss whose only downward faces lie at the mesh bottom; other meshes and tools are refused. It assumes roughed stock, does not check stock, fixtures or table, and does not finish flat tops.
 - The CAM Tools tab can load a cutting data file (JSON rows of `source`, `tool_kind`, `material`, `diameter_min_mm`, `diameter_max_mm`, `vc_m_min`, `fz_mm`, with `tool_kind` such as `FlatEndMill`; none are shipped) and, from a typed material, flute count and optional maximum spindle speed, shows the advised spindle speed and feed with the row's source. Confirm writes them to the selected tool only.
 
 ### Fixed
 
+- B-Rep CAM feature extraction no longer deepens shallow holes or thin parts to 0.5 mm: hole depth and part bottom are the real geometry, so drilling, contouring and pocketing stop there. Through pockets in parts thinner than 0.5 mm are now found.
 - `post_process_gcode` and `post_process_with_template` now refuse any program with a lathe (G18 or turning) operation; before, they wrote radius X words under a mill header. The safety gates report such a program as not checked, with no G-code.
 - The draft check (`calibr dfm`, the app DFM lint, AXP hygiene warnings) now uses signed draft from exact surface normals on every face: a negative draft is an undercut (and also below the limit, except on a face that looks straight down), curved walls and shallow slopes are no longer skipped or misread from facets, faces hidden under an overhang are flagged, and a non-finite pull direction is an error. The `measured` value of an undercut finding is now the signed draft in degrees (it was a cosine). A body that AXP cannot check is reported as "not checked". `calibr_sim::design_advice` (library only) returns the same draft findings. Known limit: a shadow narrower than the tessellation chord tolerance (0.05 mm) on a curved face can be missed.
 - The rapid-into-stock check now starts each operation where the previous one ended, so a first rapid that leaves a deep cut without a retract is refused (`calibr cam`, the app, AXP and `calibr_py`); before, it was not checked. The simulation also sweeps a feed move that opens an operation from that position.

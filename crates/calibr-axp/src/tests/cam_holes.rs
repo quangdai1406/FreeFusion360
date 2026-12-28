@@ -159,3 +159,48 @@ fn a_contour_that_would_cut_a_web_inside_an_edge_notch_is_refused() -> TestResul
     assert!(features.outer_obstructed);
     Ok(())
 }
+
+#[test]
+fn shallow_hole_and_thin_part_depths_are_not_inflated() -> TestResult {
+    let shallow = format!(
+        "{PLATE}{}",
+        hole(20.0, "-z").replace("depth = 8 mm", "depth = 0.3 mm")
+    );
+    let thin = format!(
+        "{}{}",
+        PLATE.replace("height = 20 mm", "height = 0.3 mm"),
+        hole(0.3, "-z")
+    );
+    let pocket = format!(
+        "{}feature 2 cut \"c\" body=1 deps=1 {{\n    plane = \"xy\"\n    origin_uv = [10 mm, 10 mm]\n    width = 20 mm\n    height = 20 mm\n    distance = 0.3 mm\n}}\n",
+        PLATE.replace("height = 20 mm", "height = 0.3 mm")
+    );
+    for (name, body, holes, pockets) in [
+        ("shallow", shallow, 1, 1),
+        ("thin", thin, 1, 0),
+        ("thin pocket", pocket, 0, 1),
+    ] {
+        let doc = CstDocument::parse(&body)?;
+        let eval = evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+        let part = eval.bodies.values().next().ok_or("no body")?;
+        let found = extract_brep_machining_features(&part.solid.model, part.solid.solid)?;
+        assert_eq!(found.holes.len(), holes, "{name}");
+        assert_eq!(found.pockets.len(), pockets, "{name}");
+        for hole in &found.holes {
+            assert!((hole.depth_mm - 0.3).abs() < 1.0e-9, "{name}: {hole:?}");
+        }
+        let height = if name == "shallow" { 20.0 } else { 0.3 };
+        assert!(
+            (found.z_top_mm - found.z_bottom_mm - height).abs() < 1.0e-9,
+            "{name}"
+        );
+        let floor = if name == "shallow" { 19.7 } else { 0.0 };
+        for pocket in &found.pockets {
+            assert!(
+                (pocket.bottom_z_mm - floor).abs() < 1.0e-9,
+                "{name}: {pocket:?}"
+            );
+        }
+    }
+    Ok(())
+}
