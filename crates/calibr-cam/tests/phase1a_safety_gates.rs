@@ -2,9 +2,9 @@
 
 use calibr_cam::{
     CamError, CamProgram, Contour2dConfig, ContourSide, GateResult, LatheProfilePoint,
-    LatheTurningConfig, PostDialect, PostTemplate, SafetyGateConfig, StockSpec, ToolSpec,
-    TriangleSurface, WorkCoordinateSystem, generate_contour_2d, generate_lathe_turning,
-    run_safety_gates, run_safety_gates_with_template,
+    LatheTurningConfig, MachiningPlane, PostDialect, PostTemplate, SafetyGateConfig,
+    SafetyGateReport, StockSpec, ToolSpec, TriangleSurface, WorkCoordinateSystem,
+    generate_contour_2d, generate_lathe_turning, run_safety_gates, run_safety_gates_with_template,
 };
 
 fn box_surface(max: [f64; 3]) -> Result<TriangleSurface, CamError> {
@@ -135,7 +135,31 @@ fn gate_runner_reports_not_checked_for_lathe_ops() -> Result<(), CamError> {
     ));
     assert!(matches!(report.gouge_result, GateResult::NotChecked { .. }));
     assert!(!report.passed);
+    assert_unposted(&report);
+
+    let mut kind_only = program.clone();
+    kind_only.operations[0].plane = MachiningPlane::Xy;
+    let mut mixed = program.clone();
+    mixed.operations.extend(contour_program(15.0)?.operations);
+    for other in [kind_only, mixed] {
+        let report = run_safety_gates(&other, &target, &config())?;
+        assert_unposted(&report);
+        assert!(matches!(
+            report.collisions[0].1,
+            GateResult::NotChecked { .. }
+        ));
+    }
     Ok(())
+}
+
+fn assert_unposted(report: &SafetyGateReport) {
+    assert!(report.gcode.is_empty());
+    assert!(matches!(report.lint_result, GateResult::NotChecked { .. }));
+    assert!(matches!(report.gouge_result, GateResult::NotChecked { .. }));
+    assert!(matches!(report.uncut_result, GateResult::NotChecked { .. }));
+    assert!(!report.lint.passed);
+    assert!(report.rapids_unchecked);
+    assert!(!report.passed);
 }
 
 #[test]

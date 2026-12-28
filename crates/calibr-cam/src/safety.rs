@@ -8,10 +8,13 @@ use numr::runtime::cpu::{CpuDevice, CpuRuntime};
 use crate::collision::{CollisionReport, check_toolpath_collisions};
 use crate::dexel::{DexelGrid, GougeReport, verify_toolpath_gouges_with_runtime};
 use crate::error::CamError;
-use crate::post::{GcodeLintReport, PostDialect, lint_gcode_safety, post_process_with_template};
+use crate::post::{
+    GcodeLintReport, GcodeSummary, LATHE_REFUSAL, PostDialect, lint_gcode_safety,
+    post_process_with_template,
+};
 use crate::post_template::PostTemplate;
 use crate::rapid::{RapidCheck, RapidHit, check_program_rapids};
-use crate::toolpath::{CamProgram, MachiningPlane, TriangleSurface};
+use crate::toolpath::{CamProgram, MachiningPlane, ToolpathOperation, TriangleSurface};
 use crate::uncut::{UncutReport, check_uncut, unsupported_program};
 
 /// Outcome of one safety gate.
@@ -48,7 +51,7 @@ pub struct SafetyGateConfig {
 /// Result of every gate for one program.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SafetyGateReport {
-    /// Posted G-code that the lint ran on.
+    /// Posted G-code that the lint ran on; empty for a program with a lathe operation.
     pub gcode: String,
     /// Lint report for [`SafetyGateReport::gcode`].
     pub lint: GcodeLintReport,
@@ -161,18 +164,25 @@ where
     R::Client: BinaryOps<R> + ReduceOps<R> + ScalarOps<R>,
 {
     program.validate()?;
-    let gcode = post_process_with_template(program, template)?;
-    let lint = lint_gcode_safety(&gcode, cfg.min_rapid_z_mm, cfg.expect_indexed_planes)?;
-    let lint_result = if lint.passed {
-        GateResult::Passed
+    let has_non_milling = program.operations.iter().any(ToolpathOperation::is_lathe);
+    let (gcode, lint, lint_result) = if has_non_milling {
+        (
+            String::new(),
+            unposted_lint(),
+            GateResult::NotChecked {
+                reason: LATHE_REFUSAL.to_string(),
+            },
+        )
     } else {
-        GateResult::Failed
+        let gcode = post_process_with_template(program, template)?;
+        let lint = lint_gcode_safety(&gcode, cfg.min_rapid_z_mm, cfg.expect_indexed_planes)?;
+        let result = if lint.passed {
+            GateResult::Passed
+        } else {
+            GateResult::Failed
+        };
+        (gcode, lint, result)
     };
-
-    let has_non_milling = program
-        .operations
-        .iter()
-        .any(|op| op.plane != MachiningPlane::Xy);
     let mut flute_overruns = Vec::new();
     let mut uncut = None;
     let mut uncut_result = GateResult::NotChecked {
@@ -228,7 +238,7 @@ where
 
     let mut collisions = Vec::with_capacity(program.operations.len());
     for op in &program.operations {
-        if op.plane == MachiningPlane::Xy {
+        if op.plane == MachiningPlane::Xy && !op.is_lathe() {
             let report = check_toolpath_collisions(op, target, cfg.collision_tol_mm)?;
             let result = if report.passed {
                 GateResult::Passed
@@ -271,4 +281,26 @@ where
         collisions,
         passed: all_passed,
     })
+}
+
+fn unposted_lint() -> GcodeLintReport {
+    GcodeLintReport {
+        summary: GcodeSummary {
+            line_count: 0,
+            g_codes: Default::default(),
+            m_codes: Default::default(),
+            has_percent_framing: false,
+            has_program_end: false,
+            has_safe_retract: false,
+        },
+        min_observed_rapid_z_mm: None,
+        low_rapid_count: 0,
+        spindle_off_cut_count: 0,
+        missing_safe_retract_before_index_count: 0,
+        unbalanced_workplane_count: 0,
+        missing_spindle_stop: false,
+        missing_coolant_off: false,
+        warnings: vec![LATHE_REFUSAL.to_string()],
+        passed: false,
+    }
 }

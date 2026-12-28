@@ -6,11 +6,11 @@ use std::path::PathBuf;
 use cadr::brep::{TessellationLod, make_sphere};
 use calibr_cam::{
     AdaptivePocketConfig, CamError, CamProgram, Contour2dConfig, ContourSide, DrillCycleConfig,
-    DrillHole, LatheProfilePoint, LatheTurningConfig, ParallelFinishConfig, PostDialect,
-    PostTemplate, StockSpec, ToolSpec, TriangleSurface, WorkCoordinateSystem, WorkOffset,
-    generate_adaptive_pocket, generate_contour_2d, generate_drill_cycles, generate_lathe_turning,
-    generate_parallel_surface_finish, lint_gcode_safety, post_process_gcode,
-    post_process_with_template,
+    DrillHole, LatheProfilePoint, LatheTurningConfig, MachiningPlane, OperationKind,
+    ParallelFinishConfig, PostDialect, PostTemplate, StockSpec, ToolSpec, TriangleSurface,
+    WorkCoordinateSystem, WorkOffset, generate_adaptive_pocket, generate_contour_2d,
+    generate_drill_cycles, generate_lathe_turning, generate_parallel_surface_finish,
+    lint_gcode_safety, post_process_gcode, post_process_with_template,
 };
 
 const DIALECTS: [(PostDialect, &str); 5] = [
@@ -244,7 +244,6 @@ fn programs() -> Result<Vec<(&'static str, CamProgram)>, CamError> {
         ("three_axis_safe", three_axis_safe()?),
         ("bracket", bracket()?),
         ("five_axis_dome", five_axis_dome()?),
-        ("lathe_stepped_shaft", lathe_stepped_shaft()?),
         ("inner_contour_and_spot", inner_contour_and_spot()?),
     ])
 }
@@ -254,6 +253,33 @@ fn golden_path(dialect: &str, program: &str) -> PathBuf {
         .join("tests")
         .join("golden")
         .join(format!("{dialect}_{program}.nc"))
+}
+
+#[test]
+fn every_dialect_and_entry_point_refuses_lathe_operations() -> Result<(), CamError> {
+    let lathe = lathe_stepped_shaft()?;
+    let mut mixed = three_axis_safe()?;
+    mixed.operations.extend(lathe.operations.clone());
+    let mut plane_only = three_axis_safe()?;
+    plane_only.operations[0].plane = MachiningPlane::Xz;
+    let mut kind_only = three_axis_safe()?;
+    kind_only.operations[0].kind = OperationKind::LatheTurning;
+    for program in [lathe, mixed, plane_only, kind_only] {
+        for (dialect, dialect_name) in DIALECTS {
+            for result in [
+                post_process_gcode(&program, dialect),
+                post_process_with_template(&program, &PostTemplate::builtin(dialect)),
+            ] {
+                assert!(
+                    matches!(&result, Err(e) if e.to_string().contains(
+                        "lathe output not checked: this post writes G17 XY operations only"
+                    )),
+                    "{dialect_name} {result:?}"
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 #[test]
@@ -277,7 +303,7 @@ fn current_post_output_matches_golden_bytes() -> Result<(), Box<dyn std::error::
             checked += 1;
         }
     }
-    assert_eq!(checked, 25);
+    assert_eq!(checked, 20);
     Ok(())
 }
 
@@ -296,7 +322,7 @@ fn builtin_templates_match_golden_bytes() -> Result<(), Box<dyn std::error::Erro
             checked += 1;
         }
     }
-    assert_eq!(checked, 25);
+    assert_eq!(checked, 20);
     Ok(())
 }
 
