@@ -1,6 +1,7 @@
-//! 2D milling strategies.
+//! 2D milling and surface finishing strategies.
 
 mod chamfer;
+mod drop_cutter;
 mod face;
 mod follow_curve;
 mod helical;
@@ -8,6 +9,7 @@ mod pocket_offset;
 mod waterline;
 
 pub use chamfer::{Chamfer2dConfig, generate_chamfer_2d};
+pub use drop_cutter::{RasterFinishConfig, drop_cutter_tip_z, generate_raster_finish};
 pub use face::{FaceConfig, generate_face};
 pub use follow_curve::{FollowCurveConfig, generate_engrave, generate_slot, generate_trace};
 pub use helical::{HelicalConfig, generate_bore, generate_circular, generate_thread_mill};

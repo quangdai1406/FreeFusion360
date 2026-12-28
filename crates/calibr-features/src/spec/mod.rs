@@ -2,12 +2,14 @@
 
 mod parse;
 mod parse_helpers;
+mod pipe;
 mod sheet_metal;
 mod solid;
 mod surface;
 
 pub use parse::parse_feature_op;
 pub use parse_helpers::parse_entity_anchor;
+pub use pipe::{PipePath, PipeSpec};
 pub use sheet_metal::{
     SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec,
     SheetHemSpec, SheetJogSpec,
