@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::FeatureError;
 
+use super::outline::refuse_crossing_closed;
 use super::parse::req_body_ids;
 use super::parse_helpers::{
     missing_param, opt_body_id, opt_bool, opt_len, opt_string, opt_usize, parse_entity_anchor,
@@ -371,6 +372,9 @@ pub(super) fn parse_loft_surface_op(
         Some(raw_sections) => parse_curve_point_lists(&raw_sections, params)?,
         None => Vec::new(),
     };
+    for section in &sections {
+        refuse_crossing_closed(section)?;
+    }
     let section_sketches = parse_string_list(decl, &["section_sketches", "sketches"])?;
     let section_edges = match opt_string(decl, "section_edges") {
         Some(raw) => parse_body_edge_selector_list(&raw, params, body, tol_mm, decl.id)?,
@@ -449,6 +453,9 @@ pub(super) fn parse_sweep_surface_op(
                 ));
             }
         };
+    if profile_sketch.is_none() && profile_edge.is_none() {
+        refuse_crossing_closed(&profile_points)?;
+    }
     let rail_sketch = opt_string(decl, "rail_sketch");
     let rail_edge = match opt_string(decl, "rail_edge") {
         Some(raw) => Some(parse_body_edge_selector_item(

@@ -12,6 +12,7 @@ pub mod ops;
 pub mod profile;
 pub mod projection;
 pub mod scribble;
+pub mod simple;
 pub mod snap;
 pub mod solver;
 
@@ -38,6 +39,10 @@ pub use profile::{
 };
 pub use projection::{ProjectedEdgeRef, project_brep_edge, update_projected_edges};
 pub use scribble::fit_scribble_nurbs;
+pub use simple::{
+    SimpleLoop, loops_cross, polygon_crosses_itself, polygon_touches_itself,
+    sketch_has_crossing_chain,
+};
 pub use snap::{OsnapConfig, OsnapKind, SnapCandidate, snap_cursor_2d};
 pub use solver::{
     DragTarget, SketchSolveReport, SketchSolverConfig, commit_exit, drag_solve, solve_if_immediate,

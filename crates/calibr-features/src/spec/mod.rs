@@ -1,12 +1,15 @@
 //! Typed parametric feature specifications and CST-to-feature parser.
 
+mod outline;
 mod parse;
 mod parse_helpers;
 mod pipe;
+mod position;
 mod sheet_metal;
 mod solid;
 mod surface;
 
+pub(crate) use outline::refuse_crossing_sketch;
 pub use parse::parse_feature_op;
 pub use parse_helpers::parse_entity_anchor;
 pub use pipe::{PipePath, PipeSpec};

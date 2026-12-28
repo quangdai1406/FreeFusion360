@@ -26,6 +26,7 @@ use crate::sheet_metal::{
     JogSpec, SheetMetalModel, SheetMetalPart, build_chained_sheet_metal_solid,
     build_contour_flange_solid, build_sheet_metal_model_solid,
 };
+use crate::spec::refuse_crossing_sketch;
 use crate::spec::{
     BodyRole, BoundarySurfaceSpec, ChamferMode, ChamferOp, DatumAxisSource, DatumAxisSpec,
     DatumPlaneRef, DatumPlaneSpec, DatumPointSource, DatumPointSpec, DraftSpec, FilletOp,
@@ -1755,6 +1756,12 @@ fn rebuild_sheet_metal_body(
     })
 }
 
+fn refuse_crossing_drawn(name: &str, ctx: &WaveEvalCtx<'_>) -> Result<(), FeatureError> {
+    ctx.sketches
+        .get(name)
+        .map_or(Ok(()), |sketch| refuse_crossing_sketch(name, sketch))
+}
+
 pub(super) fn eval_loft_surface_feature(
     fid: FeatureId,
     ls: &LoftSurfaceSpec,
@@ -1763,6 +1770,7 @@ pub(super) fn eval_loft_surface_feature(
 ) -> Result<EvalOutput, FeatureError> {
     let mut resolved_sections = ls.sections.clone();
     for sk_name in &ls.section_sketches {
+        refuse_crossing_drawn(sk_name, ctx)?;
         resolved_sections.push(sample_sketch_curve_3d(sk_name, ctx)?);
     }
     for (bid, sel) in &ls.section_edges {
@@ -1797,6 +1805,7 @@ pub(super) fn eval_sweep_surface_feature(
     origin: OriginFeature,
 ) -> Result<EvalOutput, FeatureError> {
     let profile_points = if let Some(ref sk_name) = ss.profile_sketch {
+        refuse_crossing_drawn(sk_name, ctx)?;
         sample_sketch_curve_3d(sk_name, ctx)?
     } else if let Some((bid, ref sel)) = ss.profile_edge {
         sample_edge_selector_3d(fid, bid, sel, ctx.slots)?

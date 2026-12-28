@@ -18,6 +18,7 @@ use crate::kernel::{
     kernel_scale, kernel_sew_flush_solids, make_thin_wall_profile, shift_profile_along_normal,
     transform_solid,
 };
+use crate::spec::refuse_crossing_sketch;
 use crate::spec::{
     AlignMode, AlignSpec, BodyRole, BooleanKind, BooleanOpSpec, DropToWorkplaneSpec,
     ExtrudeEndCondition, ExtrudeOp, FaceSelector, FeatureTargetBody, GroupSpec, HoleKindSpec,
@@ -1088,6 +1089,7 @@ fn resolve_extrude_profile(
         && let Some(sk) = ctx.sketches.get(name)
         && is_open_sketch_profile(&ex.profile, ctx.sketches)
     {
+        refuse_crossing_sketch(name, sk)?;
         return thicken_open_sketch(sk, t);
     }
     resolve_profile(&ex.profile, ctx.sketch_registry, ctx.sketches, ctx.datums)
@@ -1247,6 +1249,7 @@ pub(super) fn build_revolve_tool_solid(
         && let Some(sk) = ctx.sketches.get(name)
         && is_open_sketch_profile(&rev.profile, ctx.sketches)
     {
+        refuse_crossing_sketch(name, sk)?;
         thicken_open_sketch(sk, t)?
     } else {
         resolve_profile(&rev.profile, ctx.sketch_registry, ctx.sketches, ctx.datums)?
