@@ -1196,58 +1196,108 @@ fn scale_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+fn assert_face_at(
+    body: &BodyState,
+    anchor: &EntityAnchor,
+    centroid: [f64; 3],
+    tol: f64,
+    label: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let face = resolve_face_ok(body, anchor)?;
+    let got = body.solid.face_signature(face)?.centroid;
+    if got.iter().zip(centroid).any(|(a, b)| (a - b).abs() > tol) {
+        return Err(format!("{label}: centroid {got:?}, expected {centroid:?}").into());
+    }
+    Ok(())
+}
+
 #[test]
 fn coil_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
-    for turns in [2.0, 3.0, 5.5] {
-        let src = format!(
-            "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Spring\"\nfeature 1 coil \"C\" body=1 {{\n coil_diameter = 30 mm\n pitch = 8 mm\n turns = {turns}\n section_diameter = 3 mm\n}}\n"
-        );
-        let eval = eval_ops_doc(&src, None, &BTreeMap::new(), &BTreeMap::new())?;
-        let b = body1(&eval)?;
-        let cap = PI * 3.0 * 3.0 / 4.0;
-        for index in [0, 1] {
-            let face = resolve_face_ok(b, &make_face_anchor(1, 0, LocalRole::Side { index }))?;
-            assert!((b.solid.face_signature(face)?.area - cap).abs() < 1e-3 * cap);
+    for turns in [1.5, 2.0, 2.5, 5.25] {
+        for hand in [true, false] {
+            let src = format!(
+                "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Spring\"\nfeature 1 coil \"C\" body=1 {{\n coil_diameter = 30 mm\n pitch = 8 mm\n turns = {turns}\n section_diameter = 3 mm\n right_handed = {hand}\n}}\n"
+            );
+            let eval = eval_ops_doc(&src, None, &BTreeMap::new(), &BTreeMap::new())?;
+            let b = body1(&eval)?;
+            let side = if hand { 1.0 } else { -1.0 };
+            let turned = 2.0 * PI * turns;
+            let end = [
+                side * 15.0 * turned.sin(),
+                -15.0 * turned.cos(),
+                8.0 * turns,
+            ];
+            for (role, at) in [
+                (LocalRole::CapStart { index: 0 }, [0.0, -15.0, 0.0]),
+                (LocalRole::CapEnd { index: 0 }, end),
+            ] {
+                assert_face_at(b, &make_face_anchor(1, 0, role), at, 1e-2, "coil end")?;
+                let rim = PtnResolver::new().resolve_edge_anchor_in_model(
+                    &b.solid.model,
+                    &b.history,
+                    &make_edge_anchor(1, 0, role),
+                )?;
+                let (edge, _, _) = rim.into_result()?;
+                let edge = b.solid.model.edges.get(edge).ok_or("edge")?;
+                let start = b.solid.model.vertices.get(edge.start).ok_or("vertex")?;
+                assert!((start.point[2] - at[2]).abs() < 2.0, "{role:?}");
+            }
+            let wire = LocalRole::Side { index: 0 };
+            let wire = resolve_face_ok(b, &make_face_anchor(1, 0, wire))?;
+            let area = PI * 3.0 * turns * (PI * 30.0).hypot(8.0);
+            assert!((b.solid.face_signature(wire)?.area - area).abs() < 1e-2 * area);
         }
-        let wire = resolve_face_ok(b, &make_face_anchor(1, 0, LocalRole::Side { index: 2 }))?;
-        let length = turns * (PI * 30.0).hypot(8.0);
-        let area = PI * 3.0 * length;
-        assert!((b.solid.face_signature(wire)?.area - area).abs() < 1e-2 * area);
     }
     Ok(())
 }
 
 #[test]
 fn emboss_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
-    for (width, height) in [(6.0, 8.0), (10.0, 4.0), (3.0, 8.0)] {
+    for (width, height) in [(6.0_f64, 8.0_f64), (10.0, 4.0), (3.0, 8.0)] {
         let src = format!(
             "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Knob\"\nfeature 1 cylinder \"C\" body=1 {{\n radius = 10 mm\n height = 40 mm\n}}\nfeature 2 emboss \"E\" body=1 deps=1 {{ face = \"face:1:0:side:0\", at = [0 mm, 10 mm, 20 mm], width = {width} mm, height = {height} mm, depth = 1 mm }}\n"
         );
         let eval = eval_ops_doc(&src, None, &BTreeMap::new(), &BTreeMap::new())?;
         let b = body1(&eval)?;
-        for role in [
-            LocalRole::CapStart { index: 0 },
-            LocalRole::CapEnd { index: 0 },
+        for (role, z) in [
+            (LocalRole::CapStart { index: 0 }, 0.0),
+            (LocalRole::CapEnd { index: 0 }, 40.0),
         ] {
-            let face = resolve_face_ok(b, &make_face_anchor(1, 0, role))?;
-            assert!((b.solid.face_signature(face)?.area - PI * 100.0).abs() < 1e-1);
+            assert_face_at(b, &make_face_anchor(1, 0, role), [0.0, 0.0, z], 1e-6, "cap")?;
         }
-        let top = resolve_face_ok(b, &make_face_anchor(2, 0, LocalRole::Side { index: 1 }))?;
-        let patch = width * 11.0 / 10.0 * height;
-        assert!((b.solid.face_signature(top)?.area - patch).abs() < 1e-2 * patch);
+        let half = width / 20.0;
+        let top = make_face_anchor(2, 0, LocalRole::Side { index: 1 });
+        assert_face_at(b, &top, [0.0, 11.0 * half.cos(), 20.0], 1e-6, "patch top")?;
+        for (index, z) in [(0, 20.0 - height / 2.0), (2, 20.0 + height / 2.0)] {
+            let edge = make_face_anchor(2, 0, LocalRole::Side { index });
+            let ring = 2.0 / 3.0 * (11.0_f64.powi(3) - 10.0_f64.powi(3)) / 21.0;
+            let at = [0.0, ring * half.sin() / half, z];
+            assert_face_at(b, &edge, at, 1e-2, "patch edge")?;
+        }
+        for (role, sign) in [
+            (LocalRole::CapStart { index: 0 }, 1.0),
+            (LocalRole::CapEnd { index: 0 }, -1.0),
+        ] {
+            let at = [sign * 10.5 * half.sin(), 10.5 * half.cos(), 20.0];
+            assert_face_at(b, &make_face_anchor(2, 0, role), at, 1e-2, "patch end")?;
+        }
     }
     Ok(())
 }
 
 #[test]
 fn press_pull_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
+    let base = "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"B\"\nfeature 1 box \"Base\" body=1 { width = 10 mm; depth = 20 mm; height = 30 mm }\n";
+    let none = BTreeMap::new();
+    let before = eval_ops_doc(base, None, &none, &BTreeMap::new())?;
     for distance in [1.0, 5.0, -3.0] {
         let src = format!(
-            "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"B\"\nfeature 1 box \"Base\" body=1 {{ width = 10 mm; depth = 20 mm; height = 30 mm }}\nfeature 2 press_pull \"P\" body=1 deps=1 {{ face = face:1:0:cap_end:0; distance = {distance} mm }}\n"
+            "{base}feature 2 press_pull \"P\" body=1 deps=1 {{ face = face:1:0:cap_end:0; distance = {distance} mm }}\n"
         );
-        let eval = eval_ops_doc(&src, None, &BTreeMap::new(), &BTreeMap::new())?;
+        let eval = eval_ops_doc(&src, None, &none, &BTreeMap::new())?;
         let b = body1(&eval)?;
-        assert_vol_close(b.mass.volume, 200.0 * (30.0 + distance), 1e-6, "press_pull")?;
+        let height = 30.0 + distance;
+        assert_vol_close(b.mass.volume, 200.0 * height, 1e-6, "press_pull")?;
         for role in [
             LocalRole::CapStart { index: 0 },
             LocalRole::CapEnd { index: 0 },
@@ -1255,7 +1305,25 @@ fn press_pull_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
         .into_iter()
         .chain((0..4).map(|index| LocalRole::Side { index }))
         {
-            resolve_face_ok(b, &make_face_anchor(1, 0, role))?;
+            let anchor = make_face_anchor(1, 0, role);
+            let old = body1(&before)?;
+            let was = old.solid.face_signature(resolve_face_ok(old, &anchor)?)?;
+            let z = match role {
+                LocalRole::CapStart { .. } => 0.0,
+                LocalRole::CapEnd { .. } => height,
+                _ => height.min(30.0) / 2.0,
+            };
+            assert_face_at(
+                b,
+                &anchor,
+                [was.centroid[0], was.centroid[1], z],
+                1e-6,
+                "box face",
+            )?;
+            let now = b.solid.face_signature(resolve_face_ok(b, &anchor)?)?;
+            for axis in 0..3 {
+                assert!((was.normal[axis] - now.normal[axis]).abs() < 1e-9);
+            }
         }
     }
     Ok(())

@@ -19,7 +19,8 @@ use crate::kernel::{
     kernel_nurbs_sweep, kernel_offset_open_shell, kernel_offset_solid, kernel_pipe, kernel_rib,
     kernel_shell, kernel_surface_extend, kernel_surface_knit, kernel_surface_trim,
     kernel_sweep_profile_chain_solid, kernel_sweep_surface, kernel_teardrop_hole, kernel_thicken,
-    kernel_variable_fillet, profile2d_to_nurbs_section, propagate_tangent_chain,
+    kernel_variable_fillet, name_coil_topology, profile2d_to_nurbs_section,
+    propagate_tangent_chain,
 };
 use crate::sheet_metal::{
     ChainedFlangeSpec, ChainedSheetMetalPart, ContourFlangeSpec, FlangeEdge, FlangeSpec, HemSpec,
@@ -682,6 +683,7 @@ pub(super) fn eval_coil_feature(
         )));
     }
     let (solid, mut hist) = kernel_coil(coil)?;
+    name_coil_topology(&solid, origin, &mut hist);
     enrich_step_history(
         None,
         None,

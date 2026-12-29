@@ -2,7 +2,7 @@
 
 use std::f64::consts::TAU;
 
-use cadr::brep::EvolutionHistory;
+use cadr::brep::{EntityKind, EvolutionHistory, LocalRole, OriginFeature, PersistentRef};
 
 use super::booleans::kernel_nurbs_sweep;
 use super::helpers::{normalize3, orthonormal_basis_from_normal};
@@ -46,4 +46,28 @@ pub fn kernel_coil(spec: &CoilSpec) -> Result<(KernelSolid, EvolutionHistory), F
         cut: false,
         target: FeatureTargetBody::Auto(spec.body),
     })
+}
+
+/// Names the wire and its two ends by how the sweep builds them, so that a name stays on its end when the coil changes.
+pub fn name_coil_topology(
+    solid: &KernelSolid,
+    origin: OriginFeature,
+    history: &mut EvolutionHistory,
+) {
+    let faces = [
+        LocalRole::CapStart { index: 0 },
+        LocalRole::CapEnd { index: 0 },
+        LocalRole::Side { index: 0 },
+    ];
+    for (face, role) in solid.face_ids().into_iter().zip(faces) {
+        history.record_face_result_ref(face, PersistentRef::root(origin, EntityKind::Face, role));
+    }
+    let edges = [
+        LocalRole::CapStart { index: 0 },
+        LocalRole::CapEnd { index: 0 },
+        LocalRole::Seam { index: 0 },
+    ];
+    for (edge, role) in solid.edge_ids().into_iter().zip(edges) {
+        history.record_edge_result_ref(edge, PersistentRef::root(origin, EntityKind::Edge, role));
+    }
 }
