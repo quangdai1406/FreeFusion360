@@ -720,6 +720,7 @@ pub(super) fn render_tool_setup(
                             "Angle",
                             "Revolute",
                             "Slider",
+                            "Rigid",
                             "Cylindrical",
                             "Ball",
                             "Gear",
@@ -735,7 +736,7 @@ pub(super) fn render_tool_setup(
                         .collect();
                         let show_flip = matches!(
                             ts.mode.trim().to_ascii_lowercase().as_str(),
-                            "coincident" | "concentric" | "distance"
+                            "coincident" | "concentric" | "distance" | "rigid"
                         );
                         rsx! {
                             {flat_select_row(

@@ -944,7 +944,7 @@ impl StudioState {
     }
 
     /// Solves an assembly mate configured from `ToolSetupState` (`ToolSetupKind::AssemblyMate`),
-    /// resolving dual Class B collectors via `MateFrame::from_face_anchor` across all 17 `MateKind`s
+    /// resolving dual Class B collectors via `MateFrame::from_face_anchor` across all 18 `MateKind`s
     /// and persisting solved `Se3` poses across re-eval.
     ///
     /// # Errors
@@ -969,6 +969,7 @@ impl StudioState {
                 | "symmetric"
                 | "revolute"
                 | "slider"
+                | "rigid"
                 | "cylindrical"
                 | "ball"
         ) || setup.primary_value.trim().is_empty()
@@ -1005,7 +1006,7 @@ impl StudioState {
         )
     }
 
-    /// Creates and solves an assembly mate between optional `part_a` and `part_b` across all 17 `MateKind`
+    /// Creates and solves an assembly mate between optional `part_a` and `part_b` across all 18 `MateKind`
     /// variants, persisting solved `Se3` poses in `self.assembly_instance_transforms` and `self.scene`.
     ///
     /// # Errors
@@ -1160,6 +1161,9 @@ impl StudioState {
         // When auto-selecting outward opposing faces, face-to-face mating requires opposing normals.
         let effective_flipped = if auto_picked { !flipped } else { flipped };
         let val = scalar_val.unwrap_or(0.0);
+        if kind_lower == "rigid" && effective_flipped {
+            frame_b.axis = frame_b.axis.map(|v| -v);
+        }
 
         let kind = match kind_lower.as_str() {
             "coincident" => MateKind::Coincident {
@@ -1177,6 +1181,7 @@ impl StudioState {
             },
             "revolute" => MateKind::Revolute,
             "slider" => MateKind::Slider,
+            "rigid" => MateKind::Rigid,
             "cylindrical" => MateKind::Cylindrical,
             "ball" => MateKind::Ball,
             "gear" => MateKind::Gear {

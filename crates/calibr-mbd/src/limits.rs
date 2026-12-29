@@ -168,6 +168,12 @@ impl LimitTracker {
                     axis_parent,
                     false,
                 ),
+                JointMotorKind::Fixed { .. } => {
+                    return Err(MbdError::InvalidParameter(format!(
+                        "joint '{}' is fixed and cannot have position limits",
+                        joint.name
+                    )));
+                }
                 JointMotorKind::SpringDamper { .. } => {
                     return Err(MbdError::InvalidParameter(format!(
                         "joint '{}' is a spring-damper and cannot have position limits",

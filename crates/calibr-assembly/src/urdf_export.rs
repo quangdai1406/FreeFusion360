@@ -11,6 +11,7 @@ use crate::error::AssemblyError;
 use crate::ids::{ComponentId, InstanceId};
 use crate::mate::{KinematicJoint, KinematicJointKind};
 use crate::math::{check_finite3, normalize3, rot_to_rpy, scale3, sub3, validate_bbox};
+use crate::rigid::joints_with_rigid_mates;
 use crate::scene::{AssemblyScene, Se3};
 
 const MM_TO_M: f64 = 0.001;
@@ -20,6 +21,7 @@ const EFFECTIVE_TO_URDF_MM_SCALE: f64 = 1e9;
 
 /// Exports `scene` into a deterministic [`UrdfBundle`] (URDF XML in SI units plus companion STL meshes).
 ///
+/// Each enabled rigid mate becomes a fixed joint, unless other fixed joints already hold the pair.
 /// Maps active instances to URDF links using effective COTS or B-Rep inertial properties, maps
 /// [`KinematicJoint`] entries to URDF joints in metres and radians, and shifts child link origins to
 /// each incoming joint's `origin_local_mm` while keeping world placements exact.
@@ -42,7 +44,8 @@ pub fn export_assembly_urdf(
     }
 
     let link_names = assign_unique_link_names(scene, &worlds)?;
-    let child_joint = validate_kinematic_joints(scene, &worlds)?;
+    let joints = joints_with_rigid_mates(scene, &worlds)?;
+    let child_joint = validate_kinematic_joints(scene, &joints, &worlds)?;
 
     let mut local_mass_cache: BTreeMap<ComponentId, MassProperties> = BTreeMap::new();
     let mut local_mesh_cache: BTreeMap<ComponentId, IoMesh> = BTreeMap::new();
@@ -116,8 +119,8 @@ pub fn export_assembly_urdf(
         });
     }
 
-    let mut joint_specs = Vec::with_capacity(scene.joints.len());
-    for joint in scene.joints.values() {
+    let mut joint_specs = Vec::with_capacity(joints.len());
+    for joint in &joints {
         let parent_shift = child_joint
             .get(&joint.parent)
             .map_or([0.0, 0.0, 0.0], |pj| pj.origin_local_mm);
@@ -215,11 +218,12 @@ fn assign_unique_link_names(
 }
 
 fn validate_kinematic_joints<'a>(
-    scene: &'a AssemblyScene,
+    scene: &AssemblyScene,
+    joints: &'a [KinematicJoint],
     worlds: &BTreeMap<InstanceId, Se3>,
 ) -> Result<BTreeMap<InstanceId, &'a KinematicJoint>, AssemblyError> {
     let mut child_joint: BTreeMap<InstanceId, &'a KinematicJoint> = BTreeMap::new();
-    for joint in scene.joints.values() {
+    for joint in joints {
         let Some(p_node) = scene.instances.get(&joint.parent) else {
             return Err(AssemblyError::UnknownInstance(joint.parent.0));
         };
