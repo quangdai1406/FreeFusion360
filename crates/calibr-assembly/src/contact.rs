@@ -9,7 +9,7 @@ use crate::interference::{
 use crate::math::{add3, cross3, dot3, norm3, scale3};
 use crate::scene::Se3;
 
-/// Mesh gap in mm at or below which two bodies count as touching.
+/// Largest mesh gap in mm that can count as touching; under half of it always counts.
 pub const CONTACT_TOLERANCE_MM: f64 = 0.01;
 
 const MAX_FRAME_ROTATION_RAD: f64 = 1.6;
@@ -212,6 +212,16 @@ mod tests {
         let aside = cuboid([50.0, 1.1, -5.0], [50.001, 5.0, 5.0]);
         assert_eq!(
             first_mesh_contact(&ball, &aside, &poses)?,
+            MeshContact::Clear
+        );
+        let near = cuboid([111.0049, -5.0, -5.0], [112.0, 5.0, 5.0]);
+        assert!(matches!(
+            first_mesh_contact(&ball, &near, &poses)?,
+            MeshContact::After { frame: 1, .. }
+        ));
+        let beyond = cuboid([111.0101, -5.0, -5.0], [112.0, 5.0, 5.0]);
+        assert_eq!(
+            first_mesh_contact(&ball, &beyond, &poses)?,
             MeshContact::Clear
         );
         Ok(())
