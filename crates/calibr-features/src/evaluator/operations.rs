@@ -19,7 +19,7 @@ use crate::kernel::{
     kernel_nurbs_sweep, kernel_offset_open_shell, kernel_offset_solid, kernel_pipe, kernel_rib,
     kernel_shell, kernel_surface_extend, kernel_surface_knit, kernel_surface_trim,
     kernel_sweep_profile_chain_solid, kernel_sweep_surface, kernel_teardrop_hole, kernel_thicken,
-    kernel_variable_fillet, name_coil_topology, profile2d_to_nurbs_section,
+    kernel_variable_fillet, name_coil_topology, name_one_wall_ends, profile2d_to_nurbs_section,
     propagate_tangent_chain,
 };
 use crate::sheet_metal::{
@@ -600,7 +600,10 @@ pub(super) fn eval_nurbs_sweep_feature(
                 "nurbs_sweep {fid} closed_spine=true but lifted path_sketches chain is open"
             )));
         }
-        kernel_sweep_profile_chain_solid(&profile, &spine, sw.spine_samples)?
+        let (solid, mut hist) =
+            kernel_sweep_profile_chain_solid(&profile, &spine, sw.spine_samples)?;
+        name_one_wall_ends(&solid, origin, [2, 0, 1], [0, 1, 2], &mut hist);
+        (solid, hist)
     } else {
         let resolved_spec;
         let effective = if let Some(sketch_name) = &sw.profile_sketch {
@@ -621,7 +624,9 @@ pub(super) fn eval_nurbs_sweep_feature(
         } else {
             sw
         };
-        kernel_nurbs_sweep(effective)?
+        let (solid, mut hist) = kernel_nurbs_sweep(effective)?;
+        name_one_wall_ends(&solid, origin, [0, 1, 2], [0, 2, 1], &mut hist);
+        (solid, hist)
     };
     enrich_step_history(
         None,
@@ -1072,6 +1077,7 @@ pub(super) fn eval_nurbs_loft_feature(
         lf
     };
     let (tool_solid, mut tool_hist) = kernel_nurbs_loft(effective)?;
+    name_one_wall_ends(&tool_solid, origin, [0, 1, 2], [0, 2, 1], &mut tool_hist);
     enrich_step_history(
         None,
         None,
