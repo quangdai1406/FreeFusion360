@@ -1464,6 +1464,12 @@ impl StudioState {
                     })?;
                     SketchConstraint::Collinear(sids[0], b)
                 }
+                "curvature" => {
+                    let b = *sids.get(1).ok_or_else(|| {
+                        AppError::Cli("Curvature requires 2 selected segments".to_owned())
+                    })?;
+                    SketchConstraint::Curvature(sids[0], b)
+                }
                 "perpendicular" => {
                     let b = *sids.get(1).ok_or_else(|| {
                         AppError::Cli("Perpendicular requires 2 selected segments".to_owned())
@@ -1500,14 +1506,14 @@ impl StudioState {
                     )));
                 }
             };
-            let _ = sketch.add_constraint(constraint)?;
+            let id = sketch.add_constraint(constraint)?;
             let cpu = CpuClient::new(CpuDevice::new());
-            let _ = solve_sketch::<CpuRuntime>(
-                sketch,
-                &cpu,
-                DType::F64,
-                &SketchSolverConfig::default(),
-            )?;
+            if let Err(error) =
+                solve_sketch::<CpuRuntime>(sketch, &cpu, DType::F64, &SketchSolverConfig::default())
+            {
+                sketch.remove_constraint(id)?;
+                return Err(error.into());
+            }
             sketch.constraints.len()
         };
         self.refresh_sketch_dof();
