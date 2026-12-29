@@ -27,7 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- `nurbs_sweep` and `nurbs_loft`: `side:0` and `side:1` could swap ends when the path or sections changed direction, so a feature built on one end moved to the other. `side:0` is now the start end, `side:1` the far end and `side:2` the wall; the same holds for the end edges. This covers solids with one wall and two ends; other shapes are named as before.
+- `nurbs_sweep` and `nurbs_loft`: `side:0` and `side:1` could swap ends when the path or sections changed direction, so a feature built on one end moved to the other. For faces, `side:0` is now the start end, `side:1` the far end and `side:2` the wall. For edges, `side:0` is the start rim, `side:2` the far rim and `side:1` the seam. This covers solids with one wall and two ends; other shapes are named as before. A saved file that used these names on a part whose ends had swapped now points at the other end, so check it.
 
 - Sketch: two constraints in conflict on one line (for example Horizontal and Vertical) could report success and erase the line. Such a solve is now an error that moves nothing, and a geometric constraint added from the app is then not kept. In rare conflicts, or with a length of 0, a line can still come out a few millionths of a millimetre long.
 
