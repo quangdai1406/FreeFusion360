@@ -233,6 +233,28 @@ pub fn kernel_draft(
     draft_face_ids: &[FaceId],
     origin: OriginFeature,
 ) -> Result<(KernelSolid, EvolutionHistory), FeatureError> {
+    draft_faces(
+        target,
+        spec,
+        neutral_origin,
+        pull_direction,
+        draft_face_ids,
+        origin,
+        false,
+    )
+}
+
+/// [`kernel_draft`]; `move_origins` keeps the plane origin of an undrafted face inside its
+/// outline, which the kernel Boolean needs.
+pub(super) fn draft_faces(
+    target: &KernelSolid,
+    spec: &DraftSpec,
+    neutral_origin: [f64; 3],
+    pull_direction: [f64; 3],
+    draft_face_ids: &[FaceId],
+    origin: OriginFeature,
+    move_origins: bool,
+) -> Result<(KernelSolid, EvolutionHistory), FeatureError> {
     if !spec.angle_deg.is_finite() || spec.angle_deg.abs() >= 89.0 {
         return Err(FeatureError::InvalidParameter(format!(
             "draft angle_deg must be finite and in (-89, 89), got {}",
@@ -398,7 +420,20 @@ pub fn kernel_draft(
             .faces
             .get(old_fid)
             .ok_or_else(|| BrepError::InvalidEntityId(format!("missing face {old_fid:?}")))?;
-        let (p_orig, n_new, _) = new_planes[&old_fid];
+        let (mut p_orig, n_new, _) = new_planes[&old_fid];
+        if move_origins && !draft_set.contains(&old_fid) {
+            let first = target
+                .model
+                .loop_coedges(old_face.outer_loop)?
+                .first()
+                .and_then(|&ce| target.model.coedges.get(ce))
+                .and_then(|ce| target.model.edges.get(ce.edge))
+                .ok_or_else(|| {
+                    BrepError::InvalidEntityId(format!("face {old_fid:?} has no edge"))
+                })?;
+            let moved = sub3(new_v_pts[&first.start], vpt(&target.model, first.start)?);
+            p_orig = add3(p_orig, moved);
+        }
         let (u_axis, _) = orthonormal_basis_from_normal(n_new)?;
         let surf = Surface::plane_with_u(p_orig, n_new, u_axis)?;
 
