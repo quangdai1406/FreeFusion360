@@ -14,9 +14,9 @@ use calibr_sketch::{Sketch2d, SketchSegmentKind};
 use crate::error::FeatureError;
 use crate::kernel::{
     HistoryRoleKind, KernelSolid, KernelTransform, bboxes_overlap, enrich_step_history,
-    kernel_boolean, kernel_boolean_multi, kernel_extrude, kernel_extrude_drafted, kernel_revolve,
-    kernel_scale, kernel_sew_flush_solids, make_thin_wall_profile, shift_profile_along_normal,
-    transform_solid,
+    kernel_boolean, kernel_boolean_multi, kernel_extrude, kernel_extrude_drafted_about,
+    kernel_revolve, kernel_scale, kernel_sew_flush_solids, make_thin_wall_profile,
+    shift_profile_along_normal, transform_solid,
 };
 use crate::spec::refuse_crossing_sketch;
 use crate::spec::{
@@ -891,6 +891,9 @@ fn flip_profile_for_neg_normal(profile: &Profile2d) -> Result<Profile2d, Feature
     )?)
 }
 
+/// Radius difference (mm) below which one drafted direction counts as inside the other.
+const DRAFT_STEP_MM: f64 = 1e-4;
+
 pub(super) fn build_extrude_tool_solid(
     fid: FeatureId,
     ex: &ExtrudeOp,
@@ -915,6 +918,20 @@ pub(super) fn build_extrude_tool_solid(
 
     let norm_profile = profile.validate_and_normalize()?;
     let n_hat = norm_profile.plane_normal()?;
+
+    if ex.neg_depth.is_some_and(|d| d > 0.0) && ex.draft_deg.is_some_and(|a| a.abs() > 1e-9) {
+        return Err(FeatureError::InvalidParameter(format!(
+            "extrude {fid} cannot combine positive neg_depth with a nonzero draft; use direction2_distance with draft and direction2_draft instead"
+        )));
+    }
+
+    let drafted = |p: &Profile2d, d: f64, s: bool, deg: f64, at: OriginFeature| {
+        let n = p.plane_normal()?;
+        let neutral_mm = (0..3)
+            .map(|i| (norm_profile.plane_origin[i] - p.plane_origin[i]) * n[i])
+            .sum();
+        kernel_extrude_drafted_about(p, d, s, deg, neutral_mm, at)
+    };
 
     if let Some(ref dir2) = ex.direction2 {
         let (p1, d1, s1) = resolve_extrude_span_for_condition(
@@ -986,35 +1003,105 @@ pub(super) fn build_extrude_tool_solid(
         }
         if d2 <= 1e-6 {
             return if let Some(draft_deg) = ex.draft_deg {
-                kernel_extrude_drafted(&p1, d1, s1, draft_deg, origin)
+                drafted(&p1, d1, s1, draft_deg, origin)
             } else {
                 kernel_extrude(&p1, ExtrudeConfig::new(d1, s1, origin))
             };
         }
         if d1 <= 1e-6 {
             return if let Some(draft2) = dir2.draft_deg {
-                kernel_extrude_drafted(&p2, d2, s2, draft2, origin)
+                drafted(&p2, d2, s2, draft2, origin)
             } else {
                 kernel_extrude(&p2, ExtrudeConfig::new(d2, s2, origin))
             };
         }
 
+        let above = a1.abs() <= 1e-6 && a2.abs() <= 1e-6;
+        let below = b1.abs() <= 1e-6 && b2.abs() <= 1e-6;
+        if (ex.draft_deg.is_some() || dir2.draft_deg.is_some())
+            && (above || below)
+            && !s1
+            && !s2
+            && norm_profile.holes.is_empty()
+            && let [ProfileSegment2d::Circle { radius, .. }] = norm_profile.outer.segments[..]
+        {
+            let spans = [(&p1, d1, ex.draft_deg), (&p2, d2, dir2.draft_deg)];
+            let angle = |deg: Option<f64>| deg.unwrap_or(0.0);
+            let radius_at =
+                |deg: Option<f64>, depth: f64| radius - depth * angle(deg).to_radians().tan();
+            let tool = |(profile, length, draft): (&Profile2d, f64, Option<f64>)| match draft
+                .filter(|deg| deg.abs() > 1e-9)
+            {
+                Some(deg) => drafted(profile, length, false, deg, origin),
+                None => kernel_extrude(profile, ExtrudeConfig::new(length, false, origin)),
+            };
+            for (held, holder) in [(1, 0), (0, 1)] {
+                let (_, held_length, held_draft) = spans[held];
+                let (_, length, draft) = spans[holder];
+                if length >= held_length - 1e-6
+                    && radius_at(draft, held_length)
+                        >= radius_at(held_draft, held_length) - DRAFT_STEP_MM
+                {
+                    return tool(spans[holder]);
+                }
+            }
+            return Err(FeatureError::InvalidParameter(format!(
+                "extrude {fid} would leave a step between its two drafted directions, which is not built yet; try two extrude cuts, the shorter one first"
+            )));
+        }
+
+        let same_side = (a1 >= -1e-6 && a2 >= -1e-6) || (b1 <= 1e-6 && b2 <= 1e-6);
+        if let Some((draft1, draft2)) = ex.draft_deg.zip(dir2.draft_deg)
+            && norm_profile.holes.is_empty()
+            && matches!(
+                norm_profile.outer.segments[..],
+                [ProfileSegment2d::Circle { .. }]
+            )
+            && (draft1 - draft2).abs() <= 1e-9
+            && same_side
+        {
+            return if d1 >= d2 {
+                drafted(&p1, d1, s1, draft1, origin)
+            } else {
+                drafted(&p2, d2, s2, draft2, origin)
+            };
+        }
+
         let (solid1, hist1) = if let Some(draft_deg) = ex.draft_deg {
-            kernel_extrude_drafted(&p1, d1, s1, draft_deg, origin)?
+            drafted(&p1, d1, s1, draft_deg, origin)?
         } else {
             kernel_extrude(&p1, ExtrudeConfig::new(d1, s1, origin))?
         };
         let step_origin = OriginFeature::new(origin.feature_id, origin.step.saturating_add(1));
         let (solid2, hist2) = if let Some(draft2) = dir2.draft_deg {
-            kernel_extrude_drafted(&p2, d2, s2, draft2, step_origin)?
+            drafted(&p2, d2, s2, draft2, step_origin)?
         } else {
             kernel_extrude(&p2, ExtrudeConfig::new(d2, s2, step_origin))?
         };
         let (merged, mut bool_hist) = if (a1 - b2).abs() <= 1e-6 {
             kernel_sew_flush_solids(&solid1, &solid2, p1.plane_origin, n_hat, step_origin)?
         } else {
-            kernel_boolean(&solid1, &solid2, BooleanOp::Union)?
+            match kernel_boolean(&solid1, &solid2, BooleanOp::Union) {
+                Ok(joined) => joined,
+                Err(err) if (a2 - b1).abs() <= 1e-6 => {
+                    let seam = shift_profile_along_normal(&norm_profile, b1)?;
+                    kernel_sew_flush_solids(&solid2, &solid1, seam.plane_origin, n_hat, step_origin)
+                        .map_err(|_| err)?
+                }
+                Err(err) => return Err(err),
+            }
         };
+        if (ex.draft_deg.is_some() || dir2.draft_deg.is_some())
+            && merged
+                .model
+                .solids
+                .get(merged.solid)
+                .is_some_and(|s| !s.inner_shells.is_empty())
+        {
+            return Err(FeatureError::InvalidParameter(format!(
+                "extrude {fid} would leave a sealed void between its two drafted directions"
+            )));
+        }
         enrich_step_history(
             Some((&solid1, std::slice::from_ref(&hist1))),
             Some((&solid2, std::slice::from_ref(&hist2))),
@@ -1040,7 +1127,7 @@ pub(super) fn build_extrude_tool_solid(
     )?;
 
     if let Some(draft_deg) = ex.draft_deg {
-        kernel_extrude_drafted(
+        drafted(
             &work_profile,
             effective_dist,
             effective_sym,
