@@ -27,6 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `coil`: the two end faces could swap names when `turns` changed (for example from 2 to 2.5), so a feature built on one end moved to the other. The ends are now `cap_start` and `cap_end` and the wire is `side:0`. A file made before this change that used `side:0` or `side:1` for a coil end, or `side:2` for the wire, must be edited.
 - Sketch: two constraints in conflict on one line (for example Horizontal and Vertical) could report success and erase the line. Such a solve is now an error that moves nothing, and a geometric constraint added from the app is then not kept. In rare conflicts, or with a length of 0, a line can still come out a few millionths of a millimetre long.
 
 - `offset_face` that shrinks a cylinder boss no longer leaves a ring-shaped skin about 0.001 mm thick over its flat ends.
