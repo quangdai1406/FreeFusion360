@@ -1,6 +1,7 @@
 //! Typed parametric feature specifications and CST-to-feature parser.
 
 mod coil;
+mod emboss;
 mod outline;
 mod parse;
 mod parse_helpers;
@@ -11,6 +12,7 @@ mod solid;
 mod surface;
 
 pub use coil::CoilSpec;
+pub use emboss::EmbossSpec;
 pub(crate) use outline::refuse_crossing_sketch;
 pub use parse::parse_feature_op;
 pub use parse_helpers::parse_entity_anchor;
