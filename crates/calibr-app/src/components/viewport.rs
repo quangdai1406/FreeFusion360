@@ -7,6 +7,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use blitz_traits::events::BlitzPointerId;
+use blitz_traits::shell::{DummyShellProvider, ShellProvider};
 use calibr::model::{Dimension, Unit};
 use calibr::view::{
     NavAction, NavModifiers, NavMouseButton, ProjectionMode, ShadingMode, ThemeMode,
@@ -239,6 +240,9 @@ pub fn Viewport() -> Element {
     let vp_focus = try_consume_context::<Signal<Option<ViewportInputFocus>>>();
     let window_ctx = try_consume_context::<Arc<dyn Window>>();
     let has_window = window_ctx.is_some();
+    let redraw_leave = try_consume_context::<Arc<dyn ShellProvider>>()
+        .unwrap_or_else(|| Arc::new(DummyShellProvider));
+    let redraw_move = redraw_leave.clone();
     let mut live_gizmo_dim_label: Signal<Option<String>> = use_signal(|| None);
 
     let widget_attr = use_hook(|| {
@@ -517,7 +521,7 @@ pub fn Viewport() -> Element {
                 },
                 onmouseleave: move |_| {
                     if live_leave.set_viewcube_hovered_live(false) {
-                        sync_bridge_live(&bridge.read(), &live_leave);
+                        sync_bridge_live(&bridge.read(), &live_leave, redraw_leave.as_ref());
                     }
                 },
                 onmousedown: move |evt| {
@@ -639,7 +643,7 @@ pub fn Viewport() -> Element {
                                 pending_viewcube: None,
                             });
                             live_move.orbit_by_live(coords.x - vc.start_x, coords.y - vc.start_y);
-                            sync_bridge_live(&bridge.read(), &live_move);
+                            sync_bridge_live(&bridge.read(), &live_move, redraw_move.as_ref());
                         } else {
                             live_move.set_pointer_drag(PointerDragState {
                                 action: None,
@@ -656,7 +660,7 @@ pub fn Viewport() -> Element {
                     if live_move.is_gizmo_or_sketch_active(cur.action.is_none()) {
                         if live_move.has_active_gizmo_drag() {
                             if live_move.update_gizmo_drag_live(coords.x, coords.y) {
-                                sync_bridge_live(&bridge.read(), &live_move);
+                                sync_bridge_live(&bridge.read(), &live_move, redraw_move.as_ref());
                                 let next_label = live_move.gizmo_dim_label();
                                 if *live_gizmo_dim_label.peek() != next_label {
                                     live_gizmo_dim_label.set(next_label);
@@ -665,7 +669,7 @@ pub fn Viewport() -> Element {
                             return;
                         }
                         if live_move.sketch_pointer_move_live(coords.x, coords.y) {
-                            sync_bridge_live(&bridge.read(), &live_move);
+                            sync_bridge_live(&bridge.read(), &live_move, redraw_move.as_ref());
                             return;
                         }
                         if live_move.is_sketch_draw_tool_active() {
@@ -696,7 +700,7 @@ pub fn Viewport() -> Element {
                             NavAction::Pan => live_move.pan_by_live(dx, dy),
                             NavAction::Zoom => live_move.zoom_by_live(dy, coords.x, coords.y),
                         }
-                        sync_bridge_live(&bridge.read(), &live_move);
+                        sync_bridge_live(&bridge.read(), &live_move, redraw_move.as_ref());
                     } else if cur.button.is_none() {
                         // Zero-clone ViewCube hover detection routed through ViewportLiveSlice.
                         let (show_vc, fallback_vp_size, fallback_cam) = {
@@ -723,13 +727,13 @@ pub fn Viewport() -> Element {
                         if next_vc_hovered != cur_vc_hovered
                             && live_move.set_viewcube_hovered_live(next_vc_hovered)
                         {
-                            sync_bridge_live(&bridge.read(), &live_move);
+                            sync_bridge_live(&bridge.read(), &live_move, redraw_move.as_ref());
                         }
                         // Live cached-BVH hover picking (repaints only when hovered entity changes).
                         if !next_vc_hovered
                             && live_move.hover_at_live(&bridge.read(), coords.x, coords.y)
                         {
-                            sync_bridge_live(&bridge.read(), &live_move);
+                            sync_bridge_live(&bridge.read(), &live_move, redraw_move.as_ref());
                         }
                     } else {
                         let dx = coords.x - cur.last_x;
