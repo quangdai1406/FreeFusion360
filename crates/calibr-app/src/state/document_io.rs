@@ -217,6 +217,7 @@ impl StudioState {
         self.explode_steps.clear();
         self.kinematic_base_meshes.clear();
         self.clear_motion_runtime();
+        self.motion.contact_pairs.clear();
         self.cam.discard_results();
         if self.workspace == super::WorkspaceMode::Cam
             || self.inspector == super::InspectorPanel::CamSetup

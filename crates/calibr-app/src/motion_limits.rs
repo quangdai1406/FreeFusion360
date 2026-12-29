@@ -187,13 +187,8 @@ impl StudioState {
                 }
             };
             if let Some(reason) = refusal {
-                let message = format!("Motion not run: joint '{name}' {reason}");
-                self.motion.result = None;
-                self.motion.playback_step = 0;
-                self.motion.status = None;
-                self.motion.error = Some(message.clone());
-                self.toast = Some((true, message.clone()));
-                return Err(AppError::Cli(message));
+                let reason = format!("joint '{name}' {reason}");
+                return Err(self.refuse_motion(&reason));
             }
         }
         Ok(plan)

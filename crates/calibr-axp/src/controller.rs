@@ -962,6 +962,15 @@ pub enum StudioAction {
         /// Ground lock state (`true` fixes body, `false` frees body).
         fixed: bool,
     },
+    /// Adds or removes a body pair in the Motion contact set; the study ends before a pair touches.
+    MotionSetContactPair {
+        /// First body identifier (`>= 1`).
+        body_a: u64,
+        /// Second body identifier (`>= 1`).
+        body_b: u64,
+        /// `true` adds the pair, `false` removes it.
+        enabled: bool,
+    },
     /// Updates one parameter field on the open interactive `ToolSetup` inspector panel.
     ToolSetupSetParam {
         /// Parameter key on the active `ToolSetup` panel.
@@ -1180,6 +1189,7 @@ impl StudioAction {
             Self::MotionReset => "motion_reset",
             Self::MotionTogglePlay => "motion_toggle_play",
             Self::MotionSetBodyFixed { .. } => "motion_set_body_fixed",
+            Self::MotionSetContactPair { .. } => "motion_set_contact_pair",
             Self::ToolSetupSetParam { .. } => "tool_setup_set_param",
             Self::ToolSetupApply => "tool_setup_apply",
             Self::AssistantOptimizeDesign { .. } => "assistant_optimize_design",

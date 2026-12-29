@@ -44,6 +44,7 @@ pub fn MotionPanel() -> Element {
     let state = use_context::<Signal<StudioState>>();
     let bridge = use_context::<CopyValue<SharedViewportBridge>>();
     let lower_panel = try_consume_context::<LowerPanelOpenSignal>();
+    let contact_pick = use_signal(|| (None::<u64>, None::<u64>));
 
     let (motion, body_list, active_job_key) = {
         let app = state.read();
@@ -82,6 +83,7 @@ pub fn MotionPanel() -> Element {
                     }
                 }
             }
+            {contact_set_card(state, bridge, contact_pick, &motion, &body_list)}
         }
     }
 }
@@ -449,6 +451,101 @@ fn fixed_bodies_card(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+fn contact_set_card(
+    mut state: Signal<StudioState>,
+    bridge: CopyValue<SharedViewportBridge>,
+    mut pick: Signal<(Option<u64>, Option<u64>)>,
+    motion: &MotionWorkbenchState,
+    body_list: &[(u64, String)],
+) -> Element {
+    let label = |id: u64| {
+        body_list.iter().find(|(bid, _)| *bid == id).map_or_else(
+            || format!("#{id} (missing)"),
+            |(_, name)| format!("{} (#{id})", clean_body_display_label(name)),
+        )
+    };
+    let pairs: Vec<(u64, u64, String)> = motion
+        .contact_pairs
+        .iter()
+        .map(|&(a, b)| (a.0, b.0, format!("{} / {}", label(a.0), label(b.0))))
+        .collect();
+    let (picked_a, picked_b) = *pick.read();
+    let mut set_pair = move |body_a: u64, body_b: u64, enabled: bool| {
+        let mut app = state.write();
+        if let Err(err) = app.dispatch_human_action(&StudioAction::MotionSetContactPair {
+            body_a,
+            body_b,
+            enabled,
+        }) {
+            app.toast = Some((true, format!("{err}")));
+        }
+        sync_bridge(&bridge.read(), &app);
+    };
+    let rows =
+        [("a", "Body A", picked_a), ("b", "Body B", picked_b)].map(|(key, title, picked)| {
+            let options: Vec<SelectOption> = body_list
+                .iter()
+                .map(|(id, _)| {
+                    SelectOption::new(id.to_string(), label(*id))
+                        .with_semantic_id(format!("motion.contact_{key}.{id}"))
+                })
+                .collect();
+            (key, title, picked, options)
+        });
+    rsx! {
+        div { class: "inspector-flat-section",
+            {flat_section_head(&format!("Contact Set ({})", pairs.len()))}
+            for (a, b, text) in pairs {
+                div {
+                    key: "motion-contact-{a}-{b}",
+                    class: "inspector-flat-row field-row",
+                    span { class: "field-label", title: "{text}", "{text}" }
+                    button {
+                        id: "motion.contact.remove.{a}.{b}",
+                        class: "secondary-btn",
+                        onclick: move |_| set_pair(a, b, false),
+                        "Remove"
+                    }
+                }
+            }
+            div { class: "inspector-flat-row field-row",
+                for (key, title, picked, options) in rows {
+                    PopoverSelect {
+                        key: "motion-contact-{key}",
+                        id: format!("motion.contact_{key}"),
+                        label: String::new(),
+                        placeholder: title.to_owned(),
+                        options,
+                        selected: picked.map(|id| id.to_string()).unwrap_or_default(),
+                        compact: true,
+                        preferred_width: Some(150.0),
+                        on_select: move |raw: String| {
+                            let id = raw.parse::<u64>().ok();
+                            let mut next = pick.write();
+                            if key == "a" {
+                                next.0 = id;
+                            } else {
+                                next.1 = id;
+                            }
+                        },
+                    }
+                }
+                button {
+                    id: "motion.contact.add",
+                    class: "secondary-btn",
+                    disabled: picked_a.is_none() || picked_b.is_none() || picked_a == picked_b,
+                    onclick: move |_| {
+                        if let Some((a, b)) = picked_a.zip(picked_b) {
+                            set_pair(a, b, true);
+                        }
+                    },
+                    "Add"
                 }
             }
         }

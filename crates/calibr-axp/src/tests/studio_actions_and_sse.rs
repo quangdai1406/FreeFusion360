@@ -502,6 +502,7 @@ fn studio_action_oneof_schema_bijection_and_validation() -> TestResult {
             StudioAction::MotionReset => "motion_reset",
             StudioAction::MotionTogglePlay => "motion_toggle_play",
             StudioAction::MotionSetBodyFixed { .. } => "motion_set_body_fixed",
+            StudioAction::MotionSetContactPair { .. } => "motion_set_contact_pair",
             StudioAction::ToolSetupSetParam { .. } => "tool_setup_set_param",
             StudioAction::ToolSetupApply => "tool_setup_apply",
             StudioAction::AssistantOptimizeDesign { .. } => "assistant_optimize_design",
@@ -938,6 +939,11 @@ fn studio_action_oneof_schema_bijection_and_validation() -> TestResult {
             body_id: 1,
             fixed: true,
         },
+        StudioAction::MotionSetContactPair {
+            body_a: 1,
+            body_b: 2,
+            enabled: true,
+        },
         StudioAction::ToolSetupSetParam {
             param: "hw_size".to_owned(),
             value: "M8".to_owned(),
@@ -971,7 +977,7 @@ fn studio_action_oneof_schema_bijection_and_validation() -> TestResult {
             key: "Escape".to_owned(),
         },
     ];
-    assert_eq!(samples.len(), 149);
+    assert_eq!(samples.len(), 150);
 
     let schema = studio_action_input_schema();
     let branches = schema

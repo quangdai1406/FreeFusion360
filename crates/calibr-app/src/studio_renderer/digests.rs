@@ -284,6 +284,10 @@ pub(super) fn state_render_digests(
     for bid in &state.motion.fixed_bodies {
         dom_h.update(&bid.0.to_le_bytes());
     }
+    for (a, b) in &state.motion.contact_pairs {
+        dom_h.update(&a.0.to_le_bytes());
+        dom_h.update(&b.0.to_le_bytes());
+    }
     dom_h.update(&(state.cam.gcode_text.len() as u64).to_le_bytes());
     dom_h.update(&[
         u8::from(state.cam.dexel_grid.is_some()),

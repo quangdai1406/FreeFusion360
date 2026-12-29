@@ -1554,7 +1554,7 @@ pub fn execute_toolbar_action(
             } else {
                 "Motion playback paused".to_owned()
             };
-            let stopped = app.motion.limit_stop.is_some();
+            let stopped = app.motion.stopped_early();
             if stopped && let Some(status) = &app.motion.status {
                 note = format!("{note}; {status}");
             }
