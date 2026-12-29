@@ -1464,6 +1464,12 @@ impl StudioState {
                     })?;
                     SketchConstraint::Collinear(sids[0], b)
                 }
+                "curvature" => {
+                    let b = *sids.get(1).ok_or_else(|| {
+                        AppError::Cli("Curvature requires 2 selected segments".to_owned())
+                    })?;
+                    SketchConstraint::Curvature(sids[0], b)
+                }
                 "perpendicular" => {
                     let b = *sids.get(1).ok_or_else(|| {
                         AppError::Cli("Perpendicular requires 2 selected segments".to_owned())

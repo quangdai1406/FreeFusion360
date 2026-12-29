@@ -661,7 +661,7 @@ const fn constraint_badge_kind(c: &SketchConstraint) -> BadgeKind {
         SketchConstraint::PointOnLine(_, _) | SketchConstraint::PointOnCircle(_, _) => {
             BadgeKind::PointOnEntity
         }
-        SketchConstraint::Tangent(_, _) => BadgeKind::Tangent,
+        SketchConstraint::Tangent(_, _) | SketchConstraint::Curvature(_, _) => BadgeKind::Tangent,
         SketchConstraint::EqualLength(_, _) | SketchConstraint::EqualRadius(_, _) => {
             BadgeKind::Equal
         }

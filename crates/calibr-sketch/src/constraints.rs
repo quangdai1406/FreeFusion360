@@ -12,6 +12,9 @@ use crate::ids::{
     PointHandle, SketchConstraintId, SketchEntityRef, SketchPointId, SketchSegmentId,
 };
 
+mod curvature;
+use curvature::{CurvatureExpr, curvature_joint, spline_end};
+
 /// Geometric or dimensional constraint applied within a [`Sketch2d`].
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub enum SketchConstraint {
@@ -57,6 +60,8 @@ pub enum SketchConstraint {
     Diameter(SketchSegmentId, f64),
     /// Constrains both endpoints of the second line onto the infinite first line (`2` scalar equations).
     Collinear(SketchSegmentId, SketchSegmentId),
+    /// Joins two curves at a coincident end with one tangent line and one signed curvature; one must be a spline (`2` scalar equations).
+    Curvature(SketchSegmentId, SketchSegmentId),
 }
 
 impl SketchConstraint {
@@ -77,6 +82,7 @@ impl SketchConstraint {
             | Self::Perpendicular(a, b)
             | Self::Angle(a, b, _)
             | Self::Tangent(a, b)
+            | Self::Curvature(a, b)
             | Self::EqualLength(a, b)
             | Self::EqualRadius(a, b)
             | Self::Concentric(a, b)
@@ -297,6 +303,50 @@ pub fn validate_constraint(
                 return Err(SketchError::InvalidOperation(format!(
                     "diameter must be finite and positive, got {d}"
                 )));
+            }
+            Ok(())
+        }
+        SketchConstraint::Curvature(a, b) => {
+            if a == b {
+                return Err(SketchError::InvalidOperation(format!(
+                    "curvature constraint requires two different segments, got {a} twice"
+                )));
+            }
+            let mut splines = 0;
+            let mut arcs = 0;
+            for id in [a, b] {
+                match &sketch.get_segment(id)?.kind {
+                    SketchSegmentKind::Nurbs(_) => splines += 1,
+                    SketchSegmentKind::Arc { .. } => arcs += 1,
+                    SketchSegmentKind::Line { .. } => {}
+                    _ => {
+                        return Err(SketchError::InvalidOperation(format!(
+                            "curvature constraint takes splines, lines and arcs, not {id}"
+                        )));
+                    }
+                }
+            }
+            if splines == 0 {
+                return Err(SketchError::InvalidOperation(format!(
+                    "curvature constraint needs a spline: {arcs} arc(s) cannot be blended"
+                )));
+            }
+            let (a_end, b_end) = curvature_joint(sketch, a, b)?;
+            for (id, at_end) in [(a, a_end), (b, b_end)] {
+                match &sketch.get_segment(id)?.kind {
+                    SketchSegmentKind::Nurbs(nc) => {
+                        spline_end(nc, id, at_end)?;
+                    }
+                    SketchSegmentKind::Line { start, end } => {
+                        let len = dist2(*start, *end);
+                        if !len.is_finite() || len <= DEGEN_LEN_TOL {
+                            return Err(SketchError::DegenerateGeometry(format!(
+                                "curvature constraint on zero-length line {id}"
+                            )));
+                        }
+                    }
+                    _ => {}
+                }
             }
             Ok(())
         }
@@ -822,6 +872,11 @@ enum EquationKind {
         a: LengthSqExpr,
         b: LengthSqExpr,
     },
+    Curvature {
+        a: CurvatureExpr,
+        b: CurvatureExpr,
+        scale: f64,
+    },
     MidpointCoord {
         p: PointExpr,
         seg_a: PointExpr,
@@ -893,6 +948,10 @@ impl CompiledEquation {
                 c2.collect_vars(&mut set);
             }
             EquationKind::EqualLength { a, b } => {
+                a.collect_vars(&mut set);
+                b.collect_vars(&mut set);
+            }
+            EquationKind::Curvature { a, b, .. } => {
                 a.collect_vars(&mut set);
                 b.collect_vars(&mut set);
             }
@@ -1101,6 +1160,11 @@ impl CompiledEquation {
                 r1.add_grad(&mut row, -2.0 * sum_r);
                 r2.add_grad(&mut row, if *external { -2.0 * sum_r } else { 2.0 * sum_r });
                 dx * dx + dy * dy - sum_r * sum_r
+            }
+            EquationKind::Curvature { a, b, scale } => {
+                let ka = a.eval_and_grad(vars, *scale, &mut row);
+                let kb = b.eval_and_grad(vars, *scale, &mut row);
+                (ka + kb) * scale
             }
             EquationKind::EqualLength { a, b } => {
                 let va = a.eval_and_grad(vars, 1.0, &mut row);
@@ -1772,7 +1836,8 @@ impl CompiledSketchSystem {
                 | SketchConstraint::Midpoint(_, _)
                 | SketchConstraint::Symmetric(_, _, _)
                 | SketchConstraint::Radius(_, _)
-                | SketchConstraint::Collinear(_, _) => return false,
+                | SketchConstraint::Collinear(_, _)
+                | SketchConstraint::Curvature(_, _) => return false,
             }
         }
         true
@@ -2241,6 +2306,7 @@ impl ExprBuilder<'_> {
         out: &mut Vec<CompiledEquation>,
     ) -> Result<(), SketchError> {
         match *constraint {
+            SketchConstraint::Curvature(a, b) => self.compile_curvature(a, b, out)?,
             SketchConstraint::Fixed(entity) => match entity {
                 SketchEntityRef::Point(pid) => {
                     if let Some(b) = self.pt_spans.get(&pid).copied().flatten() {
