@@ -104,7 +104,7 @@ pub(super) fn refuse_unread_position_keys(
         "helix_thread" | "helix" | "thread" | "circular_pattern" => {
             keys.first_of(decl, &["axis_origin", "origin"]);
         }
-        "scale" => keys.first_of(decl, &["center"]),
+        "scale" | "coil" => keys.first_of(decl, &["center"]),
         "mirror" | "split_body" | "replace_face" => {
             keys.first_of(decl, &["plane_origin", "origin"]);
         }

@@ -11,6 +11,7 @@ use crate::direct_edit::DirectEditOp;
 use crate::error::FeatureError;
 use crate::hole_standards::HoleStandardRef;
 
+use super::coil::CoilSpec;
 use super::outline::{refuse_crossing_inline, refuse_crossing_sketch};
 use super::pipe::PipeSpec;
 use super::sheet_metal::{
@@ -1423,6 +1424,8 @@ pub enum FeatureOp {
     NurbsSweep(NurbsSweepFeatureSpec),
     /// Circular pipe along one line or arc.
     Pipe(PipeSpec),
+    /// Round wire wound as a helix.
+    Coil(CoilSpec),
     /// Curved NURBS solid loft through ordered closed sections and optional guide rails.
     NurbsLoft(NurbsLoftFeatureSpec),
     /// Open NURBS loft surface body.

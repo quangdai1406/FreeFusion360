@@ -14,10 +14,10 @@ use calibr_sketch::{Sketch2d, SketchSegmentKind};
 use crate::error::FeatureError;
 use crate::kernel::{
     HistoryRoleKind, KernelSolid, enrich_step_history, kernel_boundary_surface, kernel_chamfer,
-    kernel_draft, kernel_far_side_seat, kernel_fillet, kernel_helix_thread, kernel_hole,
-    kernel_import_step_bodies, kernel_loft_surface, kernel_nurbs_loft, kernel_nurbs_sweep,
-    kernel_offset_open_shell, kernel_offset_solid, kernel_pipe, kernel_rib, kernel_shell,
-    kernel_surface_extend, kernel_surface_knit, kernel_surface_trim,
+    kernel_coil, kernel_draft, kernel_far_side_seat, kernel_fillet, kernel_helix_thread,
+    kernel_hole, kernel_import_step_bodies, kernel_loft_surface, kernel_nurbs_loft,
+    kernel_nurbs_sweep, kernel_offset_open_shell, kernel_offset_solid, kernel_pipe, kernel_rib,
+    kernel_shell, kernel_surface_extend, kernel_surface_knit, kernel_surface_trim,
     kernel_sweep_profile_chain_solid, kernel_sweep_surface, kernel_teardrop_hole, kernel_thicken,
     kernel_variable_fillet, profile2d_to_nurbs_section, propagate_tangent_chain,
 };
@@ -28,13 +28,13 @@ use crate::sheet_metal::{
 };
 use crate::spec::refuse_crossing_sketch;
 use crate::spec::{
-    BodyRole, BoundarySurfaceSpec, ChamferMode, ChamferOp, DatumAxisSource, DatumAxisSpec,
-    DatumPlaneRef, DatumPlaneSpec, DatumPointSource, DatumPointSpec, DraftSpec, FilletOp,
-    HelixThreadSpec, HoleKindSpec, HoleOp, ImportBodySpec, LoftSurfaceSpec, NurbsLoftFeatureSpec,
-    NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PipeSpec, ProfileSource, RibSpec,
-    SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec,
-    SheetHemSpec, SheetJogSpec, ShellSpec, SketchPlaneSpec, SurfaceExtendSpec, SurfaceKnitSpec,
-    SurfaceTrimSpec, SweepSurfaceSpec, ThickenSpec, VariableFilletSpec,
+    BodyRole, BoundarySurfaceSpec, ChamferMode, ChamferOp, CoilSpec, DatumAxisSource,
+    DatumAxisSpec, DatumPlaneRef, DatumPlaneSpec, DatumPointSource, DatumPointSpec, DraftSpec,
+    FilletOp, HelixThreadSpec, HoleKindSpec, HoleOp, ImportBodySpec, LoftSurfaceSpec,
+    NurbsLoftFeatureSpec, NurbsSectionSpec, NurbsSweepFeatureSpec, OffsetSolidSpec, PipeSpec,
+    ProfileSource, RibSpec, SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec,
+    SheetEdgeFlangeSpec, SheetHemSpec, SheetJogSpec, ShellSpec, SketchPlaneSpec, SurfaceExtendSpec,
+    SurfaceKnitSpec, SurfaceTrimSpec, SweepSurfaceSpec, ThickenSpec, VariableFilletSpec,
 };
 
 use super::eval::{eval_primitive_output, sample_edge_selector_3d, sample_sketch_curve_3d};
@@ -659,6 +659,39 @@ pub(super) fn eval_pipe_feature(
     )?;
     apply_generative_target(
         pipe.target,
+        false,
+        BodyRole::Solid,
+        fid,
+        origin,
+        solid,
+        hist,
+        ctx.slots,
+    )
+}
+
+pub(super) fn eval_coil_feature(
+    fid: FeatureId,
+    coil: &CoilSpec,
+    ctx: &WaveEvalCtx<'_>,
+    origin: OriginFeature,
+) -> Result<EvalOutput, FeatureError> {
+    if ctx.slots.contains_key(&coil.body) {
+        return Err(FeatureError::InvalidParameter(format!(
+            "coil {fid} cannot join or replace body {}; give the coil a body of its own",
+            coil.body
+        )));
+    }
+    let (solid, mut hist) = kernel_coil(coil)?;
+    enrich_step_history(
+        None,
+        None,
+        &solid,
+        origin,
+        HistoryRoleKind::Sweep,
+        &mut hist,
+    )?;
+    apply_generative_target(
+        crate::spec::FeatureTargetBody::NewBody(coil.body),
         false,
         BodyRole::Solid,
         fid,

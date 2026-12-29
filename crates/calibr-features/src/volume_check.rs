@@ -3,7 +3,7 @@
 use std::f64::consts::PI;
 use std::sync::{Arc, OnceLock};
 
-use cadr::brep::{TessellatedMesh, TessellationConfig, TessellationLod};
+use cadr::brep::{Surface, TessellatedMesh, TessellationConfig, TessellationLod};
 use calibr_model::{closed_triangle_volume, edges_closed};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -247,7 +247,23 @@ impl ExportMismatch {
     }
 }
 
+/// Meshing time grows with the square of the rows of a swept surface, so a longer surface
+/// (a coil of more than about 20 turns) is not checked.
+const MAX_CHECKED_ROWS: usize = 700;
+
+fn too_long_to_mesh(solid: &KernelSolid) -> bool {
+    solid.face_ids().into_iter().any(|id| {
+        matches!(
+            solid.model.faces.get(id).map(|face| &face.surface),
+            Some(Surface::Nurbs(surface)) if surface.num_u().max(surface.num_v()) > MAX_CHECKED_ROWS
+        )
+    })
+}
+
 fn mesh_volume_mm3(solid: &KernelSolid) -> Option<f64> {
+    if too_long_to_mesh(solid) {
+        return None;
+    }
     let mesh = solid
         .model
         .tessellate_solid(solid.solid, check_lod())
