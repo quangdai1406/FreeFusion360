@@ -5,7 +5,7 @@ use std::f64::consts::{PI, TAU};
 
 use cadr::brep::{
     BooleanOp, BrepError, EvolutionHistory, ExtrudeConfig, FaceId, OriginFeature, Profile2d,
-    ProfileLoop2d, ProfileSegment2d, RevolveConfig, Surface, TessellationLod, TriangleBvh,
+    ProfileLoop2d, ProfileSegment2d, RevolveConfig, TessellationLod, TriangleBvh,
 };
 use cadr::nurbs::NurbsCurve2d;
 use calibr_model::{BodyId, FeatureId};
@@ -14,9 +14,9 @@ use calibr_sketch::{Sketch2d, SketchSegmentKind};
 use crate::error::FeatureError;
 use crate::kernel::{
     HistoryRoleKind, KernelSolid, KernelTransform, bboxes_overlap, enrich_step_history,
-    flat_faces_meet, kernel_boolean, kernel_boolean_multi, kernel_extrude,
-    kernel_extrude_drafted_about, kernel_revolve, kernel_scale, kernel_sew_flush_solids,
-    make_thin_wall_profile, shift_profile_along_normal, transform_solid,
+    kernel_boolean, kernel_boolean_multi, kernel_extrude, kernel_extrude_drafted_about,
+    kernel_revolve, kernel_scale, kernel_sew_flush_solids, make_thin_wall_profile,
+    shift_profile_along_normal, transform_solid,
 };
 use crate::spec::refuse_crossing_sketch;
 use crate::spec::{
@@ -894,40 +894,6 @@ fn flip_profile_for_neg_normal(profile: &Profile2d) -> Result<Profile2d, Feature
 /// Radius difference (mm) below which one drafted direction counts as inside the other.
 const DRAFT_STEP_MM: f64 = 1e-4;
 
-/// Lowest and highest station of `solid` along `axis` from `origin`, from its bounding box.
-///
-/// `None` when a face is not planar, cylindrical or conical, because the box of such a face
-/// can be smaller than the face.
-fn ruled_reach(
-    solid: &KernelSolid,
-    origin: [f64; 3],
-    axis: [f64; 3],
-) -> Result<Option<(f64, f64)>, FeatureError> {
-    let ruled = solid.face_ids().into_iter().all(|id| {
-        solid.model.faces.get(id).is_some_and(|face| {
-            matches!(
-                face.surface,
-                Surface::Plane { .. } | Surface::Cylinder { .. } | Surface::Cone { .. }
-            )
-        })
-    });
-    if !ruled {
-        return Ok(None);
-    }
-    let (low, high) = solid.bounding_box()?;
-    let mut reach = (f64::INFINITY, f64::NEG_INFINITY);
-    for corner in 0..8 {
-        let station: f64 = (0..3)
-            .map(|i| {
-                let at = if corner & (1 << i) == 0 { low } else { high };
-                (at[i] - origin[i]) * axis[i]
-            })
-            .sum();
-        reach = (reach.0.min(station), reach.1.max(station));
-    }
-    Ok(Some(reach))
-}
-
 pub(super) fn build_extrude_tool_solid(
     fid: FeatureId,
     ex: &ExtrudeOp,
@@ -1057,8 +1023,7 @@ pub(super) fn build_extrude_tool_solid(
             && !s1
             && !s2
             && norm_profile.holes.is_empty()
-            && let [ProfileSegment2d::Circle { center, radius, .. }] =
-                norm_profile.outer.segments[..]
+            && let [ProfileSegment2d::Circle { radius, .. }] = norm_profile.outer.segments[..]
         {
             let spans = [(&p1, d1, ex.draft_deg), (&p2, d2, dir2.draft_deg)];
             let angle = |deg: Option<f64>| deg.unwrap_or(0.0);
@@ -1080,58 +1045,9 @@ pub(super) fn build_extrude_tool_solid(
                     return tool(spans[holder]);
                 }
             }
-            let (short, long) = if d1 < d2 {
-                (spans[0], spans[1])
-            } else {
-                (spans[1], spans[0])
-            };
-            let (u, v) = (norm_profile.u_axis, norm_profile.v_axis);
-            let base = norm_profile.plane_origin;
-            let middle = [
-                base[0] + center[0] * u[0] + center[1] * v[0],
-                base[1] + center[0] * u[1] + center[1] * v[1],
-                base[2] + center[0] * u[2] + center[1] * v[2],
-            ];
-            let axis = if above {
-                n_hat
-            } else {
-                [-n_hat[0], -n_hat[1], -n_hat[2]]
-            };
-            if ex.cut
-                && let Some(body) = ctx.slots.get(&extrude_target_body_id(ex.target))
-                && let Some((near, far)) = ruled_reach(&body.solid, middle, axis)?
-            {
-                if short.1 <= near + 1e-6 {
-                    return tool(long);
-                }
-                if short.1 >= far - 1e-6 {
-                    return tool(short);
-                }
-            }
-            let step = [
-                [0.0, 0.0],
-                [radius, 0.0],
-                [radius_at(short.2, short.1), short.1],
-                [radius_at(long.2, short.1), short.1],
-                [radius_at(long.2, long.1), long.1],
-                [0.0, long.1],
-            ];
-            if step[2][0] > 1e-6 && step[3][0] > 1e-6 && step[4][0] > 1e-6 {
-                let section =
-                    Profile2d::new(middle, u, axis, ProfileLoop2d::polygon(&step)?, Vec::new())?;
-                let (tool, history) =
-                    kernel_revolve(&section, RevolveConfig::new(middle, axis, TAU, origin))?;
-                let ring: [f64; 3] = std::array::from_fn(|i| middle[i] + axis[i] * short.1);
-                if ex.cut
-                    && let Some(body) = ctx.slots.get(&extrude_target_body_id(ex.target))
-                    && flat_faces_meet(&tool, &body.solid, ring, axis)
-                {
-                    return Err(FeatureError::InvalidParameter(format!(
-                        "extrude {fid} has a step between its two drafted directions that lies on a face of the body; make the two directions as two extrude cuts, the shorter one first"
-                    )));
-                }
-                return Ok((tool, history));
-            }
+            return Err(FeatureError::InvalidParameter(format!(
+                "extrude {fid} would leave a step between its two drafted directions, which is not built yet; try two extrude cuts, the shorter one first"
+            )));
         }
 
         let same_side = (a1 >= -1e-6 && a2 >= -1e-6) || (b1 <= 1e-6 && b2 <= 1e-6);

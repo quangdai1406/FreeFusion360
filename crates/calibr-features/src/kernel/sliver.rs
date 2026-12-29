@@ -374,27 +374,3 @@ pub(crate) fn has_new_sliver(result: &KernelSolid, inputs: [&KernelSolid; 2]) ->
         })
     })
 }
-
-/// True when a flat face of `tool` through `point`, square to `axis`, lies on a flat face of
-/// `body` there.
-pub(crate) fn flat_faces_meet(
-    tool: &KernelSolid,
-    body: &KernelSolid,
-    point: [f64; 3],
-    axis: [f64; 3],
-) -> bool {
-    let there = |patch: &&Patch| {
-        matches!(patch.surface, Surface::Plane { .. })
-            && parallel(patch.normal, axis)
-            && patch
-                .triangles
-                .first()
-                .is_some_and(|t| dot3(axis, sub3(t[0], point)).abs() <= SLIVER_MM)
-    };
-    let (Some(tool), Some(body)) = (patches(tool), patches(body)) else {
-        return false;
-    };
-    tool.iter()
-        .filter(there)
-        .any(|a| body.iter().filter(there).any(|b| faces_overlap(a, b)))
-}
