@@ -2,7 +2,7 @@
 
 use std::f64::consts::TAU;
 
-use cadr::brep::{OriginFeature, Profile2d, ProfileLoop2d, RevolveConfig, Surface};
+use cadr::brep::{Face, OriginFeature, Profile2d, ProfileLoop2d, RevolveConfig, Surface};
 
 use super::features::apply_generative_target;
 use super::patterns::resolve_face_selector;
@@ -16,8 +16,12 @@ use crate::volume_check::VolumeCheck;
 const ON_FACE_MM: f64 = 1e-2;
 /// Angle (radians) that the patch keeps from the seam of the face.
 const SEAM_CLEAR: f64 = 1e-3;
-/// Relative error that the volume and area of the result may have.
-const EXACT: f64 = 1e-7;
+/// Error, relative to the patch, that the change of volume and area may have.
+const EXACT: f64 = 1e-6;
+/// Rounding, relative to the whole body, that is allowed on top of [`EXACT`].
+const ROUNDING: f64 = 1e-13;
+/// Fewest and most points tested on each edge of the face.
+const EDGE_POINTS: (usize, usize) = (256, 200_000);
 
 fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -39,6 +43,70 @@ fn measure(solid: &KernelSolid) -> Result<(f64, f64), FeatureError> {
         ));
     }
     Ok((mass.volume, mass.surface_area))
+}
+
+/// The patch in the coordinates of the cylinder that carries it.
+struct Patch {
+    foot: [f64; 3],
+    axis: [f64; 3],
+    ref_dir: [f64; 3],
+    side: [f64; 3],
+    start: f64,
+    angle: f64,
+    low: f64,
+    high: f64,
+}
+
+impl Patch {
+    fn covers(&self, point: [f64; 3]) -> bool {
+        let rel: [f64; 3] = std::array::from_fn(|i| point[i] - self.foot[i]);
+        let station = dot(rel, self.axis);
+        let turn = dot(rel, self.side)
+            .atan2(dot(rel, self.ref_dir))
+            .rem_euclid(TAU);
+        station >= self.low - 1e-6
+            && station <= self.high + 1e-6
+            && turn >= self.start - SEAM_CLEAR
+            && turn <= self.start + self.angle + SEAM_CLEAR
+    }
+}
+
+/// True when an edge of `face` runs under the patch: a hole, an end or another feature.
+fn edge_under(
+    solid: &KernelSolid,
+    face: &Face,
+    patch: &Patch,
+    spacing: f64,
+) -> Result<bool, FeatureError> {
+    let model = &solid.model;
+    for ring in std::iter::once(face.outer_loop).chain(face.inner_loops.iter().copied()) {
+        for coedge in model.loop_coedges(ring)? {
+            let edge = model
+                .coedges
+                .get(coedge)
+                .and_then(|coedge| model.edges.get(coedge.edge))
+                .ok_or_else(|| {
+                    FeatureError::NonManifold("emboss face has a missing edge".to_string())
+                })?;
+            let (from, to) = edge.t_range;
+            let at = |i: usize, count: usize| {
+                edge.curve
+                    .eval(from + (to - from) * i as f64 / count as f64)
+            };
+            let length: f64 = (0..64)
+                .map(|i| {
+                    let (a, b) = (at(i, 64), at(i + 1, 64));
+                    let step: [f64; 3] = std::array::from_fn(|k| b[k] - a[k]);
+                    dot(step, step).sqrt()
+                })
+                .sum();
+            let count = ((length / spacing) as usize).clamp(EDGE_POINTS.0, EDGE_POINTS.1);
+            if (0..=count).any(|i| patch.covers(at(i, count))) {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 pub(super) fn eval_emboss_feature(
@@ -101,6 +169,23 @@ pub(super) fn eval_emboss_feature(
         (radius - overlap, radius + depth)
     };
 
+    let outline = Patch {
+        foot,
+        axis,
+        ref_dir,
+        side,
+        start,
+        angle,
+        low: station - spec.height_mm / 2.0,
+        high: station + spec.height_mm / 2.0,
+    };
+    let spacing = spec.width_mm.min(spec.height_mm) / 4.0;
+    if edge_under(&slot.solid, face, &outline, spacing)? {
+        return Err(refuse(
+            "does not fit on the face: the whole patch must lie inside it, clear of its ends and of other features",
+        ));
+    }
+
     let base: [f64; 3] =
         std::array::from_fn(|i| foot[i] + axis[i] * (station - spec.height_mm / 2.0));
     let outward: [f64; 3] =
@@ -162,11 +247,15 @@ pub(super) fn eval_emboss_feature(
     };
     let volume_off = (after.0 - before.0 - volume).abs();
     let area_off = (after.1 - before.1 - area).abs();
-    let volume_limit = EXACT * before.0.max(1.0);
-    let area_limit = EXACT * before.1.max(1.0);
-    if volume.abs() <= 10.0 * volume_limit || volume_off > volume_limit || area_off > area_limit {
+    let swept = angle * spec.depth_mm * (radius + spec.height_mm) + 2.0 * depth * spec.height_mm;
+    let volume_limit = EXACT * volume.abs() + ROUNDING * before.0;
+    let area_limit = EXACT * swept + ROUNDING * before.1;
+    if volume.abs() <= 100.0 * ROUNDING * before.0 {
+        return Err(refuse("is too small on this body to be checked"));
+    }
+    if volume_off > volume_limit || area_off > area_limit {
         return Err(refuse(
-            "does not fit on the face: the whole patch must lie inside it, clear of its ends and of other features",
+            "does not fit on the face: the result would not match the exact volume and area of the patch",
         ));
     }
     Ok(output)

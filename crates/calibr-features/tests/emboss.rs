@@ -11,7 +11,9 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 const CYLINDER: &str = "feature 1 cylinder \"C\" body=1 { radius = 10 mm, height = 30 mm }\n";
 
 fn eval(features: &str) -> Result<PartEvaluation, Box<dyn std::error::Error>> {
-    let source = format!("calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"B\"\n{features}");
+    let source = format!(
+        "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"B\"\nbody 2 \"Plate\"\n{features}"
+    );
     let doc = CstDocument::parse(&source)?;
     Ok(evaluate_document(
         &doc,
@@ -106,7 +108,9 @@ fn patches_that_cannot_be_exact_are_refused() -> TestResult {
         patch(2, 90.0, 15.0, ""),
         patch(3, 220.0, 15.0, "")
     );
-    refused(&side_by_side, "cannot be verified")?;
+    refused(&side_by_side, "does not fit")?;
+    let flush = format!("{CYLINDER}{}", patch(2, 90.0, 26.0, ""));
+    refused(&flush, "does not fit")?;
     let flat = patch(2, 90.0, 15.0, "").replace("side:0", "cap_end:0");
     refused(&format!("{CYLINDER}{flat}"), "cylindrical")?;
     for bad in [
@@ -121,4 +125,10 @@ fn patches_that_cannot_be_exact_are_refused() -> TestResult {
     let extra = patch(2, 90.0, 15.0, ", angle = 3");
     refused(&format!("{CYLINDER}{extra}"), "angle")?;
     Ok(())
+}
+
+#[test]
+fn a_patch_over_a_small_hole_in_a_large_body_is_refused() -> TestResult {
+    let features = "feature 1 cylinder \"C1\" body=1 { radius = 50 mm, height = 60 mm }\nfeature 2 box \"Pl\" body=2 { width = 1000 mm, depth = 1000 mm, height = 20 mm, origin = [-500 mm, -500 mm, -20 mm] }\nfeature 3 boolean \"U\" body=1 deps=1,2 { operation = union, target = 1, tool = 2 }\nfeature 4 hole \"Oil\" body=1 deps=3 { entry_point = [0 mm, 50 mm, 30 mm], direction = -y, diameter = 1 mm }\nfeature 5 emboss \"E5\" body=1 deps=4 { face = \"face:1:0:side:0\", at = [0 mm, 50 mm, 30 mm], width = 30 mm, height = 20 mm, depth = 0.5 mm }\n";
+    refused(features, "emboss")
 }
