@@ -55,7 +55,7 @@ pub use surface::{
 pub use transform::{KernelTransform, transform_solid};
 
 pub(crate) use booleans::kernel_sweep_profile_chain_solid;
-pub(crate) use helpers::hash_mass_properties;
+pub(crate) use helpers::{hash_mass_properties, name_one_wall_ends};
 pub(crate) use primitives::{
     build_far_side_seat_cutter_solid, build_hole_cutter_solid, build_teardrop_cutter_solid,
     kernel_extrude_drafted_about, kernel_far_side_seat,

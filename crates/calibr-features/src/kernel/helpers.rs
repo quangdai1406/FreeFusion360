@@ -897,3 +897,25 @@ fn edge_outgoing_tangent_at(edge: &Edge, at_start: bool) -> Option<[f64; 3]> {
         Some([-unit[0], -unit[1], -unit[2]])
     }
 }
+
+/// Names the faces and edges of a one-wall sweep or loft by the order the kernel builds them, so that `side:0` stays the start end.
+pub fn name_one_wall_ends(
+    solid: &KernelSolid,
+    origin: OriginFeature,
+    faces: [u32; 3],
+    edges: [u32; 3],
+    history: &mut EvolutionHistory,
+) {
+    let (face_ids, edge_ids) = (solid.face_ids(), solid.edge_ids());
+    if face_ids.len() != faces.len() || edge_ids.len() != edges.len() {
+        return;
+    }
+    for (face, index) in face_ids.into_iter().zip(faces) {
+        let role = LocalRole::Side { index };
+        history.record_face_result_ref(face, PersistentRef::root(origin, EntityKind::Face, role));
+    }
+    for (edge, index) in edge_ids.into_iter().zip(edges) {
+        let role = LocalRole::Side { index };
+        history.record_edge_result_ref(edge, PersistentRef::root(origin, EntityKind::Edge, role));
+    }
+}
