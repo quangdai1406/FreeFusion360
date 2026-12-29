@@ -311,7 +311,7 @@ fn parse_kind(
             plane_origin_mm: req_len_vec3(decl, params, &["plane_origin", "origin"])?,
             plane_normal: parse_mirror_normal(decl, params)?,
         })),
-        "offset_face" => {
+        "offset_face" | "press_pull" => {
             let target_str = req_string(decl, &["target", "face"])?;
             let target = parse_entity_anchor(&target_str, EntityKindDto::Face)?;
             let distance_mm = req_len(decl, params, &["distance", "offset"])?;

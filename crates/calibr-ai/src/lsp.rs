@@ -52,6 +52,7 @@ const FEATURE_KINDS: &[&str] = &[
     "offset_face",
     "offset_solid",
     "pipe",
+    "press_pull",
     "revolve",
     "rib",
     "scale",
