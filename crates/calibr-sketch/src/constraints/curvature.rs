@@ -2,6 +2,7 @@
 
 use std::collections::BTreeSet;
 
+use cadr::constraints::ConstraintStatus;
 use cadr::nurbs::NurbsCurve2d;
 
 use super::{
@@ -212,31 +213,25 @@ impl ExprBuilder<'_> {
             (b, b_end, a, a_end)
         };
         let leg = self.nurbs_endpoint_tangent_pair(spline, s_end)?;
-        match &self.sketch.get_segment(other)?.kind {
+        let (other_leg, perpendicular) = match &self.sketch.get_segment(other)?.kind {
             SketchSegmentKind::Arc { .. } => {
                 let CircleExpr::Values { cx, cy, .. } = self.circle_expr(other)?;
                 let radius = (
                     PointExpr::Cartesian { x: cx, y: cy },
                     self.segment_endpoint(other, o_end)?,
                 );
-                out.push(CompiledEquation::new(EquationKind::Perpendicular {
-                    l1: radius,
-                    l2: leg,
-                }));
+                (radius, true)
             }
-            SketchSegmentKind::Line { .. } => {
-                out.push(CompiledEquation::new(EquationKind::Parallel {
-                    l1: leg,
-                    l2: self.line_endpoints(other)?,
-                }));
-            }
-            _ => {
-                out.push(CompiledEquation::new(EquationKind::Parallel {
-                    l1: leg,
-                    l2: self.nurbs_endpoint_tangent_pair(other, o_end)?,
-                }));
-            }
-        }
+            SketchSegmentKind::Line { .. } => (self.line_endpoints(other)?, false),
+            _ => (self.nurbs_endpoint_tangent_pair(other, o_end)?, false),
+        };
+        let [from, to] = [other_leg.0, other_leg.1].map(|pt| pt.eval(self.vars));
+        out.push(CompiledEquation::new(EquationKind::Aligned {
+            l1: leg,
+            l2: other_leg,
+            perpendicular,
+            weight: 1.0 / dist2(from, to).max(DEGEN_LEN_TOL),
+        }));
         let (ka, scale_a) = self.curvature_side(a, a_end)?;
         let (kb, scale_b) = self.curvature_side(b, b_end)?;
         out.push(CompiledEquation::new(EquationKind::Curvature {
@@ -249,8 +244,20 @@ impl ExprBuilder<'_> {
 }
 
 impl CompiledSketchSystem {
-    /// Errors when an active curvature constraint solved into curves that fold back on each other.
-    pub(crate) fn reject_folded_curvature(&self, sketch: &Sketch2d) -> Result<(), SketchError> {
+    /// Errors before writeback when an active curvature constraint is unmet or solved into curves that fold back.
+    pub(crate) fn reject_bad_curvature(
+        &self,
+        sketch: &Sketch2d,
+        status: &ConstraintStatus,
+    ) -> Result<(), SketchError> {
+        let active = sketch.constraints.values().any(|e| {
+            e.enabled && !e.driven && matches!(e.constraint, SketchConstraint::Curvature(..))
+        });
+        if active && *status == ConstraintStatus::Inconsistent {
+            return Err(SketchError::Inconsistent(
+                "the curvature constraint did not solve and nothing was moved; bring the control points closer to a smooth shape and try again".to_string(),
+            ));
+        }
         let mut solved = sketch.clone();
         self.writeback(&mut solved)?;
         for entry in sketch.constraints.values() {
@@ -279,3 +286,6 @@ impl CompiledSketchSystem {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -275,3 +275,23 @@ fn c7_existing_errors_are_kept() -> TestResult {
 fn c8_planar_offset_is_unchanged() -> TestResult {
     exact(&filleted(), 3, "face:1:0:cap_end:0", 2.0, 4758.8)
 }
+
+#[test]
+fn press_pull_moves_a_face_as_offset_face_does() -> TestResult {
+    let pulled = |distance: f64| {
+        run(&format!(
+            "{}feature 2 press_pull \"P\" body=1 deps=1 {{\n face = \"face:1:0:side:0\"\n distance = {distance} mm\n}}\n",
+            cylinder()
+        ))
+    };
+    for distance in [1.0, -1.0] {
+        let want = run(&format!(
+            "{}{}",
+            cylinder(),
+            offset(2, "face:1:0:side:0", distance)
+        ))??;
+        let got = pulled(distance)??;
+        assert!((got - want).abs() < 1e-9, "{got} {want}");
+    }
+    Ok(())
+}

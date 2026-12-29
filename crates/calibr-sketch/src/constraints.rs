@@ -872,6 +872,12 @@ enum EquationKind {
         a: LengthSqExpr,
         b: LengthSqExpr,
     },
+    Aligned {
+        l1: (PointExpr, PointExpr),
+        l2: (PointExpr, PointExpr),
+        perpendicular: bool,
+        weight: f64,
+    },
     Curvature {
         a: CurvatureExpr,
         b: CurvatureExpr,
@@ -922,6 +928,7 @@ impl CompiledEquation {
                 a.push_var(&mut set);
             }
             EquationKind::Parallel { l1, l2 }
+            | EquationKind::Aligned { l1, l2, .. }
             | EquationKind::Perpendicular { l1, l2 }
             | EquationKind::Angle { l1, l2, .. } => {
                 l1.0.collect_vars(&mut set);
@@ -1160,6 +1167,29 @@ impl CompiledEquation {
                 r1.add_grad(&mut row, -2.0 * sum_r);
                 r2.add_grad(&mut row, if *external { -2.0 * sum_r } else { 2.0 * sum_r });
                 dx * dx + dy * dy - sum_r * sum_r
+            }
+            EquationKind::Aligned {
+                l1,
+                l2,
+                perpendicular,
+                weight,
+            } => {
+                let [a0, a1, b0, b1] = [l1.0, l1.1, l2.0, l2.1].map(|pt| pt.eval(vars));
+                let d1 = [a1[0] - a0[0], a1[1] - a0[1]];
+                let mut d2 = [b1[0] - b0[0], b1[1] - b0[1]];
+                if *perpendicular {
+                    d2 = [d2[1], -d2[0]];
+                }
+                let g1 = [weight * d2[1], -weight * d2[0]];
+                let mut g2 = [-weight * d1[1], weight * d1[0]];
+                if *perpendicular {
+                    g2 = [-g2[1], g2[0]];
+                }
+                l1.0.eval_and_grad(vars, -g1[0], -g1[1], &mut row);
+                l1.1.eval_and_grad(vars, g1[0], g1[1], &mut row);
+                l2.0.eval_and_grad(vars, -g2[0], -g2[1], &mut row);
+                l2.1.eval_and_grad(vars, g2[0], g2[1], &mut row);
+                weight * (d1[0] * d2[1] - d1[1] * d2[0])
             }
             EquationKind::Curvature { a, b, scale } => {
                 let ka = a.eval_and_grad(vars, *scale, &mut row);
