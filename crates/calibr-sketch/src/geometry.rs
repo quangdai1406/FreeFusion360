@@ -14,6 +14,8 @@ use crate::ids::{
 use crate::projection::ProjectedEdgeRef;
 
 pub(crate) const DEGEN_LEN_TOL: f64 = 1e-12;
+const CONIC_RHO_MIN: f64 = 0.001;
+const CONIC_LEG_MIN_MM: f64 = 1e-6;
 const AXIS_ORTHO_TOL: f64 = 1e-9;
 
 #[inline]
@@ -1129,6 +1131,50 @@ impl Sketch2d {
         is_construction: bool,
     ) -> Result<SketchSegmentId, SketchError> {
         self.add_segment(SketchSegmentKind::Nurbs(curve), fixed, is_construction)
+    }
+
+    /// Adds a conic curve from `start` to `end` with its tangents meeting at `apex`, stored as a rational quadratic spline.
+    ///
+    /// `rho` places the middle of the curve on the way from the chord midpoint to `apex`: below `0.5` an ellipse arc, `0.5` a parabola, above it a hyperbola.
+    pub fn add_conic(
+        &mut self,
+        start: [f64; 2],
+        apex: [f64; 2],
+        end: [f64; 2],
+        rho: f64,
+        fixed: bool,
+        is_construction: bool,
+    ) -> Result<SketchSegmentId, SketchError> {
+        let refuse = |why: &str| SketchError::DegenerateGeometry(format!("conic {why}"));
+        if [start, apex, end].iter().flatten().any(|v| !v.is_finite()) {
+            return Err(refuse("points must be finite"));
+        }
+        if !(CONIC_RHO_MIN..=1.0 - CONIC_RHO_MIN).contains(&rho) {
+            return Err(refuse("rho must be from 0.001 to 0.999"));
+        }
+        let to_apex = [apex[0] - start[0], apex[1] - start[1]];
+        let chord = [end[0] - start[0], end[1] - start[1]];
+        let to_end = [end[0] - apex[0], end[1] - apex[1]];
+        let lengths = [to_apex, chord, to_end].map(|v| v[0].hypot(v[1]));
+        if lengths.iter().any(|&len| len < CONIC_LEG_MIN_MM) {
+            return Err(refuse("points must be at least 0.000001 mm apart"));
+        }
+        let area = (to_apex[0] * chord[1] - to_apex[1] * chord[0]).abs();
+        if area <= 1e-9 * lengths[0] * lengths[1] {
+            return Err(refuse("apex is on the line from start to end"));
+        }
+        let weight = rho / (1.0 - rho);
+        let curve = NurbsCurve2d::new(
+            2,
+            vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+            vec![
+                [start[0], start[1], 1.0],
+                [apex[0] * weight, apex[1] * weight, weight],
+                [end[0], end[1], 1.0],
+            ],
+        )
+        .map_err(|e| refuse(&e.to_string()))?;
+        self.add_nurbs(curve, fixed, is_construction)
     }
 
     /// Adds a 2D full closed ellipse segment.
