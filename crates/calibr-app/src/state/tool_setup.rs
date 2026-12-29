@@ -1781,6 +1781,7 @@ fn canonical_mate_kind(raw: &str) -> Result<String, AppError> {
         "angle" => "Angle",
         "revolute" => "Revolute",
         "slider" | "prismatic" => "Slider",
+        "rigid" => "Rigid",
         "cylindrical" => "Cylindrical",
         "ball" | "spherical" => "Ball",
         "gear" => "Gear",

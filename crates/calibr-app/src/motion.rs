@@ -792,7 +792,28 @@ impl StudioState {
             && !self.assembly_mates.is_empty()
             && let Some(eval) = self.last_eval.as_deref()
         {
-            mbd_joints = calibr_axp::mates_to_mbd_joints(eval, &self.assembly_mates);
+            let moving: Vec<_> = self
+                .assembly_mates
+                .iter()
+                .filter(|m| m.kind != MateKind::Rigid)
+                .cloned()
+                .collect();
+            mbd_joints = calibr_axp::mates_to_mbd_joints(eval, &moving);
+        }
+        for mate in &self.assembly_mates {
+            if mate.enabled
+                && mate.kind == MateKind::Rigid
+                && let Some(&(parent, ..)) = body_index_map.get(&BodyId(mate.instance_a.0))
+                && let Some(&(child, ..)) = body_index_map.get(&BodyId(mate.instance_b.0))
+            {
+                mbd_joints.push(JointMotorSpec {
+                    name: mate.name.clone(),
+                    kind: JointMotorKind::Fixed {
+                        parent_body: Some(parent),
+                        child_body: child,
+                    },
+                });
+            }
         }
 
         let steps = ((self.motion.duration_s / self.motion.time_step_s)

@@ -987,7 +987,7 @@ pub(crate) fn studio_action_input_schema() -> Value {
                     "mate_kind",
                     json!({
                         "type": ["string", "null"],
-                        "enum": ["coincident", "concentric", "distance", "parallel", "perpendicular", null]
+                        "enum": ["coincident", "concentric", "distance", "parallel", "perpendicular", "rigid", null]
                     }),
                 ),
                 ("offset_mm", json!({ "type": ["number", "null"] })),

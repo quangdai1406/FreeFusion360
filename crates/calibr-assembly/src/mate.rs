@@ -112,6 +112,8 @@ pub enum MateKind {
     Revolute,
     /// Prismatic rail: collinear axes with locked roll around `u_a` (1 translational DOF).
     Slider,
+    /// Rigid joint: both frames share origin, axis and roll reference (0 DOF).
+    Rigid,
     /// Cylindrical sleeve: collinear axis `u_b = u_a` with free axial slide and rotation (2 DOF).
     Cylindrical,
     /// Spherical joint: 3D origin coincidence `p_b = p_a` with free orientation (3 rotational DOF).

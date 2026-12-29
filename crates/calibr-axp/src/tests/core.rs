@@ -2594,6 +2594,19 @@ fn mbd_for_eval_uses_exact_brep_inertia_tensor_and_assembly_joints() -> TestResu
         kind: MateKind::Revolute,
         enabled: true,
     };
+    let rigid = MateSpec {
+        kind: MateKind::Rigid,
+        ..mate.clone()
+    };
+    let welds = crate::mates_to_mbd_joints(&eval, &[rigid]);
+    assert!(matches!(
+        welds[0].kind,
+        calibr::mbd::JointMotorKind::Fixed {
+            parent_body: Some(0),
+            child_body: 1
+        }
+    ));
+    crate::compute_mbd_for_eval_with_joints(&eval, &welds, Some(0.2), Some(9.806_65))?;
     let joints = crate::mates_to_mbd_joints(&eval, &[mate]);
     assert_eq!(joints.len(), 1);
 
@@ -2609,6 +2622,21 @@ fn mbd_for_eval_uses_exact_brep_inertia_tensor_and_assembly_joints() -> TestResu
         (actual_izz_kg_m2 - expected_izz_kg_m2).abs() < 1.0e-12,
         "expected exact B-Rep inertia {expected_izz_kg_m2}, got {actual_izz_kg_m2}"
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn rigid_mate_solves_and_refuses_a_conflict() -> TestResult {
+    let doc = CstDocument::parse(SAMPLE_BOX_DOC)?;
+    let host = CalibrAxpHost::from_live_state(doc, None, None, None)?;
+    let engine = host.engine();
+    let ok = engine.assembly_mate("a", "b", "Rigid", None).await?;
+    assert_eq!(ok["mate_kind"], json!("rigid"));
+    assert_eq!(ok["remaining_dof"], json!(0));
+    let clash = engine.assembly_mate("a", "b", "perpendicular", None).await;
+    assert!(clash.is_err());
+    let after = engine.assembly_mate("a", "b", "parallel", None).await?;
+    assert_eq!(after["mate_count"], json!(2));
     Ok(())
 }
 

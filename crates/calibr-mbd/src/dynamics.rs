@@ -117,6 +117,13 @@ pub enum JointMotorKind {
         /// Unstretched free length `L_0` in meters (`>= 0`).
         rest_length_m: f64,
     },
+    /// 0-DOF weld that holds the relative pose given by the bodies' `initial_pose`.
+    Fixed {
+        /// Parent body index (`None` attaches to inertial ground).
+        parent_body: Option<usize>,
+        /// Child body index.
+        child_body: usize,
+    },
 }
 
 /// Named joint or actuator entry in an [`MbdSystem`].
@@ -312,6 +319,16 @@ fn validate_system(system: &MbdSystem) -> Result<(), MbdError> {
                 }
                 normalize3(*axis_parent, "slider axis_parent")?;
             }
+            JointMotorKind::Fixed {
+                parent_body,
+                child_body,
+            } => {
+                if *child_body >= n || parent_body.is_some_and(|p| p >= n || p == *child_body) {
+                    return Err(MbdError::InvalidParameter(format!(
+                        "fixed joint {ji} has invalid bodies {parent_body:?} and {child_body}"
+                    )));
+                }
+            }
             JointMotorKind::SpringDamper {
                 body_a,
                 body_b,
@@ -373,6 +390,56 @@ fn world_dir(states: &[BodyState], body: Option<usize>, local_dir: [f64; 3]) -> 
     }
 }
 
+/// Marks joints whose ends are already held together by fixed joints and fixed bodies.
+fn joints_inside_welds(system: &MbdSystem) -> Vec<bool> {
+    let mut inside = vec![false; system.joints.len()];
+    let ground = system.bodies.len();
+    let mut group: Vec<usize> = (0..=ground).collect();
+    for (bi, b) in system.bodies.iter().enumerate() {
+        if b.is_fixed {
+            group[bi] = ground;
+        }
+    }
+    let mut any_weld = false;
+    for (ji, joint) in system.joints.iter().enumerate() {
+        if let JointMotorKind::Fixed {
+            parent_body,
+            child_body,
+        } = joint.kind
+        {
+            any_weld = true;
+            let (keep, merge) = (group[parent_body.unwrap_or(ground)], group[child_body]);
+            inside[ji] = keep == merge;
+            for g in &mut group {
+                if *g == merge {
+                    *g = keep;
+                }
+            }
+        }
+    }
+    if !any_weld {
+        return inside;
+    }
+    for (ji, joint) in system.joints.iter().enumerate() {
+        let (a, b) = match joint.kind {
+            JointMotorKind::RevoluteMotor {
+                parent_body,
+                child_body,
+                ..
+            }
+            | JointMotorKind::SliderForce {
+                parent_body,
+                child_body,
+                ..
+            } => (parent_body, child_body),
+            JointMotorKind::SpringDamper { body_a, body_b, .. } => (body_a, body_b),
+            JointMotorKind::Fixed { .. } => continue,
+        };
+        inside[ji] = group[a.unwrap_or(ground)] == group[b];
+    }
+    inside
+}
+
 fn evaluate_accelerations(
     system: &MbdSystem,
     states: &[BodyState],
@@ -399,8 +466,13 @@ fn evaluate_accelerations(
     let mut joint_constraint_slices: Vec<(usize, usize)> = Vec::with_capacity(system.joints.len());
     let mut max_violation = 0.0_f64;
 
+    let inside_welds = joints_inside_welds(system);
     for (ji, joint) in system.joints.iter().enumerate() {
         let start_row = constraint_rows.len();
+        if inside_welds[ji] {
+            joint_constraint_slices.push((start_row, 0));
+            continue;
+        }
         match &joint.kind {
             JointMotorKind::RevoluteMotor {
                 parent_body,
@@ -539,6 +611,49 @@ fn evaluate_accelerations(
                 for d in 0..3 {
                     let mut row = Vec::with_capacity(2);
                     row.push((6 * child_body + 3 + d, 1.0));
+                    if let Some(p) = *parent_body {
+                        row.push((6 * p + 3 + d, -1.0));
+                    }
+                    constraint_rows.push((row, 0.0));
+                }
+            }
+            JointMotorKind::Fixed {
+                parent_body,
+                child_body,
+            } => {
+                let start_c = &system.bodies[*child_body].initial_pose;
+                let (anchor, rel_rot) = match parent_body {
+                    Some(p) => {
+                        let inv = system.bodies[*p].initial_pose.inverse();
+                        (
+                            inv.apply_point(start_c.trans),
+                            mul_mat3(&inv.rot, &start_c.rot),
+                        )
+                    }
+                    None => (start_c.trans, start_c.rot),
+                };
+                let (xp, rp, _, wp) = world_anchor_and_vel(states, *parent_body, anchor);
+                let held_rot = parent_body.map_or(rel_rot, |p| mul_mat3(&states[p].rot, &rel_rot));
+                let child = &states[*child_body];
+                max_violation = max_violation.max(norm3(sub3(child.pos, xp)));
+                for (now, held) in child.rot.iter().zip(&held_rot) {
+                    max_violation = max_violation.max(norm3(sub3(*now, *held)));
+                }
+
+                let skew_rp = skew3(rp);
+                let conv = cross3(wp, cross3(wp, rp));
+                for d in 0..3 {
+                    let mut row = vec![(6 * child_body + d, 1.0)];
+                    if let Some(p) = *parent_body {
+                        row.push((6 * p + d, -1.0));
+                        for (k, &s_val) in skew_rp[d].iter().enumerate() {
+                            row.push((6 * p + 3 + k, s_val));
+                        }
+                    }
+                    constraint_rows.push((row, conv[d]));
+                }
+                for d in 0..3 {
+                    let mut row = vec![(6 * child_body + 3 + d, 1.0)];
                     if let Some(p) = *parent_body {
                         row.push((6 * p + 3 + d, -1.0));
                     }
@@ -691,6 +806,11 @@ fn evaluate_accelerations(
                         sol[n_vel + start + 4],
                     ],
                 );
+            }
+            JointMotorKind::Fixed { .. } if count == 6 => {
+                let l = &sol[n_vel + start..n_vel + start + 6];
+                force_n = [l[0], l[1], l[2]];
+                torque_nm = [l[3], l[4], l[5]];
             }
             _ => {}
         }

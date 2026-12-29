@@ -20,6 +20,7 @@ use crate::math::{
     add3, check_finite3, cross3, dot3, is_finite3, norm3, normalize3, orthonormal_complement,
     scale3, sub3,
 };
+use crate::rigid::{frame_rotation_error, push_rigid_rotation_rows};
 use crate::scene::{AssemblyScene, Se3};
 
 const MAX_DAMPING: f64 = 1e16;
@@ -216,6 +217,7 @@ const fn mate_kind_tag(kind: &MateKind) -> u8 {
         MateKind::Screw { .. } => 14,
         MateKind::Width { .. } => 15,
         MateKind::Symmetric { .. } => 16,
+        MateKind::Rigid => 17,
     }
 }
 
@@ -285,6 +287,7 @@ fn evaluate_mate_diagnostic_residuals(
         | MateKind::Angle { .. }
         | MateKind::Revolute
         | MateKind::Slider
+        | MateKind::Rigid
         | MateKind::Cylindrical
         | MateKind::Ball
         | MateKind::Gear { .. }
@@ -373,6 +376,10 @@ fn evaluate_mate_diagnostic_residuals(
             let radial = norm3(sub3(delta, scale3(u_a, dot3(delta, u_a))));
             let ang = dot3(u_a, u_b).clamp(-1.0, 1.0).acos();
             (radial, ang)
+        }
+        MateKind::Rigid => {
+            let rot = frame_rotation_error([u_a, e1_a], [u_b, e1_b]);
+            (norm3(delta), norm3(rot))
         }
         MateKind::Ball => (norm3(delta), 0.0),
         MateKind::Gear { ratio } => {
@@ -902,6 +909,7 @@ where
 
     let clusters = build_clusters(&free_in_mates, &adj, &worlds, &compiled_mates, driver)?;
     if clusters.is_empty() {
+        refuse_rigid_conflicts(scene, &worlds, &clusters, consistency_tol)?;
         let global_res = eval_global_residual(&compiled_mates, &worlds, driver)?;
         return Ok(AssemblySolveReport {
             converged: true,
@@ -956,6 +964,8 @@ where
         });
     }
 
+    refuse_rigid_conflicts(scene, &solved_world, &clusters, consistency_tol)?;
+
     // Write back solved poses in canonical InstanceId order only after all clusters converge.
     let active_ids: Vec<InstanceId> = solved_world.keys().copied().collect();
     for id in active_ids {
@@ -992,6 +1002,44 @@ where
         remaining_dof: total_dof,
         redundant_equations: total_redundant,
     })
+}
+
+/// Refuses poses that leave a gap in any mate solved together with a rigid mate.
+fn refuse_rigid_conflicts(
+    scene: &AssemblyScene,
+    worlds: &BTreeMap<InstanceId, Se3>,
+    clusters: &[ClusterProblem],
+    tol: f64,
+) -> Result<(), AssemblyError> {
+    let pair = |a: InstanceId, b: InstanceId| (a.min(b), a.max(b));
+    let rigid_pairs: BTreeSet<_> = scene
+        .mates
+        .values()
+        .filter(|m| m.enabled && m.kind == MateKind::Rigid)
+        .map(|m| pair(m.instance_a, m.instance_b))
+        .collect();
+    if rigid_pairs.is_empty() {
+        return Ok(());
+    }
+    let checked: BTreeSet<MateId> = clusters
+        .iter()
+        .filter(|c| c.mates.iter().any(|m| m.kind == MateKind::Rigid))
+        .flat_map(|c| c.mates.iter().map(|m| m.id))
+        .collect();
+    let conflict = diagnose_mates(scene, worlds, tol.max(1e-3), tol.to_degrees().max(1e-2))
+        .into_iter()
+        .find(|d| {
+            d.status == MateStatus::Conflicting
+                && (checked.contains(&d.mate_id)
+                    || rigid_pairs.contains(&pair(d.instance_a, d.instance_b)))
+        });
+    match conflict {
+        Some(d) => Err(AssemblyError::MateConflict(format!(
+            "mate {} is not met together with a rigid mate: {:.3e} mm and {:.3e} deg remain",
+            d.mate_id.0, d.translation_err_mm, d.angle_err_deg
+        ))),
+        None => Ok(()),
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1238,6 +1286,7 @@ fn compile_mate(scene: &AssemblyScene, mate: &MateSpec) -> Result<CompiledMate, 
         | MateKind::Perpendicular
         | MateKind::Revolute
         | MateKind::Slider
+        | MateKind::Rigid
         | MateKind::Cylindrical
         | MateKind::Ball => {}
     }
@@ -1808,6 +1857,10 @@ fn eval_mate_rows(
                 [-gb[0], -gb[1], -gb[2], 0.0, 0.0, 0.0],
                 [gb[0], gb[1], gb[2], 0.0, 0.0, 0.0],
             );
+        }
+        MateKind::Rigid => {
+            push_point_coincident_rows(delta, q_a, q_b, &mut push_row);
+            push_rigid_rotation_rows([u_a, e1_a], [u_b, e1_b], &mut push_row);
         }
         MateKind::Cylindrical => {
             push_plane_offset_row(delta, q_b, e1_a, 0.0, &mut push_row);

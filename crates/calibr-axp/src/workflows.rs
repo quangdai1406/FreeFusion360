@@ -118,8 +118,9 @@ fn parse_mate_kind(raw: &str, offset_mm: f64) -> Result<MateKind, CalibrAxpError
         }),
         "parallel" => Ok(MateKind::Parallel),
         "perpendicular" => Ok(MateKind::Perpendicular),
+        "rigid" => Ok(MateKind::Rigid),
         other => Err(CalibrAxpError::InvalidInput(format!(
-            "unsupported mate_kind `{other}`; expected coincident, concentric, distance, parallel, or perpendicular"
+            "unsupported mate_kind `{other}`; expected coincident, concentric, distance, parallel, perpendicular, or rigid"
         ))),
     }
 }
@@ -560,6 +561,10 @@ pub fn mates_to_mbd_joints(
                 force_n: 0.0,
                 damping_n_s_per_m: 0.0,
             },
+            MateKind::Rigid => JointMotorKind::Fixed {
+                parent_body: Some(idx_a),
+                child_body: idx_b,
+            },
             MateKind::Distance { distance_mm, .. } => JointMotorKind::SpringDamper {
                 body_a: Some(idx_a),
                 body_b: idx_b,
@@ -648,6 +653,10 @@ fn stored_mates_to_mbd_joints(
                 stiffness_n_per_m: 50.0,
                 damping_n_s_per_m: 0.1,
                 rest_length_m: mate.offset_mm.abs() * 1.0e-3,
+            },
+            "rigid" => JointMotorKind::Fixed {
+                parent_body,
+                child_body: idx_b,
             },
             "parallel" | "perpendicular" => JointMotorKind::SliderForce {
                 parent_body,

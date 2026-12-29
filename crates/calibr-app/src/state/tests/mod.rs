@@ -18,6 +18,7 @@ mod mesh_open;
 mod motion_limits;
 mod part;
 mod part_workbenches;
+mod rigid_mate;
 mod sim;
 mod sketch_collinear;
 mod sketch_curvature;

@@ -10,6 +10,7 @@ pub mod ids;
 pub mod interference;
 pub mod mate;
 mod math;
+mod rigid;
 pub mod scene;
 pub mod simplify;
 pub mod solver;

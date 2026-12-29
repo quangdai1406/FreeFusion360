@@ -572,7 +572,7 @@ pub enum StudioAction {
     },
     /// Inserts a new assembly component body into the active document.
     AssemblyInsert,
-    /// Creates and solves an assembly mate between two parts (`coincident`, `concentric`, `distance`, `parallel`, `perpendicular`).
+    /// Creates and solves an assembly mate between two parts (`coincident`, `concentric`, `distance`, `parallel`, `perpendicular`, `rigid`).
     AssemblyAddMate {
         /// First part name or numeric body ID (defaults to first instance).
         #[serde(default)]
@@ -580,7 +580,7 @@ pub enum StudioAction {
         /// Second part name or numeric body ID (defaults to second instance).
         #[serde(default)]
         part_b: Option<String>,
-        /// Mate kind (`"coincident"`, `"concentric"`, `"distance"`, `"parallel"`, `"perpendicular"`).
+        /// Mate kind (`"coincident"`, `"concentric"`, `"distance"`, `"parallel"`, `"perpendicular"`, `"rigid"`).
         #[serde(default)]
         mate_kind: Option<String>,
         /// Optional offset distance in millimeters (for `"distance"` mates).

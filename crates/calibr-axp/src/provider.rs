@@ -1394,7 +1394,7 @@ pub fn build_calibr_provider_with_options(
         register_cap!(
             builder,
             "calibr.assembly.mate",
-            "Create and solve a 3D assembly mate (coincident, concentric, distance, parallel, perpendicular) and report DOF",
+            "Create and solve a 3D assembly mate (coincident, concentric, distance, parallel, perpendicular, rigid) and report DOF",
             "calibr.assembly.mate(part_a: string, part_b: string, mate_kind: string, offset_mm?: number): AssemblyMateResult",
             json!({
                 "type": "object",
@@ -1403,7 +1403,7 @@ pub fn build_calibr_provider_with_options(
                     "part_b": { "type": "string" },
                     "mate_kind": {
                         "type": "string",
-                        "enum": ["coincident", "concentric", "distance", "parallel", "perpendicular"]
+                        "enum": ["coincident", "concentric", "distance", "parallel", "perpendicular", "rigid"]
                     },
                     "offset_mm": { "type": "number" }
                 },
