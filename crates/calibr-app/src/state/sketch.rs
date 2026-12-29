@@ -679,14 +679,17 @@ impl StudioState {
                     SketchSegmentKind::Line { .. } => SketchConstraint::Horizontal(seg.id),
                     _ => SketchConstraint::Fixed(SketchEntityRef::Segment(seg.id)),
                 };
-                let _ = sketch.add_constraint(constraint);
+                let id = sketch.add_constraint(constraint)?;
                 let cpu = CpuClient::new(CpuDevice::new());
-                let _ = solve_sketch::<CpuRuntime>(
+                if let Err(error) = solve_sketch::<CpuRuntime>(
                     sketch,
                     &cpu,
                     DType::F64,
                     &SketchSolverConfig::default(),
-                );
+                ) {
+                    sketch.remove_constraint(id)?;
+                    return Err(error.into());
+                }
             }
         }
         self.refresh_sketch_dof();
@@ -2350,14 +2353,14 @@ impl StudioState {
                     )));
                 }
             };
-            let _ = sketch.add_constraint(constraint)?;
+            let id = sketch.add_constraint(constraint)?;
             let cpu = CpuClient::new(CpuDevice::new());
-            let _ = solve_sketch::<CpuRuntime>(
-                sketch,
-                &cpu,
-                DType::F64,
-                &SketchSolverConfig::default(),
-            )?;
+            if let Err(error) =
+                solve_sketch::<CpuRuntime>(sketch, &cpu, DType::F64, &SketchSolverConfig::default())
+            {
+                sketch.remove_constraint(id)?;
+                return Err(error.into());
+            }
             sketch.constraints.len()
         };
         self.refresh_sketch_dof();

@@ -25,6 +25,9 @@ const MAX_DAMPING: f64 = 1e16;
 const MIN_DAMPING: f64 = 1e-15;
 const MAX_FLIP_HALVINGS: usize = 20;
 
+/// A solved line no longer than this has collapsed.
+const COLLAPSED_LINE_MM: f64 = 1e-6;
+
 /// Configuration parameters for [`solve_sketch`] and [`drag_solve`].
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct SketchSolverConfig {
@@ -141,6 +144,20 @@ where
 /// Solves all enabled constraints in `sketch` on `client` in floating-point `dtype` (`F64` or `F32`)
 /// and clears the sketch dirty flag.
 pub fn solve_sketch<R: Runtime<DType = DType>>(
+    sketch: &mut Sketch2d,
+    client: &R::Client,
+    dtype: DType,
+    cfg: &SketchSolverConfig,
+) -> Result<SketchSolveReport, SketchError>
+where
+    R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
+{
+    let before = sketch.clone();
+    let report = solve_sketch_unchecked::<R>(sketch, client, dtype, cfg);
+    keep_lines(sketch, before, report)
+}
+
+fn solve_sketch_unchecked<R: Runtime<DType = DType>>(
     sketch: &mut Sketch2d,
     client: &R::Client,
     dtype: DType,
@@ -279,6 +296,21 @@ where
 /// (`weight = 1.0`), cursor drag targets (`weight = cfg.drag_weight`), and soft stay anchors
 /// (`weight = cfg.stay_weight * (x - x_prev)`), guarded against entity/arc inversions.
 pub fn drag_solve<R: Runtime<DType = DType>>(
+    sketch: &mut Sketch2d,
+    drag: &[DragTarget],
+    client: &R::Client,
+    dtype: DType,
+    cfg: &SketchSolverConfig,
+) -> Result<SketchSolveReport, SketchError>
+where
+    R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
+{
+    let before = sketch.clone();
+    let report = drag_solve_unchecked::<R>(sketch, drag, client, dtype, cfg);
+    keep_lines(sketch, before, report)
+}
+
+fn drag_solve_unchecked<R: Runtime<DType = DType>>(
     sketch: &mut Sketch2d,
     drag: &[DragTarget],
     client: &R::Client,
@@ -1778,6 +1810,33 @@ fn is_valid_var_value(compiled: &CompiledSketchSystem, col: usize, val: f64) -> 
         && (!compiled.is_sweep_var[col] || (val.abs() > DEGEN_LEN_TOL && val.abs() <= TAU + 1e-12))
 }
 
+/// Restores the sketch when a solve failed or shrank a line to nothing.
+fn keep_lines(
+    sketch: &mut Sketch2d,
+    before: Sketch2d,
+    report: Result<SketchSolveReport, SketchError>,
+) -> Result<SketchSolveReport, SketchError> {
+    let length = |kind: &SketchSegmentKind| match kind {
+        SketchSegmentKind::Line { start, end } => Some(dist2(*start, *end)),
+        _ => None,
+    };
+    let collapsed = before.segments.iter().find_map(|(&id, old)| {
+        let now = sketch.segments.get(&id)?;
+        let (was, is) = (length(&old.kind)?, length(&now.kind)?);
+        (was > COLLAPSED_LINE_MM && is <= COLLAPSED_LINE_MM).then_some(id)
+    });
+    let Some(id) = collapsed else {
+        if report.is_err() {
+            *sketch = before;
+        }
+        return report;
+    };
+    *sketch = before;
+    Err(SketchError::DegenerateGeometry(format!(
+        "the constraints would shrink {id} to a zero-length line; nothing was moved"
+    )))
+}
+
 #[inline]
 fn effective_consistency_tol(cfg: &SketchSolverConfig, dtype: DType) -> f64 {
     let floor = if dtype == DType::F32 { 1e-4 } else { 1e-7 };
@@ -2668,6 +2727,40 @@ mod tests {
             let mut cut = sk.clone();
             cut.remove_segment(gone)?;
             assert!(cut.constraints.is_empty());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_solve_that_would_erase_a_line_is_an_error() -> Result<(), SketchError> {
+        for prevent_flips in [true, false] {
+            let cfg = SketchSolverConfig {
+                prevent_flips,
+                ..SketchSolverConfig::default()
+            };
+            let (mut square, a, _) = two_lines(false, true, SLANTED)?;
+            square.add_constraint(SketchConstraint::Horizontal(a))?;
+            square.add_constraint(SketchConstraint::Vertical(a))?;
+            let (mut slanted, c, fixed) = two_lines(false, true, SLANTED)?;
+            slanted.add_constraint(SketchConstraint::Parallel(c, fixed))?;
+            slanted.add_constraint(SketchConstraint::Horizontal(c))?;
+            let mut long = Sketch2d::xy();
+            let d = long.add_line([0.0, 0.0], [700.0, 300.0], false, false)?;
+            long.add_constraint(SketchConstraint::Horizontal(d))?;
+            long.add_constraint(SketchConstraint::Vertical(d))?;
+            for (sk, id) in [(&mut square, a), (&mut slanted, c), (&mut long, d)] {
+                let before = sk.clone();
+                let result = solve_sketch::<CpuRuntime>(sk, &cpu_client(), DType::F64, &cfg);
+                let (start, end) = line_ends(sk, id)?;
+                assert!(dist2(start, end) > 1e-6, "{start:?} {end:?}");
+                match result {
+                    Ok(report) => assert_eq!(report.status, ConstraintStatus::Inconsistent),
+                    Err(error) => {
+                        assert!(error.to_string().contains("zero-length"), "{error}");
+                        assert_eq!(*sk, before);
+                    }
+                }
+            }
         }
         Ok(())
     }
