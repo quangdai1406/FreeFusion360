@@ -1,6 +1,7 @@
 //! Parametric feature-tree evaluation engine with configuration resolution and deterministic parallelism.
 
 mod body_loss;
+mod emboss;
 mod eval;
 mod features;
 mod operations;

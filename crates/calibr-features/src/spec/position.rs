@@ -105,6 +105,7 @@ pub(super) fn refuse_unread_position_keys(
             keys.first_of(decl, &["axis_origin", "origin"]);
         }
         "scale" | "coil" => keys.first_of(decl, &["center"]),
+        "emboss" => keys.first_of(decl, &["at"]),
         "mirror" | "split_body" | "replace_face" => {
             keys.first_of(decl, &["plane_origin", "origin"]);
         }

@@ -28,6 +28,7 @@ use crate::spec::{
 };
 
 use super::body_loss::refuse_body_loss;
+use super::emboss::eval_emboss_feature;
 use super::features::{
     eval_align_feature, eval_boolean_feature, eval_drop_to_workplane_feature, eval_extrude_feature,
     eval_group_feature, eval_revolve_feature, eval_scale_feature,
@@ -384,6 +385,9 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
         FeatureOp::NurbsSweep(sw) => touch.touch_target(sw.target),
         FeatureOp::Pipe(p) => touch.touch_target(p.target),
         FeatureOp::Coil(c) => touch.touch_target(crate::spec::FeatureTargetBody::NewBody(c.body)),
+        FeatureOp::Emboss(e) => {
+            touch.touch_target(crate::spec::FeatureTargetBody::MergeInto(e.body))
+        }
         FeatureOp::NurbsLoft(lf) => touch.touch_target(lf.target),
         FeatureOp::LoftSurface(ls) => {
             for (bid, _) in &ls.section_edges {
@@ -901,6 +905,7 @@ fn evaluate_single_feature(
         FeatureOp::NurbsLoft(lf) => eval_nurbs_loft_feature(fid, lf, ctx, origin),
         FeatureOp::Pipe(p) => eval_pipe_feature(fid, p, ctx, origin),
         FeatureOp::Coil(c) => eval_coil_feature(fid, c, ctx, origin),
+        FeatureOp::Emboss(e) => eval_emboss_feature(fid, e, ctx, origin),
         FeatureOp::LoftSurface(ls) => eval_loft_surface_feature(fid, ls, ctx, origin),
         FeatureOp::SweepSurface(ss) => eval_sweep_surface_feature(fid, ss, ctx, origin),
         FeatureOp::BoundarySurface(bs) => eval_boundary_surface_feature(fid, bs, ctx, origin),
