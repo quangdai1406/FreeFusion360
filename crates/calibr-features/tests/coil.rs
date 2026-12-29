@@ -118,6 +118,10 @@ fn impossible_and_unknown_parameters_are_refused() -> TestResult {
         (wire(20.0, 5.0, 5.0, 20.0), "section_diameter"),
         (format!("{BASE}, axis = [0, 0, 0]"), "axis"),
         (format!("{BASE}, merge = true"), "merge"),
+        (
+            "coil_diameter = 20 mm, pitch = 5 mm, turns = nan, section_diameter = 2 mm".to_string(),
+            "`turns`",
+        ),
         (format!("{BASE}, cut = true"), "cut"),
         (
             "coil_diameter = 20 mm, pitch = 5 mm, turns = 5 mm, section_diameter = 2 mm"

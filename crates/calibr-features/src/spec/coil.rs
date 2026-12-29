@@ -160,7 +160,9 @@ pub(super) fn parse_coil_op(
         .params
         .get("turns")
         .ok_or_else(|| missing_param(decl, "number", &["turns"]))?;
-    let turns = params.eval_expr(turns_raw.trim().trim_matches('"'))?;
+    let turns = params
+        .eval_expr(turns_raw.trim().trim_matches('"'))
+        .map_err(|e| named("turns", e.into()))?;
     if turns.dim != Dimension::DIMENSIONLESS {
         return Err(invalid(format!(
             "{context} `turns` must be a plain number, got {}",
