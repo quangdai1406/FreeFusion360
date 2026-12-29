@@ -383,7 +383,7 @@ fn feature_touch(op: &FeatureOp) -> BodyTouch {
         }
         FeatureOp::NurbsSweep(sw) => touch.touch_target(sw.target),
         FeatureOp::Pipe(p) => touch.touch_target(p.target),
-        FeatureOp::Coil(c) => touch.touch_target(c.target),
+        FeatureOp::Coil(c) => touch.touch_target(crate::spec::FeatureTargetBody::NewBody(c.body)),
         FeatureOp::NurbsLoft(lf) => touch.touch_target(lf.target),
         FeatureOp::LoftSurface(ls) => {
             for (bid, _) in &ls.section_edges {

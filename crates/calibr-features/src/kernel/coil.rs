@@ -44,6 +44,6 @@ pub fn kernel_coil(spec: &CoilSpec) -> Result<(KernelSolid, EvolutionHistory), F
         closed_spine: false,
         spine_samples: stations + 1,
         cut: false,
-        target: FeatureTargetBody::Auto(calibr_model::BodyId(1)),
+        target: FeatureTargetBody::Auto(spec.body),
     })
 }

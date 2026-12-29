@@ -7,12 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::FeatureError;
 
-use super::parse_helpers::{
-    missing_param, opt_bool, opt_dir_vec3, opt_len, opt_len_vec3, target_merge_preference,
-};
-use super::solid::{FeatureOp, FeatureTargetBody};
+use super::parse_helpers::{missing_param, opt_bool, opt_dir_vec3, opt_len, opt_len_vec3};
+use super::solid::FeatureOp;
 
-const COIL_PARAMS: [&str; 8] = [
+const COIL_PARAMS: [&str; 7] = [
     "center",
     "axis",
     "coil_diameter",
@@ -20,7 +18,6 @@ const COIL_PARAMS: [&str; 8] = [
     "turns",
     "section_diameter",
     "right_handed",
-    "merge",
 ];
 /// Smallest size (mm) and turn count that still describe a wire.
 const MIN_SIZE: f64 = 1e-3;
@@ -48,8 +45,8 @@ pub struct CoilSpec {
     pub section_diameter_mm: f64,
     /// Right-hand winding when `true`.
     pub right_handed: bool,
-    /// Body creation or merge policy.
-    pub target: FeatureTargetBody,
+    /// Body that the coil creates; it must not exist yet.
+    pub body: BodyId,
 }
 
 fn invalid(message: String) -> FeatureError {
@@ -176,11 +173,6 @@ pub(super) fn parse_coil_op(
     let axis = opt_dir_vec3(decl, params, &["axis"])
         .map_err(|e| named("axis", e))?
         .unwrap_or([0.0, 0.0, 1.0]);
-    let target = match target_merge_preference(decl)? {
-        Some(true) => FeatureTargetBody::MergeInto(default_body),
-        Some(false) => FeatureTargetBody::NewBody(default_body),
-        None => FeatureTargetBody::Auto(default_body),
-    };
     let spec = CoilSpec {
         center_mm,
         axis,
@@ -189,7 +181,7 @@ pub(super) fn parse_coil_op(
         turns: turns.value,
         section_diameter_mm: size("section_diameter")?,
         right_handed: opt_bool(decl, "right_handed")?.unwrap_or(true),
-        target,
+        body: default_body,
     };
     spec.validate()
         .map_err(|err| invalid(format!("{context}: {err}")))?;

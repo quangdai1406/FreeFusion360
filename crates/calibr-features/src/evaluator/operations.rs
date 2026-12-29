@@ -675,6 +675,12 @@ pub(super) fn eval_coil_feature(
     ctx: &WaveEvalCtx<'_>,
     origin: OriginFeature,
 ) -> Result<EvalOutput, FeatureError> {
+    if ctx.slots.contains_key(&coil.body) {
+        return Err(FeatureError::InvalidParameter(format!(
+            "coil {fid} cannot join or replace body {}; give the coil a body of its own",
+            coil.body
+        )));
+    }
     let (solid, mut hist) = kernel_coil(coil)?;
     enrich_step_history(
         None,
@@ -685,7 +691,7 @@ pub(super) fn eval_coil_feature(
         &mut hist,
     )?;
     apply_generative_target(
-        coil.target,
+        crate::spec::FeatureTargetBody::NewBody(coil.body),
         false,
         BodyRole::Solid,
         fid,
