@@ -153,9 +153,8 @@ where
     R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
 {
     let before = sketch.clone();
-    let report = solve_sketch_unchecked::<R>(sketch, client, dtype, cfg)?;
-    reject_collapsed_lines(sketch, before)?;
-    Ok(report)
+    let report = solve_sketch_unchecked::<R>(sketch, client, dtype, cfg);
+    keep_lines(sketch, before, report)
 }
 
 fn solve_sketch_unchecked<R: Runtime<DType = DType>>(
@@ -305,9 +304,8 @@ where
     R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
 {
     let before = sketch.clone();
-    let report = drag_solve_unchecked::<R>(sketch, drag, client, dtype, cfg)?;
-    reject_collapsed_lines(sketch, before)?;
-    Ok(report)
+    let report = drag_solve_unchecked::<R>(sketch, drag, client, dtype, cfg);
+    keep_lines(sketch, before, report)
 }
 
 fn drag_solve_unchecked<R: Runtime<DType = DType>>(
@@ -1808,8 +1806,12 @@ fn is_valid_var_value(compiled: &CompiledSketchSystem, col: usize, val: f64) -> 
         && (!compiled.is_sweep_var[col] || (val.abs() > DEGEN_LEN_TOL && val.abs() <= TAU + 1e-12))
 }
 
-/// Restores the sketch and errors when a solve shrank a line to nothing.
-fn reject_collapsed_lines(sketch: &mut Sketch2d, before: Sketch2d) -> Result<(), SketchError> {
+/// Restores the sketch when a solve failed or shrank a line to nothing.
+fn keep_lines(
+    sketch: &mut Sketch2d,
+    before: Sketch2d,
+    report: Result<SketchSolveReport, SketchError>,
+) -> Result<SketchSolveReport, SketchError> {
     let length = |kind: &SketchSegmentKind| match kind {
         SketchSegmentKind::Line { start, end } => Some(dist2(*start, *end)),
         _ => None,
@@ -1820,7 +1822,10 @@ fn reject_collapsed_lines(sketch: &mut Sketch2d, before: Sketch2d) -> Result<(),
         (was > COLLAPSED_LINE_MM && is <= COLLAPSED_LINE_MM).then_some(id)
     });
     let Some(id) = collapsed else {
-        return Ok(());
+        if report.is_err() {
+            *sketch = before;
+        }
+        return report;
     };
     *sketch = before;
     Err(SketchError::DegenerateGeometry(format!(
@@ -2735,7 +2740,11 @@ mod tests {
             let (mut slanted, c, fixed) = two_lines(false, true, SLANTED)?;
             slanted.add_constraint(SketchConstraint::Parallel(c, fixed))?;
             slanted.add_constraint(SketchConstraint::Horizontal(c))?;
-            for (sk, id) in [(&mut square, a), (&mut slanted, c)] {
+            let mut long = Sketch2d::xy();
+            let d = long.add_line([0.0, 0.0], [700.0, 300.0], false, false)?;
+            long.add_constraint(SketchConstraint::Horizontal(d))?;
+            long.add_constraint(SketchConstraint::Vertical(d))?;
+            for (sk, id) in [(&mut square, a), (&mut slanted, c), (&mut long, d)] {
                 let before = sk.clone();
                 let result = solve_sketch::<CpuRuntime>(sk, &cpu_client(), DType::F64, &cfg);
                 let (start, end) = line_ends(sk, id)?;
