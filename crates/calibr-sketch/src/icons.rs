@@ -192,6 +192,7 @@ const fn constraint_priority(c: &SketchConstraint) -> u8 {
         SketchConstraint::Perpendicular(_, _)
         | SketchConstraint::Parallel(_, _)
         | SketchConstraint::Collinear(_, _) => 70,
+        SketchConstraint::Curvature(_, _) => 75,
         SketchConstraint::Horizontal(_) | SketchConstraint::Vertical(_) => 65,
         SketchConstraint::EqualLength(_, _)
         | SketchConstraint::EqualRadius(_, _)
@@ -223,7 +224,8 @@ fn constraint_anchor(sketch: &Sketch2d, c: &SketchConstraint) -> Option<[f64; 2]
         | SketchConstraint::Tangent(a, b)
         | SketchConstraint::EqualLength(a, b)
         | SketchConstraint::EqualRadius(a, b)
-        | SketchConstraint::Collinear(a, b) => {
+        | SketchConstraint::Collinear(a, b)
+        | SketchConstraint::Curvature(a, b) => {
             let ma = seg_mid(a)?;
             let mb = seg_mid(b)?;
             Some([0.5 * (ma[0] + mb[0]), 0.5 * (ma[1] + mb[1])])

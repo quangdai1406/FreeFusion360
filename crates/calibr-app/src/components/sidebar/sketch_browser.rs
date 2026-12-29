@@ -208,6 +208,14 @@ fn build_sketch_constraint_item(
                 seg_name(b, seg_labels)
             ),
         ),
+        SketchConstraint::Curvature(a, b) => (
+            false,
+            format!(
+                "Curvature · {}, {}",
+                seg_name(a, seg_labels),
+                seg_name(b, seg_labels)
+            ),
+        ),
         SketchConstraint::Collinear(a, b) => (
             false,
             format!(

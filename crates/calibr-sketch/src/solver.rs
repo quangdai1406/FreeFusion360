@@ -197,6 +197,7 @@ where
         let r_all = compiled.eval_residuals(&compiled.vars);
         let residual_norm = l2_norm(&r_all);
         let status = classify_status(m, 0, 0, residual_norm, consistency_tol);
+        compiled.reject_bad_curvature(sketch, &status)?;
         sketch.update_driven_constraint_values()?;
         sketch.clear_dirty();
         let diagnostics = analyze_sketch(sketch, consistency_tol)?;
@@ -276,6 +277,7 @@ where
     let (status, residual_norm) =
         evaluate_global_status::<R>(client, &compiled, dtype, consistency_tol)?;
     compiled.reject_collapsed_collinear(sketch, consistency_tol)?;
+    compiled.reject_bad_curvature(sketch, &status)?;
     compiled.writeback(sketch)?;
     sketch.update_driven_constraint_values()?;
     sketch.clear_dirty();
@@ -337,6 +339,7 @@ where
         let r_all = compiled.eval_residuals(&compiled.vars);
         let residual_norm = l2_norm(&r_all);
         let status = classify_status(m_hard, 0, 0, residual_norm, consistency_tol);
+        compiled.reject_bad_curvature(sketch, &status)?;
         sketch.update_driven_constraint_values()?;
         sketch.clear_dirty();
         let diagnostics = analyze_sketch(sketch, consistency_tol)?;
@@ -475,6 +478,7 @@ where
     let (status, residual_norm) =
         evaluate_global_status::<R>(client, &compiled, dtype, consistency_tol)?;
     compiled.reject_collapsed_collinear(sketch, consistency_tol)?;
+    compiled.reject_bad_curvature(sketch, &status)?;
     compiled.writeback(sketch)?;
     sketch.update_driven_constraint_values()?;
     sketch.clear_dirty();

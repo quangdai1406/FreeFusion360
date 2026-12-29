@@ -123,6 +123,7 @@ pub(super) fn render_tool_setup(
             "Tangent",
             "Parallel",
             "Collinear",
+            "Curvature",
             "Perpendicular",
             "Equal",
             "Concentric",
