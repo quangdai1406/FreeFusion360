@@ -12,7 +12,7 @@ fn conic(points: [[f64; 2]; 3], rho: f64) -> Result<SketchSegmentKind, Box<dyn s
 
 #[test]
 fn the_middle_sits_at_rho_between_chord_and_apex() -> TestResult {
-    for rho in [0.001, 0.3, 0.5, 0.8, 0.999] {
+    for rho in [0.001, 0.3, 0.5, 0.7, 0.8] {
         let kind = conic([[0.0, 0.0], [5.0, 8.0], [10.0, 0.0]], rho)?;
         let middle = kind.eval(0.5)?;
         assert!((middle[0] - 5.0).abs() < 1e-9 && (middle[1] - 8.0 * rho).abs() < 1e-9);
@@ -41,7 +41,7 @@ fn the_circle_weight_gives_a_true_quarter_circle() -> TestResult {
 #[test]
 fn impossible_conics_are_refused() {
     let good = [[0.0, 0.0], [5.0, 8.0], [10.0, 0.0]];
-    for rho in [0.0, 1.0, -0.1, 1.5, f64::NAN, 0.000_5] {
+    for rho in [0.0, 1.0, -0.1, 1.5, f64::NAN, 0.000_5, 0.801, 0.99] {
         assert!(conic(good, rho).is_err(), "{rho}");
     }
     for points in [

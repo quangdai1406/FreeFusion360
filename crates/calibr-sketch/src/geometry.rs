@@ -15,6 +15,7 @@ use crate::projection::ProjectedEdgeRef;
 
 pub(crate) const DEGEN_LEN_TOL: f64 = 1e-12;
 const CONIC_RHO_MIN: f64 = 0.001;
+const CONIC_RHO_MAX: f64 = 0.8;
 const CONIC_LEG_MIN_MM: f64 = 1e-6;
 const AXIS_ORTHO_TOL: f64 = 1e-9;
 
@@ -1149,8 +1150,10 @@ impl Sketch2d {
         if [start, apex, end].iter().flatten().any(|v| !v.is_finite()) {
             return Err(refuse("points must be finite"));
         }
-        if !(CONIC_RHO_MIN..=1.0 - CONIC_RHO_MIN).contains(&rho) {
-            return Err(refuse("rho must be from 0.001 to 0.999"));
+        if !(CONIC_RHO_MIN..=CONIC_RHO_MAX).contains(&rho) {
+            return Err(refuse(
+                "rho must be from 0.001 to 0.8; sharper curves do not measure correctly",
+            ));
         }
         let to_apex = [apex[0] - start[0], apex[1] - start[1]];
         let chord = [end[0] - start[0], end[1] - start[1]];
