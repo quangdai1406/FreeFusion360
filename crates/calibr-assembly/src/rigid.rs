@@ -1,11 +1,11 @@
-//! Orientation residual of rigid mates and the fixed joints they add to a URDF export.
+//! Orientation residual, start poses and URDF fixed joints of rigid mates.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::error::AssemblyError;
 use crate::ids::{InstanceId, JointId};
-use crate::mate::{KinematicJoint, KinematicJointKind, MateKind};
-use crate::math::{add3, cross3, norm3, scale3};
+use crate::mate::{KinematicJoint, KinematicJointKind, MateFrame, MateKind, MateSpec};
+use crate::math::{add3, cross3, norm3, normalize3, orthonormal_complement, scale3};
 use crate::scene::{AssemblyScene, Se3};
 use crate::solver::{MateStatus, diagnose_mates};
 
@@ -69,6 +69,69 @@ pub(crate) fn push_rigid_rotation_rows(
             [gb[0], gb[1], gb[2], 0.0, 0.0, 0.0],
         );
     }
+}
+
+fn frame_pose(frame: &MateFrame) -> Result<Se3, AssemblyError> {
+    let axis = normalize3(frame.axis, "rigid mate frame axis")?;
+    let (e1, _) = orthonormal_complement(axis)?;
+    let e2 = cross3(axis, e1);
+    Ok(Se3 {
+        rot: [0, 1, 2].map(|i| [axis[i], e1[i], e2[i]]),
+        trans: frame.origin,
+    })
+}
+
+/// Moves free instances so that rigid mates start met, spreading from grounded parts first and
+/// then from parts that other mates tie to the ground.
+pub(crate) fn seed_rigid_poses(
+    scene: &AssemblyScene,
+    worlds: &mut BTreeMap<InstanceId, Se3>,
+) -> Result<(), AssemblyError> {
+    let on = || scene.mates.values().filter(|m| m.enabled);
+    let rigid: Vec<&MateSpec> = on().filter(|m| m.kind == MateKind::Rigid).collect();
+    let grounded = |id: InstanceId| scene.instances.get(&id).is_some_and(|n| n.grounded);
+    let held: BTreeSet<InstanceId> = on()
+        .filter(|m| m.kind != MateKind::Rigid)
+        .flat_map(|m| [(m.instance_a, m.instance_b), (m.instance_b, m.instance_a)])
+        .filter(|&(_, other)| grounded(other))
+        .map(|(id, _)| id)
+        .collect();
+    let mut starts: Vec<InstanceId> = rigid
+        .iter()
+        .flat_map(|m| [m.instance_a, m.instance_b])
+        .collect();
+    starts.sort_by_key(|&id| (!grounded(id), !held.contains(&id), id));
+
+    let mut placed = BTreeSet::new();
+    for start in starts {
+        if !placed.insert(start) {
+            continue;
+        }
+        let mut queue = vec![start];
+        while let Some(cur) = queue.pop() {
+            for m in &rigid {
+                let (to, from_frame, to_frame) = if m.instance_a == cur {
+                    (m.instance_b, &m.frame_a, &m.frame_b)
+                } else if m.instance_b == cur {
+                    (m.instance_a, &m.frame_b, &m.frame_a)
+                } else {
+                    continue;
+                };
+                let Some(&pose) = worlds.get(&cur) else {
+                    continue;
+                };
+                if grounded(to) || !worlds.contains_key(&to) || !placed.insert(to) {
+                    continue;
+                }
+                let target = pose
+                    .compose(&frame_pose(from_frame)?)
+                    .compose(&frame_pose(to_frame)?.inverse());
+                worlds.insert(to, target);
+                queue.push(to);
+            }
+        }
+    }
+    Ok(())
 }
 
 fn root(group: &BTreeMap<InstanceId, InstanceId>, id: InstanceId) -> InstanceId {

@@ -20,7 +20,7 @@ use crate::math::{
     add3, check_finite3, cross3, dot3, is_finite3, norm3, normalize3, orthonormal_complement,
     scale3, sub3,
 };
-use crate::rigid::{frame_rotation_error, push_rigid_rotation_rows};
+use crate::rigid::{frame_rotation_error, push_rigid_rotation_rows, seed_rigid_poses};
 use crate::scene::{AssemblyScene, Se3};
 
 const MAX_DAMPING: f64 = 1e16;
@@ -831,7 +831,7 @@ where
     R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
 {
     validate_solver_inputs::<R>(dtype, cfg)?;
-    let worlds = scene.world_transforms()?;
+    let mut worlds = scene.world_transforms()?;
 
     let res_tol = cfg
         .residual_tol
@@ -907,6 +907,7 @@ where
         })
         .count();
 
+    seed_rigid_poses(scene, &mut worlds)?;
     let clusters = build_clusters(&free_in_mates, &adj, &worlds, &compiled_mates, driver)?;
     if clusters.is_empty() {
         refuse_rigid_conflicts(scene, &worlds, &clusters, consistency_tol)?;

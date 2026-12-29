@@ -289,3 +289,30 @@ fn urdf_export_writes_a_fixed_joint() -> TestResult {
     assert_eq!(out.matches("type=\"continuous\"").count(), 1);
     Ok(())
 }
+
+#[test]
+fn rigid_pairs_and_chains_without_ground_solve() -> TestResult {
+    let a = MateFrame::new([100.0, 50.0, 100.0], [0.0, 0.0, 1.0])?;
+    let b = MateFrame::new([0.0, 50.0, 0.0], [0.0, 0.0, 1.0])?;
+    let mut s = scene(&[
+        Se3::identity(),
+        Se3::translation([200.0, 100.0, 0.0]),
+        Se3::rotation_axis_angle([1.0, 1.0, 0.0], PI)?,
+    ]);
+    for node in s.instances.values_mut() {
+        node.grounded = false;
+    }
+    mate(&mut s, 1, a, 2, b, MateKind::Rigid);
+    mate(&mut s, 2, a, 3, b, MateKind::Rigid);
+
+    let report = solve(&mut s, DType::F64)?;
+    assert!(report.converged);
+
+    let worlds = s.world_transforms()?;
+    assert!(
+        diagnose_mates(&s, &worlds, 1e-6, 1e-4)
+            .iter()
+            .all(|d| d.status != MateStatus::Conflicting)
+    );
+    Ok(())
+}
