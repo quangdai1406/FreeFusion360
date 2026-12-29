@@ -2007,6 +2007,11 @@ impl StudioState {
                     }),
                 )
             }
+            StudioAction::MotionSetContactPair {
+                body_a,
+                body_b,
+                enabled,
+            } => self.action_motion_set_contact_pair(*body_a, *body_b, *enabled)?,
             StudioAction::ToolSetupSetParam { param, value } => {
                 self.set_tool_setup_param(param, value)?;
                 (

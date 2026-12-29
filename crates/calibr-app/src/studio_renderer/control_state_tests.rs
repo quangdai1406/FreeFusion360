@@ -482,3 +482,32 @@ fn run_study_is_enabled_and_acts_with_no_variables() -> Result<(), AppError> {
     );
     Ok(())
 }
+
+#[test]
+fn motion_panel_adds_and_removes_a_contact_pair() -> Result<(), Box<dyn std::error::Error>> {
+    let mut state = StudioState::blank();
+    state.dispatch_action(&calibr_axp::StudioAction::DocApplyCst {
+        cst_source: concat!(
+            "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"A\"\nbody 2 \"B\"\n",
+            "feature 1 box \"A\" body=1 {\n    origin = [0 mm, 0 mm, 0 mm]\n    width = 5 mm\n    depth = 5 mm\n    height = 5 mm\n}\n",
+            "feature 2 box \"B\" body=2 {\n    origin = [20 mm, 0 mm, 0 mm]\n    width = 5 mm\n    depth = 5 mm\n    height = 5 mm\n}\n",
+        )
+        .to_owned(),
+    })?;
+    let mut renderer = PersistentStudioRenderer::new(&state, 1280, 720, 1.0)?;
+    for id in [
+        "rail.motion",
+        "motion.contact_a",
+        "motion.contact_a.2",
+        "motion.contact_b",
+        "motion.contact_b.1",
+        "motion.contact.add",
+    ] {
+        let _ = renderer.ui_click_id(id, &mut state)?;
+    }
+    let pair = (calibr::model::BodyId(1), calibr::model::BodyId(2));
+    assert!(state.motion.contact_pairs.contains(&pair));
+    let _ = renderer.ui_click_id("motion.contact.remove.1.2", &mut state)?;
+    assert!(state.motion.contact_pairs.is_empty());
+    Ok(())
+}

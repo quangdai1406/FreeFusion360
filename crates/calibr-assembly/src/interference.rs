@@ -85,9 +85,9 @@ struct ActiveItem {
     world_bbox: ([f64; 3], [f64; 3]),
 }
 
-struct WorldTriMesh {
-    positions: Vec<[f64; 3]>,
-    triangles: Vec<[usize; 3]>,
+pub(crate) struct WorldTriMesh {
+    pub(crate) positions: Vec<[f64; 3]>,
+    pub(crate) triangles: Vec<[usize; 3]>,
     tri_aabbs: Vec<([f64; 3], [f64; 3])>,
     bvh: TriangleBvh,
     shell_seeds: Vec<usize>,
@@ -441,7 +441,7 @@ fn compute_intersection_volume_mm3(
     }
 }
 
-fn transform_tessellated_mesh(local: &TessellatedMesh, world: &Se3) -> WorldTriMesh {
+pub(crate) fn transform_tessellated_mesh(local: &TessellatedMesh, world: &Se3) -> WorldTriMesh {
     let positions: Vec<[f64; 3]> = local
         .welded_positions
         .iter()
@@ -451,7 +451,7 @@ fn transform_tessellated_mesh(local: &TessellatedMesh, world: &Se3) -> WorldTriM
     WorldTriMesh::from_parts(positions, triangles)
 }
 
-fn build_world_box_mesh(local_bbox: ([f64; 3], [f64; 3]), world: &Se3) -> WorldTriMesh {
+pub(crate) fn build_world_box_mesh(local_bbox: ([f64; 3], [f64; 3]), world: &Se3) -> WorldTriMesh {
     let (mn, mx) = local_bbox;
     let corners = [
         [mn[0], mn[1], mn[2]],
@@ -531,7 +531,7 @@ fn compute_shell_seeds(num_positions: usize, triangles: &[[usize; 3]]) -> Vec<us
     seeds
 }
 
-fn any_shell_inside(mesh_inner: &WorldTriMesh, mesh_outer: &WorldTriMesh) -> bool {
+pub(crate) fn any_shell_inside(mesh_inner: &WorldTriMesh, mesh_outer: &WorldTriMesh) -> bool {
     if mesh_inner.shell_seeds.is_empty() || mesh_outer.triangles.is_empty() {
         return false;
     }
@@ -587,7 +587,7 @@ fn compute_tri_aabbs(
         .collect()
 }
 
-fn min_mesh_distance(mesh_a: &WorldTriMesh, mesh_b: &WorldTriMesh, cutoff: f64) -> f64 {
+pub(crate) fn min_mesh_distance(mesh_a: &WorldTriMesh, mesh_b: &WorldTriMesh, cutoff: f64) -> f64 {
     if mesh_a.bvh.is_empty() || mesh_b.bvh.is_empty() {
         return cutoff + 1.0;
     }

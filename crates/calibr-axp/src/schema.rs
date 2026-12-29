@@ -1517,6 +1517,16 @@ pub(crate) fn studio_action_input_schema() -> Value {
             &["body_id", "fixed"],
         ),
         branch(
+            "motion_set_contact_pair",
+            "Add or remove a body pair in the Motion contact set; the study ends before a pair touches.",
+            props(&[
+                ("body_a", json!({ "type": "integer", "minimum": 1 })),
+                ("body_b", json!({ "type": "integer", "minimum": 1 })),
+                ("enabled", json!({ "type": "boolean" })),
+            ]),
+            &["body_a", "body_b", "enabled"],
+        ),
+        branch(
             "tool_setup_set_param",
             "Update one parameter on the open ToolSetup inspector panel.",
             props(&[

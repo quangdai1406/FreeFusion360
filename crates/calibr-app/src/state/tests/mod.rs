@@ -15,6 +15,7 @@ mod empty_import;
 mod export_check;
 mod io;
 mod mesh_open;
+mod motion_contacts;
 mod motion_limits;
 mod part;
 mod part_workbenches;

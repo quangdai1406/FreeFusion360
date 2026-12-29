@@ -1456,10 +1456,36 @@ impl StudioState {
                     "step_count": steps,
                     "joint_count": self.motion.joints.len(),
                     "limit_stop": self.motion.limit_stop,
+                    "contact_stop": self.motion.contact_stop,
                 }),
             )
         };
         Ok(out)
+    }
+
+    pub(super) fn action_motion_set_contact_pair(
+        &mut self,
+        body_a: u64,
+        body_b: u64,
+        enabled: bool,
+    ) -> Result<(String, Value), AppError> {
+        self.set_motion_contact_pair(BodyId(body_a), BodyId(body_b), enabled)?;
+        let summary = if enabled {
+            format!("Contact set: added bodies #{body_a} and #{body_b}")
+        } else {
+            format!("Contact set: removed bodies #{body_a} and #{body_b}")
+        };
+        self.toast = Some((false, summary.clone()));
+        self.bump_sketch_revision();
+        Ok((
+            summary,
+            json!({
+                "body_a": body_a,
+                "body_b": body_b,
+                "enabled": enabled,
+                "pair_count": self.motion.contact_pairs.len(),
+            }),
+        ))
     }
 
     pub(super) fn action_motion_scrub(&mut self, step: usize) -> Result<(String, Value), AppError> {
@@ -1502,7 +1528,7 @@ impl StudioState {
             } else {
                 "Motion playback paused".to_owned()
             };
-            if self.motion.limit_stop.is_some()
+            if self.motion.stopped_early()
                 && let Some(status) = &self.motion.status
             {
                 summary = format!("{summary}; {status}");
@@ -1513,6 +1539,7 @@ impl StudioState {
                     "playing": self.motion.playing,
                     "playback_step": self.motion.playback_step,
                     "limit_stop": self.motion.limit_stop,
+                    "contact_stop": self.motion.contact_stop,
                 }),
             )
         };

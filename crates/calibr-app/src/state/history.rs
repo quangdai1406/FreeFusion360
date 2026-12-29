@@ -150,6 +150,7 @@ impl StudioState {
         self.assembly_joints.clear();
         self.assembly_last_bom = None;
         self.assembly_last_interference = None;
+        self.motion.contact_pairs.clear();
         self.mesh_bodies.clear();
         self.converted_brep_bodies.clear();
         self.features.clear();

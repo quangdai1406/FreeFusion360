@@ -14,6 +14,7 @@ use calibr_axp::brep_inertia_kg_m2;
 use serde::{Deserialize, Serialize};
 
 use crate::error::AppError;
+use crate::motion_contacts::MotionContactStop;
 use crate::motion_limits::MotionLimitStop;
 use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
 
@@ -115,6 +116,20 @@ pub struct MotionWorkbenchState {
     pub error: Option<String>,
     /// Joint limit that ended the most recent run early.
     pub limit_stop: Option<MotionLimitStop>,
+    /// Body pairs, lower identifier first, whose first contact ends the run.
+    #[serde(default)]
+    pub contact_pairs: BTreeSet<(BodyId, BodyId)>,
+    /// Contact that ended the most recent run early.
+    #[serde(default)]
+    pub contact_stop: Option<MotionContactStop>,
+}
+
+impl MotionWorkbenchState {
+    /// Whether a joint limit or a contact ended the most recent run early.
+    #[must_use]
+    pub const fn stopped_early(&self) -> bool {
+        self.limit_stop.is_some() || self.contact_stop.is_some()
+    }
 }
 
 impl Default for MotionWorkbenchState {
@@ -137,6 +152,8 @@ impl Default for MotionWorkbenchState {
             status: None,
             error: None,
             limit_stop: None,
+            contact_pairs: BTreeSet::new(),
+            contact_stop: None,
         }
     }
 }
@@ -604,6 +621,7 @@ impl StudioState {
         self.restore_motion_baseline();
         self.motion.playing = false;
         self.motion.limit_stop = None;
+        self.motion.contact_stop = None;
 
         if self.last_eval.is_none() && !self.history.doc.features().is_empty() {
             let _ = self.evaluate_and_sync_scene()?;
@@ -637,6 +655,7 @@ impl StudioState {
 
         let body_ids: BTreeSet<BodyId> = sources.iter().map(|s| s.body_id).collect();
         let limit_plan = self.plan_joint_limits(&body_ids)?;
+        self.check_contact_bodies(&body_ids)?;
 
         if self.motion.fixed_bodies.is_empty()
             && let Some(base_bid) = self.auto_ground_base_body_id()
@@ -804,11 +823,24 @@ impl StudioState {
             joints: mbd_joints,
             gravity_m_s2: [0.0, 0.0, -self.motion.gravity_m_s2.abs()],
         };
-        let (res, stop) = simulate_mbd_with_limits(&system, dt_s, steps, &limits).map_err(|e| {
-            let msg = e.to_string();
-            self.motion.error = Some(msg.clone());
-            AppError::Render(msg)
-        })?;
+        let (mut res, mut stop) =
+            simulate_mbd_with_limits(&system, dt_s, steps, &limits).map_err(|e| {
+                let msg = e.to_string();
+                self.motion.error = Some(msg.clone());
+                AppError::Render(msg)
+            })?;
+
+        let contact = self.find_first_motion_contact(
+            &res,
+            &simulated_body_ids,
+            &simulated_base_coms_mm,
+            &simulated_base_rots,
+        )?;
+        if let Some((last_frame, _)) = contact {
+            stop = None;
+            (res, _) = simulate_mbd_with_limits(&system, dt_s, last_frame, &limits)
+                .map_err(|e| self.refuse_motion(&e.to_string()))?;
+        }
 
         let total_steps = res.steps.len();
         self.motion.result = Some(res);
@@ -828,10 +860,14 @@ impl StudioState {
             msg = format!("{}; {msg}", stop.describe(self.motion.duration_s));
             self.motion.limit_stop = Some(stop);
         }
+        if let Some((_, stop)) = contact {
+            msg = format!("{}; {msg}", stop.describe(self.motion.duration_s));
+            self.motion.contact_stop = Some(stop);
+        }
         for note in &limit_plan.not_applied {
             msg = format!("{msg}; {note}");
         }
-        let warn = self.motion.limit_stop.is_some() || !limit_plan.not_applied.is_empty();
+        let warn = self.motion.stopped_early() || !limit_plan.not_applied.is_empty();
         self.motion.status = Some(msg.clone());
         self.toast = Some((warn, msg));
         Ok(())
@@ -954,6 +990,7 @@ impl StudioState {
         self.motion.playback_step = 0;
         self.motion.result = None;
         self.motion.limit_stop = None;
+        self.motion.contact_stop = None;
         self.motion.fixed_bodies.clear();
         self.motion.simulated_body_ids.clear();
         self.motion.simulated_base_coms_mm.clear();

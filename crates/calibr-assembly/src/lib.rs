@@ -3,6 +3,7 @@
 //! exploded views, and URDF kinematics export.
 
 pub mod bom;
+pub mod contact;
 pub mod error;
 pub mod exploded;
 pub mod hardware;
