@@ -19,6 +19,7 @@ pub mod root;
 mod scale_tests;
 pub mod sidebar;
 pub mod sim_browser;
+pub mod sketch_size_label;
 pub mod start_hub;
 pub mod status_bar;
 pub mod tool_strip;

@@ -29,6 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Sketch rectangle size label: while a rectangle is drawn, the `mm` label follows the pointer and its size, instead of showing the size from the last committed move (for example `0.0 × 0.0 mm`). It is hidden once the segment ends, and it is not shown in zen mode.
 - Viewport: orbit, pan, zoom drag, ViewCube, hover, gizmo and sketch moves now ask the window for a repaint when they change the view.
 - `coil`: the two end faces could swap names when `turns` changed (for example from 2 to 2.5), so a feature built on one end moved to the other. The ends are now `cap_start` and `cap_end` and the wire is `side:0`. A file made before this change that used `side:0` or `side:1` for a coil end, or `side:2` for the wire, must be edited.
 - `nurbs_sweep` and `nurbs_loft`: `side:0` and `side:1` could swap ends when the path or sections changed direction, so a feature built on one end moved to the other. For faces, `side:0` is now the start end, `side:1` the far end and `side:2` the wall. For edges, `side:0` is the start rim, `side:2` the far rim and `side:1` the seam. This covers solids with one wall and two ends; other shapes are named as before. A saved file that used these names on a part whose ends had swapped now points at the other end, so check it.

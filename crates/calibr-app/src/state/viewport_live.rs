@@ -794,6 +794,46 @@ impl ViewportLiveSlice {
         changed
     }
 
+    /// Formats the rectangle size label and its clamped position from the live slice; `None` when no segment is drawn.
+    #[must_use]
+    pub fn sketch_size_label(
+        &self,
+        state: &StudioState,
+        viewport: (u32, u32),
+    ) -> Option<(String, Option<[f64; 2]>)> {
+        if state.workspace == WorkspaceMode::Drawing || state.zen_mode {
+            return None;
+        }
+        let data = self.data.lock().ok()?;
+        if !is_sketch_draw_tool_active_parts(data.in_sketch_2d, data.active_tool) {
+            return None;
+        }
+        let anchor = data.sketch_draw_anchor?;
+        if state.sketch_draw_anchor != Some(anchor) {
+            return None;
+        }
+        let hover = data.sketch_hover_point?;
+        let label = format!(
+            "{:.1} × {:.1} mm",
+            (hover[0] - anchor[0]).abs(),
+            (hover[1] - anchor[1]).abs()
+        );
+        let (vp_w, vp_h) = viewport;
+        let pos = data.active_sketch.as_ref().and_then(|(sk, _)| {
+            let world = sk.plane.lift_point(hover);
+            let proj = data.camera.project_point(world, vp_w.max(1), vp_h.max(1))?;
+            if !(proj[0].is_finite() && proj[1].is_finite()) {
+                return None;
+            }
+            let max_x = f64::from(vp_w.saturating_sub(148)).max(12.0);
+            let max_y = f64::from(vp_h.saturating_sub(56)).max(44.0);
+            let x = f64::from(proj[0] + 14.0).clamp(12.0, max_x);
+            let y = f64::from(proj[1] + 14.0).clamp(44.0, max_y);
+            Some([x, y])
+        });
+        Some((label, pos))
+    }
+
     /// Updates the live gizmo drag delta and stages preview body meshes off-VDOM with zero undo pushes.
     pub fn update_gizmo_drag_live(&self, screen_x: f64, screen_y: f64) -> bool {
         let (explode_work, cst_work) = {

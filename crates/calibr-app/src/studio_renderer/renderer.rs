@@ -1066,6 +1066,8 @@ fn parse_ui_key(raw: &str) -> Result<(Key, Code, Option<String>), String> {
         "arrowright" | "right" => Some((Key::Named(NamedKey::ArrowRight), Code::ArrowRight)),
         "home" => Some((Key::Named(NamedKey::Home), Code::Home)),
         "end" => Some((Key::Named(NamedKey::End), Code::End)),
+        "f3" => Some((Key::Named(NamedKey::F3), Code::F3)),
+        "f8" => Some((Key::Named(NamedKey::F8), Code::F8)),
         _ => None,
     };
     if let Some((k, c)) = named {
