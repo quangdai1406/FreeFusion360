@@ -2506,18 +2506,18 @@
       "file_sha16": "a6bd7cca24e3b283"
     },
     "calibr-cam::post::post_process_indexed_gcode": {
-      "id": "crates/calibr-cam/src/post.rs:150",
+      "id": "crates/calibr-cam/src/post.rs:171",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "post-processor: indexed 3+2 program to G-code text for one dialect",
-      "what": "Validates the offset and each operation and requires at least one. A rotated workplane is refused for every dialect. Otherwise, per operation it writes a comment, a safe retract, the tool change and the body.",
-      "why": "Refuses tilted planes because no dialect has a verified tilted-plane command.",
-      "ux": "Visible as the indexed program, or the refusal message.",
+      "what": "Validates the offset and each operation and requires at least one. A lathe operation or a rotated workplane is refused. Otherwise writes per operation a comment, a safe retract, the tool change and the body, and adds a NOT CHECKED header line.",
+      "why": "No tilted-plane command is verified, and no full safety gate run covers indexed output.",
+      "ux": "The indexed program with its NOT CHECKED line, or the refusal message.",
       "when": "Called by the CLI CAM command and the impeller bench.",
-      "if_broken": "A tilted setup is posted and machined at the wrong orientation.",
+      "if_broken": "A tilted setup is machined wrongly, or indexed output looks checked.",
       "gotchas": "Any non-zero A, B or C on any operation refuses the whole program.",
-      "cases": "Called by the CLI CAM command and the impeller bench.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "cases": "indexed_output_says_not_checked in the CLI tests.",
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::sanitize_comment": {
       "id": "crates/calibr-cam/src/post.rs:1181",
@@ -3932,6 +3932,20 @@
       "gotchas": "Sharp inside corners keep stock. The stepover limit is the flat radius (tool radius - corner radius). No outline check is run on the finished path.",
       "cases": "InvalidParameter: wrong tool; heights; stepdown or stepover not positive; stepover too large; tool does not fit. Geometry errors from region.",
       "file_sha16": "0d18da898923dea5"
+    },
+    "calibr-cam::post::add_header_note": {
+      "id": "crates/calibr-cam/src/post.rs:155",
+      "layer": 7,
+      "file": "crates/calibr-cam/src/post.rs",
+      "character": "text: adds one comment line to the head of a program",
+      "what": "Sanitises the note, writes it as a semicolon comment for Siemens and in parentheses otherwise, after the leading percent line if there is one.",
+      "why": "Programs that were not fully checked must say so in the file itself.",
+      "ux": "A comment at the top of the program.",
+      "when": "Callers: post_process_indexed_gcode, gated_post in the app, post_json in calibr-py.",
+      "if_broken": "A note could turn into executable words or vanish.",
+      "gotchas": "The line sits before the program number line; control manuals were not checked for that order.",
+      "cases": "a_hostile_note_stays_one_comment_line.",
+      "file_sha16": "093c02f7f167cd44"
     }
   }
 }
