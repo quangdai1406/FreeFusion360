@@ -7,23 +7,19 @@ use calibr::sketch::{
 use crate::error::AppError;
 use crate::state::StudioState;
 
-fn sharp_corner() -> Result<(StudioState, SketchSegmentId, SketchSegmentId), AppError> {
+fn fixed_apart() -> Result<(StudioState, SketchSegmentId, SketchSegmentId), AppError> {
     let mut sk = Sketch2d::xy();
-    let line = sk.add_line([-433.012_701_892_219_3, -250.0], [0.0, 0.0], false, false)?;
+    let line = sk.add_line([-10.0, 0.0], [10.0, 0.0], true, false)?;
     let arc = sk.add_segment(
         SketchSegmentKind::Arc {
-            center: [0.0, 250.0],
-            radius: 250.0,
+            center: [0.0, 10.0],
+            radius: 5.0,
             start_angle: -std::f64::consts::FRAC_PI_2,
             sweep: std::f64::consts::FRAC_PI_2,
         },
-        false,
+        true,
         false,
     )?;
-    sk.add_constraint(SketchConstraint::Coincident(
-        PointHandle::SegmentEnd(line),
-        PointHandle::SegmentStart(arc),
-    ))?;
     let state = StudioState {
         active_sketch: Some((sk, IconCullConfig::default())),
         ..StudioState::default()
@@ -41,7 +37,7 @@ fn sketch(state: &StudioState) -> Result<Sketch2d, AppError> {
 
 #[test]
 fn unsolved_tangent_is_not_kept() -> Result<(), AppError> {
-    let (mut state, line, arc) = sharp_corner()?;
+    let (mut state, line, arc) = fixed_apart()?;
     let before = sketch(&state)?;
     state.selected_sketch_segments.insert(line);
     state.selected_sketch_segments.insert(arc);
