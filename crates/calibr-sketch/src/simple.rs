@@ -1,6 +1,6 @@
 //! Self-intersection and loop-crossing checks for profiles.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
 
 use crate::error::SketchError;
@@ -8,7 +8,10 @@ use crate::geometry::{
     Sketch2d, SketchSegmentKind, dist2, ellipse_to_nurbs, polygon_boundary_segments,
     slot_boundary_segments,
 };
-use crate::profile::{SNAP_TOL, VertexSpatialGrid, segment_intersections};
+use crate::profile::{
+    SNAP_TOL, VertexSpatialGrid, collect_spatial_grid_pairs, has_pinched_face,
+    point_on_circle_arc_param, segment_aabb, segment_intersections,
+};
 
 const ON_TOL: f64 = 1e-7;
 const JOINT_TOL: f64 = 1e-5;
@@ -198,37 +201,46 @@ fn cycle_crosses(cycle: &[(SketchSegmentKind, bool)]) -> Result<bool, SketchErro
     Ok(false)
 }
 
-/// Reports whether any closed chain of drawn segments, two per joint, crosses itself.
-pub fn sketch_has_crossing_chain(sketch: &Sketch2d) -> Result<bool, SketchError> {
-    let mut pieces = Vec::new();
+fn drawn_entities(sketch: &Sketch2d) -> Result<Vec<Vec<SketchSegmentKind>>, SketchError> {
+    let mut entities = Vec::new();
     for seg in sketch.segments.values().filter(|s| !s.is_construction) {
         seg.kind.validate()?;
-        match &seg.kind {
+        entities.push(match &seg.kind {
             SketchSegmentKind::Ellipse {
                 center,
                 major_end,
                 minor_radius,
-            } => pieces.push(SketchSegmentKind::Nurbs(ellipse_to_nurbs(
+            } => vec![SketchSegmentKind::Nurbs(ellipse_to_nurbs(
                 *center,
                 *major_end,
                 *minor_radius,
-            )?)),
+            )?)],
             SketchSegmentKind::Slot {
                 center_a,
                 center_b,
                 radius,
-            } => pieces.extend(slot_boundary_segments(*center_a, *center_b, *radius)?),
+            } => slot_boundary_segments(*center_a, *center_b, *radius)?.to_vec(),
             SketchSegmentKind::Polygon {
                 center,
                 radius,
                 sides,
                 rotation,
-            } => pieces.extend(polygon_boundary_segments(
-                *center, *radius, *sides, *rotation,
-            )?),
-            SketchSegmentKind::Circle { .. } => {}
-            other => pieces.push(other.clone()),
-        }
+            } => polygon_boundary_segments(*center, *radius, *sides, *rotation)?,
+            other => vec![other.clone()],
+        });
+    }
+    Ok(entities)
+}
+
+/// Reports whether any closed chain of drawn segments, two per joint, crosses itself.
+pub fn sketch_has_crossing_chain(sketch: &Sketch2d) -> Result<bool, SketchError> {
+    let mut pieces = Vec::new();
+    for entity in drawn_entities(sketch)? {
+        pieces.extend(
+            entity
+                .into_iter()
+                .filter(|piece| !matches!(piece, SketchSegmentKind::Circle { .. })),
+        );
     }
 
     let mut vertices = Vec::new();
@@ -352,4 +364,380 @@ pub fn loops_cross(outer: &SimpleLoop, inner: &SimpleLoop) -> Result<bool, Sketc
         }
     }
     Ok(inside && outside)
+}
+
+type Shape = Vec<SketchSegmentKind>;
+
+/// Cuts off the parts of open lines and arcs beyond their outermost contact with other geometry.
+fn trim_tails(
+    mut open: Vec<SketchSegmentKind>,
+    closed: &[SketchSegmentKind],
+) -> Result<Vec<SketchSegmentKind>, SketchError> {
+    loop {
+        let all: Vec<&SketchSegmentKind> = open.iter().chain(closed).collect();
+        let boxes: Vec<_> = all.iter().map(|s| segment_aabb(s)).collect();
+        let mut spans = vec![[f64::INFINITY, f64::NEG_INFINITY]; open.len()];
+        for (i, j) in collect_spatial_grid_pairs(&boxes) {
+            if i >= open.len() && j >= open.len() {
+                continue;
+            }
+            for (ti, tj, _) in segment_intersections(all[i], all[j])? {
+                for (k, t) in [(i, ti), (j, tj)] {
+                    if let Some(span) = spans.get_mut(k) {
+                        *span = [span[0].min(t), span[1].max(t)];
+                    }
+                }
+            }
+        }
+        let mut changed = false;
+        let mut kept = Vec::with_capacity(open.len());
+        for (seg, [t0, t1]) in open.into_iter().zip(spans) {
+            let length = seg.length()?;
+            if (t1 - t0) * length <= SNAP_TOL {
+                changed = true;
+                continue;
+            }
+            if t0 * length <= SNAP_TOL && (1.0 - t1) * length <= SNAP_TOL {
+                kept.push(seg);
+                continue;
+            }
+            kept.push(match seg {
+                SketchSegmentKind::Line { .. } => {
+                    changed = true;
+                    SketchSegmentKind::Line {
+                        start: seg.eval(t0)?,
+                        end: seg.eval(t1)?,
+                    }
+                }
+                SketchSegmentKind::Arc {
+                    center,
+                    radius,
+                    start_angle,
+                    sweep,
+                } => {
+                    changed = true;
+                    SketchSegmentKind::Arc {
+                        center,
+                        radius,
+                        start_angle: start_angle + t0 * sweep,
+                        sweep: (t1 - t0) * sweep,
+                    }
+                }
+                other => other,
+            });
+        }
+        open = kept;
+        if !changed {
+            return Ok(open);
+        }
+    }
+}
+
+/// Closed outlines as drawn: closed entities, then closed runs and chains of the trimmed rest.
+fn closed_shapes(sketch: &Sketch2d) -> Result<Vec<Shape>, SketchError> {
+    let mut shapes = Vec::new();
+    let mut open = Vec::new();
+    for entity in drawn_entities(sketch)? {
+        match entity.as_slice() {
+            [SketchSegmentKind::Circle { .. }] => shapes.push(entity),
+            [first, ..] => {
+                let closes =
+                    dist2(first.start_point()?, entity[entity.len() - 1].end_point()?) <= SNAP_TOL;
+                if closes {
+                    shapes.push(entity);
+                } else {
+                    open.extend(entity);
+                }
+            }
+            [] => {}
+        }
+    }
+
+    let closed: Vec<SketchSegmentKind> = shapes.iter().flatten().cloned().collect();
+    let open = trim_tails(open, &closed)?;
+    let mut vertices = Vec::new();
+    let mut grid = VertexSpatialGrid::new(SNAP_TOL * 4.0);
+    let mut ends = Vec::with_capacity(open.len());
+    for piece in &open {
+        let u = grid.intern(&mut vertices, piece.start_point()?);
+        let v = grid.intern(&mut vertices, piece.end_point()?);
+        ends.push((u, v));
+    }
+
+    let mut used = vec![false; open.len()];
+    for first in 0..open.len() {
+        if used[first] || ends[first].0 == ends[first].1 {
+            continue;
+        }
+        for (home, mut at) in [ends[first], (ends[first].1, ends[first].0)] {
+            let mut passed = BTreeSet::from([home]);
+            let mut next = first + 1;
+            while at != home && next < open.len() && !used[next] && passed.insert(at) {
+                let (u, v) = ends[next];
+                if u == at {
+                    at = v;
+                } else if v == at {
+                    at = u;
+                } else {
+                    break;
+                }
+                next += 1;
+            }
+            if at == home {
+                used[first..next].fill(true);
+                shapes.push(open[first..next].to_vec());
+                break;
+            }
+        }
+    }
+
+    let mut joints: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    for (i, &(u, v)) in ends.iter().enumerate() {
+        if !used[i] && u != v {
+            joints.entry(u).or_default().push(i);
+            joints.entry(v).or_default().push(i);
+        }
+    }
+    for first in 0..open.len() {
+        if used[first] || ends[first].0 == ends[first].1 {
+            continue;
+        }
+        let home = ends[first].0;
+        let (mut cur, mut vertex) = (first, home);
+        let mut chain = Vec::new();
+        while let Some([_, _]) = joints.get(&vertex).map(Vec::as_slice) {
+            used[cur] = true;
+            chain.push(open[cur].clone());
+            vertex = if ends[cur].0 == vertex {
+                ends[cur].1
+            } else {
+                ends[cur].0
+            };
+            if vertex == home {
+                if joints.get(&home).is_some_and(|j| j.len() == 2) {
+                    shapes.push(chain);
+                }
+                break;
+            }
+            let Some([c, d]) = joints.get(&vertex).map(Vec::as_slice) else {
+                break;
+            };
+            cur = if *c == cur { *d } else { *c };
+            if used[cur] {
+                break;
+            }
+        }
+    }
+    Ok(shapes)
+}
+
+fn full_circle(shape: &[SketchSegmentKind]) -> Option<([f64; 2], f64)> {
+    match shape {
+        [SketchSegmentKind::Circle { center, radius }] => Some((*center, *radius)),
+        _ => None,
+    }
+}
+
+fn shapes_meet(a: &[SketchSegmentKind], b: &[SketchSegmentKind]) -> Result<bool, SketchError> {
+    if let (Some((ca, ra)), Some((cb, rb))) = (full_circle(a), full_circle(b))
+        && dist2(ca, cb) <= SNAP_TOL
+        && (ra - rb).abs() <= SNAP_TOL
+    {
+        return Ok(true);
+    }
+    for x in a {
+        for y in b {
+            if !segment_intersections(x, y)?.is_empty() {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+fn polyline(seg: &SketchSegmentKind, pieces: usize) -> Result<Vec<[f64; 2]>, SketchError> {
+    (0..=pieces)
+        .map(|k| seg.eval(k as f64 / pieces as f64))
+        .collect()
+}
+
+/// `1` inside, `-1` outside, `0` on the boundary of a closed shape.
+fn shape_side(shape: &[SketchSegmentKind], p: [f64; 2]) -> Result<i8, SketchError> {
+    let (sin, cos) = 0.7_f64.sin_cos();
+    let turn = |q: [f64; 2]| [cos * q[0] - sin * q[1], sin * q[0] + cos * q[1]];
+    let target = turn(p);
+    let mut inside = false;
+    let mut cross = |a: [f64; 2], b: [f64; 2]| {
+        let (a, b) = (turn(a), turn(b));
+        if (a[1] > target[1]) != (b[1] > target[1])
+            && target[0] < a[0] + (target[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0])
+        {
+            inside = !inside;
+        }
+    };
+    let mut in_cap = false;
+    for seg in shape {
+        match seg {
+            SketchSegmentKind::Line { start, end } => {
+                if point_segment_distance(p, *start, *end) <= ON_TOL {
+                    return Ok(0);
+                }
+                cross(*start, *end);
+            }
+            SketchSegmentKind::Circle { center, radius } => {
+                let d = dist2(p, *center) - radius;
+                if d.abs() <= ON_TOL {
+                    return Ok(0);
+                }
+                in_cap ^= d < 0.0;
+            }
+            SketchSegmentKind::Arc {
+                center,
+                radius,
+                start_angle,
+                sweep,
+            } => {
+                let d = dist2(p, *center) - radius;
+                let arc = Some((*start_angle, *sweep));
+                if d.abs() <= ON_TOL
+                    && point_on_circle_arc_param(p, *center, *radius, arc).is_some()
+                {
+                    return Ok(0);
+                }
+                let (a, b, m) = (seg.eval(0.0)?, seg.eval(1.0)?, seg.eval(0.5)?);
+                let turn_of =
+                    |q: [f64; 2]| (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+                in_cap ^= d < 0.0 && turn_of(p) * turn_of(m) > 0.0;
+                cross(a, b);
+            }
+            other => {
+                for pair in polyline(other, 256)?.windows(2) {
+                    if point_segment_distance(p, pair[0], pair[1]) <= ON_TOL {
+                        return Ok(0);
+                    }
+                    cross(pair[0], pair[1]);
+                }
+            }
+        }
+    }
+    Ok(if inside != in_cap { 1 } else { -1 })
+}
+
+/// Reports whether `inner` has parts inside `outer` and none outside it.
+fn lies_within(
+    inner: &[SketchSegmentKind],
+    outer: &[SketchSegmentKind],
+) -> Result<bool, SketchError> {
+    let mut within = false;
+    for seg in inner {
+        let mut cuts = vec![0.0, 0.25, 0.5, 0.75, 1.0];
+        for other in outer {
+            cuts.extend(
+                segment_intersections(seg, other)?
+                    .into_iter()
+                    .map(|(t, _, _)| t.clamp(0.0, 1.0)),
+            );
+        }
+        cuts.sort_by(f64::total_cmp);
+        for pair in cuts.windows(2) {
+            if pair[1] - pair[0] <= 1e-9 {
+                continue;
+            }
+            match shape_side(outer, seg.eval(0.5 * (pair[0] + pair[1]))?)? {
+                1 => within = true,
+                -1 => return Ok(false),
+                _ => {}
+            }
+        }
+    }
+    Ok(within)
+}
+
+fn shape_box(shape: &[SketchSegmentKind]) -> Result<[f64; 4], SketchError> {
+    let mut out = [
+        f64::INFINITY,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    for seg in shape {
+        let b = match seg {
+            SketchSegmentKind::Line { .. } | SketchSegmentKind::Arc { .. } => bounds(seg)?,
+            SketchSegmentKind::Circle { center, radius } => {
+                let r = radius + ON_TOL;
+                [center[0] - r, center[1] - r, center[0] + r, center[1] + r]
+            }
+            other => {
+                let pts = polyline(other, 256)?;
+                pts.iter().fold(out, |b, p| {
+                    [
+                        b[0].min(p[0] - 1e-3),
+                        b[1].min(p[1] - 1e-3),
+                        b[2].max(p[0] + 1e-3),
+                        b[3].max(p[1] + 1e-3),
+                    ]
+                })
+            }
+        };
+        out = [
+            out[0].min(b[0]),
+            out[1].min(b[1]),
+            out[2].max(b[2]),
+            out[3].max(b[3]),
+        ];
+    }
+    Ok(out)
+}
+
+/// Reports whether a drawn hole touches its outline or another hole, at a point or along an edge.
+pub fn sketch_has_touching_hole(sketch: &Sketch2d) -> Result<bool, SketchError> {
+    if has_pinched_face(sketch)? {
+        return Ok(true);
+    }
+    let shapes = closed_shapes(sketch)?;
+    let boxes = shapes
+        .iter()
+        .map(|s| shape_box(s))
+        .collect::<Result<Vec<_>, _>>()?;
+    let apart = |a: [f64; 4], b: [f64; 4]| a[0] > b[2] || b[0] > a[2] || a[1] > b[3] || b[1] > a[3];
+    let holds = |a: [f64; 4], b: [f64; 4]| {
+        a[0] <= b[0] + ON_TOL
+            && a[1] <= b[1] + ON_TOL
+            && a[2] + ON_TOL >= b[2]
+            && a[3] + ON_TOL >= b[3]
+    };
+    for i in 0..shapes.len() {
+        for j in (i + 1)..shapes.len() {
+            if apart(boxes[i], boxes[j]) || !shapes_meet(&shapes[i], &shapes[j])? {
+                continue;
+            }
+            if lies_within(&shapes[i], &shapes[j])? || lies_within(&shapes[j], &shapes[i])? {
+                return Ok(true);
+            }
+            let mut around_both = 0_usize;
+            for (k, around) in shapes.iter().enumerate() {
+                if k != i
+                    && k != j
+                    && holds(boxes[k], boxes[i])
+                    && holds(boxes[k], boxes[j])
+                    && lies_within(&shapes[i], around)?
+                    && lies_within(&shapes[j], around)?
+                {
+                    around_both += 1;
+                }
+            }
+            if !around_both.is_multiple_of(2) {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+/// Reports whether two inline loops share a point or an edge.
+pub fn loops_touch(a: &SimpleLoop, b: &SimpleLoop) -> Result<bool, SketchError> {
+    let (a, b) = (a.segments(), b.segments());
+    let (p, q) = (shape_box(&a)?, shape_box(&b)?);
+    let apart = p[0] > q[2] || q[0] > p[2] || p[1] > q[3] || q[1] > p[3];
+    Ok(!apart && shapes_meet(&a, &b)?)
 }
