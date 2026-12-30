@@ -6,6 +6,8 @@ mod digests;
 #[cfg(test)]
 mod dim_hud_tests;
 #[cfg(test)]
+mod live_presspull_tests;
+#[cfg(test)]
 mod live_redraw_sketch_tests;
 #[cfg(test)]
 mod live_redraw_tests;

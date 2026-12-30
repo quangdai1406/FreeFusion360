@@ -19,6 +19,8 @@ mod fea;
 mod fea_solve;
 mod features;
 mod gizmo;
+pub(crate) mod gizmo_preview;
+pub(crate) use viewport_live::GizmoMove;
 mod history;
 mod inspector;
 mod mesh_surface;

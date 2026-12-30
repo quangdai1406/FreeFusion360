@@ -641,6 +641,18 @@ impl PersistentStudioRenderer {
             )));
     }
 
+    /// Sends a pointer cancel at logical `(lx, ly)`, ending a drag without a release.
+    #[cfg(test)]
+    pub(super) fn send_pointer_cancel(&mut self, lx: f32, ly: f32) {
+        self.doc
+            .handle_ui_event(UiEvent::PointerCancel(Self::make_mouse_pointer_event(
+                lx,
+                ly,
+                MouseEventButton::Main,
+                MouseEventButtons::None,
+            )));
+    }
+
     fn dispatch_click_at_logical(&mut self, cx: f32, cy: f32) {
         self.doc
             .handle_ui_event(UiEvent::PointerMove(Self::make_mouse_pointer_event(

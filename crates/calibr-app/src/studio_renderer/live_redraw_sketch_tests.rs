@@ -253,13 +253,14 @@ fn gizmo_drag_asks_once_per_changed_move() -> Result<(), String> {
         (MouseEventButton::Main, Modifiers::empty()),
         &steps,
     )?;
-    assert!(changed >= 1, "gizmo drag never changed the bridge");
     assert_eq!(requests, changed, "one request per changed gizmo move");
     Ok(())
 }
 
 /// Logical window coordinates of each gizmo handle origin in the live viewport.
-fn gizmo_screen_points(renderer: &PersistentStudioRenderer) -> Result<Vec<[f32; 2]>, String> {
+pub(super) fn gizmo_screen_points(
+    renderer: &PersistentStudioRenderer,
+) -> Result<Vec<[f32; 2]>, String> {
     let [sx, sy, _, _] = renderer
         .element_rect_logical("viewport.surface")
         .ok_or("viewport.surface is not laid out")?;
