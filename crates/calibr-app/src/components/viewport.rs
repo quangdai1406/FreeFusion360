@@ -27,6 +27,9 @@ use crate::components::root::{
     LiveMountedNodes, ViewportInputFocus, finish_save_and_pending_close, register_mounted_node,
     trigger_save_document,
 };
+use crate::components::sketch_size_label::{
+    SketchSizeLabel, SketchSizeLabelValue, refresh_sketch_size_label,
+};
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
 use crate::document::{export_file_dialog, has_native_file_dialog, open_file_dialog};
 use crate::state::{
@@ -244,6 +247,7 @@ pub fn Viewport() -> Element {
         .unwrap_or_else(|| Arc::new(DummyShellProvider));
     let redraw_move = redraw_leave.clone();
     let mut live_gizmo_dim_label: Signal<Option<String>> = use_signal(|| None);
+    let live_size = use_context_provider(|| Signal::<SketchSizeLabelValue>::new(None));
 
     let widget_attr = use_hook(|| {
         let widget = CalibrViewportWidget::new(bridge.read().clone());
@@ -327,7 +331,6 @@ pub fn Viewport() -> Element {
     let (
         pending_sketch_plane_pick,
         sketch_plane_offset_mm,
-        sketch_live_dims,
         sketch_dim_edit,
         selected_sketch_constraint_info,
         viewport_bounds,
@@ -336,36 +339,6 @@ pub fn Viewport() -> Element {
         copilot_open,
     ) = {
         let app = state.read();
-        let live_dims = match (
-            app.workspace != WorkspaceMode::Drawing,
-            app.sketch_draw_anchor,
-            app.sketch_hover_point,
-        ) {
-            (true, Some(anchor), Some(hover)) => {
-                let w = (hover[0] - anchor[0]).abs();
-                let h = (hover[1] - anchor[1]).abs();
-                let label = format!("{w:.1} × {h:.1} mm");
-                let pos = app.active_sketch.as_ref().and_then(|(sk, _)| {
-                    let world = sk.plane.lift_point(hover);
-                    let (vp_w, vp_h) = app.viewport_size;
-                    let proj = app
-                        .scene
-                        .camera
-                        .project_point(world, vp_w.max(1), vp_h.max(1))?;
-                    if proj[0].is_finite() && proj[1].is_finite() {
-                        let max_x = f64::from(vp_w.saturating_sub(148)).max(12.0);
-                        let max_y = f64::from(vp_h.saturating_sub(56)).max(44.0);
-                        let x = f64::from(proj[0] + 14.0).clamp(12.0, max_x);
-                        let y = f64::from(proj[1] + 14.0).clamp(44.0, max_y);
-                        Some([x, y])
-                    } else {
-                        None
-                    }
-                });
-                Some((label, pos))
-            }
-            _ => None,
-        };
         let sel_con_info = app
             .selected_sketch_constraint
             .filter(|_| app.sketch_dim_edit.is_none())
@@ -403,7 +376,6 @@ pub fn Viewport() -> Element {
         (
             app.pending_sketch_plane_pick,
             app.sketch_plane_offset_mm,
-            live_dims,
             app.sketch_dim_edit.clone(),
             sel_con_info,
             app.viewport_size,
@@ -620,6 +592,7 @@ pub fn Viewport() -> Element {
                     }
                 },
                 onmousemove: move |evt| {
+                    let mut move_pointer = || {
                     let coords = evt.element_coordinates();
                     let cur = live_move.pointer_drag();
                     if let Some((w, h)) = bridge_size(&bridge.read()) {
@@ -748,6 +721,10 @@ pub fn Viewport() -> Element {
                             pending_viewcube: cur.pending_viewcube,
                         });
                     }
+                    };
+                    move_pointer();
+                    let viewport = bridge_size(&bridge.read()).unwrap_or(state.peek().viewport_size);
+                    refresh_sketch_size_label(&live_move, state, live_size, viewport);
                 },
                 onmouseup: move |evt| {
                     let cur = live_up.take_pointer_drag();
@@ -1073,18 +1050,7 @@ pub fn Viewport() -> Element {
                 }
             }
 
-            if !zen_mode
-                && let Some((ref dims_label, dims_pos)) = sketch_live_dims
-            {
-                div {
-                    class: "sketch-live-dims mono",
-                    style: match dims_pos {
-                        Some([x, y]) => format!("left: {x:.0}px; top: {y:.0}px;"),
-                        None => "left: 50%; top: 14px; transform: translateX(-50%);".to_owned(),
-                    },
-                    "{dims_label}"
-                }
-            }
+            SketchSizeLabel {}
 
             // Projected FEA fixed-support callout pills (for example `Fixed · X-min`)
             if !zen_mode && workspace == WorkspaceMode::Sim {

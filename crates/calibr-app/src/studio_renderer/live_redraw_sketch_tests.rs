@@ -11,13 +11,13 @@ use crate::scenes::default_launch_state;
 use crate::state::{StudioState, compute_layout};
 use crate::viewport_bridge::CalibrViewportWidget;
 
-const WIN_W: u32 = 1440;
-const WIN_H: u32 = 1800;
+pub(super) const WIN_W: u32 = 1440;
+pub(super) const WIN_H: u32 = 1800;
 
 /// A blank studio with an xy sketch started through the action layer, and a 20 x 20 rectangle at
 /// (20, 10) to (40, 30) mm, which sits on the viewport centre in the top view
 /// committed through the action layer when `with_rect` is set.
-fn sketch_state(with_rect: bool) -> Result<StudioState, String> {
+pub(super) fn sketch_state(with_rect: bool) -> Result<StudioState, String> {
     let mut state = StudioState::blank();
     state
         .dispatch_action(&StudioAction::SketchStart {
@@ -47,7 +47,7 @@ fn sketch_state(with_rect: bool) -> Result<StudioState, String> {
 
 /// Window logical coordinates of sketch point `uv` (mm), projected with the live bridge camera
 /// that the renderer draws with.
-fn sketch_point(
+pub(super) fn sketch_point(
     renderer: &PersistentStudioRenderer,
     state: &StudioState,
     uv: [f64; 2],

@@ -14,6 +14,10 @@ mod renderer;
 #[cfg(test)]
 mod row_state_tests;
 #[cfg(test)]
+mod sim_callout_tests;
+#[cfg(test)]
+mod sketch_size_label_tests;
+#[cfg(test)]
 mod tests;
 
 pub use pointer::{SyntheticPointer, resolve_pointer_from_ui_tree};
