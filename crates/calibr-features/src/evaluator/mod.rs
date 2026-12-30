@@ -7,6 +7,7 @@ mod features;
 mod operations;
 mod patterns;
 mod split;
+mod swept_cut;
 mod types;
 
 pub use eval::{

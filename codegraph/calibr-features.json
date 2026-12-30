@@ -11,7 +11,7 @@
   },
   "nodes": {
     "calibr-features::checkpoint::decode_curve": {
-      "id": "crates/calibr-features/src/checkpoint.rs:718",
+      "id": "crates/calibr-features/src/checkpoint.rs:733",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: rebuilds a 3D Curve from its checkpoint DTO",
@@ -22,10 +22,10 @@
       "if_broken": "A corrupt NURBS payload would fail the whole body decode.",
       "gotchas": "Only the NURBS arm validates. The analytic arms are rebuilt without checks.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::decode_curve2d": {
-      "id": "crates/calibr-features/src/checkpoint.rs:778",
+      "id": "crates/calibr-features/src/checkpoint.rs:793",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: rebuilds a 2D Curve2d from its checkpoint DTO",
@@ -36,10 +36,10 @@
       "if_broken": "A corrupt pcurve would fail the body decode.",
       "gotchas": "Only the NURBS arm validates.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::decode_ev_kind": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1113",
+      "id": "crates/calibr-features/src/checkpoint.rs:1128",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: maps the checkpoint enum back to EvolutionKind",
@@ -50,24 +50,24 @@
       "if_broken": "Topology evolution kinds would reload wrong.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::decode_eval_output": {
-      "id": "crates/calibr-features/src/checkpoint.rs:178",
+      "id": "crates/calibr-features/src/checkpoint.rs:188",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: decodes the checkpoint byte payload back into an EvalOutput",
-      "what": "Parses the JSON into CachedEvalOutput, rebuilds each body's solid with decode_kernel_solid and its history with decode_history using that body's remap, decodes emitted histories with an empty remap, and copies the remaining fields back.",
+      "what": "Parses the JSON into CachedEvalOutput, rebuilds each body's solid with decode_kernel_solid and its history with decode_history using that body's remap, decodes emitted histories with an empty remap, and copies the remaining fields back. An entry without body_sources does not decode and counts as a miss. It also restores warnings.",
       "why": "Restores a cached evaluation result from ModelStore bytes.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "The evaluator would receive a body or history that does not match what was stored.",
       "gotchas": "Emitted histories are decoded with an empty remap, so their references come back as synthesized ids rather than solid entities.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::decode_history": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1307",
+      "id": "crates/calibr-features/src/checkpoint.rs:1322",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: rebuilds an EvolutionHistory from its checkpoint DTO",
@@ -78,10 +78,10 @@
       "if_broken": "Restored features would lose topology tracking.",
       "gotchas": "Face and edge signatures decode with infallible Into, but vertex signatures decode with a fallible try_into and can return an error. The two paths are inconsistent.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::decode_kernel_solid": {
-      "id": "crates/calibr-features/src/checkpoint.rs:556",
+      "id": "crates/calibr-features/src/checkpoint.rs:571",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: rebuilds a KernelSolid from its checkpoint DTO",
@@ -92,10 +92,10 @@
       "if_broken": "Loaded bodies would fail topology checks or point at the wrong edges.",
       "gotchas": "Index errors return InvalidParameter with a fixed message that does not say which index failed. The tail of the function (after the inner loops) was not read in full.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::decode_surface": {
-      "id": "crates/calibr-features/src/checkpoint.rs:869",
+      "id": "crates/calibr-features/src/checkpoint.rs:884",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: rebuilds a Surface from its checkpoint DTO",
@@ -106,10 +106,10 @@
       "if_broken": "A bad NURBS payload would reach the kernel without validation.",
       "gotchas": "The rest of the Nurbs arm (after the control point count) was not read in full.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_curve": {
-      "id": "crates/calibr-features/src/checkpoint.rs:680",
+      "id": "crates/calibr-features/src/checkpoint.rs:695",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: converts a 3D Curve into its checkpoint DTO",
@@ -120,10 +120,10 @@
       "if_broken": "Edge geometry would be lost or distorted after reload.",
       "gotchas": "Infallible: no validation happens here, the NURBS data is copied as read.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_curve2d": {
-      "id": "crates/calibr-features/src/checkpoint.rs:760",
+      "id": "crates/calibr-features/src/checkpoint.rs:775",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: converts a 2D Curve2d into its checkpoint DTO",
@@ -134,10 +134,10 @@
       "if_broken": "Coedge pcurves would be lost after reload.",
       "gotchas": "calls.csv records 0 callers, but encode_loop uses this function as a value in a map, so the resolver probably missed it. Verified by reading encode_loop.",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_ev_kind": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1105",
+      "id": "crates/calibr-features/src/checkpoint.rs:1120",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: maps EvolutionKind to its checkpoint enum",
@@ -148,24 +148,24 @@
       "if_broken": "Topology evolution kinds would reload wrong.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_eval_output": {
-      "id": "crates/calibr-features/src/checkpoint.rs:133",
+      "id": "crates/calibr-features/src/checkpoint.rs:141",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: encodes an EvalOutput into the checkpoint byte payload",
-      "what": "Encodes each updated body's solid with encode_kernel_solid and its histories with the solid's id maps. Emitted histories are encoded against empty id maps. Copies the remaining fields (datum planes and axes, sheet models, tapped hole) by clone, then serializes the DTO to JSON bytes.",
+      "what": "Encodes each updated body's solid with encode_kernel_solid and its histories with the solid's id maps. Emitted histories are encoded against empty id maps. Copies the remaining fields (datum planes and axes, sheet models, tapped hole) by clone, then serializes the DTO to JSON bytes. body_sources is stored too. warnings is stored too.",
       "why": "ModelStore keeps evaluation results as bytes, so the output must round-trip through this payload.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "A cached evaluation would be reloaded with missing or wrong bodies.",
       "gotchas": "Emitted histories use empty id maps, so every entity reference in them is encoded as Raw and decodes to a synthesized id. Serialization failure is reported as InvalidParameter.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_history": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1121",
+      "id": "crates/calibr-features/src/checkpoint.rs:1136",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: encodes an EvolutionHistory for the checkpoint",
@@ -176,10 +176,10 @@
       "if_broken": "Downstream features could lose the face or edge tracking they rely on after reload.",
       "gotchas": "The seen-set guards each result, so its merges and signatures are written once. An emitted history is encoded with empty maps, so all its references are Raw.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_kernel_solid": {
-      "id": "crates/calibr-features/src/checkpoint.rs:451",
+      "id": "crates/calibr-features/src/checkpoint.rs:466",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: flattens a KernelSolid into dense vertex, edge and face lists",
@@ -190,10 +190,10 @@
       "if_broken": "A reloaded solid would have dangling or missing topology.",
       "gotchas": "The inner shells are encoded with a void_shell_idx equal to their position in the inner list, and decode_kernel_solid relies on that order.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_loop": {
-      "id": "crates/calibr-features/src/checkpoint.rs:654",
+      "id": "crates/calibr-features/src/checkpoint.rs:669",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: encodes one loop as a list of coedges",
@@ -204,10 +204,10 @@
       "if_broken": "A face boundary would be rebuilt without its pcurves or with the wrong edge order.",
       "gotchas": "Returns InvalidParameter when a coedge's edge is missing from the map.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_surface": {
-      "id": "crates/calibr-features/src/checkpoint.rs:800",
+      "id": "crates/calibr-features/src/checkpoint.rs:815",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: converts a Surface into its checkpoint DTO",
@@ -218,24 +218,24 @@
       "if_broken": "Faces would reload with the wrong surface type or geometry.",
       "gotchas": "Infallible copy with no validation.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::hash_feature_op": {
       "id": "crates/calibr-features/src/checkpoint.rs:27",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: content hash of one feature op and the sketches it references",
-      "what": "Serializes the op to JSON and feeds it to a blake3 hasher under the tag calibr:feature-op:v1. It then collects the sketch names the op references (sketch op, extrude and revolve sketch profiles, NURBS sweep and loft, loft and sweep surfaces, boundary surface, sheet contour flange) and hashes each name with its inline profile source and its sketch JSON, or a 0 byte when absent. Returns the 32-byte ContentHash.",
+      "what": "Serializes the op to JSON and feeds it to a blake3 hasher under the tag calibr:feature-op:v1. It then collects the sketch names the op references (sketch op, extrude and revolve sketch profiles, NURBS sweep and loft, loft and sweep surfaces, boundary surface, sheet contour flange) and hashes each name with its inline profile source and its sketch JSON, or a 0 byte when absent. Returns the 32-byte ContentHash. An import op also hashes the text of its step payload.",
       "why": "Lets the cache key change when a referenced sketch changes, not only when the op's own JSON changes.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "A sketch edit that leaves the op JSON unchanged would reuse a stale cached result.",
       "gotchas": "Other FeatureOp variants add no sketch names (the match falls through to a no-op arm). A JSON serialization failure is returned as InvalidParameter.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::map_entity_ref": {
-      "id": "crates/calibr-features/src/checkpoint.rs:958",
+      "id": "crates/calibr-features/src/checkpoint.rs:973",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: maps a live (index, generation) to a dense index or a raw reference",
@@ -246,10 +246,10 @@
       "if_broken": "History references would point at the wrong entity after reload.",
       "gotchas": "A Raw reference has no live entity behind it. Decode turns it into a synthesized id, see resolve_cached_face.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::resolve_cached_edge": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1080",
+      "id": "crates/calibr-features/src/checkpoint.rs:1095",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: turns a cached edge reference into an EdgeId",
@@ -260,10 +260,10 @@
       "if_broken": "An edge history entry would resolve to the wrong edge.",
       "gotchas": "Raw references yield an id from a private arena, not an edge of the decoded solid.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::resolve_cached_face": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1069",
+      "id": "crates/calibr-features/src/checkpoint.rs:1084",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: turns a cached face reference into a FaceId",
@@ -274,10 +274,10 @@
       "if_broken": "A face history entry would resolve to the wrong face.",
       "gotchas": "Raw references yield an id from a private model, not a face of the decoded solid. An out-of-range Live index returns InvalidParameter.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::resolve_cached_vertex": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1091",
+      "id": "crates/calibr-features/src/checkpoint.rs:1106",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: turns a cached vertex reference into a VertexId",
@@ -288,10 +288,10 @@
       "if_broken": "A vertex history entry would resolve to the wrong vertex.",
       "gotchas": "Raw references yield an id from a private arena, not a vertex of the decoded solid.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::synth_edge_id": {
-      "id": "crates/calibr-features/src/checkpoint.rs:991",
+      "id": "crates/calibr-features/src/checkpoint.rs:1006",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: builds an EdgeId with a given index and generation in a throwaway arena",
@@ -302,10 +302,10 @@
       "if_broken": "A history reference would name an edge id that matches no live edge.",
       "gotchas": "The placeholder edges are not linked to real topology. The index and generation logic is copied from synth_vertex_id rather than shared.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::synth_face_id": {
-      "id": "crates/calibr-features/src/checkpoint.rs:1015",
+      "id": "crates/calibr-features/src/checkpoint.rs:1030",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: builds a FaceId with a given index and generation inside a throwaway BrepModel",
@@ -316,10 +316,10 @@
       "if_broken": "A face history reference would resolve to a face id that matches no live face.",
       "gotchas": "Builds a full BrepModel on every call. The generation loop removes the face with model.faces.remove directly and skips the model's own removal API, so the model is not consistent afterwards. Only the id is returned.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::synth_vertex_id": {
-      "id": "crates/calibr-features/src/checkpoint.rs:969",
+      "id": "crates/calibr-features/src/checkpoint.rs:984",
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: builds a VertexId with a given index and generation in a throwaway arena",
@@ -330,7 +330,7 @@
       "if_broken": "A history reference would name a vertex id that does not match any live vertex.",
       "gotchas": "The id is produced in a private arena and is not in any solid. Cost is linear in index and generation, and each call allocates a new arena.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0439f264879fd7c3"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::direct_edit::apply_cylindrical_face_offset": {
       "id": "crates/calibr-features/src/direct_edit.rs:476",
@@ -935,35 +935,35 @@
       "file_sha16": "0b16d1d35b227d33"
     },
     "calibr-features::evaluator::eval::build_body_state": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:1184",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:1244",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: builds the BodyState for one live body",
-      "what": "Surface role bodies go to build_open_shell_body_state. Other bodies are validated when validate_topology is set, get their mass properties from density, and get the same name fallback as the surface path.",
+      "what": "Surface role bodies go to build_open_shell_body_state. Other bodies are validated when validate_topology is set, get their mass properties from density, and get the same name fallback as the surface path. mesh_volume starts at its default value.",
       "why": "Single place that gives each body its final state.",
       "ux": "Not visible.",
       "when": "Resolved callers: 2 (see calls.csv).",
       "if_broken": "Solid bodies would be missing mass or topology checks.",
       "gotchas": "The name fallback is applied only when the slot name is empty.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::build_open_shell_body_state": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:1149",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:1208",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: builds the BodyState for a surface (open shell) body",
-      "what": "Validates the open shell when validate_topology is set, computes its open-shell mass, and records its face ids. The name comes from the slot, else the body name table, else Body with the id. The role is always Surface.",
+      "what": "Validates the open shell when validate_topology is set, computes its open-shell mass, and records its face ids. The name comes from the slot, else the body name table, else Body with the id. The role is always Surface. mesh_volume starts at its default value.",
       "why": "Surface bodies have no volume, so they use a different path from solids.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "A surface body would show with the wrong mass or fail validation.",
       "gotchas": "The mass is open-shell mass, not volume.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::build_sketch_registry": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:209",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:222",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: collects inline sketch profiles and fills in omitted sketch names",
@@ -974,10 +974,10 @@
       "if_broken": "An extrude without a named sketch would fail or use the wrong profile.",
       "gotchas": "Only the first matching dependency is used. The chosen region index is kept from the extrude.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::compute_evaluation_digest": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:1230",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:1291",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: content hash of a finished part evaluation",
@@ -988,10 +988,10 @@
       "if_broken": "Cache or change detection would miss real changes, or report false ones.",
       "gotchas": "Flat patterns contribute only their bounding rectangle, total cut length and the number of bend lines. Feature histories are not in the digest.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::eval_primitive_output": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:916",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:975",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: wraps a primitive solid as an EvalOutput",
@@ -1002,10 +1002,10 @@
       "if_broken": "The body's history would be missing or doubled.",
       "gotchas": "The name is left as None, so the wave gives the body its existing or default name.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::eval_wave_parallel": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:769",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:820",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: evaluates one wave of features",
@@ -1016,24 +1016,24 @@
       "if_broken": "A wave could run out of order or return the wrong output for a feature.",
       "gotchas": "Every feature in the wave gets the same next_auto_body_id as its base.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::evaluate_dag_waves": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:508",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:543",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "core: runs the feature DAG in dependency waves with checkpoint reuse",
-      "what": "Repeats until no features remain. Each pass collects every feature whose dependencies are complete and whose body reads and writes do not conflict with the wave. Global-alloc features run alone. For each wave with a store, it derives a checkpoint key from the op hash, the config, the rollback cursor and input hashes, and reuses a decoded result when one is found. Misses are evaluated with eval_wave_parallel or sequentially. The results are applied to slots, datums, sheet models, tapped holes and body keys in the order of the wave.",
+      "what": "Repeats until no features remain. Each pass collects every feature whose dependencies are complete and whose body reads and writes do not conflict with the wave. Global-alloc features run alone. For each wave with a store, it derives a checkpoint key from the op hash, the config, the rollback cursor and input hashes, and reuses a decoded result when one is found. Misses are evaluated with eval_wave_parallel or sequentially. The results are applied to slots, datums, sheet models, tapped holes and body keys in the order of the wave. Before the cache lookup of each wave it calls refuse_swept_cut, and it calls track_swept_bodies on each output before the slots change. A feature that must wait also reserves its reads and writes, so later features keep their order. Global-alloc features put the next auto body id into the checkpoint key. It passes step payloads to the features, refuses body loss on each output, and collects warnings.",
       "why": "This is the evaluator's main loop, and the wave order is what makes parallel evaluation deterministic.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "Features would run before their inputs or in an unsafe order, and cached results would be wrong.",
       "gotchas": "A failed cache write is ignored (the put result is discarded). A cache payload that fails to decode is treated as a miss without any message. Tapped holes are not removed when their body is removed. A dependency cycle or a stuck wave returns DependencyCycle.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::evaluate_document": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:56",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:61",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "entry point: evaluates a CST document with no sketch or op overrides",
@@ -1044,10 +1044,10 @@
       "if_broken": "Every caller that reads the part would get a wrong or missing evaluation.",
       "gotchas": "Drops the cache statistics that the store variant returns.",
       "cases": "Resolved callers: 61 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::evaluate_document_with_ops": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:85",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:90",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "entry point: evaluates a document with per-feature op overrides",
@@ -1058,24 +1058,24 @@
       "if_broken": "The override would be ignored or applied to the wrong feature.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::evaluate_document_with_ops_and_store": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:99",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:104",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "entry point: full document evaluation pipeline",
-      "what": "Checks density is finite and positive, then converts it to kg/mm^3. Resolves the family table and config, parses the active ops, builds the sketch registry, and reads the rollback cursor. It runs evaluate_dag_waves, then finalize_bodies. It computes the combined mass of solid bodies, a content hash of the document, and an evaluation digest. It returns the PartEvaluation and cache stats.",
+      "what": "Checks density is finite and positive, then converts it to kg/mm^3. Resolves the family table and config, parses the active ops, builds the sketch registry, and reads the rollback cursor. It runs evaluate_dag_waves, then finalize_bodies. It computes the combined mass of solid bodies, a content hash of the document, and an evaluation digest. It returns the PartEvaluation and cache stats. It also collects the step payloads for evaluate_dag_waves and returns the warnings.",
       "why": "The one place where a document is turned into bodies, masses and datums.",
       "ux": "Not verified.",
       "when": "Resolved callers: 2 (see calls.csv).",
       "if_broken": "Every part shown would be wrong.",
       "gotchas": "Open-shell bodies are left out of the combined mass. Only bodies with no open shell count.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::evaluate_document_with_store": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:67",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:72",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "entry point: evaluates a document with a checkpoint store",
@@ -1086,38 +1086,38 @@
       "if_broken": "Cached results could be missing or stale, with no error.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::evaluate_single_feature": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:796",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:847",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "dispatcher: evaluates one feature op",
-      "what": "Matches on every FeatureOp variant and calls the matching kernel builder or eval function. Primitives go through eval_primitive_output. A Sketch with an inline profile is resolved once, and a missing sketch gives MissingSketch. DirectEdit applies apply_direct_edit to the target body and appends the history.",
+      "what": "Matches on every FeatureOp variant and calls the matching kernel builder or eval function. Primitives go through eval_primitive_output. A Sketch with an inline profile is resolved once, and a missing sketch gives MissingSketch. DirectEdit applies apply_direct_edit to the target body and appends the history. Import, scale, pipe, coil, emboss and split body features have their own eval functions.",
       "why": "The one place where feature ops are connected to their evaluators.",
       "ux": "Not visible.",
       "when": "Resolved callers: 2 (see calls.csv).",
       "if_broken": "A feature would produce no result or the wrong result.",
       "gotchas": "The inline profile of a Sketch is resolved only to check it and the result is thrown away.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::feature_touch": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:267",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:280",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: lists the bodies each feature reads, writes or allocates",
-      "what": "Matches on every FeatureOp variant. Datum features and sketches touch no body except a datum's source body. Primitives write their own body. Body-to-body features read and write their targets. Pattern and mirror features use touch_pattern or touch_target. Group, knit and sheet features with new bodies set global_alloc. Returns a BodyTouch.",
+      "what": "Matches on every FeatureOp variant. Datum features and sketches touch no body except a datum's source body. Primitives write their own body. Body-to-body features read and write their targets. Pattern and mirror features use touch_pattern or touch_target. Group, knit and sheet features with new bodies set global_alloc. Returns a BodyTouch. Import, scale, pipe, coil, emboss and split body have their own entries; extra pattern bodies are read and written.",
       "why": "The wave scheduler uses this to decide which features can run in the same wave.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "Features that touch the same body could run in the same wave and race.",
       "gotchas": "Extrude and Revolve with a NewBody target do not set global_alloc, while Group and Knit do. Whether this is safe was not verified.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::finalize_bodies": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:936",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:995",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: builds the final BodyState for every live body",
@@ -1128,10 +1128,10 @@
       "if_broken": "Bodies would be missing their mass, flat pattern or tapped hole data.",
       "gotchas": "Flat patterns are built only for bodies that still exist in the slots. A failed unfold stops the whole evaluation.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::finalize_bodies_seq": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:1007",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:1066",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: builds body states one at a time",
@@ -1142,10 +1142,10 @@
       "if_broken": "Bodies would be missing details.",
       "gotchas": "Same output as the parallel path.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::parse_active_ops": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:187",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:200",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: builds the op for each active feature",
@@ -1156,10 +1156,10 @@
       "if_broken": "A feature would run with the wrong parameters.",
       "gotchas": "Overrides skip parsing, so their values are not checked by parse_feature_op.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::sample_edge_selector_3d": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:1108",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:1167",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: samples selected edges as 3D points for surface features",
@@ -1170,10 +1170,10 @@
       "if_broken": "A surface would follow the wrong edge.",
       "gotchas": "Edges are sampled in the order the selector returns them.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::sample_sketch_curve_3d": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:1031",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:1090",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "helper: samples a named sketch as 3D points for surface features",
@@ -1184,10 +1184,10 @@
       "if_broken": "A surface would be built from the wrong curve.",
       "gotchas": "Points are appended in the order of the segment map, not in path order. A multi-segment sketch whose segments are not stored in path order could give a jumbled curve. Not verified against a multi-segment case. The registry branch ignores holes.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::features::apply_generative_target": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1460",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1594",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: adds or cuts a generated tool solid in its target body",
@@ -1198,38 +1198,38 @@
       "if_broken": "Extrudes and revolves would land in the wrong body or be rejected.",
       "gotchas": "A missing target body for a cut is MissingBody, while the same case for an add creates the body. The boolean step number is origin.step plus 1.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::build_extrude_tool_solid": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:856",
+      "id": "crates/calibr-features/src/evaluator/features.rs:904",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: builds the extrude solid for one extrude op",
-      "what": "Builds the profile from the sketch, with a thin-wall step when thin_wall_mm is set. Without direction2, it resolves the span and extrudes with draft if given. With direction2 it builds the profile for each direction, and when they are flush or overlapping it merges them into one extrude or sews the two solids. Otherwise it unions the two solids.",
+      "what": "Builds the profile from the sketch, with a thin-wall step when thin_wall_mm is set. Without direction2, it resolves the span and extrudes with draft if given. With direction2 it builds the profile for each direction, and when they are flush or overlapping it merges them into one extrude or sews the two solids. Otherwise it unions the two solids. A positive neg_depth together with a draft is refused. Drafted two-direction extrudes taper about the sketch plane, and nested drafted circles can use one of the two tapers as the tool.",
       "why": "Makes the tool solid that the extrude feature then adds or cuts with.",
       "ux": "Not visible.",
       "when": "Resolved callers: 2 (see calls.csv).",
       "if_broken": "The extrude would be the wrong size, shape, or direction.",
       "gotchas": "With direction2 set, the top-level symmetric flag is ignored and both directions use false. A thin-wall request on an open sketch with holes falls through to make_thin_wall_profile. A zero-depth direction is handled by a separate early return for each direction.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::build_revolve_tool_solid": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1202",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1335",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: builds the revolve solid for one revolve op",
-      "what": "Builds the base profile, using the thin-wall path for an open sketch. It checks the axis is not zero length and makes it a unit vector. The sweep angle is the op's angle for no end condition or Blind, the UpToFace angle for UpToFace, and UnsupportedFeature for any other end condition. For a symmetric op under a full turn it shifts the profile by half the sweep. Then it calls kernel_revolve.",
+      "what": "Builds the base profile, using the thin-wall path for an open sketch. It checks the axis is not zero length and makes it a unit vector. The sweep angle is the op's angle for no end condition or Blind, the UpToFace angle for UpToFace, and UnsupportedFeature for any other end condition. For a symmetric op under a full turn it shifts the profile by half the sweep. Then it calls kernel_revolve. A sketch that crosses itself is refused.",
       "why": "Makes the tool solid for the Revolve feature.",
       "ux": "Not visible.",
       "when": "Resolved callers: 2 (see calls.csv).",
       "if_broken": "The revolve would be the wrong angle, or be centred on the wrong side.",
       "gotchas": "The thin-wall rule here duplicates the one in build_extrude_tool_solid. The raw axis_dir is passed to RevolveConfig while axis_unit is used for the rotation. Only Blind and UpToFace are supported end conditions.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::discretize_profile_loop_2d": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:388",
+      "id": "crates/calibr-features/src/evaluator/features.rs:433",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: turns a 2D profile loop into a polyline of points",
@@ -1240,10 +1240,10 @@
       "if_broken": "Inside and outside tests would be wrong near curves.",
       "gotchas": "Line segments contribute only their start point, which is correct for a closed loop. The end of the last segment is not added separately.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::eval_align_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:209",
+      "id": "crates/calibr-features/src/evaluator/features.rs:218",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: align feature that moves bodies to a shared edge or centre",
@@ -1254,10 +1254,10 @@
       "if_broken": "Bodies would sit at the wrong offset from each other.",
       "gotchas": "The group box is computed from the input bodies before any move, so the result does not change as bodies move. Each step number is origin.step plus the body index.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::eval_boolean_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1627",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1761",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: boolean feature between two bodies",
@@ -1268,10 +1268,10 @@
       "if_broken": "The wrong body would be cut or combined.",
       "gotchas": "The output name and role are left as None, so the existing values are kept. The tool body's history is not part of the output.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::eval_drop_to_workplane_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:291",
+      "id": "crates/calibr-features/src/evaluator/features.rs:300",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: moves a body so its lowest point sits on a workplane height",
@@ -1282,10 +1282,10 @@
       "if_broken": "A body would float above or sink below the plane.",
       "gotchas": "Only Z is moved. The minimum is taken from the bounding box, not the exact geometry.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::eval_extrude_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1020",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1152",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: extrude feature",
@@ -1296,24 +1296,24 @@
       "if_broken": "The extrude would add or cut the wrong body.",
       "gotchas": "Origin step is fixed at 0 for the tool, and the boolean step uses 1.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::eval_group_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:29",
+      "id": "crates/calibr-features/src/evaluator/features.rs:31",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: group feature that unions solid bodies and subtracts hole bodies",
-      "what": "Rejects an empty target list, surface bodies, and a group with no solid body. Solid bodies are merged into clusters by bounding box overlap with kernel_boolean_multi, one union per overlap. Each hole body is subtracted from every overlapping cluster. The cluster that carries the group body id keeps the group name. Other merged bodies are removed.",
+      "what": "Rejects an empty target list, surface bodies, and a group with no solid body. Solid bodies are merged into clusters by bounding box overlap with kernel_boolean_multi, one union per overlap. Each hole body is subtracted from every overlapping cluster. The cluster that carries the group body id keeps the group name. Other merged bodies are removed. It also reports body_sources: which input body ended up in which output.",
       "why": "Implements the Group feature, which combines several bodies into one.",
       "ux": "Not verified.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "Bodies would be merged or left separate by mistake, or hole bodies would not be cut.",
       "gotchas": "If no cluster carries the group body id, the first cluster is given that id and the group name. That can rename an unrelated body. A union that leaves several solids keeps the cluster separate without a message.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::eval_revolve_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1425",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1559",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: revolve feature",
@@ -1324,10 +1324,10 @@
       "if_broken": "The revolve would add or cut the wrong body.",
       "gotchas": "Same fixed origin pattern as eval_extrude_feature.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::extrude_target_body_id": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:331",
+      "id": "crates/calibr-features/src/evaluator/features.rs:376",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: reads the body id from a target body value",
@@ -1338,10 +1338,10 @@
       "if_broken": "A feature would act on the wrong body.",
       "gotchas": "The variant is discarded, so NewBody and MergeInto look the same to the caller.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::flip_profile_for_neg_normal": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:840",
+      "id": "crates/calibr-features/src/evaluator/features.rs:885",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: makes the profile for the opposite extrude direction",
@@ -1352,10 +1352,10 @@
       "if_broken": "The second direction would cut the wrong shape.",
       "gotchas": "The 3D shape of the profile is unchanged. Because u is negated, the frame normal reverses, so the extrude runs the other way. The face orientation was not checked further.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::hole_bore_and_seat_info": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1587",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1721",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: bore diameter, front seat depth and blind flag for a hole kind",
@@ -1366,10 +1366,10 @@
       "if_broken": "Far-side seat checks would use the wrong bore size or depth.",
       "gotchas": "The third value is true when the hole has an explicit depth. Callers treat that as blind. The countersink seat depth becomes 0 when the half-angle is zero or tiny.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::is_open_sketch_profile": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1033",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1165",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: tells whether a named sketch has no closed region",
@@ -1380,10 +1380,10 @@
       "if_broken": "A thin-wall request could be applied to a closed sketch, or skipped for an open one.",
       "gotchas": "An extraction error is treated as open, which hides the error.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::point_in_polygon_2d": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:412",
+      "id": "crates/calibr-features/src/evaluator/features.rs:457",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: even-odd point in polygon test",
@@ -1394,10 +1394,10 @@
       "if_broken": "Samples could fall outside the profile or inside a hole.",
       "gotchas": "Points exactly on an edge have no defined result.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::profile_centroid_3d": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:339",
+      "id": "crates/calibr-features/src/evaluator/features.rs:384",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: average of the outer loop's segment start points, lifted to 3D",
@@ -1408,10 +1408,10 @@
       "if_broken": "Not verified beyond the one caller above. A wrong centre would shift the candidate angles of the revolve.",
       "gotchas": "This is a vertex average, not the area centroid. calls.csv records no callers, but resolve_revolve_up_to_face_angle calls it (verified by reading that function). The resolver missed the call.",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::project_body_along_normal": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1438",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1572",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: range of a body's vertices along a normal",
@@ -1422,10 +1422,10 @@
       "if_broken": "A through or blind extrude could stop short of the body.",
       "gotchas": "Only vertices are used. Curved faces between vertices are not included, so the range can be too small.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::reflect_profile_loop_u": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:795",
+      "id": "crates/calibr-features/src/evaluator/features.rs:840",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: mirrors a profile loop across the v axis",
@@ -1436,24 +1436,24 @@
       "if_broken": "The reversed extrude would be on the wrong side.",
       "gotchas": "Only the u coordinate is mirrored, so the loop is mirrored, not reversed. Reversing the traversal order is not done here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::resolve_extrude_profile": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1045",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1177",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: builds the base profile for an extrude",
-      "what": "For a thin-wall extrude of an open named sketch it calls thicken_open_sketch. Otherwise it calls resolve_profile on the source.",
+      "what": "For a thin-wall extrude of an open named sketch it calls thicken_open_sketch. Otherwise it calls resolve_profile on the source. A sketch that crosses itself is refused.",
       "why": "Chooses between the thin-wall path and the normal profile path.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "An open sketch would be extruded without its wall, or a closed one would be thickened.",
       "gotchas": "The same open-sketch check is repeated later in build_extrude_tool_solid.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::resolve_extrude_span_for_condition": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:631",
+      "id": "crates/calibr-features/src/evaluator/features.rs:676",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: converts an extrude end condition into a profile position and length",
@@ -1464,10 +1464,10 @@
       "if_broken": "The extrude would have the wrong depth or cut the wrong span.",
       "gotchas": "The symmetric flag is ignored by UpToFace, UpToNext, UpToVertex and OffsetFromSurface, which always return false. ThroughAll with no target projection falls back to the distance, or at least 1 mm. A target with no vertices is measured from its vertex projection only, so curved extents can be understated.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::resolve_extrude_up_to_next": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:579",
+      "id": "crates/calibr-features/src/evaluator/features.rs:624",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: distance along the extrude direction to the nearest surface of the target",
@@ -1478,10 +1478,10 @@
       "if_broken": "The extrude would stop at the wrong surface.",
       "gotchas": "Only the distance is returned. The face found is discarded, so the caller cannot know which face was hit. Backward hits are ignored.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::resolve_face_plane_signed_dist": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:519",
+      "id": "crates/calibr-features/src/evaluator/features.rs:564",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: signed distance from the sketch plane to a target face along the extrude normal",
@@ -1492,10 +1492,10 @@
       "if_broken": "The extrude would stop at the wrong depth.",
       "gotchas": "The curved branch depends on the interior samples, so a face that the rays miss is not found even when it is in range. Hits within 1e-4 of zero are ignored.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::resolve_hole_entry_and_dir": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1545",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1679",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: entry point and direction for a hole",
@@ -1506,10 +1506,10 @@
       "if_broken": "A hole would start off the face or point the wrong way.",
       "gotchas": "An explicit entry point that is off the face plane is silently moved onto the plane. Missing entry or direction values are errors only in the free-placed case.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::resolve_revolve_up_to_face_angle": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1278",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1412",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: finds the revolve angle at which the revolve reaches a target face",
@@ -1520,10 +1520,10 @@
       "if_broken": "The revolve would stop at the wrong angle.",
       "gotchas": "When no candidate lands on the face, the first candidate angle is returned with no error, so a revolve can stop at a face it never reaches. Profile points on the axis are skipped.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::resolve_vertex_selector": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:367",
+      "id": "crates/calibr-features/src/evaluator/features.rs:412",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: resolves a VertexSelector to a 3D point",
@@ -1534,10 +1534,10 @@
       "if_broken": "The extrude would stop at the wrong place.",
       "gotchas": "A NearPoint match gives the closest vertex with no check that there is only one.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::rotate_point_around_axis": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1191",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1324",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: rotates a point about an axis through an origin",
@@ -1548,10 +1548,10 @@
       "if_broken": "The symmetric revolve would start at the wrong place.",
       "gotchas": "The axis must be a unit vector, as for rotate_vec3_around_axis.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::rotate_vec3_around_axis": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1176",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1309",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: rotates a 3-vector about a unit axis (Rodrigues formula)",
@@ -1562,10 +1562,10 @@
       "if_broken": "Revolved profiles would be placed at the wrong angle.",
       "gotchas": "The axis must already be a unit vector. The function does not check this.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::sample_profile_interior_points_3d": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:433",
+      "id": "crates/calibr-features/src/evaluator/features.rs:478",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: picks interior sample points of a profile in 3D",
@@ -1576,10 +1576,10 @@
       "if_broken": "Ray casts would miss or start outside the profile.",
       "gotchas": "The final fallback pushes the centroid even when it is outside the profile, so the sample can be off the profile.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::seg_left_normal": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1164",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1297",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: unit normal to the left of a 2D segment",
@@ -1590,10 +1590,10 @@
       "if_broken": "The wall would be offset to the wrong side.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::thicken_open_sketch": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1059",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1192",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: turns an open line path into a closed wall outline",
@@ -1604,7 +1604,7 @@
       "if_broken": "The wall would have the wrong outline, or be cut short.",
       "gotchas": "The chain only grows from the tail. Lines that meet the start of the first stored line are never added, so a path that begins in the middle of the sketch is cut short. Arcs and other non-line segments are dropped silently. The miter scale 1/cos is applied only when the absolute cosine exceeds 0.2. Sharp joints therefore use the plain averaged normal, without a miter.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "36f470496e091c55"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::operations::build_path_chain_from_sketches": {
       "id": "crates/calibr-features/src/evaluator/operations.rs:630",
@@ -2115,14 +2115,14 @@
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: runs a pattern over each body and writes the results to the working slots",
-      "what": "For each body it works out the target, which merges into another body only when the target is different, and then runs the pattern closure with the merge flag. It calls finalize_pattern_target, removes bodies the result marks as removed, and updates or inserts the slot for each updated body. The next auto body id is kept at least one past any id used. Histories are gathered in combined.",
+      "what": "For each body it works out the target, which merges into another body only when the target is different, and then runs the pattern closure with the merge flag. It calls finalize_pattern_target, removes bodies the result marks as removed, and updates or inserts the slot for each updated body. The next auto body id is kept at least one past any id used. Histories are gathered in combined. It also records body_sources: which input body each output was made from.",
       "why": "Shared loop for linear, circular and mirror patterns over one or more bodies.",
       "ux": "Not visible.",
       "when": "Resolved callers: 3 (see calls.csv).",
       "if_broken": "Bodies could be lost, duplicated, or get auto ids that clash.",
       "gotchas": "Non-primary bodies are always given NewBody targets unless the op target merges into a different body. A body inserted with no name is named Body followed by its id.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::build_feature_tool_solids": {
       "id": "crates/calibr-features/src/evaluator/patterns.rs:220",
@@ -2136,7 +2136,7 @@
       "if_broken": "A pattern would silently skip or mis-cut a source feature.",
       "gotchas": "Hole tools always get cut = true, whatever the hole's own settings. Other op kinds give an error that names the feature.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::build_hole_tool_solid": {
       "id": "crates/calibr-features/src/evaluator/patterns.rs:52",
@@ -2150,7 +2150,7 @@
       "if_broken": "Patterned holes would have the wrong diameter, depth or position.",
       "gotchas": "Tapped holes validate pitch_mm but never use it: the cutter is a Simple hole of the minor diameter. Extra entry points reuse the primary direction and ignore the face offset.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::dedup_extra_bodies": {
       "id": "crates/calibr-features/src/evaluator/patterns.rs:337",
@@ -2164,10 +2164,10 @@
       "if_broken": "A body could be patterned twice, or the primary body could be left out.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::eval_circular_pattern_feature": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:526",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:560",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "evaluator: circular pattern feature",
@@ -2178,7 +2178,7 @@
       "if_broken": "The circular pattern would produce the wrong copies or bodies.",
       "gotchas": "Same parallel note as the linear case.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::eval_feature_level_pattern": {
       "id": "crates/calibr-features/src/evaluator/patterns.rs:253",
@@ -2192,10 +2192,10 @@
       "if_broken": "A pattern could cut or add the wrong instances, or leave the body and slot out of step.",
       "gotchas": "Any instance whose boolean gives several solids is an error, and the earlier instances are not rolled back. Each source feature starts its step numbers at its index times 1000.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::eval_linear_pattern_feature": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:441",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:475",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "evaluator: linear pattern feature",
@@ -2206,10 +2206,10 @@
       "if_broken": "The linear pattern would produce the wrong copies or bodies.",
       "gotchas": "The parallel flag is passed through, and its effect depends on the rayon feature. The seed (0, 0) is always added to the skip list, so the seed is never duplicated.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::eval_mirror_op": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:607",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:641",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "evaluator: mirror feature",
@@ -2220,10 +2220,10 @@
       "if_broken": "The mirrored copy could be kept or merged wrongly.",
       "gotchas": "For feature sources the op's keep_original and merge fields are ignored and both are treated as false.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::finalize_pattern_target": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:677",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:711",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: writes a pattern result into its target body or into new bodies",
@@ -2234,7 +2234,7 @@
       "if_broken": "Bodies could be lost, merged into the wrong body, or given clashing ids.",
       "gotchas": "A merge into the target fails with NonManifold if any boolean returns more than one solid. The step numbers for merge steps are the index added to origin.step. The single-solid shortcut takes the source body history, not the target history.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::is_merging_into_other": {
       "id": "crates/calibr-features/src/evaluator/patterns.rs:29",
@@ -2248,10 +2248,10 @@
       "if_broken": "Copies would be kept as new bodies when they should merge, or the reverse.",
       "gotchas": "Auto counts as merging only when the target body is already present in the slots.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::resolve_edge_selection": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:895",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:929",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: resolves an EdgeSelection to a list of edge ids",
@@ -2262,10 +2262,10 @@
       "if_broken": "Fillets or chamfers would be applied to the wrong or no edges.",
       "gotchas": "AllEdges here and in resolve_edge_selector repeat the same loop. Empty Anchors is rejected with an error, but an empty NearPoints gives an error too.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::resolve_edge_selector": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:1007",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:1041",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: resolves an EdgeSelector to a list of edge ids",
@@ -2276,10 +2276,10 @@
       "if_broken": "A feature would act on the wrong edges.",
       "gotchas": "The AllEdges loop repeats the logic in resolve_edge_selection.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::resolve_edges_by_feature_origin": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:955",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:989",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: selects edges created by a given feature",
@@ -2290,10 +2290,10 @@
       "if_broken": "An edge feature would act on the wrong edges.",
       "gotchas": "Only the last history entry is searched, so edges from earlier history entries are not found. An empty history is an error.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::resolve_face_selector": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:992",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:1026",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: resolves a FaceSelector to one face id",
@@ -2304,10 +2304,10 @@
       "if_broken": "A feature would act on the wrong face.",
       "gotchas": "The NearPoint path does not check for several matches, and matching_face_near decides which one is returned.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::resolve_profile": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:836",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:870",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: turns a profile source into a Profile2d",
@@ -2318,10 +2318,10 @@
       "if_broken": "A feature would fail to build its profile or use the wrong plane.",
       "gotchas": "The inline fallback only applies when the name is missing from the sketch table and present in the registry.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::resolve_profile_source_planes": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:855",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:889",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: resolves datum planes in a profile source",
@@ -2332,10 +2332,10 @@
       "if_broken": "A profile could keep a datum name that is never resolved.",
       "gotchas": "Hole loops are not given a plane here. The spec describes them as on the outer sketch plane.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::resolve_sketch_plane": {
-      "id": "crates/calibr-features/src/evaluator/patterns.rs:818",
+      "id": "crates/calibr-features/src/evaluator/patterns.rs:852",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: replaces a named datum plane reference with its resolved sketch plane",
@@ -2346,10 +2346,10 @@
       "if_broken": "A profile would be placed on the wrong plane or fail to resolve.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::types::BodyTouch::touch_pattern": {
-      "id": "crates/calibr-features/src/evaluator/types.rs:239",
+      "id": "crates/calibr-features/src/evaluator/types.rs:250",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/types.rs",
       "character": "helper: records body reads, writes and allocation for a pattern feature",
@@ -2360,10 +2360,10 @@
       "if_broken": "A pattern could run in parallel with a feature that allocates body ids or changes the same body.",
       "gotchas": "global_alloc is set only for separate bodies or NewBody targets. A MergeInto target without separate bodies does not set it.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "02784915544a96c5"
+      "file_sha16": "f2a57c7244a784fc"
     },
     "calibr-features::evaluator::types::BodyTouch::touch_target": {
-      "id": "crates/calibr-features/src/evaluator/types.rs:227",
+      "id": "crates/calibr-features/src/evaluator/types.rs:238",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/types.rs",
       "character": "helper: records how a feature target body is read and written",
@@ -2374,10 +2374,10 @@
       "if_broken": "Two features that write the same body could run in parallel.",
       "gotchas": "NewBody is not added to reads, so a new body is never a read dependency.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "02784915544a96c5"
+      "file_sha16": "f2a57c7244a784fc"
     },
     "calibr-features::evaluator::types::DatumPlane::to_sketch_plane_spec": {
-      "id": "crates/calibr-features/src/evaluator/types.rs:56",
+      "id": "crates/calibr-features/src/evaluator/types.rs:58",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/types.rs",
       "character": "helper: converts a resolved datum plane into a custom sketch plane spec",
@@ -2388,10 +2388,10 @@
       "if_broken": "A sketch on a datum plane would sit at the wrong origin or orientation.",
       "gotchas": "calls.csv records 0 callers. The only use found in the code is resolve_sketch_plane, which passes it as a function value through map. Verified by reading resolve_sketch_plane.",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "02784915544a96c5"
+      "file_sha16": "f2a57c7244a784fc"
     },
     "calibr-features::evaluator::types::EvalOutput::empty": {
-      "id": "crates/calibr-features/src/evaluator/types.rs:203",
+      "id": "crates/calibr-features/src/evaluator/types.rs:212",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/types.rs",
       "character": "constructor: empty evaluation output for one feature",
@@ -2402,10 +2402,10 @@
       "if_broken": "Stale or leftover emitted items could leak between features.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 25 (see calls.csv).",
-      "file_sha16": "02784915544a96c5"
+      "file_sha16": "f2a57c7244a784fc"
     },
     "calibr-features::evaluator::types::EvaluatorConfig::default": {
-      "id": "crates/calibr-features/src/evaluator/types.rs:30",
+      "id": "crates/calibr-features/src/evaluator/types.rs:32",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/types.rs",
       "character": "default: evaluator settings",
@@ -2416,7 +2416,7 @@
       "if_broken": "Mass properties would use the wrong density, or topology checks would be skipped or forced on.",
       "gotchas": "Parallel evaluation is on by default. Its effect depends on the rayon feature, see compute_transformed_instances.",
       "cases": "Resolved callers: 71 (see calls.csv).",
-      "file_sha16": "02784915544a96c5"
+      "file_sha16": "f2a57c7244a784fc"
     },
     "calibr-features::kernel::booleans::build_generated_history": {
       "id": "crates/calibr-features/src/kernel/booleans.rs:994",
@@ -8493,6 +8493,76 @@
       "gotchas": "Negative thickness is accepted and only zero is rejected, so the side is set by the sign. The ThickenSpec doc says the symmetric option uses plus or minus half the thickness.",
       "cases": "Resolved callers: 1 (see calls.csv).",
       "file_sha16": "93c9ddad8a93e375"
+    },
+    "calibr-features::evaluator::swept_cut::refuse_swept_cut": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:14",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "guard",
+      "what": "Returns an error when a hole, or a pattern or mirror that cuts, targets a body in the swept set.",
+      "why": "The kernel can give a wrong body with no warning on coil and pipe geometry.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "A hole on a pipe or coil would give a wrong body.",
+      "gotchas": "Extrude, revolve and boolean cuts are not refused.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "5c3494e5893083ff"
+    },
+    "calibr-features::evaluator::swept_cut::track_swept_bodies": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:38",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "bookkeeping",
+      "what": "Adds bodies that take in coil or pipe geometry (create, union, intersection, group, knit, split, pattern copy or merge) and drops removed ones. Groups and patterns are followed through body_sources.",
+      "why": "The refusal needs to follow the geometry into other body ids.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "A copy or union of a pipe would slip past the refusal.",
+      "gotchas": "A difference with a coil or pipe tool does not mark the target.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "5c3494e5893083ff"
+    },
+    "calibr-features::evaluator::swept_cut::pattern_view": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:73",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "helper",
+      "what": "Reads the shared pattern fields of linear, circular and mirror features.",
+      "why": "One cut and copy rule serves all three.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "One pattern kind would skip the rule.",
+      "gotchas": "Mirror has no subtract flag.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "5c3494e5893083ff"
+    },
+    "calibr-features::evaluator::swept_cut::copied_bodies": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:110",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "helper",
+      "what": "Lists the bodies a pattern copies.",
+      "why": "source_body is unused when source_features is set.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "Marks and refusals would use the wrong sources.",
+      "gotchas": "None.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "5c3494e5893083ff"
+    },
+    "calibr-features::evaluator::swept_cut::cut_body": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:118",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "guard",
+      "what": "Returns the swept target body a pattern would cut, if any.",
+      "why": "Copy-only patterns must still work.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "Cut patterns would pass, or copies would be refused.",
+      "gotchas": "subtract cuts only with a merge target that differs from the source.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "5c3494e5893083ff"
     }
   }
 }
