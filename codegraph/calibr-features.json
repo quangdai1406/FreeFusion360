@@ -1187,7 +1187,7 @@
       "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::features::apply_generative_target": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1594",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1830",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: adds or cuts a generated tool solid in its target body",
@@ -1198,7 +1198,7 @@
       "if_broken": "Extrudes and revolves would land in the wrong body or be rejected.",
       "gotchas": "A missing target body for a cut is MissingBody, while the same case for an add creates the body. The boolean step number is origin.step plus 1.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::build_extrude_tool_solid": {
       "id": "crates/calibr-features/src/evaluator/features.rs:904",
@@ -1212,10 +1212,10 @@
       "if_broken": "The extrude would be the wrong size, shape, or direction.",
       "gotchas": "With direction2 set, the top-level symmetric flag is ignored and both directions use false. A thin-wall request on an open sketch with holes falls through to make_thin_wall_profile. A zero-depth direction is handled by a separate early return for each direction.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::build_revolve_tool_solid": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1335",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1571",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: builds the revolve solid for one revolve op",
@@ -1226,7 +1226,7 @@
       "if_broken": "The revolve would be the wrong angle, or be centred on the wrong side.",
       "gotchas": "The thin-wall rule here duplicates the one in build_extrude_tool_solid. The raw axis_dir is passed to RevolveConfig while axis_unit is used for the rotation. Only Blind and UpToFace are supported end conditions.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::discretize_profile_loop_2d": {
       "id": "crates/calibr-features/src/evaluator/features.rs:433",
@@ -1240,7 +1240,7 @@
       "if_broken": "Inside and outside tests would be wrong near curves.",
       "gotchas": "Line segments contribute only their start point, which is correct for a closed loop. The end of the last segment is not added separately.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::eval_align_feature": {
       "id": "crates/calibr-features/src/evaluator/features.rs:218",
@@ -1254,10 +1254,10 @@
       "if_broken": "Bodies would sit at the wrong offset from each other.",
       "gotchas": "The group box is computed from the input bodies before any move, so the result does not change as bodies move. Each step number is origin.step plus the body index.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::eval_boolean_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1761",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1997",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: boolean feature between two bodies",
@@ -1268,7 +1268,7 @@
       "if_broken": "The wrong body would be cut or combined.",
       "gotchas": "The output name and role are left as None, so the existing values are kept. The tool body's history is not part of the output.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::eval_drop_to_workplane_feature": {
       "id": "crates/calibr-features/src/evaluator/features.rs:300",
@@ -1282,21 +1282,21 @@
       "if_broken": "A body would float above or sink below the plane.",
       "gotchas": "Only Z is moved. The minimum is taken from the bounding box, not the exact geometry.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::eval_extrude_feature": {
       "id": "crates/calibr-features/src/evaluator/features.rs:1152",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: extrude feature",
-      "what": "Builds the extrude tool solid with origin step 0 and hands it to apply_generative_target with the op's target, cut flag and role.",
+      "what": "Builds the extrude tool solid with origin step 0, or the longer tool from cut_tool_past_flush_faces, and hands it to apply_generative_target. A kernel error from the longer tool becomes a message that says to cut in one pass.",
       "why": "Implements the Extrude feature.",
       "ux": "Not verified.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "The extrude would add or cut the wrong body.",
       "gotchas": "Origin step is fixed at 0 for the tool, and the boolean step uses 1.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::eval_group_feature": {
       "id": "crates/calibr-features/src/evaluator/features.rs:31",
@@ -1310,10 +1310,10 @@
       "if_broken": "Bodies would be merged or left separate by mistake, or hole bodies would not be cut.",
       "gotchas": "If no cluster carries the group body id, the first cluster is given that id and the group name. That can rename an unrelated body. A union that leaves several solids keeps the cluster separate without a message.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::eval_revolve_feature": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1559",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1795",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: revolve feature",
@@ -1324,7 +1324,7 @@
       "if_broken": "The revolve would add or cut the wrong body.",
       "gotchas": "Same fixed origin pattern as eval_extrude_feature.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::extrude_target_body_id": {
       "id": "crates/calibr-features/src/evaluator/features.rs:376",
@@ -1338,7 +1338,7 @@
       "if_broken": "A feature would act on the wrong body.",
       "gotchas": "The variant is discarded, so NewBody and MergeInto look the same to the caller.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::flip_profile_for_neg_normal": {
       "id": "crates/calibr-features/src/evaluator/features.rs:885",
@@ -1352,10 +1352,10 @@
       "if_broken": "The second direction would cut the wrong shape.",
       "gotchas": "The 3D shape of the profile is unchanged. Because u is negated, the frame normal reverses, so the extrude runs the other way. The face orientation was not checked further.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::hole_bore_and_seat_info": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1721",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1957",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: bore diameter, front seat depth and blind flag for a hole kind",
@@ -1366,10 +1366,10 @@
       "if_broken": "Far-side seat checks would use the wrong bore size or depth.",
       "gotchas": "The third value is true when the hole has an explicit depth. Callers treat that as blind. The countersink seat depth becomes 0 when the half-angle is zero or tiny.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::is_open_sketch_profile": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1165",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1401",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: tells whether a named sketch has no closed region",
@@ -1380,7 +1380,7 @@
       "if_broken": "A thin-wall request could be applied to a closed sketch, or skipped for an open one.",
       "gotchas": "An extraction error is treated as open, which hides the error.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::point_in_polygon_2d": {
       "id": "crates/calibr-features/src/evaluator/features.rs:457",
@@ -1394,7 +1394,7 @@
       "if_broken": "Samples could fall outside the profile or inside a hole.",
       "gotchas": "Points exactly on an edge have no defined result.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::profile_centroid_3d": {
       "id": "crates/calibr-features/src/evaluator/features.rs:384",
@@ -1408,10 +1408,10 @@
       "if_broken": "Not verified beyond the one caller above. A wrong centre would shift the candidate angles of the revolve.",
       "gotchas": "This is a vertex average, not the area centroid. calls.csv records no callers, but resolve_revolve_up_to_face_angle calls it (verified by reading that function). The resolver missed the call.",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::project_body_along_normal": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1572",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1808",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: range of a body's vertices along a normal",
@@ -1422,7 +1422,7 @@
       "if_broken": "A through or blind extrude could stop short of the body.",
       "gotchas": "Only vertices are used. Curved faces between vertices are not included, so the range can be too small.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::reflect_profile_loop_u": {
       "id": "crates/calibr-features/src/evaluator/features.rs:840",
@@ -1436,10 +1436,10 @@
       "if_broken": "The reversed extrude would be on the wrong side.",
       "gotchas": "Only the u coordinate is mirrored, so the loop is mirrored, not reversed. Reversing the traversal order is not done here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::resolve_extrude_profile": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1177",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1413",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: builds the base profile for an extrude",
@@ -1450,7 +1450,7 @@
       "if_broken": "An open sketch would be extruded without its wall, or a closed one would be thickened.",
       "gotchas": "The same open-sketch check is repeated later in build_extrude_tool_solid.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::resolve_extrude_span_for_condition": {
       "id": "crates/calibr-features/src/evaluator/features.rs:676",
@@ -1464,7 +1464,7 @@
       "if_broken": "The extrude would have the wrong depth or cut the wrong span.",
       "gotchas": "The symmetric flag is ignored by UpToFace, UpToNext, UpToVertex and OffsetFromSurface, which always return false. ThroughAll with no target projection falls back to the distance, or at least 1 mm. A target with no vertices is measured from its vertex projection only, so curved extents can be understated.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::resolve_extrude_up_to_next": {
       "id": "crates/calibr-features/src/evaluator/features.rs:624",
@@ -1478,7 +1478,7 @@
       "if_broken": "The extrude would stop at the wrong surface.",
       "gotchas": "Only the distance is returned. The face found is discarded, so the caller cannot know which face was hit. Backward hits are ignored.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::resolve_face_plane_signed_dist": {
       "id": "crates/calibr-features/src/evaluator/features.rs:564",
@@ -1492,10 +1492,10 @@
       "if_broken": "The extrude would stop at the wrong depth.",
       "gotchas": "The curved branch depends on the interior samples, so a face that the rays miss is not found even when it is in range. Hits within 1e-4 of zero are ignored.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::resolve_hole_entry_and_dir": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1679",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1915",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: entry point and direction for a hole",
@@ -1506,10 +1506,10 @@
       "if_broken": "A hole would start off the face or point the wrong way.",
       "gotchas": "An explicit entry point that is off the face plane is silently moved onto the plane. Missing entry or direction values are errors only in the free-placed case.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::resolve_revolve_up_to_face_angle": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1412",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1648",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: finds the revolve angle at which the revolve reaches a target face",
@@ -1520,7 +1520,7 @@
       "if_broken": "The revolve would stop at the wrong angle.",
       "gotchas": "When no candidate lands on the face, the first candidate angle is returned with no error, so a revolve can stop at a face it never reaches. Profile points on the axis are skipped.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::resolve_vertex_selector": {
       "id": "crates/calibr-features/src/evaluator/features.rs:412",
@@ -1534,10 +1534,10 @@
       "if_broken": "The extrude would stop at the wrong place.",
       "gotchas": "A NearPoint match gives the closest vertex with no check that there is only one.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::rotate_point_around_axis": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1324",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1560",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: rotates a point about an axis through an origin",
@@ -1548,10 +1548,10 @@
       "if_broken": "The symmetric revolve would start at the wrong place.",
       "gotchas": "The axis must be a unit vector, as for rotate_vec3_around_axis.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::rotate_vec3_around_axis": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1309",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1545",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: rotates a 3-vector about a unit axis (Rodrigues formula)",
@@ -1562,7 +1562,7 @@
       "if_broken": "Revolved profiles would be placed at the wrong angle.",
       "gotchas": "The axis must already be a unit vector. The function does not check this.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::sample_profile_interior_points_3d": {
       "id": "crates/calibr-features/src/evaluator/features.rs:478",
@@ -1576,10 +1576,10 @@
       "if_broken": "Ray casts would miss or start outside the profile.",
       "gotchas": "The final fallback pushes the centroid even when it is outside the profile, so the sample can be off the profile.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::seg_left_normal": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1297",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1533",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: unit normal to the left of a 2D segment",
@@ -1590,10 +1590,10 @@
       "if_broken": "The wall would be offset to the wrong side.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::features::thicken_open_sketch": {
-      "id": "crates/calibr-features/src/evaluator/features.rs:1192",
+      "id": "crates/calibr-features/src/evaluator/features.rs:1428",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "helper: turns an open line path into a closed wall outline",
@@ -1604,7 +1604,7 @@
       "if_broken": "The wall would have the wrong outline, or be cut short.",
       "gotchas": "The chain only grows from the tail. Lines that meet the start of the first stored line are never added, so a path that begins in the middle of the sketch is cut short. Arcs and other non-line segments are dropped silently. The miter scale 1/cos is applied only when the absolute cosine exceeds 0.2. Sharp joints therefore use the plain averaged normal, without a miter.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8ef3f0d50dbe83d9"
+      "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::operations::build_path_chain_from_sketches": {
       "id": "crates/calibr-features/src/evaluator/operations.rs:630",
@@ -8173,7 +8173,7 @@
       "file_sha16": "5f96e36186679eb0"
     },
     "calibr-features::spec::solid::ProfileSource::inline_plane": {
-      "id": "crates/calibr-features/src/spec/solid.rs:208",
+      "id": "crates/calibr-features/src/spec/solid.rs:212",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: plane of an inline profile source",
@@ -8184,24 +8184,24 @@
       "if_broken": "Inline profiles with holes would fail to find their plane.",
       "gotchas": "A WithHoles whose outer is a named sketch has no plane, which to_profile reports as an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::ProfileSource::to_profile": {
-      "id": "crates/calibr-features/src/spec/solid.rs:219",
+      "id": "crates/calibr-features/src/spec/solid.rs:223",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: extracts one closed 2D profile from a profile source",
-      "what": "For a named sketch it looks up the sketch, extracts its profiles, and returns the profile at region_index, failing when the index is out of range or the sketch is missing. For an inline source it finds the plane, builds a sketch on it, adds the outer geometry and holes, and returns the first extracted profile.",
+      "what": "For a named sketch it looks up the sketch, refuses a self-crossing chain or a hole that touches, extracts its profiles and returns the profile at region_index, failing when the index is out of range or the sketch is missing. For an inline source it refuses crossing or touching loops, finds the plane, builds a sketch on it and returns the first extracted profile.",
       "why": "Produces the Profile2d used by extrusion and revolution.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "Extrusions and revolutions would use the wrong or no profile.",
       "gotchas": "For inline sources only the first extracted region is returned; any other regions are dropped without an error. Region order for named sketches depends on extract_profiles being deterministic.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::SketchPlaneSpec::default": {
-      "id": "crates/calibr-features/src/spec/solid.rs:87",
+      "id": "crates/calibr-features/src/spec/solid.rs:91",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec default: inline sketch plane at the global XY plane with zero offset",
@@ -8212,10 +8212,10 @@
       "if_broken": "Inline profiles without a plane would sit on the wrong plane.",
       "gotchas": "Resolved callers: 0 in calls.csv. Not verified whether any caller relies on this Default impl.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::SketchPlaneSpec::to_sketch_plane": {
-      "id": "crates/calibr-features/src/spec/solid.rs:94",
+      "id": "crates/calibr-features/src/spec/solid.rs:98",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: converts a sketch plane spec into a validated sketch plane",
@@ -8226,10 +8226,10 @@
       "if_broken": "Profiles would be drawn on the wrong plane or fail to extract.",
       "gotchas": "Custom axes are not normalised or checked here; validation depends entirely on SketchPlane::from_origin_axes. A Datum plane cannot be converted directly, so every caller must resolve datums first.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::ThreadClearancePreset::clearances_mm": {
-      "id": "crates/calibr-features/src/spec/solid.rs:1139",
+      "id": "crates/calibr-features/src/spec/solid.rs:1159",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: radial and axial clearance values for a 3D print thread preset",
@@ -8240,10 +8240,10 @@
       "if_broken": "Printed threads would have the wrong clearance.",
       "gotchas": "The preset values are hard-coded in this function, not read from a table or setting. Only Custom is clamped; the named presets are already non-negative.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::default_tangent_angle_tol_deg": {
-      "id": "crates/calibr-features/src/spec/solid.rs:23",
+      "id": "crates/calibr-features/src/spec/solid.rs:27",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec default: tangent angle tolerance of 5 degrees",
@@ -8254,10 +8254,10 @@
       "if_broken": "Tangent chain selection would use a different tolerance when the field is omitted.",
       "gotchas": "The calls.csv resolver records no callers, but the function is used as a serde default on three spec fields in this file and as a fallback in spec/parse.rs (grep verified).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::extract_single_profile": {
-      "id": "crates/calibr-features/src/spec/solid.rs:350",
+      "id": "crates/calibr-features/src/spec/solid.rs:357",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: first closed profile from a sketch",
@@ -8268,10 +8268,10 @@
       "if_broken": "Inline profiles would fail or use a stray region.",
       "gotchas": "Additional closed regions in the same sketch are ignored silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::populate_inline_profile_sketch": {
-      "id": "crates/calibr-features/src/spec/solid.rs:258",
+      "id": "crates/calibr-features/src/spec/solid.rs:265",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: adds inline profile geometry to a sketch",
@@ -8282,7 +8282,7 @@
       "if_broken": "Inline profiles would be incomplete or fail extraction.",
       "gotchas": "The doc says polygons need at least three distinct vertices, but only the count is checked here, so repeated points are not rejected in this function. Hole polygons are not checked to lie inside the outer profile.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::surface::default_surface_tol_mm": {
       "id": "crates/calibr-features/src/spec/surface.rs:215",
@@ -8563,6 +8563,90 @@
       "gotchas": "subtract cuts only with a merge target that differs from the source.",
       "cases": "Tested in tests/swept_cut.rs.",
       "file_sha16": "5c3494e5893083ff"
+    },
+    "calibr-features::evaluator::features::world_axis": {
+      "id": "crates/calibr-features/src/evaluator/features.rs:1182",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/features.rs",
+      "character": "helper: which world axis a direction runs along",
+      "what": "Returns the axis index and sign when a unit direction has one component of size 1, else nothing.",
+      "why": "Stops a flush block cut across a round face from running with no end.",
+      "ux": "Not visible.",
+      "when": "Called during extrude evaluation.",
+      "if_broken": "A tilted tool or cylinder would be read as square to the axes.",
+      "gotchas": "Patterned cuts do not use this path.",
+      "cases": "See tests/flush_slot.rs.",
+      "file_sha16": "08a969c81e88a2a1"
+    },
+    "calibr-features::evaluator::features::has_only_straight_and_round_edges": {
+      "id": "crates/calibr-features/src/evaluator/features.rs:1190",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/features.rs",
+      "character": "helper: edge kind gate",
+      "what": "True when every edge of the solid is a line or a circle.",
+      "why": "Stops a flush block cut across a round face from running with no end.",
+      "ux": "Not visible.",
+      "when": "Called during extrude evaluation.",
+      "if_broken": "reach_of could report too little for an elliptical or free-form edge and material could be removed.",
+      "gotchas": "Patterned cuts do not use this path.",
+      "cases": "See tests/flush_slot.rs.",
+      "file_sha16": "08a969c81e88a2a1"
+    },
+    "calibr-features::evaluator::features::reach_of": {
+      "id": "crates/calibr-features/src/evaluator/features.rs:1202",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/features.rs",
+      "character": "helper: how far a body reaches on one side",
+      "what": "Takes the furthest vertex and the furthest side of each cylinder along one world axis. Returns nothing for other face or edge kinds.",
+      "why": "Stops a flush block cut across a round face from running with no end.",
+      "ux": "Not visible.",
+      "when": "Called during extrude evaluation.",
+      "if_broken": "A cut could be lengthened into material that must stay.",
+      "gotchas": "Patterned cuts do not use this path.",
+      "cases": "See tests/flush_slot.rs.",
+      "file_sha16": "08a969c81e88a2a1"
+    },
+    "calibr-features::evaluator::features::walls_cross_round_face": {
+      "id": "crates/calibr-features/src/evaluator/features.rs:1230",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/features.rs",
+      "character": "helper: does a block wall cross a hole",
+      "what": "Looks for a cylinder along the axis that ends at the given face plane and is crossed by the block outline.",
+      "why": "Stops a flush block cut across a round face from running with no end.",
+      "ux": "Not visible.",
+      "when": "Called during extrude evaluation.",
+      "if_broken": "A looping cut would not be lengthened, or a safe one would be.",
+      "gotchas": "Patterned cuts do not use this path.",
+      "cases": "See tests/flush_slot.rs.",
+      "file_sha16": "08a969c81e88a2a1"
+    },
+    "calibr-features::evaluator::features::cut_tool_past_flush_faces": {
+      "id": "crates/calibr-features/src/evaluator/features.rs:1267",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/features.rs",
+      "character": "evaluator: keeps a flush block cut from looping",
+      "what": "For a rectangular block cut that is flush on the -X, +Y or -Z side across a cylinder, builds the tool 1 mm longer past every flush face. Otherwise returns nothing and the normal tool is built.",
+      "why": "Stops a flush block cut across a round face from running with no end.",
+      "ux": "Not visible.",
+      "when": "Called during extrude evaluation.",
+      "if_broken": "The cut could run with no end, or remove the wrong material.",
+      "gotchas": "Patterned cuts do not use this path.",
+      "cases": "See tests/flush_slot.rs.",
+      "file_sha16": "08a969c81e88a2a1"
+    },
+    "calibr-features::evaluator::features::distance_to_segment": {
+      "id": "crates/calibr-features/src/evaluator/features.rs:1390",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/features.rs",
+      "character": "helper: 2D point to segment distance",
+      "what": "Returns the shortest distance from a point to a line segment.",
+      "why": "Stops a flush block cut across a round face from running with no end.",
+      "ux": "Not visible.",
+      "when": "Called during extrude evaluation.",
+      "if_broken": "The wall crossing test would be wrong.",
+      "gotchas": "Patterned cuts do not use this path.",
+      "cases": "See tests/flush_slot.rs.",
+      "file_sha16": "08a969c81e88a2a1"
     }
   }
 }

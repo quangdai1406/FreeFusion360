@@ -13,7 +13,7 @@ use crate::hole_standards::HoleStandardRef;
 
 use super::coil::CoilSpec;
 use super::emboss::EmbossSpec;
-use super::outline::{refuse_crossing_inline, refuse_crossing_sketch};
+use super::outline::{refuse_crossing_inline, refuse_crossing_sketch, refuse_touching_sketch};
 use super::pipe::PipeSpec;
 use super::sheet_metal::{
     SheetBaseFlangeSpec, SheetChainedFlangeSpec, SheetContourFlangeSpec, SheetEdgeFlangeSpec,
@@ -230,6 +230,7 @@ impl ProfileSource {
                     .get(name)
                     .ok_or_else(|| FeatureError::MissingSketch(name.clone()))?;
                 refuse_crossing_sketch(name, sketch)?;
+                refuse_touching_sketch(name, sketch)?;
                 let extracted = extract_profiles(sketch)?;
                 extracted
                     .into_iter()

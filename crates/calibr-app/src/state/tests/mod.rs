@@ -8,6 +8,7 @@ mod assistant;
 mod cam_gates;
 mod cam_library;
 mod cam_mesh;
+mod command_baseline;
 #[cfg(not(target_arch = "wasm32"))]
 mod empty_export;
 mod empty_import;
