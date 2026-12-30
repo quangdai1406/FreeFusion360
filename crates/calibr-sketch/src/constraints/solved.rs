@@ -1,5 +1,7 @@
 //! Refusal of solves that leave a driving constraint unmet.
 
+use std::collections::BTreeMap;
+
 use super::{CircleExpr, CompiledEquation, CompiledSketchSystem, EquationKind, PointExpr};
 use crate::error::SketchError;
 use crate::geometry::{DEGEN_LEN_TOL, Sketch2d, dist2};
@@ -79,6 +81,26 @@ impl CompiledEquation {
 }
 
 impl CompiledSketchSystem {
+    /// Takes the values that `Fixed` constraints hold from `original`, because a compile of a
+    /// solved sketch would read them from wherever the geometry ended up.
+    pub(crate) fn hold_fixed_from(&mut self, original: &Self) {
+        let held: BTreeMap<usize, f64> = original
+            .equations
+            .iter()
+            .filter_map(|equation| match equation.kind {
+                EquationKind::FixedScalar { var, target } => Some((var, target)),
+                _ => None,
+            })
+            .collect();
+        for equation in &mut self.equations {
+            if let EquationKind::FixedScalar { var, target } = &mut equation.kind
+                && let Some(&wanted) = held.get(var)
+            {
+                *target = wanted;
+            }
+        }
+    }
+
     /// Scales every row by one over its current gradient, so a row in mm^4 such as a tangent
     /// no longer hides a row in mm such as the joint it touches.
     pub(crate) fn level_rows(&mut self) {

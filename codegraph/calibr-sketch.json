@@ -2516,7 +2516,7 @@
       "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::classify_status": {
-      "id": "crates/calibr-sketch/src/solver.rs:1947",
+      "id": "crates/calibr-sketch/src/solver.rs:1955",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: maps the rank and residual of a system to a constraint status",
@@ -2544,7 +2544,7 @@
       "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::download_float_vec": {
-      "id": "crates/calibr-sketch/src/solver.rs:1986",
+      "id": "crates/calibr-sketch/src/solver.rs:1994",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: copies a device tensor back to host values as f64",
@@ -2572,7 +2572,7 @@
       "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::effective_consistency_tol": {
-      "id": "crates/calibr-sketch/src/solver.rs:1937",
+      "id": "crates/calibr-sketch/src/solver.rs:1945",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: the residual threshold used to decide consistency, with a floor per precision",
@@ -2670,7 +2670,7 @@
       "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::l2_norm": {
-      "id": "crates/calibr-sketch/src/solver.rs:1943",
+      "id": "crates/calibr-sketch/src/solver.rs:1951",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: Euclidean norm of a slice of values",
@@ -2782,7 +2782,7 @@
       "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::upload_float_tensor": {
-      "id": "crates/calibr-sketch/src/solver.rs:1968",
+      "id": "crates/calibr-sketch/src/solver.rs:1976",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: copies host values into a device tensor at the chosen precision",
@@ -3577,10 +3577,10 @@
       "if_broken": "The app reports success while a constraint is unmet, or refuses a good solve.",
       "gotchas": "The caller restores the sketch on error (keep_lines).",
       "cases": "Called by solve_sketch and drag_solve.",
-      "file_sha16": "27dd044b9f3d0113"
+      "file_sha16": "e4f624548dbe905f"
     },
     "calibr-sketch::solver::polish_solve": {
-      "id": "crates/calibr-sketch/src/solver.rs:1852",
+      "id": "crates/calibr-sketch/src/solver.rs:1858",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "second pass: Levenberg-Marquardt over all equations with levelled rows",
@@ -3591,10 +3591,10 @@
       "if_broken": "Sharp or large tangent sketches and tangent drags are refused.",
       "gotchas": "Runs only when the first pass left a constraint unmet.",
       "cases": "Called by require_met.",
-      "file_sha16": "27dd044b9f3d0113"
+      "file_sha16": "e4f624548dbe905f"
     },
     "calibr-sketch::solver::structural_status": {
-      "id": "crates/calibr-sketch/src/solver.rs:1897",
+      "id": "crates/calibr-sketch/src/solver.rs:1905",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: constraint status from the DOF counts",
@@ -3605,10 +3605,10 @@
       "if_broken": "The report status does not match the sketch.",
       "gotchas": "It does not look at residuals.",
       "cases": "Called by solve_if_immediate and require_met.",
-      "file_sha16": "27dd044b9f3d0113"
+      "file_sha16": "e4f624548dbe905f"
     },
     "calibr-sketch::constraints::solved::span": {
-      "id": "crates/calibr-sketch/src/constraints/solved.rs:10",
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:12",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints/solved.rs",
       "character": "helper: length of a line expression",
@@ -3619,10 +3619,10 @@
       "if_broken": "Errors are measured in the wrong unit.",
       "gotchas": "None known.",
       "cases": "Called by CompiledEquation::miss.",
-      "file_sha16": "d6f1aadbc47e60fe"
+      "file_sha16": "9e91229c4c6d1170"
     },
     "calibr-sketch::constraints::solved::centre_and_radius": {
-      "id": "crates/calibr-sketch/src/constraints/solved.rs:14",
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:16",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints/solved.rs",
       "character": "helper: evaluated centre and radius of a circle expression",
@@ -3633,10 +3633,10 @@
       "if_broken": "Circle errors are wrong.",
       "gotchas": "None known.",
       "cases": "Called by CompiledEquation::miss.",
-      "file_sha16": "d6f1aadbc47e60fe"
+      "file_sha16": "9e91229c4c6d1170"
     },
     "calibr-sketch::constraints::solved::CompiledEquation::miss": {
-      "id": "crates/calibr-sketch/src/constraints/solved.rs:22",
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:24",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints/solved.rs",
       "character": "method: how far the variables miss one equation, in millimetres",
@@ -3647,10 +3647,10 @@
       "if_broken": "Good solves are refused or bad ones accepted.",
       "gotchas": "A new equation kind with a product residual needs its own case.",
       "cases": "Called by CompiledSketchSystem::reject_unmet.",
-      "file_sha16": "d6f1aadbc47e60fe"
+      "file_sha16": "9e91229c4c6d1170"
     },
     "calibr-sketch::constraints::solved::CompiledSketchSystem::reject_unmet": {
-      "id": "crates/calibr-sketch/src/constraints/solved.rs:103",
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:125",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints/solved.rs",
       "character": "method: error naming the newest unmet constraint",
@@ -3661,10 +3661,10 @@
       "if_broken": "Unmet constraints pass.",
       "gotchas": "Driven and disabled constraints have no equations, so they are not checked.",
       "cases": "Called by require_met.",
-      "file_sha16": "d6f1aadbc47e60fe"
+      "file_sha16": "9e91229c4c6d1170"
     },
     "calibr-sketch::constraints::solved::CompiledSketchSystem::level_rows": {
-      "id": "crates/calibr-sketch/src/constraints/solved.rs:84",
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:106",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints/solved.rs",
       "character": "method: scales each row by one over its gradient",
@@ -3675,7 +3675,21 @@
       "if_broken": "The second pass stops converging.",
       "gotchas": "Weights are fixed until it is called again.",
       "cases": "Called by polish_solve.",
-      "file_sha16": "d6f1aadbc47e60fe"
+      "file_sha16": "9e91229c4c6d1170"
+    },
+    "calibr-sketch::constraints::solved::CompiledSketchSystem::hold_fixed_from": {
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:86",
+      "layer": 1,
+      "file": "crates/calibr-sketch/src/constraints/solved.rs",
+      "character": "method: takes the Fixed targets from the sketch as it was before the solve",
+      "what": "Copies each FixedScalar target of the original system onto the same variable here.",
+      "why": "A compile of a solved sketch reads Fixed targets from the moved geometry, so a moved fixed line would look met.",
+      "ux": "Not visible.",
+      "when": "Called by require_met and polish_solve.",
+      "if_broken": "Fixed geometry moves and the solve reports success.",
+      "gotchas": "Both systems must have the same variable layout.",
+      "cases": "Called by require_met and polish_solve.",
+      "file_sha16": "9e91229c4c6d1170"
     }
   }
 }

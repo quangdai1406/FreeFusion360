@@ -151,7 +151,7 @@ where
 {
     let before = sketch.clone();
     let report = solve_sketch_unchecked::<R>(sketch, client, dtype, cfg);
-    let report = require_met::<R>(sketch, report, client, dtype, cfg);
+    let report = require_met::<R>(sketch, &before, report, client, dtype, cfg);
     keep_lines(sketch, before, report)
 }
 
@@ -305,7 +305,7 @@ where
 {
     let before = sketch.clone();
     let report = drag_solve_unchecked::<R>(sketch, drag, client, dtype, cfg);
-    let report = require_met::<R>(sketch, report, client, dtype, cfg);
+    let report = require_met::<R>(sketch, &before, report, client, dtype, cfg);
     keep_lines(sketch, before, report)
 }
 
@@ -1812,6 +1812,7 @@ fn is_valid_var_value(compiled: &CompiledSketchSystem, col: usize, val: f64) -> 
 /// Refuses a solve that leaves a driving constraint unmet, after one tighter second pass.
 fn require_met<R: Runtime<DType = DType>>(
     sketch: &mut Sketch2d,
+    before: &Sketch2d,
     report: Result<SketchSolveReport, SketchError>,
     client: &R::Client,
     dtype: DType,
@@ -1822,7 +1823,12 @@ where
 {
     let mut report = report?;
     let tol = effective_consistency_tol(cfg, dtype);
-    let met = |sk: &Sketch2d| CompiledSketchSystem::compile(sk)?.reject_unmet(sk, tol);
+    let original = CompiledSketchSystem::compile(before)?;
+    let met = |sk: &Sketch2d| {
+        let mut solved = CompiledSketchSystem::compile(sk)?;
+        solved.hold_fixed_from(&original);
+        solved.reject_unmet(sk, tol)
+    };
     if met(sketch).is_err() {
         let polish = SketchSolverConfig {
             max_iterations: cfg
@@ -1833,7 +1839,7 @@ where
             initial_damping: POLISH_DAMPING,
             ..*cfg
         };
-        polish_solve::<R>(sketch, client, dtype, &polish, tol)?;
+        polish_solve::<R>(sketch, &original, client, dtype, &polish, tol)?;
         met(sketch)?;
         report.diagnostics = analyze_sketch(sketch, tol)?;
         report.residual_norm = {
@@ -1851,6 +1857,7 @@ where
 /// A second pass over every equation at once, with the rows levelled.
 fn polish_solve<R: Runtime<DType = DType>>(
     sketch: &mut Sketch2d,
+    original: &CompiledSketchSystem,
     client: &R::Client,
     dtype: DType,
     cfg: &SketchSolverConfig,
@@ -1860,6 +1867,7 @@ where
     R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
 {
     let mut compiled = CompiledSketchSystem::compile(sketch)?;
+    compiled.hold_fixed_from(original);
     let (m, n) = (compiled.num_equations(), compiled.num_vars());
     if m == 0 || n == 0 {
         return Ok(());
