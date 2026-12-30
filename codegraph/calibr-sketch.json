@@ -547,7 +547,7 @@
       "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::geometry::SketchSegmentKind::center_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:610",
+      "id": "crates/calibr-sketch/src/geometry.rs:613",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: center of a circular or closed segment, if it has one",
@@ -557,10 +557,10 @@
       "when": "Resolved callers: 3 (see calls.csv): ExprBuilder::compile_constraint (2 call sites), icons::constraint_anchor (2 call sites) and Sketch2d::resolve_point_handle.",
       "if_broken": "A wrong center moves every center-referenced constraint.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::end_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:597",
+      "id": "crates/calibr-sketch/src/geometry.rs:600",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: end point of a segment",
@@ -571,10 +571,10 @@
       "if_broken": "A wrong end point connects the wrong edges in a profile or moves the wrong constraint point.",
       "gotchas": "For a closed slot or polygon, eval(1.0) wraps to eval(0.0), so end_point equals start_point. Not verified how each caller treats closed shapes.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::eval": {
-      "id": "crates/calibr-sketch/src/geometry.rs:429",
+      "id": "crates/calibr-sketch/src/geometry.rs:432",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: point on a segment at parameter t in [0, 1]",
@@ -585,10 +585,10 @@
       "if_broken": "A wrong point shifts every endpoint and midpoint read from the segment.",
       "gotchas": "Slot and Polygon wrap t with rem_euclid(1.0), so eval(1.0) returns the same point as eval(0.0). end_point (which is eval(1.0)) therefore equals start_point for a closed slot or polygon. Not verified how profile extraction uses end_point for these closed shapes.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::length": {
-      "id": "crates/calibr-sketch/src/geometry.rs:627",
+      "id": "crates/calibr-sketch/src/geometry.rs:630",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: arc length of a segment",
@@ -599,10 +599,10 @@
       "if_broken": "A wrong length gives wrong piecewise parameters for slots and wrong profile loop sizes.",
       "gotchas": "The NURBS and ellipse branches depend on the external cadr kernel, so their accuracy is set there. Not verified against cadr here.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::midpoint": {
-      "id": "crates/calibr-sketch/src/geometry.rs:603",
+      "id": "crates/calibr-sketch/src/geometry.rs:606",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: point halfway along a segment's parameter",
@@ -613,10 +613,10 @@
       "if_broken": "A wrong midpoint places icons or test points in the wrong spot.",
       "gotchas": "This is the parameter midpoint, not the arc-length midpoint. For NURBS, ellipses and slots these points differ.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::sample_polyline": {
-      "id": "crates/calibr-sketch/src/geometry.rs:662",
+      "id": "crates/calibr-sketch/src/geometry.rs:665",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: polyline approximation of a segment",
@@ -627,10 +627,10 @@
       "if_broken": "Sparse or wrong samples make snaps land off the curve.",
       "gotchas": "min_curve_steps is raised to at least 8 first, but each branch then takes its own floor, so the caller's value matters only above 32 (circle, NURBS), 48 (ellipse) or 12 to 32 (slot). Arc ignores min_curve_steps. A closed flag is returned, but the duplicate last point is not added for circles and ellipses.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::start_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:591",
+      "id": "crates/calibr-sketch/src/geometry.rs:594",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: start point of a segment",
@@ -640,10 +640,10 @@
       "when": "Resolved callers: 9 (see calls.csv), including ExprBuilder::compile_constraint (4 call sites), closest_endpoint_pair, cmp_area_then_start, extract_profiles_with_sources, ExprBuilder::segment_endpoint and Sketch2d::resolve_point_handle.",
       "if_broken": "A wrong start point moves every start-based constraint and profile edge.",
       "cases": "Resolved callers: 9 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::unit_tangent": {
-      "id": "crates/calibr-sketch/src/geometry.rs:506",
+      "id": "crates/calibr-sketch/src/geometry.rs:509",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: unit tangent direction at parameter t",
@@ -654,10 +654,10 @@
       "if_broken": "A wrong tangent direction gives a wrong tangency result.",
       "gotchas": "The name says unit, and the function does normalize. A zero-length derivative is rejected, so a degenerate point fails rather than giving NaN.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchSegmentKind::validate": {
-      "id": "crates/calibr-sketch/src/geometry.rs:293",
+      "id": "crates/calibr-sketch/src/geometry.rs:296",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: checks one segment's own geometry is finite and non-degenerate",
@@ -668,10 +668,10 @@
       "if_broken": "A degenerate segment in the sketch would reach the solver and make later evaluations divide by zero.",
       "gotchas": "Arc validation does not check start_angle beyond finiteness.",
       "cases": "Resolved callers: 0 in calls.csv. Source calls: Sketch2d::add_segment, Sketch2d::set_segment_kind, CompiledSketchSystem::compile and CompiledSketchSystem::writeback, plus polygon_boundary_segments.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::check_finite2": {
-      "id": "crates/calibr-sketch/src/geometry.rs:25",
+      "id": "crates/calibr-sketch/src/geometry.rs:28",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "crate-private validator: both coordinates of a 2D point are finite",
@@ -681,10 +681,10 @@
       "when": "Resolved callers: 7 (see calls.csv), including SketchSegmentKind::validate, Sketch2d::add_point and Sketch2d::set_point_xy.",
       "if_broken": "A NaN point would pass into the solver and make every residual NaN.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::check_finite3": {
-      "id": "crates/calibr-sketch/src/geometry.rs:36",
+      "id": "crates/calibr-sketch/src/geometry.rs:39",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "crate-private validator: all three coordinates of a 3D point are finite",
@@ -694,10 +694,10 @@
       "when": "Resolved callers: 2 (see calls.csv): SketchPlane::from_origin_axes and normalize3.",
       "if_broken": "A NaN origin or axis would make the plane frame invalid.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::cross3": {
-      "id": "crates/calibr-sketch/src/geometry.rs:52",
+      "id": "crates/calibr-sketch/src/geometry.rs:55",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: cross product of two 3D vectors",
@@ -707,10 +707,10 @@
       "when": "Resolved callers: 2 (see calls.csv): SketchPlane::from_origin_axes and SketchPlane::normal.",
       "if_broken": "A wrong normal flips the sketch plane or gives a non-orthonormal frame.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::dist2": {
-      "id": "crates/calibr-sketch/src/geometry.rs:20",
+      "id": "crates/calibr-sketch/src/geometry.rs:23",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: Euclidean distance between two 2D points",
@@ -721,10 +721,10 @@
       "if_broken": "A wrong distance changes every Distance, length and tangency check that uses it.",
       "gotchas": "The name reads as a squared distance, but the value is the plain distance. Callers that square it themselves (for example DistanceSq uses dist_sq = d * d) must not square it again; the constraint code uses it as a plain distance.",
       "cases": "Resolved callers: 32 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::dot3": {
-      "id": "crates/calibr-sketch/src/geometry.rs:47",
+      "id": "crates/calibr-sketch/src/geometry.rs:50",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: dot product of two 3D vectors",
@@ -734,10 +734,10 @@
       "when": "Resolved callers: 3 (see calls.csv): SketchPlane::project_point, SketchPlane::from_origin_axes and norm3.",
       "if_broken": "A wrong dot product gives wrong projected coordinates or a wrong orthogonality test.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::ellipse_frame": {
-      "id": "crates/calibr-sketch/src/geometry.rs:774",
+      "id": "crates/calibr-sketch/src/geometry.rs:777",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: center-based frame of an ellipse from its major end",
@@ -747,10 +747,10 @@
       "when": "Resolved callers: 4 (see calls.csv): SketchSegmentKind::eval, SketchSegmentKind::unit_tangent, SketchSegmentKind::sample_polyline and ellipse_to_nurbs.",
       "if_broken": "A wrong frame turns the ellipse wrong in every place it is used.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::ellipse_to_nurbs": {
-      "id": "crates/calibr-sketch/src/geometry.rs:830",
+      "id": "crates/calibr-sketch/src/geometry.rs:833",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: exact rational quadratic NURBS for a closed ellipse",
@@ -761,10 +761,10 @@
       "if_broken": "A wrong conversion gives a wrong ellipse length and a wrong profile outline.",
       "gotchas": "The points are stored pre-multiplied by their weight as homogeneous coordinates, which matches how writeback builds NURBS. Not verified against cadr's exact-ellipse check here.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::norm3": {
-      "id": "crates/calibr-sketch/src/geometry.rs:61",
+      "id": "crates/calibr-sketch/src/geometry.rs:64",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: length of a 3D vector",
@@ -774,10 +774,10 @@
       "when": "Resolved callers: 2 (see calls.csv): SketchPlane::normal and normalize3.",
       "if_broken": "A wrong length gives a non-unit plane axis.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::normalize3": {
-      "id": "crates/calibr-sketch/src/geometry.rs:65",
+      "id": "crates/calibr-sketch/src/geometry.rs:68",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: unit vector with a zero-length check",
@@ -787,10 +787,10 @@
       "when": "Resolved callers: 4 (see calls.csv): SketchPlane::from_origin_axes (4 call sites).",
       "if_broken": "Without the check a zero axis would give NaN coordinates in the sketch plane.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::nurbs_curve_serde::deserialize": {
-      "id": "crates/calibr-sketch/src/geometry.rs:218",
+      "id": "crates/calibr-sketch/src/geometry.rs:221",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "serde hook: rebuilds a NURBS curve from degree, knots and control points",
@@ -800,10 +800,10 @@
       "when": "Resolved callers: 0 in calls.csv. serde calls it through the with attribute on the Nurbs variant.",
       "if_broken": "A missing check would store a NURBS that later fails in the solver.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::nurbs_curve_serde::serialize": {
-      "id": "crates/calibr-sketch/src/geometry.rs:206",
+      "id": "crates/calibr-sketch/src/geometry.rs:209",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "serde hook: writes a NURBS curve as degree, knots and control points",
@@ -813,10 +813,10 @@
       "when": "Resolved callers: 0 in calls.csv. serde calls it through the with attribute on the Nurbs variant.",
       "if_broken": "A broken write loses the NURBS shape when a sketch is saved.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::piecewise_arc_param": {
-      "id": "crates/calibr-sketch/src/geometry.rs:798",
+      "id": "crates/calibr-sketch/src/geometry.rs:801",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: maps a slot's parameter to one of its four boundary pieces",
@@ -827,10 +827,10 @@
       "if_broken": "A wrong split moves the slot points along its boundary.",
       "gotchas": "t is wrapped with rem_euclid(1.0), so t = 1.0 maps to the start of the slot, not its end. A zero-length piece gets local parameter 0.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::polygon_boundary_segments": {
-      "id": "crates/calibr-sketch/src/geometry.rs:923",
+      "id": "crates/calibr-sketch/src/geometry.rs:926",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: the sides of a regular polygon as line segments",
@@ -840,10 +840,10 @@
       "when": "Resolved callers: 3 (see calls.csv): profile::extract_profiles_with_sources, snap::collect_segment_snaps and snap::expand_to_primitives.",
       "if_broken": "A missing or wrong edge leaves a gap in the polygon outline.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::polygon_vertex": {
-      "id": "crates/calibr-sketch/src/geometry.rs:792",
+      "id": "crates/calibr-sketch/src/geometry.rs:795",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: vertex k of a regular polygon",
@@ -854,10 +854,10 @@
       "if_broken": "A wrong vertex angle distorts every polygon segment.",
       "gotchas": "sides is not checked here. A sides value of 0 would divide by zero; the callers check that sides is at least 3 first.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::slot_boundary_segments": {
-      "id": "crates/calibr-sketch/src/geometry.rs:868",
+      "id": "crates/calibr-sketch/src/geometry.rs:871",
       "layer": 3,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "helper: four exact boundary pieces of an obround slot",
@@ -867,10 +867,10 @@
       "when": "Resolved callers: 6 (see calls.csv): SketchSegmentKind::eval, SketchSegmentKind::unit_tangent, SketchSegmentKind::sample_polyline, profile::extract_profiles_with_sources, snap::collect_segment_snaps and snap::expand_to_primitives.",
       "if_broken": "A wrong boundary gives a slot outline that does not match what the user drew.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_arc": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1086",
+      "id": "crates/calibr-sketch/src/geometry.rs:1089",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds an arc segment",
@@ -880,10 +880,10 @@
       "when": "Resolved callers: 5 (see calls.csv).",
       "if_broken": "A wrong sweep or radius gives a wrong arc shape.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_circle": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1109",
+      "id": "crates/calibr-sketch/src/geometry.rs:1112",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a full circle segment",
@@ -893,10 +893,10 @@
       "when": "Resolved callers: 8 (see calls.csv).",
       "if_broken": "A wrong radius gives a wrong circle shape.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_constraint": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1201",
+      "id": "crates/calibr-sketch/src/geometry.rs:1250",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a driving constraint with no expression text",
@@ -906,10 +906,10 @@
       "when": "Resolved callers: 18 (see calls.csv).",
       "if_broken": "A constraint added in the wrong mode would be ignored by the solver or read back as a reference.",
       "cases": "Resolved callers: 18 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_constraint_with_meta": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1209",
+      "id": "crates/calibr-sketch/src/geometry.rs:1258",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: validates and adds a constraint with driven mode and expression text",
@@ -920,10 +920,10 @@
       "if_broken": "A bad constraint stored without validation would fail later in the solver.",
       "gotchas": "The expression text is stored as given and is not parsed here.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_ellipse": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1136",
+      "id": "crates/calibr-sketch/src/geometry.rs:1185",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a closed ellipse segment",
@@ -933,10 +933,10 @@
       "when": "Resolved callers: 2 (see calls.csv).",
       "if_broken": "A wrong major end gives a wrong ellipse orientation.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_line": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1070",
+      "id": "crates/calibr-sketch/src/geometry.rs:1073",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a line segment",
@@ -946,10 +946,10 @@
       "when": "Resolved callers: 18 (see calls.csv).",
       "if_broken": "A wrong line endpoint pair gives a wrong edge in the profile.",
       "cases": "Resolved callers: 18 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_nurbs": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1125",
+      "id": "crates/calibr-sketch/src/geometry.rs:1128",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a NURBS segment",
@@ -959,10 +959,10 @@
       "when": "Resolved callers: 3 (see calls.csv).",
       "if_broken": "A wrong curve is stored and fails later in the solver or profile code.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1017",
+      "id": "crates/calibr-sketch/src/geometry.rs:1020",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a point entity",
@@ -973,10 +973,10 @@
       "if_broken": "A non-finite point would enter the solver and make residuals NaN.",
       "gotchas": "No check that the new point does not coincide with an existing point.",
       "cases": "Resolved callers: 13 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_polygon": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1178",
+      "id": "crates/calibr-sketch/src/geometry.rs:1227",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a regular polygon segment",
@@ -986,10 +986,10 @@
       "when": "Resolved callers: 4 (see calls.csv).",
       "if_broken": "A wrong side count or rotation gives a wrong polygon.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_segment": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1043",
+      "id": "crates/calibr-sketch/src/geometry.rs:1046",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds a validated segment entity of any kind",
@@ -999,10 +999,10 @@
       "when": "Resolved callers: 12 (see calls.csv).",
       "if_broken": "An unvalidated segment would reach the solver and profile code.",
       "cases": "Resolved callers: 12 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::add_slot": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1157",
+      "id": "crates/calibr-sketch/src/geometry.rs:1206",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: adds an obround slot segment",
@@ -1012,10 +1012,10 @@
       "when": "Resolved callers: 5 (see calls.csv).",
       "if_broken": "A wrong center pair or radius gives a wrong slot outline.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::clear_dirty": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1607",
+      "id": "crates/calibr-sketch/src/geometry.rs:1656",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: clears the dirty flag after a solve",
@@ -1025,10 +1025,10 @@
       "when": "Resolved callers: 2 (see calls.csv): solver::solve_sketch (4 call sites) and solver::drag_solve (2 call sites).",
       "if_broken": "A flag left set makes every later solve run again.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::default": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1613",
+      "id": "crates/calibr-sketch/src/geometry.rs:1662",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "trait impl: default empty sketch",
@@ -1038,10 +1038,10 @@
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "A different default plane would change where a default sketch lands.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::get_constraint": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1378",
+      "id": "crates/calibr-sketch/src/geometry.rs:1427",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: shared lookup of a constraint entry",
@@ -1051,10 +1051,10 @@
       "when": "Resolved callers: 4 (see calls.csv): set_constraint_driven, set_constraint_value, update_driven_constraint_values and a solver test.",
       "if_broken": "A wrong read gives the wrong constraint value to the caller.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::get_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1276",
+      "id": "crates/calibr-sketch/src/geometry.rs:1325",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: shared lookup of a point",
@@ -1064,10 +1064,10 @@
       "when": "Resolved callers: 7 (see calls.csv), including solver tests and Sketch2d::resolve_point_handle.",
       "if_broken": "A wrong lookup gives the wrong point position.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::get_point_mut": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1283",
+      "id": "crates/calibr-sketch/src/geometry.rs:1332",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: mutable lookup of a point",
@@ -1078,10 +1078,10 @@
       "if_broken": "A missing dirty mark means a changed point is not re-solved.",
       "gotchas": "The dirty flag is set before the lookup, so a missing id still marks the sketch dirty.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::get_segment": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1314",
+      "id": "crates/calibr-sketch/src/geometry.rs:1363",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: shared lookup of a segment",
@@ -1091,10 +1091,10 @@
       "when": "Resolved callers: 32 (see calls.csv), including validate_constraint (10 call sites), solver::OrientationGuard::is_step_valid and icons::constraint_anchor.",
       "if_broken": "A wrong segment read gives wrong geometry for every caller.",
       "cases": "Resolved callers: 32 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::get_segment_mut": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1321",
+      "id": "crates/calibr-sketch/src/geometry.rs:1370",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: mutable lookup of a segment",
@@ -1105,10 +1105,10 @@
       "if_broken": "A missing dirty mark means a changed segment is not re-solved.",
       "gotchas": "The dirty flag is set before the lookup, so a missing id still marks the sketch dirty.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::is_dirty": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1595",
+      "id": "crates/calibr-sketch/src/geometry.rs:1644",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "accessor: whether the sketch changed since the last solve",
@@ -1118,10 +1118,10 @@
       "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 2 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A wrong answer skips a needed solve or repeats one for nothing.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::mark_dirty": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1601",
+      "id": "crates/calibr-sketch/src/geometry.rs:1650",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: flags the sketch as needing a solve",
@@ -1131,10 +1131,10 @@
       "when": "Resolved callers: 7 (see calls.csv), including ops::trim_segment, ops::extend_segment, ops::offset_segments, ops::fillet_corner, ops::mirror_entities and profile::apply_profile_boolean_to_sketch.",
       "if_broken": "A missing mark skips a needed solve after an edit.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::measure_constraint_value": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1478",
+      "id": "crates/calibr-sketch/src/geometry.rs:1527",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: current measured value of a dimensional constraint",
@@ -1145,10 +1145,10 @@
       "if_broken": "A wrong measurement shows the wrong readout for a driven dimension.",
       "gotchas": "HorizontalDistance and VerticalDistance are absolute values, so the sign is lost here. Angle is returned in (-pi, pi].",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::new": {
-      "id": "crates/calibr-sketch/src/geometry.rs:995",
+      "id": "crates/calibr-sketch/src/geometry.rs:998",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "constructor: empty sketch on a given plane",
@@ -1159,10 +1159,10 @@
       "if_broken": "A wrong starting mode or counter changes solve behaviour or id assignment for every new sketch.",
       "gotchas": "The id counters start at zero and only increase, so ids are not reused after an entity is removed.",
       "cases": "Resolved callers: 21 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::recompute_mode": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1589",
+      "id": "crates/calibr-sketch/src/geometry.rs:1638",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "accessor: the current recompute mode",
@@ -1172,10 +1172,10 @@
       "when": "Resolved callers: 1 (see calls.csv): solver::solve_if_immediate.",
       "if_broken": "Reading the wrong mode runs or skips a solve at the wrong time.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::remove_constraint": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1263",
+      "id": "crates/calibr-sketch/src/geometry.rs:1312",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: removes one constraint entry by id",
@@ -1185,10 +1185,10 @@
       "when": "Resolved callers: 1 (see calls.csv): a diagnostics test (dm_pinpoints_redundant_vs_inconsistent_conflicts).",
       "if_broken": "A constraint left in place keeps the solver from converging the way the user expects.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::remove_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1236",
+      "id": "crates/calibr-sketch/src/geometry.rs:1285",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: removes a point and every constraint that names it",
@@ -1199,10 +1199,10 @@
       "if_broken": "A constraint left behind would fail the next solve.",
       "gotchas": "The constraints are removed without telling the user which ones. Not verified whether any caller reports them.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::remove_segment": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1249",
+      "id": "crates/calibr-sketch/src/geometry.rs:1298",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: removes a segment with its projection record and every constraint that names it",
@@ -1213,10 +1213,10 @@
       "if_broken": "A stale projection or constraint would refer to a missing segment.",
       "gotchas": "Constraints that use only the segment's endpoint handles are removed as well, because references_entity matches the handles through their segment entity.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::resolve_point_handle": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1567",
+      "id": "crates/calibr-sketch/src/geometry.rs:1616",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: current 2D position of a point handle",
@@ -1227,10 +1227,10 @@
       "if_broken": "A wrong handle position moves every measurement and icon that uses it.",
       "gotchas": "For a closed slot or polygon the end handle equals the start handle, because end_point wraps to the start.",
       "cases": "Resolved callers: 10 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_constraint_driven": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1404",
+      "id": "crates/calibr-sketch/src/geometry.rs:1453",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: switches a constraint between driving and reference (driven) mode",
@@ -1240,10 +1240,10 @@
       "when": "Resolved callers: 1 (see calls.csv): a solver test (driven_constraint_skipped_by_solver_and_updates_measured_value).",
       "if_broken": "A stale value in a reference constraint would be shown to the user as the real dimension.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_constraint_enabled": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1388",
+      "id": "crates/calibr-sketch/src/geometry.rs:1437",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: enables or disables a constraint",
@@ -1253,10 +1253,10 @@
       "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A disabled constraint that still drives the solver, or an enabled one that is skipped.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_constraint_expr": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1428",
+      "id": "crates/calibr-sketch/src/geometry.rs:1477",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: stores expression text on a constraint",
@@ -1267,10 +1267,10 @@
       "if_broken": "A wrong text would show a formula that does not match the value.",
       "gotchas": "The text is not checked against the numeric value.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_constraint_value": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1443",
+      "id": "crates/calibr-sketch/src/geometry.rs:1492",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: sets the number held by a dimensional constraint",
@@ -1281,10 +1281,10 @@
       "if_broken": "A wrong stored value makes the solver target the wrong dimension.",
       "gotchas": "The angle value is checked only for finiteness, not for a range.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_point_fixed": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1303",
+      "id": "crates/calibr-sketch/src/geometry.rs:1352",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: sets the fixed flag of a point",
@@ -1294,10 +1294,10 @@
       "when": "Resolved callers: 0 in calls.csv. Note: no other mention of this name in the workspace. It may be public API, called from outside, or unused.",
       "if_broken": "A wrong flag lets the solver move a point the user locked, or freezes one the user wants solved.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_point_xy": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1291",
+      "id": "crates/calibr-sketch/src/geometry.rs:1340",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: moves a point to new coordinates",
@@ -1308,10 +1308,10 @@
       "if_broken": "A non-finite or wrong position goes straight into the sketch.",
       "gotchas": "The fixed flag is not checked, so a fixed point can still be moved by this call.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_recompute_mode": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1583",
+      "id": "crates/calibr-sketch/src/geometry.rs:1632",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: sets when the sketch re-solves during editing",
@@ -1321,10 +1321,10 @@
       "when": "Resolved callers: 1 (see calls.csv): a solver test (deferred_recompute_skips_until_commit_exit).",
       "if_broken": "The wrong mode re-solves at the wrong time during a drag.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_segment_construction": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1363",
+      "id": "crates/calibr-sketch/src/geometry.rs:1412",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: sets the construction flag of a segment",
@@ -1334,10 +1334,10 @@
       "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/sketch.rs:1110.",
       "if_broken": "A wrong flag puts construction lines into the profile, or hides a real edge.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_segment_fixed": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1348",
+      "id": "crates/calibr-sketch/src/geometry.rs:1397",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: sets the fixed flag of a segment",
@@ -1347,10 +1347,10 @@
       "when": "Resolved callers: 1 (see calls.csv): a mirror test in ops.rs.",
       "if_broken": "A wrong flag lets the solver move a locked curve or freezes a free one.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::set_segment_kind": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1332",
+      "id": "crates/calibr-sketch/src/geometry.rs:1381",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: replaces a segment's geometry",
@@ -1361,10 +1361,10 @@
       "if_broken": "A wrong kind gives a wrong shape, and the operation output no longer matches the constraints.",
       "gotchas": "Constraints are not re-validated against the new kind here. A constraint can point at a segment of the wrong kind until the next compile, which then reports the error.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::update_driven_constraint_values": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1538",
+      "id": "crates/calibr-sketch/src/geometry.rs:1587",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: refreshes every enabled driven constraint's value from the current geometry",
@@ -1375,10 +1375,10 @@
       "if_broken": "Stale readouts show the wrong values after a solve.",
       "gotchas": "A measurement error part way through leaves the earlier entries already updated.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::Sketch2d::xy": {
-      "id": "crates/calibr-sketch/src/geometry.rs:1012",
+      "id": "crates/calibr-sketch/src/geometry.rs:1015",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "constructor: empty sketch on the global XY plane",
@@ -1388,10 +1388,10 @@
       "when": "Resolved callers: 44 (see calls.csv).",
       "if_broken": "A wrong default plane puts new sketches in the wrong orientation.",
       "cases": "Resolved callers: 44 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::default": {
-      "id": "crates/calibr-sketch/src/geometry.rs:177",
+      "id": "crates/calibr-sketch/src/geometry.rs:180",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "trait impl: default sketch plane",
@@ -1401,10 +1401,10 @@
       "when": "Resolved callers: 0 in calls.csv (used through the Default trait).",
       "if_broken": "A different default plane would change where a default sketch lands.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::from_origin_axes": {
-      "id": "crates/calibr-sketch/src/geometry.rs:119",
+      "id": "crates/calibr-sketch/src/geometry.rs:122",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "constructor: sketch plane from an origin and two axis vectors, validated",
@@ -1415,10 +1415,10 @@
       "if_broken": "A non-orthonormal frame makes every 2D to 3D mapping skew, so the sketch geometry is placed wrongly on the part.",
       "gotchas": "The stored v is rebuilt as normal cross u, so the input v only decides the orthogonality test. The input v is not used directly.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::lift_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:167",
+      "id": "crates/calibr-sketch/src/geometry.rs:170",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: maps 2D sketch coordinates to a 3D point on the plane",
@@ -1429,10 +1429,10 @@
       "if_broken": "A wrong lift puts 3D results in the wrong place on the plane.",
       "gotchas": "calls.csv records no callers for this method. Not verified whether any caller exists outside the crate.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::normal": {
-      "id": "crates/calibr-sketch/src/geometry.rs:144",
+      "id": "crates/calibr-sketch/src/geometry.rs:147",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: unit normal of the plane",
@@ -1443,10 +1443,10 @@
       "if_broken": "A wrong normal gives the wrong side for profile or projection work.",
       "gotchas": "The zero-length fallback to (0, 0, 1) is silent. A degenerate plane would report Z as its normal without an error. In practice from_origin_axes rejects such planes first.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::project_point": {
-      "id": "crates/calibr-sketch/src/geometry.rs:156",
+      "id": "crates/calibr-sketch/src/geometry.rs:159",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "method: maps a 3D point to 2D sketch coordinates",
@@ -1457,10 +1457,10 @@
       "if_broken": "A wrong mapping puts projected edges at the wrong sketch coordinates.",
       "gotchas": "The normal component is dropped without checking that the point lies on the plane.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::xy": {
-      "id": "crates/calibr-sketch/src/geometry.rs:90",
+      "id": "crates/calibr-sketch/src/geometry.rs:93",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "constructor: the global XY sketch plane",
@@ -1470,10 +1470,10 @@
       "when": "Resolved callers: 13 (see calls.csv), including StudioState methods in calibr-app.",
       "if_broken": "A wrong default plane puts every new sketch in the wrong orientation.",
       "cases": "Resolved callers: 13 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::xz": {
-      "id": "crates/calibr-sketch/src/geometry.rs:100",
+      "id": "crates/calibr-sketch/src/geometry.rs:103",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "constructor: the global XZ sketch plane",
@@ -1483,10 +1483,10 @@
       "when": "Resolved callers: 1 (see calls.csv): StudioState::sketch_start_with_offset in calibr-app.",
       "if_broken": "A wrong plane orientation puts the sketch on the wrong side of the part.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::geometry::SketchPlane::yz": {
-      "id": "crates/calibr-sketch/src/geometry.rs:110",
+      "id": "crates/calibr-sketch/src/geometry.rs:113",
       "layer": 4,
       "file": "crates/calibr-sketch/src/geometry.rs",
       "character": "constructor: the global YZ sketch plane",
@@ -1496,7 +1496,7 @@
       "when": "Resolved callers: 1 (see calls.csv): StudioState::sketch_start_with_offset in calibr-app.",
       "if_broken": "A wrong plane orientation puts the sketch on the wrong side of the part.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "5d287d2cdab9a7aa"
+      "file_sha16": "8bf55dc2a162423f"
     },
     "calibr-sketch::profile::VertexSpatialGrid::cell_coords": {
       "id": "crates/calibr-sketch/src/profile.rs:710",
@@ -2849,7 +2849,7 @@
       "if_broken": "A viewport that is too small hides icons that are on screen. A too-high max_visible shows too many icons.",
       "gotchas": "The 200 by 200 viewport is a fixed sketch-unit box, not derived from the actual view, so callers must set the real viewport. The 40 pixels per unit is only a starting zoom.",
       "cases": "Resolved callers: 18 (see calls.csv).",
-      "file_sha16": "ce494ce113c76a54"
+      "file_sha16": "aeeb1fab146bdab5"
     },
     "calibr-sketch::icons::compute_constraint_icons": {
       "id": "crates/calibr-sketch/src/icons.rs:66",
@@ -2863,7 +2863,7 @@
       "if_broken": "Icons overlap, vanish, or stay on screen when they should be culled. A bad viewport hides every icon.",
       "gotchas": "Hidden icons are still in the returned list, so callers must check lod. Priority order decides which glyph is kept, so a high-priority constraint in a cluster can push a lower one into Hidden. The cluster centre is the first anchor seen, not the mean of the cluster. The cluster radius and step are in sketch units derived from ppu, and a zero ppu sets the step to zero. A disabled constraint gets no icon.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "ce494ce113c76a54"
+      "file_sha16": "aeeb1fab146bdab5"
     },
     "calibr-sketch::icons::constraint_anchor": {
       "id": "crates/calibr-sketch/src/icons.rs:202",

@@ -111,7 +111,7 @@
       "file_sha16": "e61308b22c8e33cf"
     },
     "calibr-model::cst::document::CstDocument::bodies": {
-      "id": "crates/calibr-model/src/cst/document.rs:556",
+      "id": "crates/calibr-model/src/cst/document.rs:602",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: body declarations",
@@ -122,10 +122,10 @@
       "if_broken": "Body references could be reported as missing.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::components": {
-      "id": "crates/calibr-model/src/cst/document.rs:589",
+      "id": "crates/calibr-model/src/cst/document.rs:635",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: component declarations",
@@ -136,10 +136,10 @@
       "if_broken": "Assemblies could lose components.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::configs": {
-      "id": "crates/calibr-model/src/cst/document.rs:578",
+      "id": "crates/calibr-model/src/cst/document.rs:624",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: configuration declarations",
@@ -150,10 +150,10 @@
       "if_broken": "Configurations could be missing or misreported.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::content_hash": {
-      "id": "crates/calibr-model/src/cst/document.rs:521",
+      "id": "crates/calibr-model/src/cst/document.rs:567",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "helper: BLAKE3 hash of the canonical text",
@@ -164,10 +164,10 @@
       "if_broken": "Cache keys would not match the document they describe.",
       "gotchas": "Comments and blank lines do not affect the hash, by design of the canonical text.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::default_eol": {
-      "id": "crates/calibr-model/src/cst/document.rs:659",
+      "id": "crates/calibr-model/src/cst/document.rs:716",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "helper: line ending for new lines",
@@ -178,10 +178,10 @@
       "if_broken": "New lines could mix line endings.",
       "gotchas": "A single CRLF item makes the whole document use CRLF for new lines, even if most lines use LF.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::ensure_last_item_eol": {
-      "id": "crates/calibr-model/src/cst/document.rs:668",
+      "id": "crates/calibr-model/src/cst/document.rs:725",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "helper: terminate the last line",
@@ -192,10 +192,10 @@
       "if_broken": "Appended items could join the previous line.",
       "gotchas": "Each item type handles this in its own ensure_eol, and the single-line config case in cst/types.rs has a rendering gap (see ConfigDecl::rerender_all).",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::external_links": {
-      "id": "crates/calibr-model/src/cst/document.rs:622",
+      "id": "crates/calibr-model/src/cst/document.rs:679",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: external link declarations",
@@ -206,10 +206,10 @@
       "if_broken": "External references could be lost.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::features": {
-      "id": "crates/calibr-model/src/cst/document.rs:567",
+      "id": "crates/calibr-model/src/cst/document.rs:613",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: feature declarations",
@@ -220,10 +220,10 @@
       "if_broken": "Features could be dropped from evaluation.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::fmt": {
-      "id": "crates/calibr-model/src/cst/document.rs:707",
+      "id": "crates/calibr-model/src/cst/document.rs:764",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "formatting: Display for CstDocument",
@@ -234,10 +234,10 @@
       "if_broken": "Printed documents would not match the file.",
       "gotchas": "Shows comments and layout, unlike to_canonical_text.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::header": {
-      "id": "crates/calibr-model/src/cst/document.rs:526",
+      "id": "crates/calibr-model/src/cst/document.rs:572",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: header metadata",
@@ -248,10 +248,10 @@
       "if_broken": "Callers would act on stale or wrong header values.",
       "gotchas": "Returns a copy of the cached struct, so it reflects the state at the last refresh.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::items": {
-      "id": "crates/calibr-model/src/cst/document.rs:531",
+      "id": "crates/calibr-model/src/cst/document.rs:577",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: all top-level items",
@@ -262,10 +262,10 @@
       "if_broken": "Callers would see an incomplete view of the document.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::mates": {
-      "id": "crates/calibr-model/src/cst/document.rs:600",
+      "id": "crates/calibr-model/src/cst/document.rs:646",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: mate declarations",
@@ -276,10 +276,10 @@
       "if_broken": "Assemblies could lose mates.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::model_states": {
-      "id": "crates/calibr-model/src/cst/document.rs:611",
+      "id": "crates/calibr-model/src/cst/document.rs:657",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: model state declarations",
@@ -290,7 +290,7 @@
       "if_broken": "Model states could be lost.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::new": {
       "id": "crates/calibr-model/src/cst/document.rs:35",
@@ -304,10 +304,10 @@
       "if_broken": "New documents would fail to parse or carry the wrong unit.",
       "gotchas": "Accepts any Unit for the units argument; no length check is made here.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::parameter_table": {
-      "id": "crates/calibr-model/src/cst/document.rs:547",
+      "id": "crates/calibr-model/src/cst/document.rs:593",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "resolver: parameter table with header units",
@@ -318,10 +318,10 @@
       "if_broken": "Every parameter value would be wrong.",
       "gotchas": "The header unit is passed as the default, but ParameterTable does not apply that default to bare numbers, so a bare numeric literal stays dimensionless even when the header declares a unit.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::params": {
-      "id": "crates/calibr-model/src/cst/document.rs:536",
+      "id": "crates/calibr-model/src/cst/document.rs:582",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "accessor: parameter declarations",
@@ -332,7 +332,7 @@
       "if_broken": "Parameters could be missing from evaluation.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::parse": {
       "id": "crates/calibr-model/src/cst/document.rs:56",
@@ -349,7 +349,7 @@
       "file_sha16": "d35cd764732dd4f2"
     },
     "calibr-model::cst::document::CstDocument::refresh_header": {
-      "id": "crates/calibr-model/src/cst/document.rs:632",
+      "id": "crates/calibr-model/src/cst/document.rs:689",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "helper: rebuild cached header from items",
@@ -360,10 +360,10 @@
       "if_broken": "Header reads would return stale values.",
       "gotchas": "The defaults are only used when a directive is missing. Units are always present after parsing, and the API does not remove the units header, so the mm default is effectively unreachable.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::remove_header_directive": {
-      "id": "crates/calibr-model/src/cst/document.rs:699",
+      "id": "crates/calibr-model/src/cst/document.rs:756",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "helper: remove matching header directives",
@@ -374,7 +374,7 @@
       "if_broken": "A stale active config or rollback could stay in effect.",
       "gotchas": "Removes every matching header, not only the first.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::to_canonical_text": {
       "id": "crates/calibr-model/src/cst/document.rs:363",
@@ -391,7 +391,7 @@
       "file_sha16": "d35cd764732dd4f2"
     },
     "calibr-model::cst::document::CstDocument::to_text": {
-      "id": "crates/calibr-model/src/cst/document.rs:354",
+      "id": "crates/calibr-model/src/cst/document.rs:393",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "renderer: exact source text",
@@ -402,10 +402,10 @@
       "if_broken": "Saved files would change even when nothing was edited.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::document::CstDocument::upsert_header_directive": {
-      "id": "crates/calibr-model/src/cst/document.rs:675",
+      "id": "crates/calibr-model/src/cst/document.rs:732",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/document.rs",
       "character": "helper: set or add a header directive",
@@ -416,7 +416,7 @@
       "if_broken": "Headers could be duplicated or written in the wrong place.",
       "gotchas": "Only the first matching header is updated. Duplicates are not merged.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d35cd764732dd4f2"
+      "file_sha16": "8a44219df3647b36"
     },
     "calibr-model::cst::parse::format_quoted_string": {
       "id": "crates/calibr-model/src/cst/parse.rs:124",
@@ -430,10 +430,10 @@
       "if_broken": "Names would not round-trip, or would produce invalid CST text.",
       "gotchas": "Other control characters are written as-is.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::insert_kv_entries": {
-      "id": "crates/calibr-model/src/cst/parse.rs:979",
+      "id": "crates/calibr-model/src/cst/parse.rs:996",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: insert key-value pairs into a map",
@@ -444,10 +444,10 @@
       "if_broken": "Duplicate or empty keys would be accepted, or values would be lost.",
       "gotchas": "The key is not checked to be an identifier, only non-empty. Only the first '=' splits, so values may contain '='.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_block_trivia": {
-      "id": "crates/calibr-model/src/cst/parse.rs:379",
+      "id": "crates/calibr-model/src/cst/parse.rs:396",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "helper: trivia line inside a block",
@@ -458,10 +458,10 @@
       "if_broken": "Comments inside blocks would be lost or misread as entries.",
       "gotchas": "Only lines that begin with # after indentation count as comments.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_component_decl": {
-      "id": "crates/calibr-model/src/cst/parse.rs:1055",
+      "id": "crates/calibr-model/src/cst/parse.rs:1072",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: component declaration",
@@ -472,10 +472,10 @@
       "if_broken": "Component grounding, parent links or properties would be lost.",
       "gotchas": "The component kind is not a token here; the line starts directly with the id.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_config_decl": {
-      "id": "crates/calibr-model/src/cst/parse.rs:468",
+      "id": "crates/calibr-model/src/cst/parse.rs:485",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: config declaration with optional block",
@@ -486,10 +486,10 @@
       "if_broken": "Configurations would lose overrides or properties, or accept malformed headers.",
       "gotchas": "The single-line form splits on every ';' with no quote awareness, so a ';' inside a quoted material or part number splits the value (defect: cst/parse.rs `inside_trimmed.split(';')`). Read from code, not run.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_config_entry": {
-      "id": "crates/calibr-model/src/cst/parse.rs:614",
+      "id": "crates/calibr-model/src/cst/parse.rs:631",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: one config statement",
@@ -500,7 +500,7 @@
       "if_broken": "Overrides could be silently dropped or duplicated, and unknown properties could be accepted.",
       "gotchas": "The entry key for material, part_number, bom_excluded and fea_defeature_min_radius_mm is the bare key, so a second assignment to the same key overwrites the first without an error. Duplicate checks apply only to param and suppress overrides.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_err": {
       "id": "crates/calibr-model/src/cst/parse.rs:14",
@@ -514,10 +514,10 @@
       "if_broken": "Error reports would lose their line number or text.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 14 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_external_link_decl": {
-      "id": "crates/calibr-model/src/cst/parse.rs:1236",
+      "id": "crates/calibr-model/src/cst/parse.rs:1253",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: external link declaration",
@@ -528,7 +528,7 @@
       "if_broken": "External file paths or content hashes would be lost or misread.",
       "gotchas": "The blake3 digest is only checked to be non-empty; it is not checked to be hexadecimal or to have the right length.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_feature_decl": {
       "id": "crates/calibr-model/src/cst/parse.rs:187",
@@ -545,7 +545,7 @@
       "file_sha16": "0ce9732efda61a30"
     },
     "calibr-model::cst::parse::parse_mate_decl": {
-      "id": "crates/calibr-model/src/cst/parse.rs:1125",
+      "id": "crates/calibr-model/src/cst/parse.rs:1142",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: mate declaration",
@@ -556,10 +556,10 @@
       "if_broken": "Mate kind, suppression or parameters would be lost.",
       "gotchas": "The kind is accepted as any non-empty token and is not checked against known mate kinds.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_model_state_decl": {
-      "id": "crates/calibr-model/src/cst/parse.rs:1188",
+      "id": "crates/calibr-model/src/cst/parse.rs:1205",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: model state declaration",
@@ -570,10 +570,10 @@
       "if_broken": "Model state overrides would be lost or accepted with stray text.",
       "gotchas": "Overrides are stored as plain key-value text, not parsed as expressions here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_multiline_config_block": {
-      "id": "crates/calibr-model/src/cst/parse.rs:550",
+      "id": "crates/calibr-model/src/cst/parse.rs:567",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: multi-line config block",
@@ -584,10 +584,10 @@
       "if_broken": "Config overrides or comments would be lost or misplaced on save.",
       "gotchas": "Each line is one entry: several entries on one line are not split here, so `a = 1; b = 2` on a multi-line config goes to parse_config_entry as one statement.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_multiline_feature_block": {
-      "id": "crates/calibr-model/src/cst/parse.rs:404",
+      "id": "crates/calibr-model/src/cst/parse.rs:421",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: multi-line feature block",
@@ -598,10 +598,10 @@
       "if_broken": "Feature properties or comments would be lost or misplaced.",
       "gotchas": "A line closes the block only when its code part, before any trailing comment, is exactly a closing brace. A line such as `a = 1 }` is not a close; the brace is kept as part of the value of `a`.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_optional_kv_block": {
-      "id": "crates/calibr-model/src/cst/parse.rs:770",
+      "id": "crates/calibr-model/src/cst/parse.rs:787",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: optional key-value block",
@@ -612,7 +612,7 @@
       "if_broken": "Component, mate, model state and external link properties would be lost or misread.",
       "gotchas": "Duplicate keys are rejected across all lines of the block through the shared entry map.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_param_assignment": {
       "id": "crates/calibr-model/src/cst/parse.rs:141",
@@ -626,7 +626,7 @@
       "if_broken": "Bad names or expressions would reach evaluation.",
       "gotchas": "Only syntax is checked here. Unknown references are found later.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_quoted_string": {
       "id": "crates/calibr-model/src/cst/parse.rs:93",
@@ -640,10 +640,10 @@
       "if_broken": "Names with special characters would be read wrongly or accepted with bad escapes.",
       "gotchas": "An unterminated string is an error. Escapes are the only form of quoting, so there is no single-quote form.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::parse_string_or_bare": {
-      "id": "crates/calibr-model/src/cst/parse.rs:745",
+      "id": "crates/calibr-model/src/cst/parse.rs:762",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "parser: string or bare config value",
@@ -654,10 +654,10 @@
       "if_broken": "Material or part number text could be truncated or contain stray tokens.",
       "gotchas": "A bare value is not checked for quotes or spaces, so it is accepted as typed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::push_parsed_block_lines": {
-      "id": "crates/calibr-model/src/cst/parse.rs:1020",
+      "id": "crates/calibr-model/src/cst/parse.rs:1037",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "helper: record parsed entry lines",
@@ -668,7 +668,7 @@
       "if_broken": "Re-rendered blocks would have wrong spacing, comments or line endings.",
       "gotchas": "For several pairs on one line, the original spacing around '=' and the separators are not kept; each synthetic line is normalised to `key = value`. With no pairs (for example a line holding only ';'), nothing is pushed, so the line is missing from the block line list while its raw text is still in the block raw text. Read from code; not run.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::split_block_open": {
       "id": "crates/calibr-model/src/cst/parse.rs:166",
@@ -682,7 +682,7 @@
       "if_broken": "Headers and blocks would be split in the wrong place.",
       "gotchas": "Escapes inside quotes are handled, so a { in a name does not start a block.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::split_eol": {
       "id": "crates/calibr-model/src/cst/parse.rs:38",
@@ -696,7 +696,7 @@
       "if_broken": "Line endings could be lost or mis-rendered.",
       "gotchas": "A lone CR is not treated as a line ending.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::split_first_token": {
       "id": "crates/calibr-model/src/cst/parse.rs:83",
@@ -710,7 +710,7 @@
       "if_broken": "Keywords and ids would be read wrongly.",
       "gotchas": "Splits only on ASCII whitespace, so a non-ASCII space would not split.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::split_inline_comment": {
       "id": "crates/calibr-model/src/cst/parse.rs:57",
@@ -724,10 +724,10 @@
       "if_broken": "Comment text could be treated as code, or code as comment.",
       "gotchas": "The comment starts at the whitespace before the # (so the code keeps no trailing space). A # inside quotes is not a comment.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::split_kv_entries": {
-      "id": "crates/calibr-model/src/cst/parse.rs:911",
+      "id": "crates/calibr-model/src/cst/parse.rs:928",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "helper: split key-value segment",
@@ -738,7 +738,7 @@
       "if_broken": "Values containing commas or semicolons would be split in the wrong place.",
       "gotchas": "A comma not followed by `key =` stays inside the previous value, so `a = 1, 2` yields one entry with the value `1, 2`. Brackets close with saturating subtraction, so an extra closing bracket is ignored rather than rejected.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::split_leading_ws": {
       "id": "crates/calibr-model/src/cst/parse.rs:48",
@@ -752,7 +752,7 @@
       "if_broken": "Indentation would be lost on re-rendered lines.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::split_lines_preserving_eol": {
       "id": "crates/calibr-model/src/cst/parse.rs:21",
@@ -766,10 +766,10 @@
       "if_broken": "Lines would be misnumbered or the document would not round-trip.",
       "gotchas": "Only LF is a split point. A lone CR inside a line is kept as ordinary text.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::parse::starts_with_kv_assignment": {
-      "id": "crates/calibr-model/src/cst/parse.rs:966",
+      "id": "crates/calibr-model/src/cst/parse.rs:983",
       "layer": 1,
       "file": "crates/calibr-model/src/cst/parse.rs",
       "character": "helper: detect next key-value assignment",
@@ -780,10 +780,10 @@
       "if_broken": "Commas would be read as separators in the wrong places.",
       "gotchas": "Only identifier-shaped keys are recognised, so a key with a dot or dash is not treated as a separator start.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ce9732efda61a30"
+      "file_sha16": "9d7648b45a5e9b69"
     },
     "calibr-model::cst::types::BlockMeta::append_body_and_close": {
-      "id": "crates/calibr-model/src/cst/types.rs:284",
+      "id": "crates/calibr-model/src/cst/types.rs:335",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: write stored block lines and closing text",
@@ -794,10 +794,10 @@
       "if_broken": "Comments and layout inside blocks would be lost or reordered.",
       "gotchas": "Only the stored lines are written. Entries present in a typed map but missing from the line list are not written by this function.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::BlockMeta::ensure_eol": {
-      "id": "crates/calibr-model/src/cst/types.rs:294",
+      "id": "crates/calibr-model/src/cst/types.rs:345",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: add missing block line ending",
@@ -808,10 +808,10 @@
       "if_broken": "Appended text could be written after a block that has no line ending, or the wrong re-render would run.",
       "gotchas": "The return value is used by the callers to pick the re-render path; a None means nothing changed.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::BlockMeta::new_empty": {
-      "id": "crates/calibr-model/src/cst/types.rs:267",
+      "id": "crates/calibr-model/src/cst/types.rs:318",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "constructor: empty block layout record",
@@ -822,7 +822,7 @@
       "if_broken": "New blocks would be written with the wrong layout or indentation.",
       "gotchas": "The four-space child indent is fixed, so new blocks ignore the indent style of the document until a parsed block sets it.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::BodyDecl::ensure_eol": {
       "id": "crates/calibr-model/src/cst/types.rs:226",
@@ -836,7 +836,7 @@
       "if_broken": "Appended lines could join onto this one.",
       "gotchas": "Only an empty ending is filled.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::BodyDecl::new": {
       "id": "crates/calibr-model/src/cst/types.rs:196",
@@ -850,7 +850,7 @@
       "if_broken": "Generated body lines would not parse back to the same body.",
       "gotchas": "The name is quoted with format_quoted_string, so it round-trips with the parser.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::BodyDecl::rerender": {
       "id": "crates/calibr-model/src/cst/types.rs:210",
@@ -864,7 +864,7 @@
       "if_broken": "Body edits would not be written to the document.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::BodyDecl::set_name": {
       "id": "crates/calibr-model/src/cst/types.rs:221",
@@ -878,10 +878,10 @@
       "if_broken": "Renames would not reach the document text.",
       "gotchas": "The id is not changed by this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ComponentDecl::ensure_eol": {
-      "id": "crates/calibr-model/src/cst/types.rs:830",
+      "id": "crates/calibr-model/src/cst/types.rs:881",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: add missing component line ending",
@@ -892,10 +892,10 @@
       "if_broken": "Appended components could join the next line.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ComponentDecl::format_header_prefix": {
-      "id": "crates/calibr-model/src/cst/types.rs:809",
+      "id": "crates/calibr-model/src/cst/types.rs:860",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: format component header",
@@ -906,10 +906,10 @@
       "if_broken": "Component headers would not parse back to the same flags.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ComponentDecl::new": {
-      "id": "crates/calibr-model/src/cst/types.rs:771",
+      "id": "crates/calibr-model/src/cst/types.rs:822",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "constructor: component declaration",
@@ -920,10 +920,10 @@
       "if_broken": "Generated components would not parse back to the same header.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ComponentDecl::rerender_all": {
-      "id": "crates/calibr-model/src/cst/types.rs:825",
+      "id": "crates/calibr-model/src/cst/types.rs:876",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: render whole component declaration",
@@ -934,10 +934,10 @@
       "if_broken": "Component text in the saved document would be wrong.",
       "gotchas": "The property map is rendered only when no stored lines exist; see render_kv_block.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ComponentDecl::with_grounded": {
-      "id": "crates/calibr-model/src/cst/types.rs:787",
+      "id": "crates/calibr-model/src/cst/types.rs:838",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set component grounding",
@@ -948,10 +948,10 @@
       "if_broken": "Grounded components would lose their fixed status in the saved text.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ComponentDecl::with_parent": {
-      "id": "crates/calibr-model/src/cst/types.rs:794",
+      "id": "crates/calibr-model/src/cst/types.rs:845",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set component parent",
@@ -962,10 +962,10 @@
       "if_broken": "Sub-assembly structure would be lost or changed in the saved text.",
       "gotchas": "The parent id is not checked to exist here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ComponentDecl::with_property": {
-      "id": "crates/calibr-model/src/cst/types.rs:801",
+      "id": "crates/calibr-model/src/cst/types.rs:852",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set one component property",
@@ -976,10 +976,10 @@
       "if_broken": "Properties could be missing from the saved text.",
       "gotchas": "Clearing the stored lines also removes any comment lines inside the component block, which are not regenerated. Entries are written in key order, so the original order and spacing are lost.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ConfigDecl::ensure_eol": {
-      "id": "crates/calibr-model/src/cst/types.rs:742",
+      "id": "crates/calibr-model/src/cst/types.rs:793",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: add missing configuration line ending",
@@ -990,10 +990,10 @@
       "if_broken": "Appended configurations could join the next line.",
       "gotchas": "Re-renders the full declaration for either kind of fill, which goes through the inline-style defect described in ConfigDecl::rerender_all.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ConfigDecl::new": {
-      "id": "crates/calibr-model/src/cst/types.rs:603",
+      "id": "crates/calibr-model/src/cst/types.rs:654",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "constructor: configuration declaration",
@@ -1004,10 +1004,10 @@
       "if_broken": "A new configuration would not round-trip through the parser.",
       "gotchas": "Because the style is set to MultiLine, a new configuration with no entries is written as an empty multi-line block (`{` and `}` on separate lines), not as the single-line empty form.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ConfigDecl::rebuild_from_fields": {
-      "id": "crates/calibr-model/src/cst/types.rs:622",
+      "id": "crates/calibr-model/src/cst/types.rs:673",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: sync configuration lines with typed fields",
@@ -1018,10 +1018,10 @@
       "if_broken": "Config edits could be lost on save or would duplicate lines.",
       "gotchas": "A block that is single-line inline with no statements keeps its style, and the re-render then uses the path that drops inline entries (see ConfigDecl::rerender_all). Trivia lines are kept on purpose.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ConfigDecl::rerender_all": {
-      "id": "crates/calibr-model/src/cst/types.rs:713",
+      "id": "crates/calibr-model/src/cst/types.rs:764",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: render whole configuration declaration",
@@ -1032,7 +1032,7 @@
       "if_broken": "Configuration text would be wrong or missing entries after an edit.",
       "gotchas": "DEFECT (read from code, not run): the single-line inline style is not handled, so it falls into the block path. That path writes the stored lines, which are empty for inline blocks, so the inline entries are dropped from the raw text. ensure_eol reaches this when the configuration is the last line with no newline. The read is that this appears to drop entries; not run.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::CstItem::ensure_eol": {
       "id": "crates/calibr-model/src/cst/types.rs:1161",
@@ -1063,7 +1063,7 @@
       "file_sha16": "7a7405d40778b935"
     },
     "calibr-model::cst::types::ExternalLinkDecl::ensure_eol": {
-      "id": "crates/calibr-model/src/cst/types.rs:1058",
+      "id": "crates/calibr-model/src/cst/types.rs:1109",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: add missing external link line ending",
@@ -1074,10 +1074,10 @@
       "if_broken": "Appended links could join the next line.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ExternalLinkDecl::format_header_prefix": {
-      "id": "crates/calibr-model/src/cst/types.rs:1038",
+      "id": "crates/calibr-model/src/cst/types.rs:1089",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: format external link header",
@@ -1088,10 +1088,10 @@
       "if_broken": "External link headers would not parse back.",
       "gotchas": "The format is written bare, not quoted, which matches the parser.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ExternalLinkDecl::new": {
-      "id": "crates/calibr-model/src/cst/types.rs:1001",
+      "id": "crates/calibr-model/src/cst/types.rs:1052",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "constructor: external link declaration",
@@ -1102,10 +1102,10 @@
       "if_broken": "Generated links would not parse back to the same header.",
       "gotchas": "The format is stored as given; it is not checked against known interchange formats.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ExternalLinkDecl::rerender_all": {
-      "id": "crates/calibr-model/src/cst/types.rs:1053",
+      "id": "crates/calibr-model/src/cst/types.rs:1104",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: render whole external link declaration",
@@ -1116,10 +1116,10 @@
       "if_broken": "External link text in the saved document would be wrong.",
       "gotchas": "The parameter map is rendered only when no stored lines exist; see render_kv_block.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ExternalLinkDecl::with_content_blake3": {
-      "id": "crates/calibr-model/src/cst/types.rs:1023",
+      "id": "crates/calibr-model/src/cst/types.rs:1074",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set external link digest",
@@ -1130,10 +1130,10 @@
       "if_broken": "Change detection for external files would be wrong or missing.",
       "gotchas": "The digest is not checked to be hexadecimal or of the right length.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ExternalLinkDecl::with_param": {
-      "id": "crates/calibr-model/src/cst/types.rs:1030",
+      "id": "crates/calibr-model/src/cst/types.rs:1081",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set one external link parameter",
@@ -1144,10 +1144,10 @@
       "if_broken": "Link parameters could be missing from the saved text.",
       "gotchas": "Clearing the stored lines also removes comment lines inside the link block, which are not regenerated.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::ensure_eol": {
-      "id": "crates/calibr-model/src/cst/types.rs:566",
+      "id": "crates/calibr-model/src/cst/types.rs:617",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: add missing feature line ending",
@@ -1158,10 +1158,10 @@
       "if_broken": "Appended features could join the next line, or the closing brace would be missing its newline.",
       "gotchas": "Depends on the return value of BlockMeta::ensure_eol; a None leaves the text unchanged.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::format_header_prefix": {
-      "id": "crates/calibr-model/src/cst/types.rs:404",
+      "id": "crates/calibr-model/src/cst/types.rs:455",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: format feature header",
@@ -1172,10 +1172,10 @@
       "if_broken": "Feature headers would not parse back to the same modifiers.",
       "gotchas": "Modifier order is fixed (suppressed, body, deps), which can differ from the order in an original file; the raw text is replaced on re-render.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::new": {
-      "id": "crates/calibr-model/src/cst/types.rs:345",
+      "id": "crates/calibr-model/src/cst/types.rs:396",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "constructor: feature declaration",
@@ -1186,10 +1186,10 @@
       "if_broken": "Every generated feature would have the wrong header or no valid raw text.",
       "gotchas": "Kind and name are stored as given. The kind is not checked against known feature kinds here.",
       "cases": "Resolved callers: 49 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::rerender_all": {
-      "id": "crates/calibr-model/src/cst/types.rs:424",
+      "id": "crates/calibr-model/src/cst/types.rs:475",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: render whole feature declaration",
@@ -1200,10 +1200,10 @@
       "if_broken": "Feature text in the saved document would be wrong, including missing closing braces.",
       "gotchas": "DEFECT (read from code, not run): when the style is MultiLine and no lines are stored, the generated entries are written without the closing text, so the block is never closed. The inline style writes parameters in BTreeMap key order, so the original order is lost. Read from cst/types.rs around lines 461-481.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::rerender_header_only": {
-      "id": "crates/calibr-model/src/cst/types.rs:484",
+      "id": "crates/calibr-model/src/cst/types.rs:535",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: re-render feature header and keep block lines",
@@ -1214,10 +1214,10 @@
       "if_broken": "Header edits could drop block lines or leave the header stale.",
       "gotchas": "For a multi-line block, parameters that have no stored line are not written, because only the stored lines are emitted. Callers must keep the stored lines in step with the map.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::set_param_value": {
-      "id": "crates/calibr-model/src/cst/types.rs:501",
+      "id": "crates/calibr-model/src/cst/types.rs:552",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: set or remove one feature parameter",
@@ -1228,10 +1228,10 @@
       "if_broken": "Parameter edits would not appear in the saved text, or would appear on the wrong line.",
       "gotchas": "An inline block (`{ a = 1 }`) is not converted to a multi-line block here; the value is added to the map and shows up only through the inline branch of rerender_all. Newly appended lines use the block's opening ending, or LF when that ending is empty.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::with_body": {
-      "id": "crates/calibr-model/src/cst/types.rs:370",
+      "id": "crates/calibr-model/src/cst/types.rs:421",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set feature body",
@@ -1242,10 +1242,10 @@
       "if_broken": "Features could be attached to the wrong body or lose their body in the saved text.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::with_deps": {
-      "id": "crates/calibr-model/src/cst/types.rs:377",
+      "id": "crates/calibr-model/src/cst/types.rs:428",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set feature dependencies",
@@ -1256,10 +1256,10 @@
       "if_broken": "Dependencies would be lost or written incorrectly, which changes the rebuild order.",
       "gotchas": "The list is stored as given. Duplicates and self-references are not checked here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::with_param": {
-      "id": "crates/calibr-model/src/cst/types.rs:384",
+      "id": "crates/calibr-model/src/cst/types.rs:435",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set one feature parameter",
@@ -1270,10 +1270,10 @@
       "if_broken": "The parameter would be missing or the wrong text would be written.",
       "gotchas": "The key and value are not checked for identifier or expression syntax.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::with_params": {
-      "id": "crates/calibr-model/src/cst/types.rs:392",
+      "id": "crates/calibr-model/src/cst/types.rs:443",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: replace all feature parameters",
@@ -1284,10 +1284,10 @@
       "if_broken": "A feature with parameters could be written without its closing brace, so the document would not parse.",
       "gotchas": "DEFECT (read from code, not run): with a non-empty map, rerender_all takes the MultiLine branch with empty stored lines. That branch writes the entry lines and never writes the closing text, so the raw text has no `}`. The single caller is a decode path, so a restored feature with parameters would have unclosed raw text. The non-empty case is the one that reaches this branch.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::FeatureDecl::with_suppressed": {
-      "id": "crates/calibr-model/src/cst/types.rs:363",
+      "id": "crates/calibr-model/src/cst/types.rs:414",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set feature suppression",
@@ -1298,7 +1298,7 @@
       "if_broken": "The suppressed modifier would be missing or wrong in the document.",
       "gotchas": "Only the header changes on re-render for a block with stored lines, because rerender_all keeps them.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::HeaderLine::ensure_eol": {
       "id": "crates/calibr-model/src/cst/types.rs:118",
@@ -1312,7 +1312,7 @@
       "if_broken": "Appended lines could join onto the previous line.",
       "gotchas": "Only an empty ending is filled; an existing LF or CRLF is kept.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::HeaderLine::new": {
       "id": "crates/calibr-model/src/cst/types.rs:89",
@@ -1326,7 +1326,7 @@
       "if_broken": "Generated headers would have wrong or missing text.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::HeaderLine::rerender": {
       "id": "crates/calibr-model/src/cst/types.rs:102",
@@ -1340,7 +1340,7 @@
       "if_broken": "Header text written back to the document would not match the directive.",
       "gotchas": "Rendering does not check the directive value; the parser is where values are validated.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::HeaderLine::set_directive": {
       "id": "crates/calibr-model/src/cst/types.rs:113",
@@ -1354,10 +1354,10 @@
       "if_broken": "Header edits would be lost or would change the layout of the line.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::MateDecl::ensure_eol": {
-      "id": "crates/calibr-model/src/cst/types.rs:909",
+      "id": "crates/calibr-model/src/cst/types.rs:960",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: add missing mate line ending",
@@ -1368,10 +1368,10 @@
       "if_broken": "Appended mates could join the next line.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::MateDecl::format_header_prefix": {
-      "id": "crates/calibr-model/src/cst/types.rs:890",
+      "id": "crates/calibr-model/src/cst/types.rs:941",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: format mate header",
@@ -1382,10 +1382,10 @@
       "if_broken": "Mate headers would not parse back to the same flags.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::MateDecl::new": {
-      "id": "crates/calibr-model/src/cst/types.rs:859",
+      "id": "crates/calibr-model/src/cst/types.rs:910",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "constructor: mate declaration",
@@ -1396,10 +1396,10 @@
       "if_broken": "Generated mates would not parse back to the same header.",
       "gotchas": "The kind is stored as given and is not checked against known mate kinds.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::MateDecl::rerender_all": {
-      "id": "crates/calibr-model/src/cst/types.rs:904",
+      "id": "crates/calibr-model/src/cst/types.rs:955",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: render whole mate declaration",
@@ -1410,10 +1410,10 @@
       "if_broken": "Mate text in the saved document would be wrong.",
       "gotchas": "The parameter map is rendered only when no stored lines exist; see render_kv_block.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::MateDecl::with_param": {
-      "id": "crates/calibr-model/src/cst/types.rs:882",
+      "id": "crates/calibr-model/src/cst/types.rs:933",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set one mate parameter",
@@ -1424,10 +1424,10 @@
       "if_broken": "Mate parameters could be missing from the saved text.",
       "gotchas": "Clearing the stored lines also removes any comment lines inside the mate block, which are not regenerated.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::MateDecl::with_suppressed": {
-      "id": "crates/calibr-model/src/cst/types.rs:875",
+      "id": "crates/calibr-model/src/cst/types.rs:926",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set mate suppression",
@@ -1438,10 +1438,10 @@
       "if_broken": "The suppressed modifier would be missing or wrong in the saved text.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ModelStateDecl::ensure_eol": {
-      "id": "crates/calibr-model/src/cst/types.rs:970",
+      "id": "crates/calibr-model/src/cst/types.rs:1021",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "mutator: add missing model state line ending",
@@ -1452,10 +1452,10 @@
       "if_broken": "Appended model states could join the next line.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ModelStateDecl::format_header_prefix": {
-      "id": "crates/calibr-model/src/cst/types.rs:956",
+      "id": "crates/calibr-model/src/cst/types.rs:1007",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: format model state header",
@@ -1466,10 +1466,10 @@
       "if_broken": "Model state headers would not parse back.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ModelStateDecl::new": {
-      "id": "crates/calibr-model/src/cst/types.rs:934",
+      "id": "crates/calibr-model/src/cst/types.rs:985",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "constructor: model state declaration",
@@ -1480,10 +1480,10 @@
       "if_broken": "Generated model states would not parse back to the same header.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ModelStateDecl::rerender_all": {
-      "id": "crates/calibr-model/src/cst/types.rs:965",
+      "id": "crates/calibr-model/src/cst/types.rs:1016",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: render whole model state declaration",
@@ -1494,10 +1494,10 @@
       "if_broken": "Model state text in the saved document would be wrong.",
       "gotchas": "The override map is rendered only when no stored lines exist; see render_kv_block.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ModelStateDecl::with_override": {
-      "id": "crates/calibr-model/src/cst/types.rs:948",
+      "id": "crates/calibr-model/src/cst/types.rs:999",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "builder: set one model state override",
@@ -1508,7 +1508,7 @@
       "if_broken": "Overrides could be missing from the saved text.",
       "gotchas": "Clearing the stored lines also removes comment lines inside the block, which are not regenerated. Overrides are plain text and are not checked here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ParamDecl::ensure_eol": {
       "id": "crates/calibr-model/src/cst/types.rs:170",
@@ -1522,7 +1522,7 @@
       "if_broken": "Appended lines could join onto this one.",
       "gotchas": "Only an empty ending is filled.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ParamDecl::new": {
       "id": "crates/calibr-model/src/cst/types.rs:144",
@@ -1536,7 +1536,7 @@
       "if_broken": "Generated parameter lines would not parse back to the same declaration.",
       "gotchas": "Neither the name nor the expression is validated here. Invalid text would be rendered as given.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ParamDecl::rerender": {
       "id": "crates/calibr-model/src/cst/types.rs:158",
@@ -1550,7 +1550,7 @@
       "if_broken": "Parameter edits would not be written to the document.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::ParamDecl::set_expr": {
       "id": "crates/calibr-model/src/cst/types.rs:165",
@@ -1564,10 +1564,10 @@
       "if_broken": "Parameter value edits would not reach the document text.",
       "gotchas": "The new expression is stored as given. This function does not check it.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::format_deps_list": {
-      "id": "crates/calibr-model/src/cst/types.rs:312",
+      "id": "crates/calibr-model/src/cst/types.rs:363",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: format dependency id list",
@@ -1578,10 +1578,10 @@
       "if_broken": "Dependency lists would not parse back to the same ids.",
       "gotchas": "An empty list gives an empty string; the caller skips the modifier in that case.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::cst::types::render_kv_block": {
-      "id": "crates/calibr-model/src/cst/types.rs:1065",
+      "id": "crates/calibr-model/src/cst/types.rs:1116",
       "layer": 2,
       "file": "crates/calibr-model/src/cst/types.rs",
       "character": "helper: render key-value declaration block",
@@ -1592,7 +1592,7 @@
       "if_broken": "Component, mate, model state and external link text would be wrong after an edit.",
       "gotchas": "When stored lines exist, the entries map is not read, so a change to the map alone is not written. Every caller that changes the map first clears the stored lines to force regeneration. Generated lines always end in LF, not the document's ending.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "7a7405d40778b935"
+      "file_sha16": "bcc470e9f34769da"
     },
     "calibr-model::dag::FeatureDag::active_dependents": {
       "id": "crates/calibr-model/src/dag.rs:232",
@@ -1749,7 +1749,7 @@
       "file_sha16": "a499b85bd2a3b9c5"
     },
     "calibr-model::expr::BinaryOp::precedence": {
-      "id": "crates/calibr-model/src/expr.rs:44",
+      "id": "crates/calibr-model/src/expr.rs:50",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: operator binding strength",
@@ -1760,10 +1760,10 @@
       "if_broken": "Formatted output could lose or add parentheses and change meaning on reparse.",
       "gotchas": "Used through Expr::precedence and fmt_with_prec, which set their own minimums for each operand side.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::BinaryOp::symbol": {
-      "id": "crates/calibr-model/src/expr.rs:34",
+      "id": "crates/calibr-model/src/expr.rs:40",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "formatting: operator symbol",
@@ -1774,10 +1774,10 @@
       "if_broken": "Formatted expressions would use the wrong operator text.",
       "gotchas": "Used by fmt_with_prec (expr.rs line 323); calls.csv does not resolve that use.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::BuiltinFn::as_str": {
-      "id": "crates/calibr-model/src/expr.rs:112",
+      "id": "crates/calibr-model/src/expr.rs:118",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "formatting: built-in function name",
@@ -1788,10 +1788,10 @@
       "if_broken": "Printed calls would not reparse, and error text would name the wrong function.",
       "gotchas": "Must stay in step with from_name; the two lists are written by hand.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::BuiltinFn::from_name": {
-      "id": "crates/calibr-model/src/expr.rs:131",
+      "id": "crates/calibr-model/src/expr.rs:137",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "parser: function name lookup",
@@ -1802,10 +1802,10 @@
       "if_broken": "A valid call would be rejected, or an unknown name would be accepted.",
       "gotchas": "Names are case-sensitive, so Sin does not match. pi and tau are not functions and are not listed here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Expr::collect_params": {
-      "id": "crates/calibr-model/src/expr.rs:215",
+      "id": "crates/calibr-model/src/expr.rs:221",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: recursive parameter-name collector",
@@ -1816,10 +1816,10 @@
       "if_broken": "Some dependencies would be missed.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Expr::eval": {
-      "id": "crates/calibr-model/src/expr.rs:235",
+      "id": "crates/calibr-model/src/expr.rs:241",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "evaluator: expression to Quantity",
@@ -1830,10 +1830,10 @@
       "if_broken": "Parameters would have wrong values or dimensions.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Expr::eval_inner": {
-      "id": "crates/calibr-model/src/expr.rs:239",
+      "id": "crates/calibr-model/src/expr.rs:245",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "evaluator: recursive node evaluation",
@@ -1844,10 +1844,10 @@
       "if_broken": "Results could carry the wrong dimension or value.",
       "gotchas": "Unary plus returns the operand unchanged without checking it. Binary operators are all checked, so mixed-dimension sums fail with DimensionMismatch.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Expr::fmt": {
-      "id": "crates/calibr-model/src/expr.rs:346",
+      "id": "crates/calibr-model/src/expr.rs:352",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "formatting: Display for Expr",
@@ -1858,10 +1858,10 @@
       "if_broken": "Canonical text would be wrong everywhere it is printed.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Expr::fmt_with_prec": {
-      "id": "crates/calibr-model/src/expr.rs:286",
+      "id": "crates/calibr-model/src/expr.rs:292",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "formatting: canonical text with minimal parentheses",
@@ -1872,7 +1872,7 @@
       "if_broken": "Canonical text and hashes would change, or reparsed expressions would differ.",
       "gotchas": "Quantity literals print as value then unit symbol. Negative zero prints as zero through format_clean_f64.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Expr::parse": {
       "id": "crates/calibr-model/src/expr.rs:195",
@@ -1889,7 +1889,7 @@
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::Expr::precedence": {
-      "id": "crates/calibr-model/src/expr.rs:274",
+      "id": "crates/calibr-model/src/expr.rs:280",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: node binding strength",
@@ -1900,10 +1900,10 @@
       "if_broken": "Printed expressions could gain or lose parentheses.",
       "gotchas": "Called only from fmt_with_prec, so calls.csv may not resolve it.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Expr::referenced_params": {
-      "id": "crates/calibr-model/src/expr.rs:209",
+      "id": "crates/calibr-model/src/expr.rs:215",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "query: parameter names used by an expression",
@@ -1914,10 +1914,10 @@
       "if_broken": "Missing edges would make evaluation run before a dependency is ready.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::MathConst::as_str": {
-      "id": "crates/calibr-model/src/expr.rs:63",
+      "id": "crates/calibr-model/src/expr.rs:69",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "formatting: constant keyword",
@@ -1928,10 +1928,10 @@
       "if_broken": "A printed constant would not reparse to the same constant.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::MathConst::value": {
-      "id": "crates/calibr-model/src/expr.rs:70",
+      "id": "crates/calibr-model/src/expr.rs:76",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: numeric value of a constant",
@@ -1942,10 +1942,10 @@
       "if_broken": "Every expression that uses pi or tau would evaluate to the wrong number.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 11 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::default": {
-      "id": "crates/calibr-model/src/expr.rs:799",
+      "id": "crates/calibr-model/src/expr.rs:850",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "constructor: empty table with millimetre default",
@@ -1956,10 +1956,10 @@
       "if_broken": "Empty tables would report a different default unit.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::default_unit": {
-      "id": "crates/calibr-model/src/expr.rs:825",
+      "id": "crates/calibr-model/src/expr.rs:876",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "accessor: default unit",
@@ -1970,10 +1970,10 @@
       "if_broken": "Callers would see the wrong unit.",
       "gotchas": "Reports the unit only; the value is not used for evaluation (see from_exprs_with_unit).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::eval_expr": {
-      "id": "crates/calibr-model/src/expr.rs:943",
+      "id": "crates/calibr-model/src/expr.rs:994",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "evaluator: ad hoc expression against resolved values",
@@ -1984,10 +1984,10 @@
       "if_broken": "Ad hoc expressions would give wrong results or accept unknown names.",
       "gotchas": "Parse errors come back as ExprSyntax with the full text. Unknown names fail with UnknownParameter.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::eval_order": {
-      "id": "crates/calibr-model/src/expr.rs:938",
+      "id": "crates/calibr-model/src/expr.rs:989",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "accessor: evaluation order",
@@ -1998,10 +1998,10 @@
       "if_broken": "Callers would report a wrong dependency order.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::expr": {
-      "id": "crates/calibr-model/src/expr.rs:923",
+      "id": "crates/calibr-model/src/expr.rs:974",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "accessor: parsed expression by name",
@@ -2012,10 +2012,10 @@
       "if_broken": "Callers would inspect the wrong expression.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::from_exprs": {
-      "id": "crates/calibr-model/src/expr.rs:830",
+      "id": "crates/calibr-model/src/expr.rs:881",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "constructor: table from expressions with millimetre default",
@@ -2026,10 +2026,10 @@
       "if_broken": "Parameters would resolve against the wrong default.",
       "gotchas": "Since the default unit is not applied to bare numbers, the millimetre choice has no effect on values here.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::from_exprs_with_unit": {
-      "id": "crates/calibr-model/src/expr.rs:835",
+      "id": "crates/calibr-model/src/expr.rs:886",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "constructor: resolved parameter table",
@@ -2040,10 +2040,10 @@
       "if_broken": "Parameters would evaluate in the wrong order or with the wrong values, and cycles could go unreported.",
       "gotchas": "default_unit is stored on the returned table but never used for evaluation, so bare numbers are dimensionless even when the document declares a unit. A self-reference counts as a cycle.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::get": {
-      "id": "crates/calibr-model/src/expr.rs:918",
+      "id": "crates/calibr-model/src/expr.rs:969",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "accessor: resolved quantity by name",
@@ -2054,10 +2054,10 @@
       "if_broken": "Features would read the wrong dimension or value.",
       "gotchas": "Returns None for unknown names; the caller must decide how to report that.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::new": {
-      "id": "crates/calibr-model/src/expr.rs:812",
+      "id": "crates/calibr-model/src/expr.rs:863",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "constructor: empty table",
@@ -2068,10 +2068,10 @@
       "if_broken": "Empty tables would differ from the default.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::raw_exprs": {
-      "id": "crates/calibr-model/src/expr.rs:933",
+      "id": "crates/calibr-model/src/expr.rs:984",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "accessor: raw expression text",
@@ -2082,10 +2082,10 @@
       "if_broken": "Callers would see the wrong source text.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::values": {
-      "id": "crates/calibr-model/src/expr.rs:928",
+      "id": "crates/calibr-model/src/expr.rs:979",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "accessor: all resolved quantities",
@@ -2096,10 +2096,10 @@
       "if_broken": "Callers would see a stale or incomplete map.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::ParameterTable::with_default_unit": {
-      "id": "crates/calibr-model/src/expr.rs:818",
+      "id": "crates/calibr-model/src/expr.rs:869",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "builder: set default unit",
@@ -2110,10 +2110,10 @@
       "if_broken": "The default would not be stored.",
       "gotchas": "The stored unit is never read by any evaluation in this file. Bare numbers stay dimensionless, so this setting has no effect on values (see from_exprs_with_unit).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Parser::is_eof": {
-      "id": "crates/calibr-model/src/expr.rs:501",
+      "id": "crates/calibr-model/src/expr.rs:509",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: end of input test",
@@ -2124,7 +2124,7 @@
       "if_broken": "Trailing junk could be accepted silently.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Parser::new": {
       "id": "crates/calibr-model/src/expr.rs:493",
@@ -2197,7 +2197,7 @@
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::Parser::parse_number_or_quantity": {
-      "id": "crates/calibr-model/src/expr.rs:637",
+      "id": "crates/calibr-model/src/expr.rs:685",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "parser: number with optional unit",
@@ -2208,7 +2208,7 @@
       "if_broken": "Literal values or units would be wrong, and bad input would be accepted.",
       "gotchas": "A stray exponent marker such as 1e with no digits is backtracked, so the letter is then read as a unit name and fails as an unknown unit. Overflow such as 1e400 fails as NonFiniteValue rather than a syntax error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Parser::parse_power": {
       "id": "crates/calibr-model/src/expr.rs:597",
@@ -2253,7 +2253,7 @@
       "file_sha16": "0ee0739bcee3bee5"
     },
     "calibr-model::expr::Parser::peek": {
-      "id": "crates/calibr-model/src/expr.rs:505",
+      "id": "crates/calibr-model/src/expr.rs:513",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: next byte",
@@ -2264,10 +2264,10 @@
       "if_broken": "The grammar would misread operators and delimiters.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 9 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Parser::read_ident": {
-      "id": "crates/calibr-model/src/expr.rs:708",
+      "id": "crates/calibr-model/src/expr.rs:756",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: identifier reader",
@@ -2278,10 +2278,10 @@
       "if_broken": "Names and units would be cut short or include extra characters.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Parser::remaining": {
-      "id": "crates/calibr-model/src/expr.rs:509",
+      "id": "crates/calibr-model/src/expr.rs:517",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: unparsed tail of the input",
@@ -2292,10 +2292,10 @@
       "if_broken": "The error would show the wrong tail text.",
       "gotchas": "The slice is taken from a byte position. The parser only advances over ASCII bytes, so the position stays on a character boundary (reasoned from the code, not run).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Parser::skip_ws": {
-      "id": "crates/calibr-model/src/expr.rs:513",
+      "id": "crates/calibr-model/src/expr.rs:521",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: skip ASCII whitespace",
@@ -2306,10 +2306,10 @@
       "if_broken": "Valid spacing would cause parse errors.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::Parser::syntax_error": {
-      "id": "crates/calibr-model/src/expr.rs:523",
+      "id": "crates/calibr-model/src/expr.rs:531",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: syntax error builder",
@@ -2320,10 +2320,10 @@
       "if_broken": "Error reports would be missing or point at the wrong input.",
       "gotchas": "The error always carries the whole expression, not the offending token.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::dfs_param_cycle": {
-      "id": "crates/calibr-model/src/expr.rs:967",
+      "id": "crates/calibr-model/src/expr.rs:1018",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: recursive cycle search step",
@@ -2334,10 +2334,10 @@
       "if_broken": "Cycles could go unreported, or reported with a wrong path.",
       "gotchas": "The returned path starts and ends with the same name, which the unit test in this file relies on.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::eval_builtin": {
-      "id": "crates/calibr-model/src/expr.rs:376",
+      "id": "crates/calibr-model/src/expr.rs:382",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "evaluator: built-in function dispatch",
@@ -2348,10 +2348,10 @@
       "if_broken": "Functions could accept the wrong dimensions or return wrong values.",
       "gotchas": "Several match arms have an unreachable fallback that returns NonFiniteValue. That would hide a mistake if a new function were added to the enum without a matching arm. Per-function error text is produced inline.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::expect_one_arg": {
-      "id": "crates/calibr-model/src/expr.rs:356",
+      "id": "crates/calibr-model/src/expr.rs:362",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: single argument check",
@@ -2362,10 +2362,10 @@
       "if_broken": "A one-argument function could get the wrong value or silently ignore extra arguments.",
       "gotchas": "Arity is already checked at parse time, so this check is a second guard.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::find_param_cycle": {
-      "id": "crates/calibr-model/src/expr.rs:949",
+      "id": "crates/calibr-model/src/expr.rs:1000",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "helper: find one parameter cycle",
@@ -2376,10 +2376,10 @@
       "if_broken": "The error would show a wrong or empty path.",
       "gotchas": "An empty Vec is returned silently when no cycle is found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::format_clean_f64": {
-      "id": "crates/calibr-model/src/expr.rs:351",
+      "id": "crates/calibr-model/src/expr.rs:357",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "formatting: float without negative zero",
@@ -2390,10 +2390,10 @@
       "if_broken": "Canonical text and content hashes could change for zero values.",
       "gotchas": "Relies on the default float Display output, which is exact but not a fixed-width format.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::is_valid_param_name": {
-      "id": "crates/calibr-model/src/expr.rs:472",
+      "id": "crates/calibr-model/src/expr.rs:478",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "predicate: legal parameter name",
@@ -2404,10 +2404,10 @@
       "if_broken": "Invalid names would reach the document, or constants could be shadowed.",
       "gotchas": "Built-in function names such as sin are accepted as parameter names; the parser only treats an identifier as a call when it is followed by an opening parenthesis.",
       "cases": "Resolved callers: 11 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::require_dimensionless": {
-      "id": "crates/calibr-model/src/expr.rs:366",
+      "id": "crates/calibr-model/src/expr.rs:372",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "guard: dimensionless argument",
@@ -2418,10 +2418,10 @@
       "if_broken": "A dimensioned value could pass into a function that expects a plain number.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::expr::validate_arity": {
-      "id": "crates/calibr-model/src/expr.rs:762",
+      "id": "crates/calibr-model/src/expr.rs:813",
       "layer": 4,
       "file": "crates/calibr-model/src/expr.rs",
       "character": "guard: function argument count",
@@ -2432,7 +2432,7 @@
       "if_broken": "Calls with the wrong argument count would reach evaluation.",
       "gotchas": "Evaluation also checks counts (expect_one_arg, atan2 and min/max branches), so the two checks must stay in step.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0ee0739bcee3bee5"
+      "file_sha16": "de00c54ba0846315"
     },
     "calibr-model::units::Dimension::checked_div": {
       "id": "crates/calibr-model/src/units.rs:187",
@@ -3485,7 +3485,7 @@
       "file_sha16": "305c6f33b90a6683"
     },
     "calibr-model::error::ErrorContext::fmt": {
-      "id": "crates/calibr-model/src/error.rs:202",
+      "id": "crates/calibr-model/src/error.rs:206",
       "layer": 6,
       "file": "crates/calibr-model/src/error.rs",
       "character": "formatting: Display for ErrorContext",
@@ -3496,10 +3496,10 @@
       "if_broken": "Context text would be missing from messages that use it.",
       "gotchas": "ErrorContext is re-exported from lib.rs, and a grep of /home/user/calibr found no other use of the type in the workspace.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "9f321e6cfeb70428"
+      "file_sha16": "6a9e23823d510c06"
     },
     "calibr-model::error::ModelError::format_cycle": {
-      "id": "crates/calibr-model/src/error.rs:192",
+      "id": "crates/calibr-model/src/error.rs:196",
       "layer": 6,
       "file": "crates/calibr-model/src/error.rs",
       "character": "helper: public feature cycle formatter",
@@ -3510,7 +3510,7 @@
       "if_broken": "Callers would show a different cycle text than the error itself.",
       "gotchas": "Only covers feature cycles; parameter cycles have no public formatter here.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "9f321e6cfeb70428"
+      "file_sha16": "6a9e23823d510c06"
     },
     "calibr-model::error::format_feature_cycle": {
       "id": "crates/calibr-model/src/error.rs:11",
@@ -3524,7 +3524,7 @@
       "if_broken": "The error message would show a wrong or empty cycle path.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "9f321e6cfeb70428"
+      "file_sha16": "6a9e23823d510c06"
     },
     "calibr-model::error::format_feature_list": {
       "id": "crates/calibr-model/src/error.rs:23",
@@ -3538,7 +3538,7 @@
       "if_broken": "The error message would list the wrong dependents.",
       "gotchas": "The thiserror attribute on FeatureHasActiveDependents calls this, which may not be counted in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "9f321e6cfeb70428"
+      "file_sha16": "6a9e23823d510c06"
     },
     "calibr-model::error::format_param_cycle": {
       "id": "crates/calibr-model/src/error.rs:19",
@@ -3552,7 +3552,7 @@
       "if_broken": "The error message would show a wrong or empty cycle path.",
       "gotchas": "The thiserror attribute on ParameterCycle (error.rs line 54) calls this, which may not be counted as a call in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "9f321e6cfeb70428"
+      "file_sha16": "6a9e23823d510c06"
     },
     "calibr-model::ids::BodyId::fmt": {
       "id": "crates/calibr-model/src/ids.rs:24",

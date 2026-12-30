@@ -12,7 +12,7 @@
   },
   "nodes": {
     "calibr-io::dxf::DxfExportConfig::default": {
-      "id": "crates/calibr-io/src/dxf.rs:858",
+      "id": "crates/calibr-io/src/dxf.rs:868",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "default constructor: export layer '0' and millimetre unit",
@@ -23,7 +23,7 @@
       "if_broken": "A wrong default unit would scale every profile export.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (calibr-app::document::export_scene_with_eval_and_meshes).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::export_dxf_document": {
       "id": "crates/calibr-io/src/dxf.rs:186",
@@ -54,7 +54,7 @@
       "file_sha16": "2db6c42bd876db64"
     },
     "calibr-io::dxf::normalize_deg": {
-      "id": "crates/calibr-io/src/dxf.rs:1044",
+      "id": "crates/calibr-io/src/dxf.rs:1071",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: wraps an angle in degrees into [0, 360)",
@@ -65,10 +65,10 @@
       "if_broken": "An unwrapped angle would give a wrong arc start or end in the file.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (write_dxf_segment).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::sanitize_dxf_layer": {
-      "id": "crates/calibr-io/src/dxf.rs:1031",
+      "id": "crates/calibr-io/src/dxf.rs:1058",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: cleans a layer or linetype name for DXF output",
@@ -79,10 +79,10 @@
       "if_broken": "A name with a newline would split one record into two and break the file.",
       "gotchas": "Only CR and LF are replaced; other characters pass through unchanged.",
       "cases": "Resolved callers: 3 (export_dxf_document, write_dxf_entity and export_dxf_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::write_dxf_circle": {
-      "id": "crates/calibr-io/src/dxf.rs:1019",
+      "id": "crates/calibr-io/src/dxf.rs:1046",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: writes one CIRCLE record",
@@ -93,10 +93,10 @@
       "if_broken": "A wrong radius would resize the exported circle.",
       "gotchas": "Writes Z as 0.0 only; no plane other than XY is supported.",
       "cases": "Resolved callers: 2 (write_dxf_segment and write_dxf_entity).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::write_dxf_entity": {
-      "id": "crates/calibr-io/src/dxf.rs:531",
+      "id": "crates/calibr-io/src/dxf.rs:541",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: writes one DxfEntity variant as DXF records",
@@ -107,10 +107,10 @@
       "if_broken": "A missing branch would drop that entity kind from exported blocks.",
       "gotchas": "Final two match arms not reviewed (not verified).",
       "cases": "Resolved callers: 1 (export_dxf_document, two call sites).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::write_dxf_segment": {
-      "id": "crates/calibr-io/src/dxf.rs:925",
+      "id": "crates/calibr-io/src/dxf.rs:952",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: writes one 2D profile segment as DXF records",
@@ -121,10 +121,10 @@
       "if_broken": "A reversed arc sweep would draw the arc on the wrong side.",
       "gotchas": "Spline tail lines not reviewed in detail (not verified). The spline flags always set bit 8 (planar).",
       "cases": "Resolved callers: 2 (write_dxf_entity and export_dxf_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::build_nested_profiles": {
-      "id": "crates/calibr-io/src/dxf.rs:1560",
+      "id": "crates/calibr-io/src/dxf.rs:1587",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: groups closed loops into profiles with holes by containment depth",
@@ -135,10 +135,10 @@
       "if_broken": "Wrong nesting would swap outers and holes and produce an invalid profile.",
       "gotchas": "Depth-2 loops (islands inside holes) become profiles of their own. Only direct holes are attached.",
       "cases": "Resolved callers: 2 (import_dxf_profiles and calibr-io svg::import_svg_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::chain_open_segments": {
-      "id": "crates/calibr-io/src/dxf.rs:1436",
+      "id": "crates/calibr-io/src/dxf.rs:1463",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: joins open segments into closed loops by end-point matching",
@@ -149,10 +149,10 @@
       "if_broken": "A chain that fails to close would reject the whole profile import.",
       "gotchas": "A failed chain returns an error and abandons all remaining segments, not only the open one.",
       "cases": "Resolved callers: 1 (import_dxf_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::decode_dxf_doc_entity": {
-      "id": "crates/calibr-io/src/dxf.rs:684",
+      "id": "crates/calibr-io/src/dxf.rs:694",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: decodes one ENTITIES record into a DxfEntity",
@@ -163,10 +163,10 @@
       "if_broken": "A missing code error would reject the whole file, and an unhandled kind is dropped here.",
       "gotchas": "Later kinds (LWPOLYLINE, SPLINE and others) not reviewed in detail (not verified).",
       "cases": "Resolved callers: 1 (import_dxf_document).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::decode_dxf_entity": {
-      "id": "crates/calibr-io/src/dxf.rs:1153",
+      "id": "crates/calibr-io/src/dxf.rs:1180",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: decodes one profile record into closed loops or open segments",
@@ -177,10 +177,10 @@
       "if_broken": "A missed kind would drop geometry silently from the imported profile.",
       "gotchas": "Unsupported record kinds (for example TEXT or HATCH) are dropped without a message. Zero-length lines are dropped silently. The ARC missing-code branch was read only in part.",
       "cases": "Resolved callers: 1 (parse_dxf_entities).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::decode_dxf_insert": {
-      "id": "crates/calibr-io/src/dxf.rs:655",
+      "id": "crates/calibr-io/src/dxf.rs:665",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: decodes one INSERT block reference",
@@ -191,10 +191,10 @@
       "if_broken": "A misread scale or position would shift every instance of the block.",
       "gotchas": "Missing position or scale codes fall back to 0 or 1 without an error. Scale z (43) is not read.",
       "cases": "Resolved callers: 1 (import_dxf_document).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::decode_dxf_layer": {
-      "id": "crates/calibr-io/src/dxf.rs:604",
+      "id": "crates/calibr-io/src/dxf.rs:614",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: decodes one LAYER table record",
@@ -205,10 +205,10 @@
       "if_broken": "A bad colour would make the import fail with a parse error for the whole file.",
       "gotchas": "Records without a name are skipped silently.",
       "cases": "Resolved callers: 1 (import_dxf_document).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::decode_dxf_ltype": {
-      "id": "crates/calibr-io/src/dxf.rs:636",
+      "id": "crates/calibr-io/src/dxf.rs:646",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: decodes one LTYPE table record",
@@ -219,10 +219,10 @@
       "if_broken": "A bad pattern value would fail the whole import.",
       "gotchas": "Records without a name are skipped silently.",
       "cases": "Resolved callers: 1 (import_dxf_document).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::decode_dxf_lwpolyline": {
-      "id": "crates/calibr-io/src/dxf.rs:1326",
+      "id": "crates/calibr-io/src/dxf.rs:1353",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: decodes an LWPOLYLINE into open or closed profile segments",
@@ -233,10 +233,10 @@
       "if_broken": "A wrong bulge conversion would give the wrong arc for that edge.",
       "gotchas": "A closed polyline's segments go to the open list and are chained later instead of becoming a closed loop directly. Polylines with fewer than two vertices are dropped silently.",
       "cases": "Resolved callers: 1 (decode_dxf_entity).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::decode_dxf_spline": {
-      "id": "crates/calibr-io/src/dxf.rs:1245",
+      "id": "crates/calibr-io/src/dxf.rs:1272",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: decodes a SPLINE record into a NURBS curve",
@@ -247,10 +247,10 @@
       "if_broken": "A wrong weight or knot list would bend the imported curve incorrectly.",
       "gotchas": "Fit-point splines (no control points) return an error instead of being fitted. Knot count is not checked here; NurbsCurve2d::from_cartesian_weights performs that check.",
       "cases": "Resolved callers: 2 (decode_dxf_entity and decode_dxf_doc_entity).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::dist2": {
-      "id": "crates/calibr-io/src/dxf.rs:1673",
+      "id": "crates/calibr-io/src/dxf.rs:1700",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: Euclidean distance between two 2D points",
@@ -261,10 +261,10 @@
       "if_broken": "A wrong distance would mis-chain or drop segments.",
       "gotchas": "Despite the name, this returns the distance, not the squared distance. Callers compare it to tolerances that are lengths, so the behaviour is consistent but the name is misleading.",
       "cases": "Resolved callers: 5 (decode_dxf_entity, decode_dxf_spline, chain_open_segments, find_next_segment and snap_chain_gaps).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::dxf_missing": {
-      "id": "crates/calibr-io/src/dxf.rs:1700",
+      "id": "crates/calibr-io/src/dxf.rs:1727",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: builds the error for a missing required DXF group code",
@@ -275,10 +275,10 @@
       "if_broken": "An unclear message would make a bad DXF file hard to diagnose.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (decode_dxf_entity, decode_dxf_doc_entity and decode_dxf_spline).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::find_next_segment": {
-      "id": "crates/calibr-io/src/dxf.rs:1489",
+      "id": "crates/calibr-io/src/dxf.rs:1516",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: finds the nearest unused segment end near a point",
@@ -289,10 +289,10 @@
       "if_broken": "A wrong pick would join the wrong segments into one loop.",
       "gotchas": "Only the 3x3 bucket neighbourhood is searched, so a match more than one bucket away is missed.",
       "cases": "Resolved callers: 1 (chain_open_segments).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::import_dxf_document": {
-      "id": "crates/calibr-io/src/dxf.rs:287",
+      "id": "crates/calibr-io/src/dxf.rs:297",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "DXF reader: parses a DXF file into a DxfDocument with a section state machine",
@@ -303,10 +303,10 @@
       "if_broken": "A wrong unit or missed entity would silently change imported geometry scale or content.",
       "gotchas": "Any $INSUNITS value other than 1 or 6, including 4 (mm) and 0 (unitless), is read as millimetre without a warning. $MEASUREMENT is ignored on import even though export writes it. A block with an empty name is dropped without an error.",
       "cases": "Resolved callers: 1 (one test).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::import_dxf_profiles": {
-      "id": "crates/calibr-io/src/dxf.rs:908",
+      "id": "crates/calibr-io/src/dxf.rs:935",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "DXF reader: imports closed and open ENTITIES loops as profiles",
@@ -317,10 +317,10 @@
       "if_broken": "A chaining or nesting error would produce wrong or missing profiles.",
       "gotchas": "Only ENTITIES is read here; BLOCKS and TABLES are ignored by this path.",
       "cases": "Resolved callers: 2 (calibr-app::document::import_file_from_disk and the interchange roundtrip test).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::loop_contains_point": {
-      "id": "crates/calibr-io/src/dxf.rs:1613",
+      "id": "crates/calibr-io/src/dxf.rs:1640",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: point-in-loop test",
@@ -331,10 +331,10 @@
       "if_broken": "A wrong result gives wrong hole assignment.",
       "gotchas": "Loops with fewer than three sample points return false.",
       "cases": "Resolved callers: 1 (build_nested_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::loop_interior_probe": {
-      "id": "crates/calibr-io/src/dxf.rs:1604",
+      "id": "crates/calibr-io/src/dxf.rs:1631",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: returns a point on a loop's first segment used for containment tests",
@@ -345,10 +345,10 @@
       "if_broken": "A probe that lies on another loop could misplace it in the hierarchy.",
       "gotchas": "The probe sits on the boundary, not in the interior, so a loop that touches another at that point could misclassify.",
       "cases": "Resolved callers: 1 (build_nested_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::parse_dxf_entities": {
-      "id": "crates/calibr-io/src/dxf.rs:1085",
+      "id": "crates/calibr-io/src/dxf.rs:1112",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: collects ENTITIES records and decodes them into loops and open segments",
@@ -359,10 +359,10 @@
       "if_broken": "Entities from other sections would be merged into the profile.",
       "gotchas": "Records from BLOCKS and TABLES are skipped by the section filter (intended).",
       "cases": "Resolved callers: 1 (import_dxf_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::parse_dxf_f64": {
-      "id": "crates/calibr-io/src/dxf.rs:1685",
+      "id": "crates/calibr-io/src/dxf.rs:1712",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: parses a finite DXF float with a labelled error",
@@ -373,10 +373,10 @@
       "if_broken": "Non-finite values would reach geometry code if this check were skipped.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 8 (decode_dxf_entity, decode_dxf_doc_entity, decode_dxf_insert, decode_dxf_spline, decode_dxf_lwpolyline, parse_lwpolyline_vertices and others).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::parse_dxf_pairs": {
-      "id": "crates/calibr-io/src/dxf.rs:1053",
+      "id": "crates/calibr-io/src/dxf.rs:1080",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: splits DXF text into (group code, value) pairs",
@@ -387,10 +387,10 @@
       "if_broken": "A misaligned pair would shift every later value and corrupt the import.",
       "gotchas": "Blank lines in the middle of the file are treated as codes and fail the parse.",
       "cases": "Resolved callers: 2 (import_dxf_document and import_dxf_profiles).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::parse_lwpolyline_vertices": {
-      "id": "crates/calibr-io/src/dxf.rs:796",
+      "id": "crates/calibr-io/src/dxf.rs:806",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: reads LWPOLYLINE vertex pairs, closed flag and bulges",
@@ -401,10 +401,10 @@
       "if_broken": "A bulge attached to the wrong vertex would bend the wrong segment.",
       "gotchas": "Bulge resets to 0 on each vertex flush, so a bulge written after a vertex's Y applies to that vertex, as intended.",
       "cases": "Resolved callers: 1 (decode_dxf_doc_entity).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::quant_2d": {
-      "id": "crates/calibr-io/src/dxf.rs:1678",
+      "id": "crates/calibr-io/src/dxf.rs:1705",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: quantises a 2D point to a grid bucket key",
@@ -415,10 +415,10 @@
       "if_broken": "A bucket size that is too small would miss neighbours across a bucket edge.",
       "gotchas": "Points that round to the same bucket share a key; the 3x3 search in find_next_segment covers the edges.",
       "cases": "Resolved callers: 2 (chain_open_segments and find_next_segment).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::sample_loop_polygon": {
-      "id": "crates/calibr-io/src/dxf.rs:1640",
+      "id": "crates/calibr-io/src/dxf.rs:1667",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: samples a profile loop into a polygon for containment tests",
@@ -429,10 +429,10 @@
       "if_broken": "Too few samples would misplace the containment answer for curved loops.",
       "gotchas": "The circle branch passes k/64 as the parameter directly, which assumes the circle domain is [0, 1]. Not verified against ProfileSegment2d::eval.",
       "cases": "Resolved callers: 1 (loop_contains_point).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::snap_chain_gaps": {
-      "id": "crates/calibr-io/src/dxf.rs:1527",
+      "id": "crates/calibr-io/src/dxf.rs:1554",
       "layer": 1,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "helper: closes small gaps between consecutive chain segments",
@@ -443,7 +443,7 @@
       "if_broken": "A snapped gap that is too large could move a vertex visibly.",
       "gotchas": "When a curve sits on either side of the gap, the gap is left open. The logic only edits Line segments.",
       "cases": "Resolved callers: 1 (chain_open_segments).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf_import::ImportedSketch2d::from_svg": {
       "id": "crates/calibr-io/src/dxf_import.rs:126",
@@ -667,10 +667,10 @@
       "if_broken": "Wrong parameter units would scale every imported dimension incorrectly.",
       "gotchas": "Top-level parameters are always written with 'mm', and dimensionless names such as angle are not special-cased at the top level (extract_xml_parameter and parse_design_json_value pass dimensionless=false). Non-finite values are skipped without a message. The last 17 lines of the function were not reviewed (not verified).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::build_box_solid": {
-      "id": "crates/calibr-io/src/f3d.rs:1248",
+      "id": "crates/calibr-io/src/f3d.rs:1401",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: builds a box solid by extruding a rectangle",
@@ -681,10 +681,10 @@
       "if_broken": "A wrong size or origin would misplace the box in the model.",
       "gotchas": "The profile plane is fixed to XY, so the extrusion always runs along +Z.",
       "cases": "Resolved callers: 2 (reconstruct_timeline_brep and one test).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::build_cylinder_solid": {
-      "id": "crates/calibr-io/src/f3d.rs:1287",
+      "id": "crates/calibr-io/src/f3d.rs:1440",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: builds a cylinder solid by extruding a circle",
@@ -695,10 +695,10 @@
       "if_broken": "A wrong radius would give the wrong hole or boss size.",
       "gotchas": "The extrusion always runs along +Z from the origin.",
       "cases": "Resolved callers: 2 (reconstruct_timeline_brep and try_overhang_coplanar_hole).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::build_sphere_solid": {
-      "id": "crates/calibr-io/src/f3d.rs:1311",
+      "id": "crates/calibr-io/src/f3d.rs:1464",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: builds a sphere solid, translated to a centre when needed",
@@ -709,10 +709,10 @@
       "if_broken": "A wrong centre would move the sphere.",
       "gotchas": "The centre test uses an absolute tolerance, so a very small model could be affected.",
       "cases": "Resolved callers: 1 (reconstruct_timeline_brep).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::check_positive": {
-      "id": "crates/calibr-io/src/f3d.rs:1239",
+      "id": "crates/calibr-io/src/f3d.rs:1392",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: rejects zero, negative and non-finite dimensions",
@@ -723,10 +723,10 @@
       "if_broken": "A zero-size primitive would reach the kernel and fail there.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (build_box_solid, build_cylinder_solid and build_sphere_solid).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::copy_solid_into": {
-      "id": "crates/calibr-io/src/f3d.rs:1508",
+      "id": "crates/calibr-io/src/f3d.rs:1661",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: copies a solid from one B-Rep model into another, with an optional translation",
@@ -737,10 +737,10 @@
       "if_broken": "Missing faces or shared-edge errors would give an open or invalid solid.",
       "gotchas": "Face-creation results are discarded with let _. Missing ids return InvalidInput.",
       "cases": "Resolved callers: 3 (build_sphere_solid, f3d_to_brep and reconstruct_timeline_brep).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::cst_kind_keyword": {
-      "id": "crates/calibr-io/src/f3d.rs:1681",
+      "id": "crates/calibr-io/src/f3d.rs:1834",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: maps a feature kind to its CST keyword",
@@ -751,10 +751,10 @@
       "if_broken": "A wrong keyword would load the wrong feature type.",
       "gotchas": "The original text of an unknown kind is saved separately as original_kind by to_calibr_cst.",
       "cases": "Resolved callers: 1 (to_calibr_cst).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::entry_basename": {
-      "id": "crates/calibr-io/src/f3d.rs:645",
+      "id": "crates/calibr-io/src/f3d.rs:784",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: returns the last path component of an archive key",
@@ -765,10 +765,10 @@
       "if_broken": "A wrong basename would skip or misclassify the entry.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (import_f3d_bytes).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::extract_xml_feature": {
-      "id": "crates/calibr-io/src/f3d.rs:874",
+      "id": "crates/calibr-io/src/f3d.rs:1013",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: reads one XML feature node into a timeline entry",
@@ -779,10 +779,10 @@
       "if_broken": "A misread feature kind would build the wrong solid or drop the feature.",
       "gotchas": "Unknown kinds are kept as Unknown and later ignored. The last 8 lines were not reviewed (not verified).",
       "cases": "Resolved callers: 2 (parse_design_xml_node, two call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::extract_xml_parameter": {
-      "id": "crates/calibr-io/src/f3d.rs:844",
+      "id": "crates/calibr-io/src/f3d.rs:983",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: reads one XML parameter node",
@@ -793,7 +793,7 @@
       "if_broken": "A wrong scale would change every expression that uses this parameter.",
       "gotchas": "Passes dimensionless=false, so a parameter named like an angle is still scaled as length.",
       "cases": "Resolved callers: 2 (parse_design_xml_node, two call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::f3d_to_brep": {
       "id": "crates/calibr-io/src/f3d.rs:318",
@@ -807,10 +807,10 @@
       "if_broken": "Wrong geometry would be imported if the STEP path were used with the wrong entries.",
       "gotchas": "The archive is unpacked a second time, duplicating work done in import_f3d_bytes. The unpack_warnings list is filled and then never read, so its warnings are lost. Any STEP import error or Euler check failure is propagated with ? and does not fall back to the timeline reconstruction.",
       "cases": "Resolved callers: 6 (same callers as import_f3d_bytes).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::feature_origin": {
-      "id": "crates/calibr-io/src/f3d.rs:1231",
+      "id": "crates/calibr-io/src/f3d.rs:1384",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: reads a feature's origin point from its parameters",
@@ -821,10 +821,10 @@
       "if_broken": "A wrong origin would move the solid away from its recorded place.",
       "gotchas": "A missing origin silently becomes the world origin.",
       "cases": "Resolved callers: 4 (reconstruct_timeline_brep call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::find_attr_ci": {
-      "id": "crates/calibr-io/src/f3d.rs:1155",
+      "id": "crates/calibr-io/src/f3d.rs:1308",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: looks up an XML or JSON attribute by name, ignoring case",
@@ -835,10 +835,10 @@
       "if_broken": "A missed attribute would drop a name, unit or value.",
       "gotchas": "The candidate list order decides between two matches with different names.",
       "cases": "Resolved callers: 4 (extract_xml_feature, parse_manifest_text, parse_design_xml_node and extract_xml_parameter).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::first_param": {
-      "id": "crates/calibr-io/src/f3d.rs:1170",
+      "id": "crates/calibr-io/src/f3d.rs:1323",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: returns the first finite parameter matching any of several names",
@@ -849,10 +849,10 @@
       "if_broken": "A wrong match would size a feature from the wrong parameter.",
       "gotchas": "Name order decides between two matches. The case-insensitive pass walks the map in sorted key order, so when two keys differ only by case the earlier sorted key wins.",
       "cases": "Resolved callers: 5 (resolve_radius, resolve_hole_radius, feature_origin, reconstruct_timeline_brep and resolve_feature_dim).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::first_solid": {
-      "id": "crates/calibr-io/src/f3d.rs:1372",
+      "id": "crates/calibr-io/src/f3d.rs:1525",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: returns the first solid id in a model",
@@ -863,7 +863,7 @@
       "if_broken": "A wrong solid would give the wrong body for later features.",
       "gotchas": "Takes the first solid, not the one the feature produced, so a model with more than one solid returns an arbitrary one.",
       "cases": "Resolved callers: 1 (reconstruct_timeline_brep).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::import_f3d_bytes": {
       "id": "crates/calibr-io/src/f3d.rs:174",
@@ -877,10 +877,10 @@
       "if_broken": "A missing manifest or parameter would import a body with the wrong dimensions or no features.",
       "gotchas": "A design JSON with bad UTF-8 or invalid JSON aborts the import (the ? operators), while a bad manifest JSON is only a warning. Design XML errors also abort. The default name is 'Untitled' here but 'Imported' in to_calibr_cst.",
       "cases": "Resolved callers: 6 (calibr-app import_file_from_disk, calibr-axp parse_import_file_to_cst, calibr-cli cmd_convert and three tests).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::is_design_metadata_name": {
-      "id": "crates/calibr-io/src/f3d.rs:650",
+      "id": "crates/calibr-io/src/f3d.rs:789",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: tests whether a file name looks like design metadata",
@@ -891,10 +891,10 @@
       "if_broken": "A missed metadata file would drop parameters and features from the import.",
       "gotchas": "Substring matching is broad, so an unrelated file with 'param' in its name is also parsed.",
       "cases": "Resolved callers: 1 (import_f3d_bytes, two call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::is_dimensionless_param_key": {
-      "id": "crates/calibr-io/src/f3d.rs:1147",
+      "id": "crates/calibr-io/src/f3d.rs:1300",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: tells whether a parameter name holds a unitless value",
@@ -905,10 +905,10 @@
       "if_broken": "A count scaled as a length would give a wrong number of instances.",
       "gotchas": "The list is fixed. Top-level parameters do not call this check, so the same names are scaled as lengths there.",
       "cases": "Resolved callers: 3 (extract_xml_feature, to_calibr_cst and parse_design_json_value).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::map_loop_edges": {
-      "id": "crates/calibr-io/src/f3d.rs:1574",
+      "id": "crates/calibr-io/src/f3d.rs:1727",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: copies the coedges of one loop into the destination model",
@@ -919,10 +919,10 @@
       "if_broken": "Duplicated edges would make the copied solid non-manifold.",
       "gotchas": "The edge cache uses the source edge id, so an edge used by two loops is copied once.",
       "cases": "Resolved callers: 1 (copy_solid_into, two call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::map_vertex": {
-      "id": "crates/calibr-io/src/f3d.rs:1610",
+      "id": "crates/calibr-io/src/f3d.rs:1763",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: copies one vertex into the destination model",
@@ -933,10 +933,10 @@
       "if_broken": "Duplicated vertices would open the copied solid.",
       "gotchas": "Missing source ids return InvalidInput.",
       "cases": "Resolved callers: 1 (map_loop_edges, two call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::model_vertex_bounds": {
-      "id": "crates/calibr-io/src/f3d.rs:1325",
+      "id": "crates/calibr-io/src/f3d.rs:1478",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: returns the axis-aligned bounds of all vertices in a model",
@@ -947,10 +947,10 @@
       "if_broken": "A wrong bound would put a hole at the wrong depth.",
       "gotchas": "An empty model returns zeros, which looks like a valid box at the origin, so the caller cannot tell it apart.",
       "cases": "Resolved callers: 2 (reconstruct_timeline_brep and try_overhang_coplanar_hole).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_bool_str": {
-      "id": "crates/calibr-io/src/f3d.rs:1140",
+      "id": "crates/calibr-io/src/f3d.rs:1293",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: reads a boolean attribute value",
@@ -961,7 +961,7 @@
       "if_broken": "A suppressed feature might be imported as active.",
       "gotchas": "calls.csv shows no callers, but extract_xml_feature uses this as a function value with is_some_and. The graph misses that use.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_design_json_value": {
       "id": "crates/calibr-io/src/f3d.rs:953",
@@ -978,7 +978,7 @@
       "file_sha16": "f571c70a4e77cae6"
     },
     "calibr-io::f3d::parse_design_xml_node": {
-      "id": "crates/calibr-io/src/f3d.rs:780",
+      "id": "crates/calibr-io/src/f3d.rs:919",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: reads a design XML root for name, unit, parameters and timeline",
@@ -989,10 +989,10 @@
       "if_broken": "A wrong order would break expressions that use parameters.",
       "gotchas": "Only the first unit found sets the design scale. Unrecognised units give a warning and fall back to the default scale.",
       "cases": "Resolved callers: 1 (import_f3d_bytes).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_feature_kind": {
-      "id": "crates/calibr-io/src/f3d.rs:1126",
+      "id": "crates/calibr-io/src/f3d.rs:1279",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: maps a feature name to a F3dFeatureKind",
@@ -1003,10 +1003,10 @@
       "if_broken": "A wrong mapping would rebuild the wrong solid or skip a feature.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (extract_xml_feature and parse_design_json_value).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_json_quantity_mm": {
-      "id": "crates/calibr-io/src/f3d.rs:1068",
+      "id": "crates/calibr-io/src/f3d.rs:1221",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: converts a JSON number or string to millimetres",
@@ -1017,10 +1017,10 @@
       "if_broken": "A wrong scale would mis-size JSON-sourced parameters.",
       "gotchas": "No gotchas beyond the dimensionless flag, which the caller decides.",
       "cases": "Resolved callers: 1 (parse_design_json_value, three call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_manifest_text": {
-      "id": "crates/calibr-io/src/f3d.rs:669",
+      "id": "crates/calibr-io/src/f3d.rs:808",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: parses one Manifest file as JSON or XML",
@@ -1031,10 +1031,10 @@
       "if_broken": "A missed name or unit would mis-scale or mis-name the whole import.",
       "gotchas": "Text that does not start with a brace or angle bracket is ignored without a warning. The end of the XML branch (about 40 lines) was not reviewed (not verified).",
       "cases": "Resolved callers: 1 (import_f3d_bytes).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_quantity_mm": {
-      "id": "crates/calibr-io/src/f3d.rs:1087",
+      "id": "crates/calibr-io/src/f3d.rs:1240",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: parses a number, a parameter name or a number with a unit into millimetres",
@@ -1045,10 +1045,10 @@
       "if_broken": "A wrong parse would change a dimension by the wrong factor.",
       "gotchas": "rad values are returned unchanged, not converted to degrees, while deg values are also unchanged. A value written with rad is kept as the raw number, so 1.57 rad is stored as 1.57. Arithmetic expressions such as 2 * width are not evaluated and return None.",
       "cases": "Resolved callers: 3 (extract_xml_feature, parse_json_quantity_mm and extract_xml_parameter).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_unit_mm_scale": {
-      "id": "crates/calibr-io/src/f3d.rs:658",
+      "id": "crates/calibr-io/src/f3d.rs:797",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: maps a unit name to its millimetre scale",
@@ -1059,10 +1059,10 @@
       "if_broken": "A wrong factor would scale every dimension from that unit.",
       "gotchas": "calls.csv lists four callers but not extract_xml_parameter or extract_xml_feature, which pass this function as a value with and_then. The graph undercounts those uses.",
       "cases": "Resolved callers: 4 (parse_manifest_text, parse_quantity_mm, parse_design_xml_node and parse_design_json_value).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::quote_cst_string": {
-      "id": "crates/calibr-io/src/f3d.rs:1664",
+      "id": "crates/calibr-io/src/f3d.rs:1817",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: quotes and escapes a string for CST",
@@ -1073,7 +1073,7 @@
       "if_broken": "An unescaped quote would end the string early in the output.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (to_calibr_cst, two call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::reconstruct_timeline_brep": {
       "id": "crates/calibr-io/src/f3d.rs:368",
@@ -1090,7 +1090,7 @@
       "file_sha16": "f571c70a4e77cae6"
     },
     "calibr-io::f3d::remap_f3d_error": {
-      "id": "crates/calibr-io/src/f3d.rs:635",
+      "id": "crates/calibr-io/src/f3d.rs:774",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: relabels parse errors with the F3D format name",
@@ -1101,10 +1101,10 @@
       "if_broken": "A parse error would name the wrong format.",
       "gotchas": "calls.csv attributes the one caller to parse_manifest_text, but the source uses this in unpack_f3d_archive_entries (read_zip_entries map_err) and in import_f3d_bytes (parse_xml_root map_err). The graph attribution does not match the source.",
       "cases": "Resolved callers: 1 (parse_manifest_text in calls.csv; see gotchas).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::resolve_feature_dim": {
-      "id": "crates/calibr-io/src/f3d.rs:1190",
+      "id": "crates/calibr-io/src/f3d.rs:1343",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: finds a dimension in the feature first, then in the document parameters",
@@ -1115,10 +1115,10 @@
       "if_broken": "A missing dimension would abort the reconstruction with InvalidInput.",
       "gotchas": "Feature values always take priority over document values.",
       "cases": "Resolved callers: 8 (all reconstruct_timeline_brep call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::resolve_hole_radius": {
-      "id": "crates/calibr-io/src/f3d.rs:1215",
+      "id": "crates/calibr-io/src/f3d.rs:1368",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: finds a hole radius, or half a hole diameter",
@@ -1129,10 +1129,10 @@
       "if_broken": "A wrong hole radius would make the hole too big or too small.",
       "gotchas": "Duplicates resolve_radius except for the document key names.",
       "cases": "Resolved callers: 1 (reconstruct_timeline_brep).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::resolve_radius": {
-      "id": "crates/calibr-io/src/f3d.rs:1199",
+      "id": "crates/calibr-io/src/f3d.rs:1352",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: finds a radius, or half a diameter, for a cylinder, sphere or extrude",
@@ -1143,10 +1143,10 @@
       "if_broken": "A diameter taken as a radius would double the size of the feature.",
       "gotchas": "The bare key d is treated as a diameter in feature params only. A diameter found in a document parameter is halved, which is correct only if that name is a diameter.",
       "cases": "Resolved callers: 1 (reconstruct_timeline_brep, three call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::translate_curve": {
-      "id": "crates/calibr-io/src/f3d.rs:1389",
+      "id": "crates/calibr-io/src/f3d.rs:1542",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: translates a curve by a delta",
@@ -1157,10 +1157,10 @@
       "if_broken": "A bad curve translation would open or distort copied edges.",
       "gotchas": "The Nurbs branch divides by the weight with no zero check, so a zero weight gives NaN. The constructors' errors are returned.",
       "cases": "Resolved callers: 1 (map_loop_edges).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::translate_point": {
-      "id": "crates/calibr-io/src/f3d.rs:1381",
+      "id": "crates/calibr-io/src/f3d.rs:1534",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: adds a delta to a 3D point and canonicalises the result",
@@ -1171,10 +1171,10 @@
       "if_broken": "A wrong translation would move the copied geometry out of place.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (translate_surface, translate_curve and map_vertex).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::translate_surface": {
-      "id": "crates/calibr-io/src/f3d.rs:1431",
+      "id": "crates/calibr-io/src/f3d.rs:1584",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: translates a surface by a delta",
@@ -1185,10 +1185,10 @@
       "if_broken": "A bad surface translation would misplace copied faces.",
       "gotchas": "The Nurbs branch repeats the weight division without a zero check.",
       "cases": "Resolved callers: 1 (copy_solid_into).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::try_overhang_coplanar_hole": {
-      "id": "crates/calibr-io/src/f3d.rs:1345",
+      "id": "crates/calibr-io/src/f3d.rs:1498",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: retries a hole with an extended tool when its ends are flush with the base",
@@ -1199,10 +1199,10 @@
       "if_broken": "A wrong extension would leave a skin of material or cut too deep.",
       "gotchas": "Uses a fixed absolute tolerance of 1e-5 for the coplanar test. Only the Z axis is checked.",
       "cases": "Resolved callers: 1 (reconstruct_timeline_brep).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::unique_param_name": {
-      "id": "crates/calibr-io/src/f3d.rs:1633",
+      "id": "crates/calibr-io/src/f3d.rs:1786",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: turns a raw name into a unique calibr parameter name",
@@ -1213,10 +1213,10 @@
       "if_broken": "A name collision would make one parameter override another.",
       "gotchas": "The raw name is trimmed, but names with different punctuation can collapse to the same name and get a suffix, so the mapping is not one-to-one.",
       "cases": "Resolved callers: 2 (to_calibr_cst, two call sites).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::unpack_f3d_archive_entries": {
-      "id": "crates/calibr-io/src/f3d.rs:578",
+      "id": "crates/calibr-io/src/f3d.rs:717",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: reads a zip archive into a flat path-to-bytes map with limits",
@@ -1227,10 +1227,10 @@
       "if_broken": "Missing limits would let a crafted archive exhaust memory.",
       "gotchas": "Nested archives deeper than MAX_NESTED_ARCHIVE_DEPTH are stored as plain entries rather than unpacked.",
       "cases": "Resolved callers: 2 (import_f3d_bytes and f3d_to_brep).",
-      "file_sha16": "f571c70a4e77cae6"
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::fcstd::FcstdDocument::to_calibr_cst": {
-      "id": "crates/calibr-io/src/fcstd.rs:246",
+      "id": "crates/calibr-io/src/fcstd.rs:261",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "writer: emits a parsed FCStd document as calibr CST text",
@@ -1241,7 +1241,7 @@
       "if_broken": "Wrong numeric fields or dependency ids would make the rebuilt feature tree differ from the source.",
       "gotchas": "The body name is always 'Imported', unlike the F3D writer. Every parameter is written with 'mm', and VarSet values are never unit converted. Non-finite values are skipped silently. The last 76 lines were not reviewed (not verified).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::FcstdPlacement::axes": {
       "id": "crates/calibr-io/src/fcstd.rs:72",
@@ -1255,7 +1255,7 @@
       "if_broken": "A transposed rotation would rotate the imported solid in the wrong direction.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (build_box_solid, build_cylinder_solid, try_overhang_coplanar_cylinder and transform_dir).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::FcstdPlacement::default": {
       "id": "crates/calibr-io/src/fcstd.rs:32",
@@ -1269,7 +1269,7 @@
       "if_broken": "A non-identity default would shift every object without a placement.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (prop_placement, two call sites).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::FcstdPlacement::is_identity": {
       "id": "crates/calibr-io/src/fcstd.rs:43",
@@ -1283,7 +1283,7 @@
       "if_broken": "A non-identity placement treated as identity would drop its position.",
       "gotchas": "The test uses |w| so q and -q both count as identity, which is correct for rotations.",
       "cases": "Resolved callers: 2 (maybe_transform_model and to_calibr_cst).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::FcstdPlacement::normalized_quaternion": {
       "id": "crates/calibr-io/src/fcstd.rs:57",
@@ -1297,7 +1297,7 @@
       "if_broken": "A silent identity fallback would hide a corrupt placement.",
       "gotchas": "A zero or non-finite quaternion is replaced by the identity without a warning.",
       "cases": "Resolved callers: 3 (to_calibr_cst, is_identity and axes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::FcstdPlacement::transform_dir": {
       "id": "crates/calibr-io/src/fcstd.rs:104",
@@ -1311,7 +1311,7 @@
       "if_broken": "A wrong direction would tilt faces or edges of copied geometry.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (transform_surface, transform_curve and transform_point).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::FcstdPlacement::transform_point": {
       "id": "crates/calibr-io/src/fcstd.rs:115",
@@ -1325,10 +1325,10 @@
       "if_broken": "A wrong offset would misplace the copied solid.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (transform_surface, transform_curve and map_vertex).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::build_box_solid": {
-      "id": "crates/calibr-io/src/fcstd.rs:1004",
+      "id": "crates/calibr-io/src/fcstd.rs:1122",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: builds a placed box solid by extruding a rectangle",
@@ -1339,10 +1339,10 @@
       "if_broken": "A wrong placement would put the box in the wrong place or orientation.",
       "gotchas": "Unlike the F3D box, this uses the placement rotation.",
       "cases": "Resolved callers: 1 (fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::build_cone_solid": {
-      "id": "crates/calibr-io/src/fcstd.rs:1078",
+      "id": "crates/calibr-io/src/fcstd.rs:1196",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: builds a placed cone or frustum solid",
@@ -1353,10 +1353,10 @@
       "if_broken": "A wrong profile would give a wrong frustum.",
       "gotchas": "When radius1 is 0 the polygon repeats its first vertex (not verified). The equal-radius test uses an absolute 1e-9 tolerance.",
       "cases": "Resolved callers: 1 (fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::build_cylinder_solid": {
-      "id": "crates/calibr-io/src/fcstd.rs:1044",
+      "id": "crates/calibr-io/src/fcstd.rs:1162",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: builds a placed cylinder solid by extruding a circle",
@@ -1367,10 +1367,10 @@
       "if_broken": "A wrong height or radius would give the wrong bore or boss.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (build_cone_solid, try_overhang_coplanar_cylinder and fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::build_sphere_solid": {
-      "id": "crates/calibr-io/src/fcstd.rs:1069",
+      "id": "crates/calibr-io/src/fcstd.rs:1187",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: builds a sphere solid at its placement",
@@ -1381,10 +1381,10 @@
       "if_broken": "A wrong placement would move the sphere.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::build_torus_solid": {
-      "id": "crates/calibr-io/src/fcstd.rs:1122",
+      "id": "crates/calibr-io/src/fcstd.rs:1240",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: builds a placed torus solid",
@@ -1395,10 +1395,10 @@
       "if_broken": "Swapped radii would give a different torus.",
       "gotchas": "The error labels name Radius1 and Radius2 as the FreeCAD property names.",
       "cases": "Resolved callers: 1 (fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::check_positive": {
-      "id": "crates/calibr-io/src/fcstd.rs:995",
+      "id": "crates/calibr-io/src/fcstd.rs:1113",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: rejects zero, negative and non-finite dimensions",
@@ -1409,10 +1409,10 @@
       "if_broken": "A zero-size primitive would reach the kernel and fail there.",
       "gotchas": "A copy of the check_positive in f3d.rs.",
       "cases": "Resolved callers: 5 (build_box_solid, build_cylinder_solid, build_cone_solid, build_torus_solid and build_sphere_solid).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::collect_boolean_shapes": {
-      "id": "crates/calibr-io/src/fcstd.rs:841",
+      "id": "crates/calibr-io/src/fcstd.rs:959",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: lists the operand names of a Fuse or Common",
@@ -1423,10 +1423,10 @@
       "if_broken": "A missing operand would make the boolean run on too few solids.",
       "gotchas": "The Base and Tool fallback is for two-operand objects only.",
       "cases": "Resolved callers: 1 (import_fcstd_bytes, two call sites).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::collect_object_deps": {
-      "id": "crates/calibr-io/src/fcstd.rs:963",
+      "id": "crates/calibr-io/src/fcstd.rs:1081",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: lists the ids of the objects one object depends on",
@@ -1437,10 +1437,10 @@
       "if_broken": "A missing dependency would break the rebuild order in calibr.",
       "gotchas": "Names that do not match an imported object are dropped silently.",
       "cases": "Resolved callers: 1 (to_calibr_cst).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::collect_properties": {
-      "id": "crates/calibr-io/src/fcstd.rs:719",
+      "id": "crates/calibr-io/src/fcstd.rs:837",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: maps property names to their XML nodes for one object",
@@ -1451,10 +1451,10 @@
       "if_broken": "A missing property would make a default value apply silently.",
       "gotchas": "If a property name appears twice the later one wins.",
       "cases": "Resolved callers: 1 (import_fcstd_bytes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::copy_solid_into": {
-      "id": "crates/calibr-io/src/fcstd.rs:1365",
+      "id": "crates/calibr-io/src/fcstd.rs:1483",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: copies a solid from one B-Rep model into another, with an optional placement",
@@ -1465,10 +1465,10 @@
       "if_broken": "Missing faces or shared-edge errors would give an open or invalid solid.",
       "gotchas": "Face-creation results are discarded with let _. Missing ids return InvalidInput. The code is a copy of the f3d.rs version with FcstdPlacement in place of a translation.",
       "cases": "Resolved callers: 3 (run_multi_boolean, maybe_transform_model and fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::cst_kind_keyword": {
-      "id": "crates/calibr-io/src/fcstd.rs:945",
+      "id": "crates/calibr-io/src/fcstd.rs:1063",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: maps an FCStd object kind to its CST keyword",
@@ -1479,10 +1479,10 @@
       "if_broken": "A wrong keyword would load the wrong feature type.",
       "gotchas": "Pad is written as extrude, and this enum has no Unknown variant, so unsupported types never reach this function.",
       "cases": "Resolved callers: 1 (to_calibr_cst).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::extract_spreadsheet_params": {
-      "id": "crates/calibr-io/src/fcstd.rs:746",
+      "id": "crates/calibr-io/src/fcstd.rs:864",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads numeric spreadsheet cells as document parameters",
@@ -1493,10 +1493,10 @@
       "if_broken": "A missing parameter would fall back to a default.",
       "gotchas": "Formula cells such as =A1*2 and cells with a unit suffix fail to parse and are dropped silently. Values are not unit converted.",
       "cases": "Resolved callers: 1 (import_fcstd_bytes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::extract_varset_params": {
-      "id": "crates/calibr-io/src/fcstd.rs:735",
+      "id": "crates/calibr-io/src/fcstd.rs:853",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads numeric properties of a VarSet as document parameters",
@@ -1507,7 +1507,7 @@
       "if_broken": "A wrong value would change every feature that refers to it.",
       "gotchas": "Values are stored as read, with no unit conversion. Non-length values such as angles are not handled.",
       "cases": "Resolved callers: 1 (import_fcstd_bytes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::fcstd_to_brep": {
       "id": "crates/calibr-io/src/fcstd.rs:573",
@@ -1524,7 +1524,7 @@
       "file_sha16": "92fa3edb7d3c7f19"
     },
     "calibr-io::fcstd::first_solid": {
-      "id": "crates/calibr-io/src/fcstd.rs:1222",
+      "id": "crates/calibr-io/src/fcstd.rs:1340",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: returns the first solid id in a model",
@@ -1535,7 +1535,7 @@
       "if_broken": "A wrong solid would give the wrong body for later operations.",
       "gotchas": "Takes the first solid, so a model with several solids returns an arbitrary one. A copy of the f3d version with different wording.",
       "cases": "Resolved callers: 2 (run_multi_boolean and fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::import_fcstd_bytes": {
       "id": "crates/calibr-io/src/fcstd.rs:395",
@@ -1552,7 +1552,7 @@
       "file_sha16": "92fa3edb7d3c7f19"
     },
     "calibr-io::fcstd::map_loop_edges": {
-      "id": "crates/calibr-io/src/fcstd.rs:1426",
+      "id": "crates/calibr-io/src/fcstd.rs:1544",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: copies the coedges of one loop into the destination model",
@@ -1563,10 +1563,10 @@
       "if_broken": "Duplicated edges would make the copied solid non-manifold.",
       "gotchas": "A copy of the f3d.rs version with a placement in place of a translation.",
       "cases": "Resolved callers: 1 (copy_solid_into, two call sites).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::map_vertex": {
-      "id": "crates/calibr-io/src/fcstd.rs:1462",
+      "id": "crates/calibr-io/src/fcstd.rs:1580",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: copies one vertex into the destination model",
@@ -1577,10 +1577,10 @@
       "if_broken": "Duplicated vertices would open the copied solid.",
       "gotchas": "Missing source ids return InvalidInput.",
       "cases": "Resolved callers: 1 (map_loop_edges, two call sites).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::maybe_transform_model": {
-      "id": "crates/calibr-io/src/fcstd.rs:1230",
+      "id": "crates/calibr-io/src/fcstd.rs:1348",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: applies a placement to a model only when it is not the identity",
@@ -1591,10 +1591,10 @@
       "if_broken": "A missing transform would leave the solid at the origin.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (fcstd_to_brep, build_cone_solid twice, build_sphere_solid and build_torus_solid).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::parse_attr_f64": {
-      "id": "crates/calibr-io/src/fcstd.rs:890",
+      "id": "crates/calibr-io/src/fcstd.rs:1008",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads a finite f64 attribute from an XML node",
@@ -1605,10 +1605,10 @@
       "if_broken": "A bad component would silently take its default.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 7 (all calls in prop_placement).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::prop_f64": {
-      "id": "crates/calibr-io/src/fcstd.rs:794",
+      "id": "crates/calibr-io/src/fcstd.rs:912",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads a numeric property by name",
@@ -1619,10 +1619,10 @@
       "if_broken": "A missing field would fall back to its default.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (import_fcstd_bytes and prop_f64_or_warn).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::prop_f64_or_warn": {
-      "id": "crates/calibr-io/src/fcstd.rs:798",
+      "id": "crates/calibr-io/src/fcstd.rs:916",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads a numeric property with a default and a warning",
@@ -1633,10 +1633,10 @@
       "if_broken": "A silent default would import the wrong size.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (import_fcstd_bytes, 14 call sites).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::prop_link": {
-      "id": "crates/calibr-io/src/fcstd.rs:828",
+      "id": "crates/calibr-io/src/fcstd.rs:946",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads an object link property",
@@ -1647,10 +1647,10 @@
       "if_broken": "A missed link would leave a Cut or Fuse without its operand.",
       "gotchas": "LinkSub sub-element names are dropped; only the object name is kept.",
       "cases": "Resolved callers: 2 (import_fcstd_bytes, 10 call sites, and collect_boolean_shapes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::prop_placement": {
-      "id": "crates/calibr-io/src/fcstd.rs:868",
+      "id": "crates/calibr-io/src/fcstd.rs:986",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads an object's placement (position and quaternion)",
@@ -1661,10 +1661,10 @@
       "if_broken": "A wrong component order would rotate every imported object wrongly.",
       "gotchas": "Q0 to Q2 are taken as x, y and z and Q3 as w, which is the order this code assumes. A PropertyPlacement with no Q attributes becomes the identity without a warning.",
       "cases": "Resolved callers: 1 (import_fcstd_bytes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::prop_string": {
-      "id": "crates/calibr-io/src/fcstd.rs:816",
+      "id": "crates/calibr-io/src/fcstd.rs:934",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads a string property",
@@ -1675,10 +1675,10 @@
       "if_broken": "A missing label would fall back to the object name.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (import_fcstd_bytes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::quote_cst_string": {
-      "id": "crates/calibr-io/src/fcstd.rs:928",
+      "id": "crates/calibr-io/src/fcstd.rs:1046",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: quotes and escapes a string for CST",
@@ -1689,10 +1689,10 @@
       "if_broken": "An unescaped quote would end the string early in the output.",
       "gotchas": "A copy of the quote_cst_string in f3d.rs.",
       "cases": "Resolved callers: 8 (all calls in to_calibr_cst).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::read_numeric_property": {
-      "id": "crates/calibr-io/src/fcstd.rs:781",
+      "id": "crates/calibr-io/src/fcstd.rs:899",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: reads the first numeric value of a property",
@@ -1703,10 +1703,10 @@
       "if_broken": "A wrong first child would read the wrong value.",
       "gotchas": "The first child that parses to a finite value wins, so an earlier non-finite child is skipped.",
       "cases": "Resolved callers: 2 (extract_varset_params and prop_f64).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::remap_fcstd_error": {
-      "id": "crates/calibr-io/src/fcstd.rs:709",
+      "id": "crates/calibr-io/src/fcstd.rs:827",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: relabels parse errors with the FCStd format name",
@@ -1717,10 +1717,10 @@
       "if_broken": "A parse error would name the wrong format.",
       "gotchas": "calls.csv resolves no callers, but import_fcstd_bytes uses it in two map_err calls (zip read and XML parse). The graph misses those uses.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::run_multi_boolean": {
-      "id": "crates/calibr-io/src/fcstd.rs:1133",
+      "id": "crates/calibr-io/src/fcstd.rs:1251",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: folds a list of operands into one boolean result",
@@ -1731,10 +1731,10 @@
       "if_broken": "A wrong order would change the result of a non-commutative op.",
       "gotchas": "The first operand is copied with copy_solid_into. Each later operand is taken from the built map. An unknown operand gives InvalidInput.",
       "cases": "Resolved callers: 2 (fcstd_to_brep, Fuse and Common branches).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::transform_curve": {
-      "id": "crates/calibr-io/src/fcstd.rs:1243",
+      "id": "crates/calibr-io/src/fcstd.rs:1361",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: moves a curve by a placement",
@@ -1745,10 +1745,10 @@
       "if_broken": "A wrong transform would bend or open copied edges.",
       "gotchas": "The Nurbs branch divides by weight with no zero check.",
       "cases": "Resolved callers: 1 (map_loop_edges).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::transform_surface": {
-      "id": "crates/calibr-io/src/fcstd.rs:1288",
+      "id": "crates/calibr-io/src/fcstd.rs:1406",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: moves a surface by a placement",
@@ -1759,10 +1759,10 @@
       "if_broken": "A wrong transform would misplace copied faces.",
       "gotchas": "The Nurbs branch repeats the weight division without a zero check.",
       "cases": "Resolved callers: 1 (copy_solid_into).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::try_overhang_coplanar_cylinder": {
-      "id": "crates/calibr-io/src/fcstd.rs:1168",
+      "id": "crates/calibr-io/src/fcstd.rs:1286",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: retries a cut with an extended tool when its ends are flush with the base",
@@ -1773,10 +1773,10 @@
       "if_broken": "A wrong extension would leave a skin or cut too deep.",
       "gotchas": "Only cylinder tools are handled. The tolerance of 1e-5 is absolute. The overhang uses the height, while the F3D version uses the depth.",
       "cases": "Resolved callers: 1 (fcstd_to_brep).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::unique_param_name": {
-      "id": "crates/calibr-io/src/fcstd.rs:897",
+      "id": "crates/calibr-io/src/fcstd.rs:1015",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "helper: turns a raw name into a unique calibr parameter name",
@@ -1787,7 +1787,7 @@
       "if_broken": "A name collision would make one parameter override another.",
       "gotchas": "This is a copy of the function of the same name in f3d.rs (same logic, separate code). Changes must be made in both places.",
       "cases": "Resolved callers: 1 (to_calibr_cst).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::iges::IgesConfig::default": {
       "id": "crates/calibr-io/src/iges/mod.rs:46",
@@ -2434,7 +2434,7 @@
       "file_sha16": "01eb1741cd3a16dd"
     },
     "calibr-io::iges::writer::IgesWriter::add_entity": {
-      "id": "crates/calibr-io/src/iges/writer.rs:157",
+      "id": "crates/calibr-io/src/iges/writer.rs:171",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: adds one entity's directory and parameter records",
@@ -2445,10 +2445,10 @@
       "if_broken": "A wrong pointer or count would make the whole file unreadable.",
       "gotchas": "The label is cut to 8 characters after dropping everything except letters, digits and underscore. Subordinate entities use a fixed status code.",
       "cases": "Resolved callers: 12 (calls.csv names emit_solid, emit_curve, emit_loop_508, emit_trimmed_surface_144, emit_curve_on_surface_142 and emit_composite_curve_102 among others).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_composite_curve_102": {
-      "id": "crates/calibr-io/src/iges/writer.rs:600",
+      "id": "crates/calibr-io/src/iges/writer.rs:614",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a type 102 composite curve from a list of curve pointers",
@@ -2459,10 +2459,10 @@
       "if_broken": "A wrong member list would drop part of a boundary.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (emit_curve_on_surface_142, two call sites).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_curve": {
-      "id": "crates/calibr-io/src/iges/writer.rs:670",
+      "id": "crates/calibr-io/src/iges/writer.rs:684",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a 3D curve as a line, circular arc or NURBS",
@@ -2473,10 +2473,10 @@
       "if_broken": "A wrong arc frame or endpoint would bend or shift the edge.",
       "gotchas": "The XY-aligned test uses fixed tolerances of 1e-12. Full circles reuse the start point as the end point. The tail of the function (about 41 lines) was not read in full (not verified).",
       "cases": "Resolved callers: 1 (emit_edge_curve).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_curve2d_126": {
-      "id": "crates/calibr-io/src/iges/writer.rs:841",
+      "id": "crates/calibr-io/src/iges/writer.rs:855",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a 2D parameter curve as a type 126 entity",
@@ -2487,10 +2487,10 @@
       "if_broken": "A wrong parameter curve would trim the face at the wrong place.",
       "gotchas": "A line is written as a degree 1 curve with knots 0 0 1 1. The domain is read from the knots by index, not from the curve's own domain.",
       "cases": "Resolved callers: 1 (emit_curve_on_surface_142).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_curve_on_surface_142": {
-      "id": "crates/calibr-io/src/iges/writer.rs:549",
+      "id": "crates/calibr-io/src/iges/writer.rs:563",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits one loop as a type 142 curve on surface",
@@ -2501,10 +2501,10 @@
       "if_broken": "A wrong boundary would make the face trim to the wrong shape.",
       "gotchas": "An empty loop still writes a composite with zero curves. A missing coedge is an error.",
       "cases": "Resolved callers: 1 (emit_trimmed_surface_144, two call sites).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_edge_curve": {
-      "id": "crates/calibr-io/src/iges/writer.rs:656",
+      "id": "crates/calibr-io/src/iges/writer.rs:670",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: writes the 3D curve of an edge once and reuses it",
@@ -2515,10 +2515,10 @@
       "if_broken": "A stale cache entry would point the edge at the wrong curve.",
       "gotchas": "The cache is per writer, so it does not persist across export calls.",
       "cases": "Resolved callers: 2 (emit_solid and emit_curve_on_surface_142).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_face_surface_128": {
-      "id": "crates/calibr-io/src/iges/writer.rs:909",
+      "id": "crates/calibr-io/src/iges/writer.rs:923",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: converts a face surface to a NURBS surface and emits it as type 128",
@@ -2529,10 +2529,10 @@
       "if_broken": "A bad conversion would give a surface that does not match the solid.",
       "gotchas": "Analytic surfaces are approximated, so the exported geometry is not exact. The bounds come from estimate_face_uv_bounds, which is not verified here.",
       "cases": "Resolved callers: 2 (emit_solid and emit_open_shell_trimmed).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_loop_508": {
-      "id": "crates/calibr-io/src/iges/writer.rs:495",
+      "id": "crates/calibr-io/src/iges/writer.rs:509",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits one loop as a type 508 entity",
@@ -2543,10 +2543,10 @@
       "if_broken": "A wrong edge index would connect the loop to the wrong edge.",
       "gotchas": "No 2D parameter curves are written (pcurve count 0), so the file relies on the 3D edges alone. A missing edge index is an error.",
       "cases": "Resolved callers: 1 (emit_solid, two call sites).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_nurbs_curve_126": {
-      "id": "crates/calibr-io/src/iges/writer.rs:782",
+      "id": "crates/calibr-io/src/iges/writer.rs:796",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a NURBS curve as a type 126 entity",
@@ -2557,10 +2557,10 @@
       "if_broken": "A wrong knot or weight would change the shape of the exported curve.",
       "gotchas": "PROP1 is always written as nonplanar (0). The control points are divided by weight before scaling, which is correct for the homogeneous form.",
       "cases": "Resolved callers: 1 (emit_curve, two call sites).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_nurbs_surface_128": {
-      "id": "crates/calibr-io/src/iges/writer.rs:956",
+      "id": "crates/calibr-io/src/iges/writer.rs:970",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a NURBS surface as a type 128 entity",
@@ -2571,10 +2571,10 @@
       "if_broken": "A wrong control net order would warp the exported surface.",
       "gotchas": "PROP1 (closed U) and PROP2 (closed V) are always written as 0, even for closed surfaces. Non-positive weights are an error.",
       "cases": "Resolved callers: 1 (emit_face_surface_128).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_open_shell_trimmed": {
-      "id": "crates/calibr-io/src/iges/writer.rs:471",
+      "id": "crates/calibr-io/src/iges/writer.rs:485",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits each face of an open shell as a trimmed surface",
@@ -2585,10 +2585,10 @@
       "if_broken": "A missing face would leave a hole in the exported sheet body.",
       "gotchas": "Missing faces are errors for the whole shell.",
       "cases": "Resolved callers: 1 (export_iges).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_solid": {
-      "id": "crates/calibr-io/src/iges/writer.rs:297",
+      "id": "crates/calibr-io/src/iges/writer.rs:311",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits one solid as IGES vertex, edge, loop, face and shell entities",
@@ -2599,10 +2599,10 @@
       "if_broken": "A missing vertex or edge index would make the solid open or unreadable.",
       "gotchas": "Missing shells, faces, coedges or edges are errors for the whole solid. The tail of the function (about 100 lines) was not read in full (not verified).",
       "cases": "Resolved callers: 2 (export_iges and export_solid_iges).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_subfigure_definition": {
-      "id": "crates/calibr-io/src/iges/writer.rs:609",
+      "id": "crates/calibr-io/src/iges/writer.rs:623",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a type 308 subfigure definition",
@@ -2613,10 +2613,10 @@
       "if_broken": "A wrong member list would drop geometry from the body.",
       "gotchas": "The name is written as a Hollerith field, so a name with an empty value is still written as an empty field.",
       "cases": "Resolved callers: 1 (export_iges, two call sites).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_subfigure_instance": {
-      "id": "crates/calibr-io/src/iges/writer.rs:620",
+      "id": "crates/calibr-io/src/iges/writer.rs:634",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a type 408 subfigure instance",
@@ -2627,10 +2627,10 @@
       "if_broken": "A wrong translation would move the whole body.",
       "gotchas": "Export calls it with a zero translation and scale 1.0 every time, so the position parameters are always the identity.",
       "cases": "Resolved callers: 1 (export_iges, two call sites).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_trimmed_surface_144": {
-      "id": "crates/calibr-io/src/iges/writer.rs:522",
+      "id": "crates/calibr-io/src/iges/writer.rs:536",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits one face as a type 144 trimmed surface",
@@ -2641,10 +2641,10 @@
       "if_broken": "A wrong boundary pointer would produce a face with the wrong trimming.",
       "gotchas": "N1 is always written as 1, so the outer boundary is always treated as explicit.",
       "cases": "Resolved callers: 2 (emit_solid and emit_open_shell_trimmed).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::emit_xform_124": {
-      "id": "crates/calibr-io/src/iges/writer.rs:638",
+      "id": "crates/calibr-io/src/iges/writer.rs:652",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: emits a type 124 transformation matrix",
@@ -2655,10 +2655,10 @@
       "if_broken": "A wrong frame would rotate or move the arc.",
       "gotchas": "The translation is not scaled here. Callers pass a point that has already been scaled by record_point.",
       "cases": "Resolved callers: 1 (emit_curve).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::estimate_face_uv_bounds": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1027",
+      "id": "crates/calibr-io/src/iges/writer.rs:1041",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: estimates the UV bounds of a face from its edge samples",
@@ -2669,10 +2669,10 @@
       "if_broken": "Bounds that are too small would cut the exported face short.",
       "gotchas": "Only edge samples are used, not the face interior. Any unusable range is replaced by [-1, 1] silently. Projection errors are skipped silently.",
       "cases": "Resolved callers: 1 (emit_face_surface_128, three call sites).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::finish": {
-      "id": "crates/calibr-io/src/iges/writer.rs:201",
+      "id": "crates/calibr-io/src/iges/writer.rs:215",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "writer: assembles the Start, Global, Directory, Parameter and Terminate sections into the IGES text",
@@ -2683,10 +2683,10 @@
       "if_broken": "A wrong count in the terminate line would make the file fail to parse.",
       "gotchas": "calls.csv resolves no callers, but export_iges and export_solid_iges both call it. The file date is fixed at 20260101.000000 and the system name and version (Calibr, 0.4.1) are constants, so every export carries the same timestamp. The last 25 lines of the function were not reviewed (not verified).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::new": {
-      "id": "crates/calibr-io/src/iges/writer.rs:134",
+      "id": "crates/calibr-io/src/iges/writer.rs:148",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "constructor: starts an IGES writer for one model",
@@ -2697,10 +2697,10 @@
       "if_broken": "A wrong scale would size every exported coordinate incorrectly.",
       "gotchas": "The coordinate scale uses only the unit. The config model space scale is written to the global section but is not applied to coordinates.",
       "cases": "Resolved callers: 2 (export_iges and export_solid_iges).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::IgesWriter::record_point": {
-      "id": "crates/calibr-io/src/iges/writer.rs:146",
+      "id": "crates/calibr-io/src/iges/writer.rs:160",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: scales a point to IGES units and tracks the largest coordinate",
@@ -2711,10 +2711,10 @@
       "if_broken": "A wrong maximum would give a wrong maximum-coordinate field in the file.",
       "gotchas": "Non-finite coordinates are scaled and returned but not counted in the maximum.",
       "cases": "Resolved callers: 5 (calls.csv names emit_curve, emit_solid, emit_subfigure_instance, emit_nurbs_curve_126 and emit_nurbs_surface_128).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::cone_to_nurbs_surface": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1241",
+      "id": "crates/calibr-io/src/iges/writer.rs:1255",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: converts a cone face to a rational NURBS surface",
@@ -2725,10 +2725,10 @@
       "if_broken": "A wrong half angle would make the exported cone the wrong shape.",
       "gotchas": "Frame fallbacks are the same as the cylinder's, so a degenerate axis is hidden.",
       "cases": "Resolved callers: 1 (emit_face_surface_128).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::cylinder_to_nurbs_surface": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1214",
+      "id": "crates/calibr-io/src/iges/writer.rs:1228",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: converts a cylinder face to a rational NURBS surface",
@@ -2739,10 +2739,10 @@
       "if_broken": "A wrong axis or radius would deform the exported cylinder.",
       "gotchas": "The axis and reference direction are normalised with fallbacks to Z and X, which hides a degenerate input.",
       "cases": "Resolved callers: 1 (emit_face_surface_128).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::ellipse_to_nurbs_curve": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1333",
+      "id": "crates/calibr-io/src/iges/writer.rs:1347",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: converts an ellipse arc to a rational NURBS curve",
@@ -2753,7 +2753,7 @@
       "if_broken": "A wrong arc split would bend the exported ellipse.",
       "gotchas": "The segment count is capped at four, so a sweep beyond two pi gives segments wider than 90 degrees and less accuracy. The major direction is projected onto the plane, with an X fallback.",
       "cases": "Resolved callers: 1 (emit_curve).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::export_iges": {
       "id": "crates/calibr-io/src/iges/writer.rs:25",
@@ -2784,7 +2784,7 @@
       "file_sha16": "2880fd39494e4bd9"
     },
     "calibr-io::iges::writer::format_start_lines": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1080",
+      "id": "crates/calibr-io/src/iges/writer.rs:1094",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: splits the IGES start text into 72-column S records",
@@ -2795,10 +2795,10 @@
       "if_broken": "A wrong split would corrupt the file's comment block.",
       "gotchas": "Chunks are split by byte index, which is safe only because non-ASCII was already replaced with spaces.",
       "cases": "Resolved callers: 1 (IgesWriter::finish).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::full_circle_2d_nurbs": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1174",
+      "id": "crates/calibr-io/src/iges/writer.rs:1188",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: builds a full 2D circle as homogeneous NURBS points",
@@ -2809,10 +2809,10 @@
       "if_broken": "A wrong radius or centre would shift the trimming circle.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (emit_curve2d_126).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::full_circle_template": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1144",
+      "id": "crates/calibr-io/src/iges/writer.rs:1158",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: rational control points and knots of a full unit circle (degree 2)",
@@ -2823,10 +2823,10 @@
       "if_broken": "A wrong template would turn each circle into a distorted shape.",
       "gotchas": "The knots repeat at each quarter turn, as a rational circle requires. Not run-tested.",
       "cases": "Resolved callers: 5 (torus_to_nurbs_surface twice, full_circle_2d_nurbs, cylinder_to_nurbs_surface, cone_to_nurbs_surface and sphere_to_nurbs_surface).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::pack_param_tokens": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1106",
+      "id": "crates/calibr-io/src/iges/writer.rs:1120",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: packs parameter tokens into IGES data lines",
@@ -2837,10 +2837,10 @@
       "if_broken": "A wrong split would break the parameter records that the reader must rejoin.",
       "gotchas": "Oversized tokens are cut at fixed widths with no regard to token boundaries, so a number can be split across lines. The reader depends on continuation rules that this does not check against the spec (not verified).",
       "cases": "Resolved callers: 2 (IgesWriter::add_entity and IgesWriter::finish).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::plane_to_nurbs_surface": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1187",
+      "id": "crates/calibr-io/src/iges/writer.rs:1201",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: converts a plane patch to a bilinear NURBS surface",
@@ -2851,10 +2851,10 @@
       "if_broken": "A wrong corner would tilt the exported face.",
       "gotchas": "The patch is only as large as the UV bounds, which come from edge samples.",
       "cases": "Resolved callers: 1 (emit_face_surface_128).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::sphere_to_nurbs_surface": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1270",
+      "id": "crates/calibr-io/src/iges/writer.rs:1284",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: converts a sphere face to a rational NURBS surface",
@@ -2865,10 +2865,10 @@
       "if_broken": "A wrong meridian would bulge or flatten the exported sphere.",
       "gotchas": "The full sphere is always written, regardless of the face's real extent, so trimming must come from the 142 curves.",
       "cases": "Resolved callers: 1 (emit_face_surface_128).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::torus_to_nurbs_surface": {
-      "id": "crates/calibr-io/src/iges/writer.rs:1305",
+      "id": "crates/calibr-io/src/iges/writer.rs:1319",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: converts a torus face to a rational NURBS surface",
@@ -2879,10 +2879,10 @@
       "if_broken": "Swapped radii would give a different torus.",
       "gotchas": "Like the sphere, the full torus is always written, with trimming done by 142 curves.",
       "cases": "Resolved callers: 1 (emit_face_surface_128).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::validate_config": {
-      "id": "crates/calibr-io/src/iges/writer.rs:96",
+      "id": "crates/calibr-io/src/iges/writer.rs:110",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "helper: checks the IGES export settings",
@@ -2893,10 +2893,10 @@
       "if_broken": "A zero tolerance would be written to the file.",
       "gotchas": "Units are not checked here. The unit is always one of the three IoUnit values.",
       "cases": "Resolved callers: 2 (export_iges and export_solid_iges).",
-      "file_sha16": "2880fd39494e4bd9"
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::gltf::GlbBuilder::align_bin_4": {
-      "id": "crates/calibr-io/src/gltf.rs:208",
+      "id": "crates/calibr-io/src/gltf.rs:210",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: pads the binary buffer to a multiple of 4 bytes",
@@ -2907,10 +2907,10 @@
       "if_broken": "Misaligned accessors are invalid glTF.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (append_mesh, four call sites, and finish).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::GlbBuilder::append_mesh": {
-      "id": "crates/calibr-io/src/gltf.rs:214",
+      "id": "crates/calibr-io/src/gltf.rs:216",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "writer: adds one IoMesh's positions, normals, indices and material to the GLB buffer",
@@ -2921,7 +2921,7 @@
       "if_broken": "A bad accessor would make the exported file fail to load in viewers.",
       "gotchas": "Root extras come only from the first mesh that has them. Later meshes' extras are dropped silently. The tail of the function (about 200 lines) was not read in full (not verified).",
       "cases": "Resolved callers: 2 (append_scene_node and export_glb).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::GlbBuilder::append_scene_node": {
       "id": "crates/calibr-io/src/gltf.rs:482",
@@ -2938,7 +2938,7 @@
       "file_sha16": "ae46db01fc25765c"
     },
     "calibr-io::gltf::GlbBuilder::finish": {
-      "id": "crates/calibr-io/src/gltf.rs:535",
+      "id": "crates/calibr-io/src/gltf.rs:537",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "writer: assembles the glTF JSON and binary chunks into a GLB file",
@@ -2949,10 +2949,10 @@
       "if_broken": "A bad header or chunk length would make the file unreadable.",
       "gotchas": "calls.csv resolves no callers, but export_glb and export_glb_scene both call it. Caller count is not reliable for this method.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::GlbBuilder::new": {
-      "id": "crates/calibr-io/src/gltf.rs:195",
+      "id": "crates/calibr-io/src/gltf.rs:197",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "constructor: empty GLB builder",
@@ -2963,10 +2963,10 @@
       "if_broken": "Leftover state would leak into the next export.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (export_glb and export_glb_scene).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::cofactor_3x3": {
-      "id": "crates/calibr-io/src/gltf.rs:1387",
+      "id": "crates/calibr-io/src/gltf.rs:1390",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: normal matrix (cofactor of the upper-left 3x3) for transforming normals",
@@ -2977,10 +2977,10 @@
       "if_broken": "Wrong normals would shade the imported mesh incorrectly after non-uniform scale.",
       "gotchas": "A degenerate transform with zero determinant gives a zero matrix, and transform_normal then falls back to a default normal.",
       "cases": "Resolved callers: 1 (decode_gltf_mesh).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::collect_node_instances": {
-      "id": "crates/calibr-io/src/gltf.rs:779",
+      "id": "crates/calibr-io/src/gltf.rs:782",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: lists the mesh instances reachable from the scene roots",
@@ -2991,10 +2991,10 @@
       "if_broken": "A missed root would drop a whole branch from the import.",
       "gotchas": "A default scene index that is out of bounds is an error. The no-scene fallback treats every node that is no one's child as a root.",
       "cases": "Resolved callers: 1 (import_glb).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::decode_gltf_mesh": {
-      "id": "crates/calibr-io/src/gltf.rs:855",
+      "id": "crates/calibr-io/src/gltf.rs:858",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: decodes one glTF mesh's primitives into one IoMesh in world space",
@@ -3005,10 +3005,10 @@
       "if_broken": "Wrong normals or winding would make the imported mesh shade or cull wrongly.",
       "gotchas": "Primitives with a mode other than triangles are rejected. Missing normals are filled with [0, 0, 1] instead of being computed. The tail (about 113 lines) was not read in full (not verified).",
       "cases": "Resolved callers: 1 (import_glb).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::decode_index_accessor": {
-      "id": "crates/calibr-io/src/gltf.rs:1217",
+      "id": "crates/calibr-io/src/gltf.rs:1220",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: decodes a SCALAR index accessor into vertex indices",
@@ -3019,10 +3019,10 @@
       "if_broken": "A wrong index would connect the wrong vertices into triangles.",
       "gotchas": "Indices are not range-checked against the position count in this function (whether the later mesh validation catches them is not verified).",
       "cases": "Resolved callers: 1 (decode_gltf_mesh).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::decode_vec2_f32_accessor": {
-      "id": "crates/calibr-io/src/gltf.rs:1141",
+      "id": "crates/calibr-io/src/gltf.rs:1144",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: decodes a VEC2 float accessor (texture coordinates)",
@@ -3033,10 +3033,10 @@
       "if_broken": "Wrong UV values would map textures onto the wrong faces.",
       "gotchas": "Only FLOAT is accepted, so normalised integer UVs fail to import.",
       "cases": "Resolved callers: 1 (decode_gltf_mesh).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::decode_vec3_f32_accessor": {
-      "id": "crates/calibr-io/src/gltf.rs:1177",
+      "id": "crates/calibr-io/src/gltf.rs:1180",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: decodes a VEC3 float accessor (positions and normals)",
@@ -3047,7 +3047,7 @@
       "if_broken": "Wrong positions would distort the imported mesh.",
       "gotchas": "Only FLOAT is accepted. The error message names the attribute.",
       "cases": "Resolved callers: 1 (decode_gltf_mesh, two call sites).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::export_glb": {
       "id": "crates/calibr-io/src/gltf.rs:592",
@@ -3078,7 +3078,7 @@
       "file_sha16": "ae46db01fc25765c"
     },
     "calibr-io::gltf::extract_gltf_extras": {
-      "id": "crates/calibr-io/src/gltf.rs:1039",
+      "id": "crates/calibr-io/src/gltf.rs:1042",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: reads the stored glTF extras JSON from a mesh's foreign metadata",
@@ -3089,10 +3089,10 @@
       "if_broken": "A bad extras value would fail the export.",
       "gotchas": "A stored value that is not valid JSON makes the whole export fail.",
       "cases": "Resolved callers: 1 (append_mesh).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::identity_col_major": {
-      "id": "crates/calibr-io/src/gltf.rs:1283",
+      "id": "crates/calibr-io/src/gltf.rs:1286",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: returns the 4x4 identity matrix in column-major order",
@@ -3103,10 +3103,10 @@
       "if_broken": "A wrong identity would shift every imported mesh.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (collect_node_instances, two call sites).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::import_glb": {
-      "id": "crates/calibr-io/src/gltf.rs:636",
+      "id": "crates/calibr-io/src/gltf.rs:639",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "GLB reader: parses a GLB file into a list of meshes",
@@ -3117,10 +3117,10 @@
       "if_broken": "A misread header or chunk would import no geometry or the wrong geometry.",
       "gotchas": "The declared length must match the file exactly, so a file with trailing bytes is rejected. The tail of the function (about 66 lines) was not read in full (not verified).",
       "cases": "Resolved callers: 6 (calibr-app import_file_from_disk, calibr-cli import_meshes, the interchange roundtrip test and three gltf tests).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::linear_det3": {
-      "id": "crates/calibr-io/src/gltf.rs:1380",
+      "id": "crates/calibr-io/src/gltf.rs:1383",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: determinant of the upper-left 3x3 of a 4x4 matrix",
@@ -3131,10 +3131,10 @@
       "if_broken": "A wrong sign would flip the winding of every mirrored mesh.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (cofactor_3x3 and decode_gltf_mesh).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::mul_col_major": {
-      "id": "crates/calibr-io/src/gltf.rs:1359",
+      "id": "crates/calibr-io/src/gltf.rs:1362",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: multiplies two 4x4 column-major matrices",
@@ -3145,10 +3145,10 @@
       "if_broken": "A swapped operand order would give wrong world transforms.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (traverse_node).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::node_local_matrix": {
-      "id": "crates/calibr-io/src/gltf.rs:1289",
+      "id": "crates/calibr-io/src/gltf.rs:1292",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: builds a node's local transform from its matrix or its translation, rotation and scale",
@@ -3159,10 +3159,10 @@
       "if_broken": "A wrong rotation or scale would misplace the node's children.",
       "gotchas": "A zero quaternion silently becomes the identity rotation. A node matrix is used as given and is not checked for being affine.",
       "cases": "Resolved callers: 1 (traverse_node).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::resolve_accessor_bytes": {
-      "id": "crates/calibr-io/src/gltf.rs:1061",
+      "id": "crates/calibr-io/src/gltf.rs:1064",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: resolves an accessor to its byte slice and stride",
@@ -3173,10 +3173,10 @@
       "if_broken": "A missed bounds check would read past the BIN chunk.",
       "gotchas": "Sparse accessors are rejected with an error. Only buffer 0 is accepted.",
       "cases": "Resolved callers: 3 (decode_vec2_f32_accessor, decode_vec3_f32_accessor and decode_index_accessor).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::transform_normal": {
-      "id": "crates/calibr-io/src/gltf.rs:1419",
+      "id": "crates/calibr-io/src/gltf.rs:1422",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: transforms and normalises one normal vector",
@@ -3187,10 +3187,10 @@
       "if_broken": "The default normal would hide missing or degenerate shading data.",
       "gotchas": "The fallback [0, 0, 1] is returned silently for zero-length results.",
       "cases": "Resolved callers: 1 (decode_gltf_mesh).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::transform_point": {
-      "id": "crates/calibr-io/src/gltf.rs:1372",
+      "id": "crates/calibr-io/src/gltf.rs:1375",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: applies a 4x4 transform to a 3D point",
@@ -3201,10 +3201,10 @@
       "if_broken": "A wrong transform would misplace the imported vertices.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (decode_gltf_mesh).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::traverse_node": {
-      "id": "crates/calibr-io/src/gltf.rs:821",
+      "id": "crates/calibr-io/src/gltf.rs:824",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "helper: walks one glTF node and its children, composing transforms",
@@ -3215,10 +3215,10 @@
       "if_broken": "A wrong composition would place parts of the import wrongly.",
       "gotchas": "A cycle returns a parse error for the whole import. The active set is only cleared on success, which is safe here because an error stops the walk.",
       "cases": "Resolved callers: 1 (collect_node_instances).",
-      "file_sha16": "ae46db01fc25765c"
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::obj::build_obj_group": {
-      "id": "crates/calibr-io/src/obj.rs:328",
+      "id": "crates/calibr-io/src/obj.rs:331",
       "layer": 3,
       "file": "crates/calibr-io/src/obj.rs",
       "character": "builder: turns one OBJ group's corners into an IoMesh",
@@ -3229,7 +3229,7 @@
       "if_broken": "Wrong remapping would merge or split vertices and give broken normals.",
       "gotchas": "When some corners have normals but not all, the file's normals are discarded and smooth normals are computed instead. The end of the function (about 9 lines) was not read, so the final mesh fields are not verified.",
       "cases": "Resolved callers: 1 (import_obj).",
-      "file_sha16": "41ca053fb70590c9"
+      "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::obj::export_obj": {
       "id": "crates/calibr-io/src/obj.rs:12",
@@ -3246,7 +3246,7 @@
       "file_sha16": "41ca053fb70590c9"
     },
     "calibr-io::obj::import_obj": {
-      "id": "crates/calibr-io/src/obj.rs:90",
+      "id": "crates/calibr-io/src/obj.rs:93",
       "layer": 3,
       "file": "crates/calibr-io/src/obj.rs",
       "character": "importer: reads a Wavefront OBJ string into meshes",
@@ -3257,10 +3257,10 @@
       "if_broken": "A parse slip would shift every later vertex or face index.",
       "gotchas": "A '#' anywhere on a line starts a comment, so a group name that contains '#' is cut short. The end of the function was not read, so the handling of the last group is not verified.",
       "cases": "Resolved callers: 4 (import_file_from_disk, parse_import_file_to_cst, import_meshes in calibr-cli and the OBJ roundtrip test).",
-      "file_sha16": "41ca053fb70590c9"
+      "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::obj::join_obj_continuations": {
-      "id": "crates/calibr-io/src/obj.rs:184",
+      "id": "crates/calibr-io/src/obj.rs:187",
       "layer": 3,
       "file": "crates/calibr-io/src/obj.rs",
       "character": "helper: joins OBJ lines that end with a backslash",
@@ -3271,10 +3271,10 @@
       "if_broken": "A missed join would split a face record and make it fail to parse.",
       "gotchas": "A final line that ends in a backslash is kept with the backslash removed and no following line.",
       "cases": "Resolved callers: 1 (import_obj).",
-      "file_sha16": "41ca053fb70590c9"
+      "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::obj::parse_face_vertex": {
-      "id": "crates/calibr-io/src/obj.rs:249",
+      "id": "crates/calibr-io/src/obj.rs:252",
       "layer": 3,
       "file": "crates/calibr-io/src/obj.rs",
       "character": "helper: parses one 'v', 'v/vt', 'v//vn' or 'v/vt/vn' face token",
@@ -3285,10 +3285,10 @@
       "if_broken": "A wrong index would attach the wrong vertex to a face corner.",
       "gotchas": "Texture indices are read past and dropped, so the UV data is never kept.",
       "cases": "Resolved callers: 1 (import_obj).",
-      "file_sha16": "41ca053fb70590c9"
+      "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::obj::parse_obj_vec3": {
-      "id": "crates/calibr-io/src/obj.rs:210",
+      "id": "crates/calibr-io/src/obj.rs:213",
       "layer": 3,
       "file": "crates/calibr-io/src/obj.rs",
       "character": "helper: reads three floats from a vertex or normal record",
@@ -3299,10 +3299,10 @@
       "if_broken": "A bad float would be read as zero or would stop the import.",
       "gotchas": "Extra tokens after z are ignored silently.",
       "cases": "Resolved callers: 1 (import_obj, which calls it for vertex and normal records).",
-      "file_sha16": "41ca053fb70590c9"
+      "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::obj::resolve_obj_index": {
-      "id": "crates/calibr-io/src/obj.rs:283",
+      "id": "crates/calibr-io/src/obj.rs:286",
       "layer": 3,
       "file": "crates/calibr-io/src/obj.rs",
       "character": "helper: turns an OBJ index (1-based or negative) into a zero-based index",
@@ -3313,10 +3313,10 @@
       "if_broken": "An off-by-one would connect every face to a neighbouring vertex.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (parse_face_vertex, used for both vertex and normal indices).",
-      "file_sha16": "41ca053fb70590c9"
+      "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::stl::WeldedMeshBuilder::finish": {
-      "id": "crates/calibr-io/src/stl.rs:404",
+      "id": "crates/calibr-io/src/stl.rs:408",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "builder: turns the welded data into a validated report",
@@ -3327,10 +3327,10 @@
       "if_broken": "A missing validation would let a bad mesh through the import.",
       "gotchas": "calls.csv shows no callers, but parse_binary_stl and parse_ascii_stl return this result (the method call is not resolved in the graph).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::WeldedMeshBuilder::intern": {
-      "id": "crates/calibr-io/src/stl.rs:361",
+      "id": "crates/calibr-io/src/stl.rs:365",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: returns the index of a vertex, adding it when new",
@@ -3341,10 +3341,10 @@
       "if_broken": "Missed welds would leave seams in the mesh, and bad welds would merge distinct vertices.",
       "gotchas": "calls.csv records one caller, but push_triangle calls it three times per triangle (the graph undercounts it).",
       "cases": "Resolved callers: 1 (push_triangle).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::WeldedMeshBuilder::new": {
-      "id": "crates/calibr-io/src/stl.rs:351",
+      "id": "crates/calibr-io/src/stl.rs:355",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "constructor: empty welding builder with a name",
@@ -3355,10 +3355,10 @@
       "if_broken": "Stale state would merge vertices from another file.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (parse_binary_stl and parse_ascii_stl).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::WeldedMeshBuilder::push_triangle": {
-      "id": "crates/calibr-io/src/stl.rs:380",
+      "id": "crates/calibr-io/src/stl.rs:384",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: adds one triangle to the welded mesh, skipping degenerate ones",
@@ -3369,10 +3369,10 @@
       "if_broken": "A bad skip rule would keep zero-area triangles or drop real ones.",
       "gotchas": "Skipped triangles are not reported individually, only counted. The count reaches the caller through the report.",
       "cases": "Resolved callers: 2 (parse_binary_stl and parse_ascii_stl).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::check_binary_stl_bounds": {
-      "id": "crates/calibr-io/src/stl.rs:182",
+      "id": "crates/calibr-io/src/stl.rs:186",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: checks a binary STL's triangle count against limits",
@@ -3383,10 +3383,10 @@
       "if_broken": "A missing check would let a corrupt header trigger a large allocation.",
       "gotchas": "Both checks return an allocation-limit error rather than a parse error, so a malformed count is reported as a limit problem.",
       "cases": "Resolved callers: 2 (import_stl_with_report and parse_binary_stl).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::expect_keyword_line": {
-      "id": "crates/calibr-io/src/stl.rs:531",
+      "id": "crates/calibr-io/src/stl.rs:535",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: checks the next line is a given keyword line",
@@ -3397,10 +3397,10 @@
       "if_broken": "A missed line would shift the parser out of step with the facets.",
       "gotchas": "The error for a missing keyword shows the whole line, so a long line makes a long message.",
       "cases": "Resolved callers: 1 (parse_ascii_stl, which makes three calls).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::expect_vertex_line": {
-      "id": "crates/calibr-io/src/stl.rs:565",
+      "id": "crates/calibr-io/src/stl.rs:569",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: reads a 'vertex x y z' line into a point",
@@ -3411,7 +3411,7 @@
       "if_broken": "A bad vertex would move a triangle corner.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (parse_ascii_stl, which makes three calls).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::export_stl_ascii": {
       "id": "crates/calibr-io/src/stl.rs:94",
@@ -3442,7 +3442,7 @@
       "file_sha16": "bd711008a942c853"
     },
     "calibr-io::stl::import_stl": {
-      "id": "crates/calibr-io/src/stl.rs:137",
+      "id": "crates/calibr-io/src/stl.rs:141",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "importer: reads an STL file into a mesh",
@@ -3453,10 +3453,10 @@
       "if_broken": "A wrong mesh would reach every STL import path.",
       "gotchas": "The skipped-triangle count and warnings are dropped here, so callers do not see them.",
       "cases": "Resolved callers: 9 (import_file_from_disk, parse_import_file_to_cst, the STL roundtrip and URDF tests, and two CLI conversion tests).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::import_stl_with_report": {
-      "id": "crates/calibr-io/src/stl.rs:143",
+      "id": "crates/calibr-io/src/stl.rs:147",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "importer: detects STL format and parses it, with a report",
@@ -3467,10 +3467,10 @@
       "if_broken": "A wrong format guess would fail valid files or misread others.",
       "gotchas": "A binary file whose length does not match but whose header starts with 'solid' is parsed as ASCII and fails with an ASCII error. The bounds check only runs for the non-'solid' path.",
       "cases": "Resolved callers: 2 (import_stl and import_stl_skips_degenerate_triangles_with_report_warning test).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::next_non_empty_line": {
-      "id": "crates/calibr-io/src/stl.rs:511",
+      "id": "crates/calibr-io/src/stl.rs:515",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: returns the next non-blank line with its 1-based number",
@@ -3481,10 +3481,10 @@
       "if_broken": "A wrong line number would point the user at the wrong place in the file.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (expect_keyword_line and expect_vertex_line).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::parse_ascii_stl": {
-      "id": "crates/calibr-io/src/stl.rs:238",
+      "id": "crates/calibr-io/src/stl.rs:242",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "parser: reads ASCII STL text into a welded mesh",
@@ -3495,10 +3495,10 @@
       "if_broken": "A missed keyword would shift the facets and produce a wrong mesh.",
       "gotchas": "The end of the function (about 33 lines) was not read, so the vertex loop and the final mesh building are not verified.",
       "cases": "Resolved callers: 1 (import_stl_with_report).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::parse_binary_stl": {
-      "id": "crates/calibr-io/src/stl.rs:200",
+      "id": "crates/calibr-io/src/stl.rs:204",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "parser: reads the records of a binary STL into a welded mesh",
@@ -3509,10 +3509,10 @@
       "if_broken": "A misread record would shift every later triangle.",
       "gotchas": "A non-finite facet normal rejects the whole file, even though the normal is never used. The name header is only used when it is valid UTF-8.",
       "cases": "Resolved callers: 1 (import_stl_with_report).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::parse_vec3_str": {
-      "id": "crates/calibr-io/src/stl.rs:577",
+      "id": "crates/calibr-io/src/stl.rs:581",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: parses exactly three finite numbers from text",
@@ -3523,10 +3523,10 @@
       "if_broken": "A bad number would become a wrong coordinate.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (parse_ascii_stl and expect_vertex_line).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::push_vec3_ascii": {
-      "id": "crates/calibr-io/src/stl.rs:471",
+      "id": "crates/calibr-io/src/stl.rs:475",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: writes a 3D point as three text numbers",
@@ -3537,10 +3537,10 @@
       "if_broken": "Malformed numbers would make the ASCII STL unreadable.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (export_stl_ascii, for the normal and each vertex).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::quantized_bit_key": {
-      "id": "crates/calibr-io/src/stl.rs:432",
+      "id": "crates/calibr-io/src/stl.rs:436",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: welding key for a point",
@@ -3551,10 +3551,10 @@
       "if_broken": "A wrong grid would fail to weld corners or merge different points.",
       "gotchas": "Two points just either side of a grid boundary get different keys, so they are not welded.",
       "cases": "Resolved callers: 2 (push_triangle and intern).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::read_f32_3": {
-      "id": "crates/calibr-io/src/stl.rs:452",
+      "id": "crates/calibr-io/src/stl.rs:456",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: reads three little-endian f32 values as a point",
@@ -3565,10 +3565,10 @@
       "if_broken": "A misread vertex would move the triangle.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (parse_binary_stl, four calls).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::starts_with_solid_keyword": {
-      "id": "crates/calibr-io/src/stl.rs:490",
+      "id": "crates/calibr-io/src/stl.rs:494",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: tests whether bytes start with the word 'solid'",
@@ -3579,10 +3579,10 @@
       "if_broken": "A missed match would send an ASCII file to the error path.",
       "gotchas": "A file that fails the binary length check and whose header starts with 'solid' is treated as ASCII.",
       "cases": "Resolved callers: 1 (import_stl_with_report).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::strip_keyword_ci": {
-      "id": "crates/calibr-io/src/stl.rs:498",
+      "id": "crates/calibr-io/src/stl.rs:502",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: removes a leading keyword from a line, ignoring case",
@@ -3593,10 +3593,10 @@
       "if_broken": "A wrong match would misread a facet or vertex line.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (parse_ascii_stl, expect_keyword_line and expect_vertex_line).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::trim_ascii_start": {
-      "id": "crates/calibr-io/src/stl.rs:479",
+      "id": "crates/calibr-io/src/stl.rs:483",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: drops leading ASCII whitespace from bytes",
@@ -3607,10 +3607,10 @@
       "if_broken": "Leftover whitespace would stop a valid ASCII file from being recognised.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (import_stl_with_report).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::write_f32_3": {
-      "id": "crates/calibr-io/src/stl.rs:445",
+      "id": "crates/calibr-io/src/stl.rs:449",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "helper: writes a 3D point as three little-endian f32 values",
@@ -3621,10 +3621,10 @@
       "if_broken": "Wrong bytes would corrupt every binary STL record.",
       "gotchas": "The f64 to f32 cast loses precision.",
       "cases": "Resolved callers: 2 (export_stl_binary, and the degenerate-triangle import test).",
-      "file_sha16": "bd711008a942c853"
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::three_dm::ByteReader::new": {
-      "id": "crates/calibr-io/src/three_dm.rs:912",
+      "id": "crates/calibr-io/src/three_dm.rs:950",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "constructor: byte reader over a slice, starting at the first byte",
@@ -3635,10 +3635,10 @@
       "if_broken": "A wrong start would misread every field in the record.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (decode_layer, decode_nurbs_curve, decode_nurbs_surface and decode_mesh).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::read_f32": {
-      "id": "crates/calibr-io/src/three_dm.rs:947",
+      "id": "crates/calibr-io/src/three_dm.rs:985",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads a little-endian 32-bit float",
@@ -3649,10 +3649,10 @@
       "if_broken": "A misread vertex would move the mesh.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (decode_mesh).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::read_f64": {
-      "id": "crates/calibr-io/src/three_dm.rs:952",
+      "id": "crates/calibr-io/src/three_dm.rs:990",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads a little-endian 64-bit float",
@@ -3663,10 +3663,10 @@
       "if_broken": "A misread value would change the geometry.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (decode_nurbs_surface, decode_nurbs_curve and decode_mesh).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::read_i32": {
-      "id": "crates/calibr-io/src/three_dm.rs:942",
+      "id": "crates/calibr-io/src/three_dm.rs:980",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads a little-endian signed 32-bit value",
@@ -3677,10 +3677,10 @@
       "if_broken": "A misread order or dimension would reject or mis-read the curve.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (decode_nurbs_surface, decode_nurbs_curve and decode_layer).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::read_len_prefixed_utf8": {
-      "id": "crates/calibr-io/src/three_dm.rs:959",
+      "id": "crates/calibr-io/src/three_dm.rs:997",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads a string with a 32-bit length prefix",
@@ -3691,10 +3691,10 @@
       "if_broken": "A wrong length would misread the layer name and every field after it.",
       "gotchas": "The length check uses one byte per item, so it only rejects lengths longer than the payload.",
       "cases": "Resolved callers: 1 (decode_layer).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::read_u32": {
-      "id": "crates/calibr-io/src/three_dm.rs:937",
+      "id": "crates/calibr-io/src/three_dm.rs:975",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads a little-endian unsigned 32-bit value",
@@ -3705,10 +3705,10 @@
       "if_broken": "A misread count would misalign every later field.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (decode_mesh, decode_nurbs_surface, decode_nurbs_curve and read_len_prefixed_utf8).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::read_u8": {
-      "id": "crates/calibr-io/src/three_dm.rs:933",
+      "id": "crates/calibr-io/src/three_dm.rs:971",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads one unsigned byte",
@@ -3719,10 +3719,10 @@
       "if_broken": "A misread byte would change a flag or a version.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (decode_layer, decode_mesh, decode_nurbs_curve and decode_nurbs_surface).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::remaining": {
-      "id": "crates/calibr-io/src/three_dm.rs:916",
+      "id": "crates/calibr-io/src/three_dm.rs:954",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "accessor: unread bytes left in the reader",
@@ -3733,10 +3733,10 @@
       "if_broken": "A wrong count would let a crafted file pass the allocation check.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (decode_nurbs_surface, decode_nurbs_curve, decode_mesh and read_len_prefixed_utf8).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::ByteReader::take": {
-      "id": "crates/calibr-io/src/three_dm.rs:920",
+      "id": "crates/calibr-io/src/three_dm.rs:958",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads the next n bytes from the reader",
@@ -3747,10 +3747,10 @@
       "if_broken": "A missing bounds check would read past the payload.",
       "gotchas": "calls.csv shows no callers, but the typed read methods call this (the graph misses those edges).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::check_3dm_alloc": {
-      "id": "crates/calibr-io/src/three_dm.rs:830",
+      "id": "crates/calibr-io/src/three_dm.rs:868",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: limits the size of a .3dm allocation",
@@ -3761,10 +3761,10 @@
       "if_broken": "A missing check would let a crafted file trigger a large allocation.",
       "gotchas": "A zero per-item size skips the payload check, so only the item limit applies.",
       "cases": "Resolved callers: 4 (decode_nurbs_surface, decode_nurbs_curve, decode_mesh and read_len_prefixed_utf8).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::check_3dm_total_items": {
-      "id": "crates/calibr-io/src/three_dm.rs:853",
+      "id": "crates/calibr-io/src/three_dm.rs:891",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: limits the total item count across a file",
@@ -3775,10 +3775,10 @@
       "if_broken": "A missing total would let many small objects exhaust memory.",
       "gotchas": "The sum is saturating, so an overflow is treated as over the limit.",
       "cases": "Resolved callers: 3 (decode_nurbs_surface, decode_nurbs_curve and decode_mesh).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::decode_layer": {
-      "id": "crates/calibr-io/src/three_dm.rs:478",
+      "id": "crates/calibr-io/src/three_dm.rs:516",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "decoder: reads one layer's index, colour, flags and name",
@@ -3789,10 +3789,10 @@
       "if_broken": "A misread field would change a layer's name or visibility.",
       "gotchas": "The version bytes are not checked, so a newer layout would be read as if it were the same.",
       "cases": "Resolved callers: 1 (parse_layer_record).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::decode_mesh": {
-      "id": "crates/calibr-io/src/three_dm.rs:762",
+      "id": "crates/calibr-io/src/three_dm.rs:800",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "decoder: reads an OpenNURBS mesh into welded triangles",
@@ -3803,10 +3803,10 @@
       "if_broken": "A wrong split would drop or flip triangles in the imported mesh.",
       "gotchas": "Normals stored in the file are not read; computed normals are used instead. The triangle_faces and edges lists are left empty.",
       "cases": "Resolved callers: 1 (parse_object_record).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::decode_nurbs_curve": {
-      "id": "crates/calibr-io/src/three_dm.rs:538",
+      "id": "crates/calibr-io/src/three_dm.rs:576",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "decoder: reads an OpenNURBS NURBS curve",
@@ -3817,10 +3817,10 @@
       "if_broken": "A wrong order or knot count would bend the curve or break its domain.",
       "gotchas": "Weights are not checked for zero or negative values.",
       "cases": "Resolved callers: 1 (parse_object_record).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::decode_nurbs_surface": {
-      "id": "crates/calibr-io/src/three_dm.rs:640",
+      "id": "crates/calibr-io/src/three_dm.rs:678",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "decoder: reads an OpenNURBS NURBS surface",
@@ -3831,10 +3831,10 @@
       "if_broken": "A wrong order or count would bend the surface or break its domain.",
       "gotchas": "Weights are not checked for zero or negative values. The final construction step was not verified.",
       "cases": "Resolved callers: 1 (parse_object_record).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::encode_mesh": {
-      "id": "crates/calibr-io/src/three_dm.rs:724",
+      "id": "crates/calibr-io/src/three_dm.rs:762",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "encoder: writes a triangle mesh in OpenNURBS form",
@@ -3845,10 +3845,10 @@
       "if_broken": "A wrong face layout would give broken or missing triangles in Rhino.",
       "gotchas": "Vertex normals, face normals and per-face data are not written.",
       "cases": "Resolved callers: 1 (export_minimal_3dm).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::encode_nurbs_curve": {
-      "id": "crates/calibr-io/src/three_dm.rs:496",
+      "id": "crates/calibr-io/src/three_dm.rs:534",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "encoder: writes a NURBS curve in OpenNURBS form",
@@ -3859,10 +3859,10 @@
       "if_broken": "A wrong knot layout would make the curve bend differently in Rhino.",
       "gotchas": "The rational test uses a 1e-12 tolerance on the weight.",
       "cases": "Resolved callers: 1 (export_minimal_3dm).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::encode_nurbs_surface": {
-      "id": "crates/calibr-io/src/three_dm.rs:589",
+      "id": "crates/calibr-io/src/three_dm.rs:627",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "encoder: writes a NURBS surface in OpenNURBS form",
@@ -3873,7 +3873,7 @@
       "if_broken": "A wrong knot layout would bend the surface in Rhino.",
       "gotchas": "The rational test uses a 1e-12 tolerance on the weight.",
       "cases": "Resolved callers: 1 (export_minimal_3dm).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::export_minimal_3dm": {
       "id": "crates/calibr-io/src/three_dm.rs:160",
@@ -3890,7 +3890,7 @@
       "file_sha16": "8ef5371b4f590ba7"
     },
     "calibr-io::three_dm::import_3dm_bytes": {
-      "id": "crates/calibr-io/src/three_dm.rs:91",
+      "id": "crates/calibr-io/src/three_dm.rs:98",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "importer: reads a Rhino .3dm file into a document",
@@ -3901,10 +3901,10 @@
       "if_broken": "A wrong header or chunk read would reject valid files or mis-read their objects.",
       "gotchas": "Only layers, curves, surfaces and meshes are read. Other classes give a warning and are dropped. Objects carry no layer reference in this document.",
       "cases": "Resolved callers: 6 (import_file_from_disk, parse_import_file_to_cst, cmd_convert and three 3DM tests).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::normalize_opennurbs_knots": {
-      "id": "crates/calibr-io/src/three_dm.rs:866",
+      "id": "crates/calibr-io/src/three_dm.rs:904",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: makes a knot vector the full length OpenNURBS needs",
@@ -3915,10 +3915,10 @@
       "if_broken": "A wrong knot vector would bend the curve or surface in the imported model.",
       "gotchas": "A non-empty short form is needed for the repeat step; an empty one is rejected.",
       "cases": "Resolved callers: 2 (decode_nurbs_surface and decode_nurbs_curve).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::parse_err": {
-      "id": "crates/calibr-io/src/three_dm.rs:899",
+      "id": "crates/calibr-io/src/three_dm.rs:937",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: builds a .3dm parse error",
@@ -3929,10 +3929,10 @@
       "if_broken": "A wrong format label would name the wrong format in the error.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 10 (read_chunk, import_3dm_bytes, unwrap_opennurbs_class, decode_nurbs_curve, decode_nurbs_surface and decode_mesh).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::parse_layer_record": {
-      "id": "crates/calibr-io/src/three_dm.rs:343",
+      "id": "crates/calibr-io/src/three_dm.rs:382",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "parser: reads one layer from a layer record",
@@ -3943,10 +3943,10 @@
       "if_broken": "A wrong layer would change the name, colour or visibility of a layer.",
       "gotchas": "Only the first layer class is used; the function returns as soon as it decodes one.",
       "cases": "Resolved callers: 1 (parse_layer_table).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::parse_layer_table": {
-      "id": "crates/calibr-io/src/three_dm.rs:316",
+      "id": "crates/calibr-io/src/three_dm.rs:355",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "parser: reads the .3dm layer table into a list of layers",
@@ -3957,7 +3957,7 @@
       "if_broken": "A missed layer would drop that layer from the document.",
       "gotchas": "A record that yields no layer is skipped without a warning.",
       "cases": "Resolved callers: 1 (import_3dm_bytes).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::parse_object_record": {
       "id": "crates/calibr-io/src/three_dm.rs:388",
@@ -3974,7 +3974,7 @@
       "file_sha16": "8ef5371b4f590ba7"
     },
     "calibr-io::three_dm::parse_object_table": {
-      "id": "crates/calibr-io/src/three_dm.rs:363",
+      "id": "crates/calibr-io/src/three_dm.rs:402",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "parser: reads the .3dm object table",
@@ -3985,10 +3985,10 @@
       "if_broken": "A missed object would be absent from the import.",
       "gotchas": "A chunk that is not an object record adds a warning.",
       "cases": "Resolved callers: 1 (import_3dm_bytes).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::parse_properties_table": {
-      "id": "crates/calibr-io/src/three_dm.rs:302",
+      "id": "crates/calibr-io/src/three_dm.rs:341",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "parser: reads the .3dm properties table",
@@ -3999,10 +3999,10 @@
       "if_broken": "A missing version check would hide the file version.",
       "gotchas": "Only warnings are produced, so the properties do not change the document.",
       "cases": "Resolved callers: 1 (import_3dm_bytes).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::read_chunk": {
-      "id": "crates/calibr-io/src/three_dm.rs:246",
+      "id": "crates/calibr-io/src/three_dm.rs:285",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads one .3dm chunk header and its body",
@@ -4013,10 +4013,10 @@
       "if_broken": "A wrong length would shift every later chunk in the file.",
       "gotchas": "The length is read as a signed 64-bit value, and a negative one is an error. The value of a short chunk is discarded.",
       "cases": "Resolved callers: 6 (parse_properties_table, parse_layer_table, parse_layer_record, parse_object_table, parse_object_record and unwrap_opennurbs_class).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::read_positive_usize": {
-      "id": "crates/calibr-io/src/three_dm.rs:892",
+      "id": "crates/calibr-io/src/three_dm.rs:930",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: reads a positive count from a signed value",
@@ -4027,10 +4027,10 @@
       "if_broken": "A negative count would be used as a huge size.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (decode_nurbs_surface and decode_nurbs_curve).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::unwrap_opennurbs_class": {
-      "id": "crates/calibr-io/src/three_dm.rs:417",
+      "id": "crates/calibr-io/src/three_dm.rs:455",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: splits an OpenNURBS class chunk into its UUID and data",
@@ -4041,10 +4041,10 @@
       "if_broken": "A wrong UUID would decode the wrong geometry type or skip the object.",
       "gotchas": "A class chunk missing either part returns None, which the callers handle without a warning.",
       "cases": "Resolved callers: 2 (parse_layer_record and parse_object_record).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::wrap_opennurbs_class": {
-      "id": "crates/calibr-io/src/three_dm.rs:448",
+      "id": "crates/calibr-io/src/three_dm.rs:486",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: wraps a UUID and data in an OpenNURBS class chunk",
@@ -4055,10 +4055,10 @@
       "if_broken": "A malformed envelope would make the written objects unreadable.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (export_minimal_3dm and two oversized-count tests).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::write_len_prefixed_utf8": {
-      "id": "crates/calibr-io/src/three_dm.rs:470",
+      "id": "crates/calibr-io/src/three_dm.rs:508",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: writes a string with a 32-bit length prefix",
@@ -4069,10 +4069,10 @@
       "if_broken": "A wrong length would make the layer name unreadable.",
       "gotchas": "The length check is never reached for realistic names.",
       "cases": "Resolved callers: 1 (export_minimal_3dm).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::write_long_chunk": {
-      "id": "crates/calibr-io/src/three_dm.rs:459",
+      "id": "crates/calibr-io/src/three_dm.rs:497",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: writes a chunk with a 64-bit length",
@@ -4083,10 +4083,10 @@
       "if_broken": "A wrong length would make every later chunk unreadable.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 5 (export_minimal_3dm, wrap_opennurbs_class and three tests).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::write_minimal_3dm_v7_test_bytes": {
-      "id": "crates/calibr-io/src/three_dm.rs:231",
+      "id": "crates/calibr-io/src/three_dm.rs:270",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: writes a version 7 .3dm file through the minimal exporter",
@@ -4097,10 +4097,10 @@
       "if_broken": "A wrong version would make the round-trip test check the wrong format.",
       "gotchas": "The function is public and is not marked test-only in its own code.",
       "cases": "Resolved callers: 1 (the v7 layers, NURBS surface and mesh round-trip test).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::write_short_chunk": {
-      "id": "crates/calibr-io/src/three_dm.rs:465",
+      "id": "crates/calibr-io/src/three_dm.rs:503",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "helper: writes a chunk with a 64-bit value and no body",
@@ -4111,10 +4111,10 @@
       "if_broken": "A wrong value would corrupt the version or the end-of-table marker.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (export_minimal_3dm, wrap_opennurbs_class and two oversized-count tests).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::threemf::ThreeMfConfig::default": {
-      "id": "crates/calibr-io/src/threemf.rs:74",
+      "id": "crates/calibr-io/src/threemf.rs:76",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "default: millimetre unit, title calibr_model and designer calibr",
@@ -4125,10 +4125,10 @@
       "if_broken": "A wrong default unit would scale every exported 3MF model.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (export_scene_with_eval_and_meshes, CadSessionEngine::export_file and export_meshes).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::apply_3mf_transform": {
-      "id": "crates/calibr-io/src/threemf.rs:1331",
+      "id": "crates/calibr-io/src/threemf.rs:1334",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: applies a 3MF transform to a point",
@@ -4139,10 +4139,10 @@
       "if_broken": "A wrong product would skew or move every vertex.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (instantiate_object).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::build_3dmodel_xml": {
-      "id": "crates/calibr-io/src/threemf.rs:139",
+      "id": "crates/calibr-io/src/threemf.rs:142",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "builder: writes the 3MF model XML for a list of meshes",
@@ -4153,10 +4153,10 @@
       "if_broken": "Wrong unit or colour references would scale or colour every exported object.",
       "gotchas": "Colours are reduced to 8 bits per channel, so fine colour steps are lost. Each base material is named from the mesh name with a '_mat' suffix. The rest of the function (about 21 lines) was not read.",
       "cases": "Resolved callers: 1 (export_3mf_with_compression).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::compose_3mf_transform": {
-      "id": "crates/calibr-io/src/threemf.rs:1347",
+      "id": "crates/calibr-io/src/threemf.rs:1350",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: composes two 3MF transforms",
@@ -4167,10 +4167,10 @@
       "if_broken": "A wrong order would place components in the wrong positions.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (instantiate_object).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::crc32": {
-      "id": "crates/calibr-io/src/threemf.rs:52",
+      "id": "crates/calibr-io/src/threemf.rs:54",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: standard CRC-32 checksum of a byte slice",
@@ -4181,10 +4181,10 @@
       "if_broken": "A wrong checksum would make the archive reject its own entries.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (write_zip_entries and read_zip_entries).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::det_3mf_transform": {
-      "id": "crates/calibr-io/src/threemf.rs:1340",
+      "id": "crates/calibr-io/src/threemf.rs:1343",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: determinant of the 3x3 part of a 3MF transform",
@@ -4195,10 +4195,10 @@
       "if_broken": "A missed mirror would leave inside-out triangles.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (instantiate_object).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::export_3mf": {
-      "id": "crates/calibr-io/src/threemf.rs:84",
+      "id": "crates/calibr-io/src/threemf.rs:86",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "exporter: writes meshes as a 3MF archive with deflate compression",
@@ -4209,7 +4209,7 @@
       "if_broken": "A broken export would fail every 3MF output.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 4 (export_scene_with_eval_and_meshes, CadSessionEngine::export_file, export_meshes and the 3MF round-trip test).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::export_3mf_with_compression": {
       "id": "crates/calibr-io/src/threemf.rs:88",
@@ -4226,7 +4226,7 @@
       "file_sha16": "66dac89f9ad22859"
     },
     "calibr-io::threemf::identity_3mf_transform": {
-      "id": "crates/calibr-io/src/threemf.rs:1294",
+      "id": "crates/calibr-io/src/threemf.rs:1297",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: identity 3MF transform",
@@ -4237,10 +4237,10 @@
       "if_broken": "A wrong default would move every object that has no transform.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (parse_3dmodel_xml and parse_3mf_object).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::import_3mf": {
-      "id": "crates/calibr-io/src/threemf.rs:122",
+      "id": "crates/calibr-io/src/threemf.rs:125",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "importer: reads a 3MF archive into a unit and a list of meshes",
@@ -4251,10 +4251,10 @@
       "if_broken": "A wrong part lookup would fail every 3MF import.",
       "gotchas": "When the relationships target is not in the archive, the default model path is tried without a warning.",
       "cases": "Resolved callers: 6 (import_file_from_disk, parse_import_file_to_cst, import_meshes, the CLI round-trip test, and two 3MF round-trip tests).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::instantiate_object": {
-      "id": "crates/calibr-io/src/threemf.rs:1158",
+      "id": "crates/calibr-io/src/threemf.rs:1161",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: places an object and its components into the output mesh",
@@ -4265,10 +4265,10 @@
       "if_broken": "A missed flip would turn mirrored parts inside out, and a missed cycle check would recurse forever.",
       "gotchas": "The colour is taken from the first coloured object in the component tree, which is not necessarily the object that owns the triangles.",
       "cases": "Resolved callers: 1 (parse_3dmodel_xml, two call sites).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::make_crc32_table": {
-      "id": "crates/calibr-io/src/threemf.rs:32",
+      "id": "crates/calibr-io/src/threemf.rs:34",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: builds the CRC-32 lookup table at compile time",
@@ -4279,10 +4279,10 @@
       "if_broken": "A wrong table would make every ZIP checksum wrong and the archive would fail to open.",
       "gotchas": "calls.csv shows no callers because the table is built in a constant initialiser, not in a call.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::normalize_zip_path": {
-      "id": "crates/calibr-io/src/threemf.rs:623",
+      "id": "crates/calibr-io/src/threemf.rs:626",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: makes a ZIP part path use forward slashes with no leading slash",
@@ -4293,10 +4293,10 @@
       "if_broken": "A path that does not match an entry would fail the model lookup.",
       "gotchas": "'..' segments are not removed here, so a part name can still point outside the archive root.",
       "cases": "Resolved callers: 2 (read_zip_entries and resolve_model_path_from_rels).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_3dmodel_xml": {
-      "id": "crates/calibr-io/src/threemf.rs:885",
+      "id": "crates/calibr-io/src/threemf.rs:888",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "parser: reads the 3MF model XML into meshes in build order",
@@ -4307,10 +4307,10 @@
       "if_broken": "A wrong unit or transform would change the size or place of every imported object.",
       "gotchas": "An unsupported unit is an error. A missing displaycolor falls back to a grey of #CCCCCC.",
       "cases": "Resolved callers: 1 (import_3mf).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_3mf_mesh": {
-      "id": "crates/calibr-io/src/threemf.rs:1094",
+      "id": "crates/calibr-io/src/threemf.rs:1097",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "parser: reads vertices and triangles from a 3MF mesh element",
@@ -4321,10 +4321,10 @@
       "if_broken": "A bad index would fail the import, and a bad vertex would move the mesh.",
       "gotchas": "Only the first triangle's material is kept. Per-triangle colours are ignored.",
       "cases": "Resolved callers: 1 (parse_3mf_object).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_3mf_object": {
-      "id": "crates/calibr-io/src/threemf.rs:1033",
+      "id": "crates/calibr-io/src/threemf.rs:1036",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "parser: reads one 3MF object with its mesh or components",
@@ -4335,10 +4335,10 @@
       "if_broken": "A wrong colour or missing component would change the imported model.",
       "gotchas": "A material index outside the base material list is ignored silently. An unparsable pid or pindex is an error.",
       "cases": "Resolved callers: 1 (parse_3dmodel_xml).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_3mf_transform": {
-      "id": "crates/calibr-io/src/threemf.rs:1298",
+      "id": "crates/calibr-io/src/threemf.rs:1301",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "parser: reads a 12-number 3MF transform",
@@ -4349,10 +4349,10 @@
       "if_broken": "A wrong matrix would place the object in the wrong position or orientation.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (parse_3dmodel_xml and parse_3mf_object).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_f64_attr": {
-      "id": "crates/calibr-io/src/threemf.rs:1235",
+      "id": "crates/calibr-io/src/threemf.rs:1238",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: reads a required finite decimal attribute",
@@ -4363,10 +4363,10 @@
       "if_broken": "A wrong coordinate would move a vertex.",
       "gotchas": "calls.csv records one caller, but parse_3mf_mesh reads three coordinates per vertex (the graph undercounts it).",
       "cases": "Resolved callers: 1 (parse_3mf_mesh).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_hex_rgba": {
-      "id": "crates/calibr-io/src/threemf.rs:1253",
+      "id": "crates/calibr-io/src/threemf.rs:1256",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "parser: reads a #RRGGBB or #RRGGBBAA colour",
@@ -4377,10 +4377,10 @@
       "if_broken": "A wrong colour would change the appearance of the imported model.",
       "gotchas": "Colours are read as 8-bit values, so the 3MF colour is quantised on import as well as on export.",
       "cases": "Resolved callers: 1 (parse_3dmodel_xml).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_tag_header": {
-      "id": "crates/calibr-io/src/threemf.rs:816",
+      "id": "crates/calibr-io/src/threemf.rs:819",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "parser: reads an element name and its attributes",
@@ -4391,10 +4391,10 @@
       "if_broken": "A wrong attribute would change the geometry or metadata read from the element.",
       "gotchas": "Attribute names have their prefix removed too, so two attributes with the same local name collide and the later one wins.",
       "cases": "Resolved callers: 1 (parse_xml_root).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_u32_attr": {
-      "id": "crates/calibr-io/src/threemf.rs:1210",
+      "id": "crates/calibr-io/src/threemf.rs:1213",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: reads a required unsigned 32-bit attribute",
@@ -4405,10 +4405,10 @@
       "if_broken": "A wrong id would attach a component or material to the wrong object.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (parse_3mf_object and parse_3dmodel_xml).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_usize_attr": {
-      "id": "crates/calibr-io/src/threemf.rs:1221",
+      "id": "crates/calibr-io/src/threemf.rs:1224",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: reads a required non-negative integer attribute",
@@ -4419,10 +4419,10 @@
       "if_broken": "A wrong index would point at the wrong vertex.",
       "gotchas": "calls.csv records one caller, but parse_3mf_mesh reads three indices per triangle (the graph undercounts it).",
       "cases": "Resolved callers: 1 (parse_3mf_mesh).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::parse_xml_root": {
-      "id": "crates/calibr-io/src/threemf.rs:662",
+      "id": "crates/calibr-io/src/threemf.rs:665",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "parser: reads an XML document into a tree of elements",
@@ -4433,10 +4433,10 @@
       "if_broken": "A missed element or a wrong nesting would drop geometry or metadata.",
       "gotchas": "Names are compared after namespace prefixes are removed, so elements from different namespaces with the same local name are treated as equal.",
       "cases": "Resolved callers: 6 (import_f3d_bytes, parse_manifest_text, import_fcstd_bytes, parse_3dmodel_xml, resolve_model_path_from_rels and the excessive nesting test).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::read_u16_le": {
-      "id": "crates/calibr-io/src/threemf.rs:599",
+      "id": "crates/calibr-io/src/threemf.rs:602",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: reads a little-endian 16-bit value from a byte slice",
@@ -4447,10 +4447,10 @@
       "if_broken": "A misread field would misplace the entries.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (read_zip_entries and zip_rejects_excessive_cumulative_bytes).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::read_u32_le": {
-      "id": "crates/calibr-io/src/threemf.rs:611",
+      "id": "crates/calibr-io/src/threemf.rs:614",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: reads a little-endian 32-bit value from a byte slice",
@@ -4461,10 +4461,10 @@
       "if_broken": "A misread offset would point at the wrong entry.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (read_zip_entries and zip_rejects_excessive_cumulative_bytes).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::read_zip_entries": {
-      "id": "crates/calibr-io/src/threemf.rs:341",
+      "id": "crates/calibr-io/src/threemf.rs:344",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: reads all entries of a ZIP archive into a name-to-bytes map",
@@ -4475,10 +4475,10 @@
       "if_broken": "A bad read would fail every ZIP-based import or accept a damaged archive.",
       "gotchas": "The end-record search covers at most 65535 bytes of comment, so a longer comment is not found. No ZIP64 handling is visible in the part read.",
       "cases": "Resolved callers: 5 (unpack_f3d_archive_entries, import_fcstd_bytes, import_3mf and two ZIP limit tests).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::resolve_model_path_from_rels": {
-      "id": "crates/calibr-io/src/threemf.rs:627",
+      "id": "crates/calibr-io/src/threemf.rs:630",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: finds the 3D model part named by the relationships file",
@@ -4489,10 +4489,10 @@
       "if_broken": "A wrong path would fail the import.",
       "gotchas": "An invalid relationships part is ignored silently, and the default path is used.",
       "cases": "Resolved callers: 1 (import_3mf).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::split_xml_open_tag": {
-      "id": "crates/calibr-io/src/threemf.rs:785",
+      "id": "crates/calibr-io/src/threemf.rs:788",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: splits the text of an opening tag into name and attributes",
@@ -4503,10 +4503,10 @@
       "if_broken": "A wrong split would merge attributes into the tag name or lose the self-closing flag.",
       "gotchas": "An unclosed tag is an error.",
       "cases": "Resolved callers: 1 (parse_xml_root).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::strip_xml_ns": {
-      "id": "crates/calibr-io/src/threemf.rs:863",
+      "id": "crates/calibr-io/src/threemf.rs:866",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: removes a namespace prefix from a name",
@@ -4517,10 +4517,10 @@
       "if_broken": "A missed prefix would stop an element from matching.",
       "gotchas": "Attribute prefixes are removed as well, which is the source of the attribute name collision in parse_tag_header.",
       "cases": "Resolved callers: 2 (parse_tag_header and parse_xml_root).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::write_zip_entries": {
-      "id": "crates/calibr-io/src/threemf.rs:231",
+      "id": "crates/calibr-io/src/threemf.rs:234",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "helper: writes a set of named entries as a ZIP archive",
@@ -4531,7 +4531,7 @@
       "if_broken": "A malformed header would make the archive unreadable.",
       "gotchas": "Archives over 4 GiB are rejected, because ZIP64 is not written. The fixed timestamp means the output does not carry the real modification time.",
       "cases": "Resolved callers: 6 (export_3mf_with_compression, the F3D and FCStd test archives and the zip limit tests).",
-      "file_sha16": "66dac89f9ad22859"
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::step::pmi::PmiDatumRef::new": {
       "id": "crates/calibr-io/src/step/pmi.rs:106",
@@ -4772,7 +4772,7 @@
       "file_sha16": "a05edeb2d09fc934"
     },
     "calibr-io::svg::Bbox2d::expand": {
-      "id": "crates/calibr-io/src/svg.rs:433",
+      "id": "crates/calibr-io/src/svg.rs:431",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: grows a 2D bounding box to include a point",
@@ -4783,10 +4783,10 @@
       "if_broken": "A missed point would crop the drawing.",
       "gotchas": "calls.csv records one caller, but expand_loop_bbox calls it for every point (the graph undercounts it).",
       "cases": "Resolved callers: 1 (expand_loop_bbox).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::Bbox2d::finish": {
-      "id": "crates/calibr-io/src/svg.rs:440",
+      "id": "crates/calibr-io/src/svg.rs:438",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: returns the box, or an error when it is empty or not finite",
@@ -4797,10 +4797,10 @@
       "if_broken": "A bad box would write a broken viewBox without an error.",
       "gotchas": "calls.csv shows no callers, but export_svg_profiles calls it (the method call is not resolved in the graph).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::Bbox2d::new": {
-      "id": "crates/calibr-io/src/svg.rs:426",
+      "id": "crates/calibr-io/src/svg.rs:424",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "constructor: empty 2D bounding box",
@@ -4811,10 +4811,10 @@
       "if_broken": "A wrong start value would keep an extra zero in the box.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (export_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::advance": {
-      "id": "crates/calibr-io/src/svg.rs:1308",
+      "id": "crates/calibr-io/src/svg.rs:1306",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: moves the cursor forward a number of bytes",
@@ -4825,10 +4825,10 @@
       "if_broken": "A wrong step would read a command letter as a number.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (decode_svg_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::is_eof": {
-      "id": "crates/calibr-io/src/svg.rs:1304",
+      "id": "crates/calibr-io/src/svg.rs:1302",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "accessor: whether the cursor is at the end of the text",
@@ -4839,10 +4839,10 @@
       "if_broken": "A wrong answer would stop the loop too early or loop forever.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (decode_svg_path and next_number).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::new": {
-      "id": "crates/calibr-io/src/svg.rs:1296",
+      "id": "crates/calibr-io/src/svg.rs:1294",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "constructor: path data cursor over a string",
@@ -4853,10 +4853,10 @@
       "if_broken": "A wrong start would skip the first token.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (decode_svg_poly and decode_svg_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::next_number": {
-      "id": "crates/calibr-io/src/svg.rs:1329",
+      "id": "crates/calibr-io/src/svg.rs:1327",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: reads one SVG number from the cursor",
@@ -4867,10 +4867,10 @@
       "if_broken": "A misread number would change coordinates in the profile.",
       "gotchas": "Text with no number returns None, so a point list stops at the first non-number without an error. A lone sign or dot is also treated as no number.",
       "cases": "Resolved callers: 2 (decode_svg_poly and req_number).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::peek_command": {
-      "id": "crates/calibr-io/src/svg.rs:1320",
+      "id": "crates/calibr-io/src/svg.rs:1318",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: returns the next byte if it is a letter",
@@ -4881,10 +4881,10 @@
       "if_broken": "A missed command would be read as a number.",
       "gotchas": "Any letter is accepted here, so checking that it is a valid command is left to the caller.",
       "cases": "Resolved callers: 1 (decode_svg_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::req_flag": {
-      "id": "crates/calibr-io/src/svg.rs:1394",
+      "id": "crates/calibr-io/src/svg.rs:1392",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: reads an SVG arc flag, which must be 0 or 1",
@@ -4895,10 +4895,10 @@
       "if_broken": "A misread flag would pick the wrong arc.",
       "gotchas": "Arc flags are read one byte at a time, so a compact form such as 01 still reads as two flags.",
       "cases": "Resolved callers: 1 (decode_svg_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::req_number": {
-      "id": "crates/calibr-io/src/svg.rs:1387",
+      "id": "crates/calibr-io/src/svg.rs:1385",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: reads a required SVG number with a label",
@@ -4909,10 +4909,10 @@
       "if_broken": "A missing argument would be read silently as the wrong value.",
       "gotchas": "calls.csv records one caller, but decode_svg_path calls this for every path argument (the graph undercounts it).",
       "cases": "Resolved callers: 1 (decode_svg_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::PathCursor::skip_ws_and_commas": {
-      "id": "crates/calibr-io/src/svg.rs:1312",
+      "id": "crates/calibr-io/src/svg.rs:1310",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: moves past spaces and commas",
@@ -4923,10 +4923,10 @@
       "if_broken": "A missed separator would make the next number unreadable.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (next_number, req_flag and decode_svg_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::SvgExportConfig::default": {
-      "id": "crates/calibr-io/src/svg.rs:29",
+      "id": "crates/calibr-io/src/svg.rs:31",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "default: SVG export settings with a dark stroke and no fill",
@@ -4937,10 +4937,10 @@
       "if_broken": "A changed default would change the look of every SVG export that does not set its own values.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 2 (export_scene_with_eval_and_meshes and the SVG roundtrip test).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::SvgTag::attr": {
-      "id": "crates/calibr-io/src/svg.rs:570",
+      "id": "crates/calibr-io/src/svg.rs:568",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: looks up an SVG attribute by name, ignoring case",
@@ -4951,10 +4951,10 @@
       "if_broken": "A missed attribute would fall back to its default.",
       "gotchas": "Only the first matching attribute is returned, so a duplicate attribute later in the tag is ignored.",
       "cases": "Resolved callers: 1 (import_svg_profiles, which reads points and d).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::append_loop_path": {
-      "id": "crates/calibr-io/src/svg.rs:161",
+      "id": "crates/calibr-io/src/svg.rs:159",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: writes one closed loop as SVG path commands",
@@ -4965,10 +4965,10 @@
       "if_broken": "A wrong arc flag would draw the arc on the wrong side.",
       "gotchas": "An empty loop is an error. The flip of Y is applied to every point and to the sweep flag through svg_sweep_flag.",
       "cases": "Resolved callers: 1 (export_svg_profiles, two call sites).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::append_nurbs_svg": {
-      "id": "crates/calibr-io/src/svg.rs:259",
+      "id": "crates/calibr-io/src/svg.rs:257",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: writes a NURBS segment as SVG path commands",
@@ -4979,10 +4979,10 @@
       "if_broken": "A wrong span would bend the curve off its path.",
       "gotchas": "The degree 1 branch assumes the first control point is the current point, which is not checked here. Rational and higher-degree curves are approximations, not exact curves. The tail of the sampling branch (about 27 lines) was not read in full.",
       "cases": "Resolved callers: 1 (append_loop_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::append_svg_arc_segments": {
-      "id": "crates/calibr-io/src/svg.rs:1170",
+      "id": "crates/calibr-io/src/svg.rs:1168",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: converts an SVG endpoint arc into profile arc segments",
@@ -4993,10 +4993,10 @@
       "if_broken": "A wrong centre or sweep would draw the arc on the wrong side.",
       "gotchas": "A zero-radius arc silently becomes a straight line. The non-circular branch was not verified.",
       "cases": "Resolved callers: 1 (decode_svg_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::arc_contains_angle": {
-      "id": "crates/calibr-io/src/svg.rs:503",
+      "id": "crates/calibr-io/src/svg.rs:501",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: tests whether an angle lies inside an arc's sweep",
@@ -5007,10 +5007,10 @@
       "if_broken": "A wrong answer would add or miss an arc extreme in the bounding box.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (expand_loop_bbox).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::as_single_circle": {
-      "id": "crates/calibr-io/src/svg.rs:153",
+      "id": "crates/calibr-io/src/svg.rs:151",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: detects a loop that is one full circle",
@@ -5021,10 +5021,10 @@
       "if_broken": "A missed circle would be written as a path, which is still correct but less clean.",
       "gotchas": "Only a loop with exactly one segment is detected.",
       "cases": "Resolved callers: 1 (export_svg_profiles, two call sites).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::cubic_bezier_segment": {
-      "id": "crates/calibr-io/src/svg.rs:1137",
+      "id": "crates/calibr-io/src/svg.rs:1135",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: builds a cubic Bezier as a NURBS segment",
@@ -5035,10 +5035,10 @@
       "if_broken": "A wrong control point would bend the curve off its path.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (decode_svg_path, two call sites).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::decode_svg_circle": {
-      "id": "crates/calibr-io/src/svg.rs:805",
+      "id": "crates/calibr-io/src/svg.rs:803",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "decoder: turns an SVG circle into a full circle loop",
@@ -5049,10 +5049,10 @@
       "if_broken": "A wrong centre or radius would move or resize the circle.",
       "gotchas": "A tiny radius is skipped silently.",
       "cases": "Resolved callers: 1 (import_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::decode_svg_ellipse": {
-      "id": "crates/calibr-io/src/svg.rs:815",
+      "id": "crates/calibr-io/src/svg.rs:813",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "decoder: turns an SVG ellipse into a circle or an exact conic",
@@ -5063,10 +5063,10 @@
       "if_broken": "A wrong weight or knot would bend the ellipse off its true shape.",
       "gotchas": "Radii within 1e-9 of each other are treated as a circle.",
       "cases": "Resolved callers: 1 (import_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::decode_svg_path": {
-      "id": "crates/calibr-io/src/svg.rs:892",
+      "id": "crates/calibr-io/src/svg.rs:890",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "decoder: parses SVG path data into closed profile loops",
@@ -5077,10 +5077,10 @@
       "if_broken": "A wrong current point would shift every later segment of the path.",
       "gotchas": "Open subpaths are closed silently, so an open curve imports as a closed loop. The Z and other command handling was not verified.",
       "cases": "Resolved callers: 1 (import_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::decode_svg_poly": {
-      "id": "crates/calibr-io/src/svg.rs:851",
+      "id": "crates/calibr-io/src/svg.rs:849",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "decoder: turns SVG polygon or polyline points into a closed profile loop",
@@ -5091,10 +5091,10 @@
       "if_broken": "A dropped or duplicated point would change the outline.",
       "gotchas": "Scanning stops at the first token that is not a number, so trailing junk is ignored silently. A polygon with fewer than three distinct points is dropped without an error. Every polyline is treated as closed.",
       "cases": "Resolved callers: 1 (import_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::decode_svg_rect": {
-      "id": "crates/calibr-io/src/svg.rs:711",
+      "id": "crates/calibr-io/src/svg.rs:709",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "decoder: turns an SVG rect into a closed profile loop",
@@ -5105,10 +5105,10 @@
       "if_broken": "A wrong corner would change the outline of every rounded rectangle.",
       "gotchas": "When rx and ry differ, the code uses only the smaller one for every corner, so a non-circular corner radius is lost silently. A negative radius is treated as zero.",
       "cases": "Resolved callers: 1 (import_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::decompose_to_bezier": {
-      "id": "crates/calibr-io/src/svg.rs:371",
+      "id": "crates/calibr-io/src/svg.rs:369",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: inserts knots so a spline becomes a set of Bezier spans",
@@ -5119,10 +5119,10 @@
       "if_broken": "A missed knot would leave a span that is not Bezier and draw the curve wrong.",
       "gotchas": "Interior knots within 1e-14 of the domain ends are skipped, so end knots are never inserted.",
       "cases": "Resolved callers: 1 (append_nurbs_svg).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::dehomog": {
-      "id": "crates/calibr-io/src/svg.rs:358",
+      "id": "crates/calibr-io/src/svg.rs:356",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: converts a homogeneous 3D point to 2D",
@@ -5133,10 +5133,10 @@
       "if_broken": "A zero weight would produce infinite coordinates in the SVG.",
       "gotchas": "No check for a zero weight.",
       "cases": "Resolved callers: 5 (append_nurbs_svg, in the Q, C and sampling branches).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::expand_loop_bbox": {
-      "id": "crates/calibr-io/src/svg.rs:457",
+      "id": "crates/calibr-io/src/svg.rs:455",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: grows a bounding box over one profile loop",
@@ -5147,7 +5147,7 @@
       "if_broken": "A missed extreme would crop the drawing.",
       "gotchas": "NURBS extents come from sampling, so a peak between samples can be missed.",
       "cases": "Resolved callers: 1 (export_svg_profiles, two call sites).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::export_svg_profiles": {
       "id": "crates/calibr-io/src/svg.rs:44",
@@ -5164,7 +5164,7 @@
       "file_sha16": "d0c2ade85d0600fc"
     },
     "calibr-io::svg::get_opt_len": {
-      "id": "crates/calibr-io/src/svg.rs:703",
+      "id": "crates/calibr-io/src/svg.rs:701",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: reads an optional SVG length attribute with a default",
@@ -5175,10 +5175,10 @@
       "if_broken": "A wrong default would shift or resize the shape.",
       "gotchas": "A present but invalid value is an error, while a missing one silently takes the default.",
       "cases": "Resolved callers: 3 (decode_svg_rect, decode_svg_ellipse and decode_svg_circle).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::import_svg_profiles": {
-      "id": "crates/calibr-io/src/svg.rs:520",
+      "id": "crates/calibr-io/src/svg.rs:518",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "importer: reads basic SVG shapes into nested 2D profiles",
@@ -5189,10 +5189,10 @@
       "if_broken": "A missed shape would silently disappear from the import.",
       "gotchas": "Transform attributes on any element are not read, so transformed shapes import in their untransformed place. Unsupported elements, such as line, text and group, are skipped silently.",
       "cases": "Resolved callers: 3 (import_file_from_disk, ImportedSketch2d::from_svg and the SVG exact-area test).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::is_non_rational": {
-      "id": "crates/calibr-io/src/svg.rs:362",
+      "id": "crates/calibr-io/src/svg.rs:360",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: checks that all control points share one weight",
@@ -5203,10 +5203,10 @@
       "if_broken": "A wrong answer would send a rational curve down the exact path and change its shape.",
       "gotchas": "The tolerance is relative to the first weight, with a floor of 1.",
       "cases": "Resolved callers: 1 (append_nurbs_svg).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::map_svg_pt": {
-      "id": "crates/calibr-io/src/svg.rs:412",
+      "id": "crates/calibr-io/src/svg.rs:410",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: maps a 2D point into SVG coordinates",
@@ -5217,10 +5217,10 @@
       "if_broken": "A missed flip would mirror the drawing.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 3 (append_nurbs_svg, append_loop_path and export_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::parse_svg_len": {
-      "id": "crates/calibr-io/src/svg.rs:681",
+      "id": "crates/calibr-io/src/svg.rs:679",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: parses an SVG length number",
@@ -5231,10 +5231,10 @@
       "if_broken": "A wrong number would change the size of every imported shape.",
       "gotchas": "Units are removed but not converted. A value such as '1in' or '2.5cm' is read as its bare number, which is then used as millimetres. This is a real defect for non-millimetre files.",
       "cases": "Resolved callers: 1 (get_opt_len).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::parse_svg_tags": {
-      "id": "crates/calibr-io/src/svg.rs:578",
+      "id": "crates/calibr-io/src/svg.rs:576",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "parser: splits SVG text into tags with lowercased names and attributes",
@@ -5245,10 +5245,10 @@
       "if_broken": "A missed tag would hide a shape, and a mis-split tag would hide its attributes.",
       "gotchas": "This is a small byte scanner, not an XML parser. Its behaviour on malformed markup was not verified.",
       "cases": "Resolved callers: 1 (import_svg_profiles).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::quad_bezier_segment": {
-      "id": "crates/calibr-io/src/svg.rs:1153",
+      "id": "crates/calibr-io/src/svg.rs:1151",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: builds a quadratic Bezier as a NURBS segment",
@@ -5259,10 +5259,10 @@
       "if_broken": "A wrong control point would bend the curve off its path.",
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (decode_svg_path, two call sites).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::svg_sweep_flag": {
-      "id": "crates/calibr-io/src/svg.rs:249",
+      "id": "crates/calibr-io/src/svg.rs:247",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: SVG arc sweep flag for a sweep direction",
@@ -5273,10 +5273,10 @@
       "if_broken": "A reversed flag would draw every arc to the other side of its chord.",
       "gotchas": "A sweep of exactly zero takes the non-positive branch, which gives a different flag with and without the flip.",
       "cases": "Resolved callers: 1 (append_loop_path).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::unique_knot_intervals": {
-      "id": "crates/calibr-io/src/svg.rs:395",
+      "id": "crates/calibr-io/src/svg.rs:393",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "helper: lists the distinct knot intervals of a curve",
@@ -5287,7 +5287,7 @@
       "if_broken": "A repeated or missing interval would sample the curve wrongly or drop a part of it.",
       "gotchas": "Repeated knots within 1e-14 are merged, so the interval list never has zero length.",
       "cases": "Resolved callers: 2 (append_nurbs_svg and expand_loop_bbox).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::kicad::KicadBoard::bounds_mm": {
       "id": "crates/calibr-io/src/kicad.rs:157",
@@ -5640,7 +5640,7 @@
       "file_sha16": "9da01e9053f7d170"
     },
     "calibr-io::urdf::validate_joints": {
-      "id": "crates/calibr-io/src/urdf.rs:338",
+      "id": "crates/calibr-io/src/urdf.rs:354",
       "layer": 5,
       "file": "crates/calibr-io/src/urdf.rs",
       "character": "validator: checks the joint list forms a valid link tree",
@@ -5651,10 +5651,10 @@
       "if_broken": "A broken joint list would produce a URDF that fails to load or moves the wrong link.",
       "gotchas": "A cycle made of links that each have one parent is not rejected in the part read. The rest of the function was not read, so this is not verified.",
       "cases": "Resolved callers: 1 (export_urdf_robot).",
-      "file_sha16": "9da01e9053f7d170"
+      "file_sha16": "dd0eca894a09f5ad"
     },
     "calibr-io::urdf::validate_mass_props": {
-      "id": "crates/calibr-io/src/urdf.rs:311",
+      "id": "crates/calibr-io/src/urdf.rs:327",
       "layer": 5,
       "file": "crates/calibr-io/src/urdf.rs",
       "character": "validator: checks a link's mass and inertia are usable",
@@ -5665,10 +5665,10 @@
       "if_broken": "A bad inertia would make the simulation unstable or physically wrong.",
       "gotchas": "Only the diagonal inertia entries are checked for being positive. Off-diagonal terms and whether the whole tensor is physically valid are not checked.",
       "cases": "Resolved callers: 1 (export_urdf_robot).",
-      "file_sha16": "9da01e9053f7d170"
+      "file_sha16": "dd0eca894a09f5ad"
     },
     "calibr-io::dxf::DxfDocument::default": {
-      "id": "crates/calibr-io/src/dxf.rs:161",
+      "id": "crates/calibr-io/src/dxf.rs:163",
       "layer": 6,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "default constructor: empty DXF document with layer 0 and CONTINUOUS linetype",
@@ -5679,10 +5679,10 @@
       "if_broken": "Without layer 0 exported files would lack the default layer.",
       "gotchas": "Only the test calls this in calls.csv; the export path also inserts layer 0 and CONTINUOUS if missing.",
       "cases": "Resolved callers: 1 (one test).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::DxfLayerDef::new": {
-      "id": "crates/calibr-io/src/dxf.rs:35",
+      "id": "crates/calibr-io/src/dxf.rs:37",
       "layer": 6,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "constructor: builds a DXF layer definition",
@@ -5693,7 +5693,7 @@
       "if_broken": "A wrong colour or linetype here would be written into every exported layer table.",
       "gotchas": "Takes name and linetype as impl Into<String>; no validation of colour index range.",
       "cases": "Resolved callers: 3 (DxfDocument::default, export_dxf_document, one test).",
-      "file_sha16": "2db6c42bd876db64"
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::math::canon_f32": {
       "id": "crates/calibr-io/src/math.rs:49",

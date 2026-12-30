@@ -378,7 +378,7 @@
       "file_sha16": "ab934a38bdc5d7d5"
     },
     "calibr-sim::dfm::canonical_edge": {
-      "id": "crates/calibr-sim/src/dfm.rs:950",
+      "id": "crates/calibr-sim/src/dfm.rs:855",
       "layer": 1,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "pure helper (ordered vertex pair for an undirected edge, private)",
@@ -388,7 +388,7 @@
       "when": "Called by the parting-line extraction and the neighbour walk.",
       "if_broken": "A parting edge is counted twice or not at all, so the parting line is broken.",
       "cases": "in_degree 1 (functions.csv).",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::fea::assembly::tet_element_stiffness_into": {
       "id": "crates/calibr-sim/src/fea/assembly.rs:171",
@@ -405,7 +405,7 @@
       "file_sha16": "4eb0e597b9652a6b"
     },
     "calibr-sim::mesher::Delaunay3d::apply_surface_splits": {
-      "id": "crates/calibr-sim/src/mesher.rs:2386",
+      "id": "crates/calibr-sim/src/mesher.rs:2399",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private step (apply recorded edge and centroid splits to the surface and edge chains)",
@@ -415,10 +415,10 @@
       "when": "Called by boundary edge recovery and boundary face recovery after splitting.",
       "if_broken": "The surface triangles and edge chains disagree, so the output has non-conforming boundary faces.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::classify_interior_tets": {
-      "id": "crates/calibr-sim/src/mesher.rs:3119",
+      "id": "crates/calibr-sim/src/mesher.rs:3132",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private classifier (inside or outside each connected tet region)",
@@ -429,10 +429,10 @@
       "if_broken": "Outside tets are kept, or interior tets are dropped, so the mesh has the wrong shape.",
       "gotchas": "The decision for a whole region depends on one tet's centroid. A region that is only partly inside would be misclassified.",
       "cases": "Four caller functions by search, not counting tests.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::collect_edge_star": {
-      "id": "crates/calibr-sim/src/mesher.rs:1938",
+      "id": "crates/calibr-sim/src/mesher.rs:1951",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private traversal (all tets around a given edge)",
@@ -442,10 +442,10 @@
       "when": "Called by point insertion on an edge, the 3-2 face recovery, the sliver 3-2 and 4-4 steps, and two quality-pass moves (the boundary swap and the edge removal).",
       "if_broken": "Part of an edge's star is missed, so a swap or recovery leaves a non-conforming edge.",
       "cases": "Six caller functions by search, across mesher.rs and mesher_quality.rs.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::collect_local_tets_for_tri": {
-      "id": "crates/calibr-sim/src/mesher.rs:2835",
+      "id": "crates/calibr-sim/src/mesher.rs:2848",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private local search (tets near a triangle, capped for speed)",
@@ -456,10 +456,10 @@
       "if_broken": "A crossing tet beyond the cap is missed, so a constrained face is left unrecovered.",
       "gotchas": "The 256 and 512 caps silently truncate the search; there is no error or warning when they are hit.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::eliminate_interior_slivers": {
-      "id": "crates/calibr-sim/src/mesher.rs:3192",
+      "id": "crates/calibr-sim/src/mesher.rs:3205",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private driver (removes sliver tets inside the solid, in up to eight passes)",
@@ -470,10 +470,10 @@
       "if_broken": "Flat interior tets reach the solver, so the stiffness is ill-conditioned or the solve fails.",
       "gotchas": "Remaining slivers are not an error: the function returns Ok after eight passes or a pass without progress, and only a failing flip operation propagates.",
       "cases": "in_degree 1, out_degree 12 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::existing_edges": {
-      "id": "crates/calibr-sim/src/mesher.rs:2107",
+      "id": "crates/calibr-sim/src/mesher.rs:2120",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private query (all edges of the live tets)",
@@ -483,10 +483,10 @@
       "when": "Called by the boundary edge and face recovery steps.",
       "if_broken": "An edge is recovered twice, or an existing edge is treated as missing and split needlessly.",
       "cases": "in_degree 1 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::find_coplanar_interior_vertex": {
-      "id": "crates/calibr-sim/src/mesher.rs:3006",
+      "id": "crates/calibr-sim/src/mesher.rs:3019",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private coplanar probe: finds a mesh vertex that lies in the plane of a triangle and inside its footprint",
@@ -497,10 +497,10 @@
       "if_broken": "Returning a vertex that is not actually coplanar leads to a split off the plane and a non-conforming face.",
       "gotchas": "Only vertices of tets around the triangle's corners are searched, so a coplanar vertex farther away is not found. Super-vertices are excluded by index range.",
       "cases": "in_degree 1 (one caller function), out_degree 5 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::find_crossing_edges_for_tri": {
-      "id": "crates/calibr-sim/src/mesher.rs:2890",
+      "id": "crates/calibr-sim/src/mesher.rs:2903",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private crossing search: lists the tet edges that pierce a given boundary triangle",
@@ -511,10 +511,10 @@
       "if_broken": "A missed crossing leaves an edge in the way of the face, so the flip is not attempted and the face stays unrecovered.",
       "gotchas": "The same edge can appear from several tets; the seen-set keeps only the first occurrence, so the returned tet is one of them, not all. Crossing tests can fail (propagated as an error).",
       "cases": "in_degree 1 (one caller function), out_degree 5 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::find_face_piercing_point": {
-      "id": "crates/calibr-sim/src/mesher.rs:2925",
+      "id": "crates/calibr-sim/src/mesher.rs:2938",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private search (a point where a tet edge pierces a triangle, or a coplanar interior point)",
@@ -525,10 +525,10 @@
       "if_broken": "No piercing point is found for a missing face, so the recovery stalls; or a point outside the triangle is used.",
       "gotchas": "The crossing acceptance uses fixed tolerances (1e-4 along the edge, 1e-24 on the denominator). The fallbacks clip coplanar segments to the triangle, and a None result leaves the caller to use the centroid or split an edge.",
       "cases": "in_degree 1 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::has_edge": {
-      "id": "crates/calibr-sim/src/mesher.rs:3101",
+      "id": "crates/calibr-sim/src/mesher.rs:3114",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private query (is there a live tet that contains both vertices)",
@@ -538,10 +538,10 @@
       "when": "Called by the 2-3 and 4-4 sliver flips, and by the quality pass's boundary swap and quality 2-3 flip, before creating a new edge.",
       "if_broken": "A duplicate edge is created, or a needed edge is treated as present and the flip is skipped.",
       "cases": "Four caller functions by search.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::insert_point": {
-      "id": "crates/calibr-sim/src/mesher.rs:1725",
+      "id": "crates/calibr-sim/src/mesher.rs:1738",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private point insert: inserts one point into the Delaunay mesh with no locked faces and no exempt edge",
@@ -552,10 +552,10 @@
       "if_broken": "A point inserted without the lock can split a locked boundary face, so the boundary is no longer conforming.",
       "gotchas": "Because no locks are passed, this wrapper must only be used before boundary recovery starts.",
       "cases": "in_degree 1 (one caller function, called from two sites), out_degree 1 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::insert_point_with_lock": {
-      "id": "crates/calibr-sim/src/mesher.rs:1729",
+      "id": "crates/calibr-sim/src/mesher.rs:1742",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private wrapper (point insertion with locked faces, no exemption)",
@@ -565,10 +565,10 @@
       "when": "Called by the boundary face recovery and by plain point insertion.",
       "if_broken": "A locked face is crossed during recovery, so the constrained boundary is lost.",
       "cases": "in_degree 1 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::insert_point_with_lock_exempt": {
-      "id": "crates/calibr-sim/src/mesher.rs:1737",
+      "id": "crates/calibr-sim/src/mesher.rs:1750",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private topology operation (Bowyer-Watson point insertion with locked-face exemption)",
@@ -579,10 +579,10 @@
       "if_broken": "The triangulation loses Delaunay property, or a locked face is removed, so the output no longer matches the B-Rep.",
       "gotchas": "A false result is not an error: it covers a point on an existing vertex, a locked face in the way, and a degenerate new tet under locks. Callers must check it.",
       "cases": "in_degree 2, out_degree 8 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::is_closed_3tet_star": {
-      "id": "crates/calibr-sim/src/mesher.rs:2064",
+      "id": "crates/calibr-sim/src/mesher.rs:2077",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private predicate (a star of exactly three tets forms a closed ring around an edge)",
@@ -592,10 +592,10 @@
       "when": "Called by the 3-2 face recovery and the sliver 3-2 flip.",
       "if_broken": "A flip is applied to an open star, leaving a hole or a non-manifold edge.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::is_valid_mesh_tet": {
-      "id": "crates/calibr-sim/src/mesher.rs:3087",
+      "id": "crates/calibr-sim/src/mesher.rs:3100",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private predicate (live tet that touches no super-vertex)",
@@ -605,10 +605,10 @@
       "when": "Called by sliver elimination, the sliver flips, cap peeling, interior classification and extraction, and the quality pass.",
       "if_broken": "Tets outside the domain survive into the mesh, or real tets are dropped during sliver removal.",
       "cases": "Many callers in mesher.rs and mesher_quality.rs.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::next_stamp": {
-      "id": "crates/calibr-sim/src/mesher.rs:1565",
+      "id": "crates/calibr-sim/src/mesher.rs:1578",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private bookkeeping (visit-stamp counter for graph searches)",
@@ -618,10 +618,10 @@
       "when": "Called at the start of each local search (point location, edge star, local tet collection).",
       "if_broken": "A stale mark makes a search skip tets it should visit, or revisit them, so cavities come out wrong.",
       "cases": "in_degree 3 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::orient_against_tet": {
-      "id": "crates/calibr-sim/src/mesher.rs:1619",
+      "id": "crates/calibr-sim/src/mesher.rs:1632",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private predicate (orientation of a query point against each face of a tet)",
@@ -631,10 +631,10 @@
       "when": "Called by point location, by point insertion, and by the quality pass when it grows a star cavity around a new point.",
       "if_broken": "Points are located in the wrong tet, so insertion builds a cavity around the wrong region.",
       "cases": "Three caller functions by search: locate_point, insert_point_with_lock_exempt and try_star_cavity_insert_including_seed.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::peel_boundary_cap_sliver": {
-      "id": "crates/calibr-sim/src/mesher.rs:3369",
+      "id": "crates/calibr-sim/src/mesher.rs:3382",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private topology step (peels a flat sliver that sits between two boundary faces of one surface face)",
@@ -645,10 +645,10 @@
       "if_broken": "A sliver is left in the solid, or a good tet is peeled and the surface becomes non-conforming.",
       "gotchas": "The near-coplanar threshold of 1e-10 is absolute. The dot-product limits are fixed and are far looser for a near-coplanar tet. Trace messages explain skips only for near-coplanar tets.",
       "cases": "in_degree 1, out_degree 10 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::peel_collinear_cap_pair": {
-      "id": "crates/calibr-sim/src/mesher.rs:3589",
+      "id": "crates/calibr-sim/src/mesher.rs:3602",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private cap cleanup: removes a pair of interior tets that sit between two boundary cap faces on one B-Rep face when the swap is consistent",
@@ -659,10 +659,10 @@
       "if_broken": "A peel that goes through with the wrong orientation removes the wrong tets or leaves a non-manifold surface.",
       "gotchas": "Every rejection returns false without changing anything, so a failed peel leaves the mesh as it was. Only the success path writes to the surface, interior flags and maps.",
       "cases": "Two caller functions by search: peel_boundary_cap_sliver and try_coplanar_22_boundary_swap.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::pop_unused_point": {
-      "id": "crates/calibr-sim/src/mesher.rs:1519",
+      "id": "crates/calibr-sim/src/mesher.rs:1532",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private bookkeeping (remove a point only if it is the last one and unused)",
@@ -673,10 +673,10 @@
       "if_broken": "A refused point stays in the triangulation as an unused vertex, or a used one is removed and tets point at nothing.",
       "gotchas": "A point that is not last is never removed, even if unused. Such points remain in the arrays.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::push_point": {
-      "id": "crates/calibr-sim/src/mesher.rs:1512",
+      "id": "crates/calibr-sim/src/mesher.rs:1525",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private bookkeeping (add a point and its empty incidence set)",
@@ -686,10 +686,10 @@
       "when": "Called when a midpoint or a recovery point is added.",
       "if_broken": "A new vertex has no incidence slot, so later lookups index out of range.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::rebuild_boundary_maps": {
-      "id": "crates/calibr-sim/src/mesher.rs:3974",
+      "id": "crates/calibr-sim/src/mesher.rs:3987",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private bookkeeping (rebuild face, locked-face and surface-edge maps from the surface triangles)",
@@ -699,10 +699,10 @@
       "when": "Called by sliver elimination and the cap peeling steps.",
       "if_broken": "The boundary maps go stale, so later steps treat a boundary face as interior.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::recover_boundary_faces": {
-      "id": "crates/calibr-sim/src/mesher.rs:2400",
+      "id": "crates/calibr-sim/src/mesher.rs:2413",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private driver (recovers every boundary triangle as a face of the tetrahedral mesh, in rounds)",
@@ -713,10 +713,10 @@
       "if_broken": "The mesh boundary does not match the B-Rep faces, so loads and supports land on the wrong surface.",
       "gotchas": "The round, flip and point caps are fixed in the code. A model that needs more than them is refused with an error rather than meshed with faces missing.",
       "cases": "in_degree 1, out_degree 17 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::replace_cavity": {
-      "id": "crates/calibr-sim/src/mesher.rs:1962",
+      "id": "crates/calibr-sim/src/mesher.rs:1975",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private topology update (replaces a cavity of tets with new ones)",
@@ -727,10 +727,10 @@
       "if_broken": "Neighbour links go stale and later point location or face recovery walks into dead tets.",
       "gotchas": "Degenerate candidates are skipped here without an error. Point insertion compares the created count with the candidate count and reports a mismatch; other callers must check candidates first.",
       "cases": "Five caller functions by search, not counting tests.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::replace_interior_cavity": {
-      "id": "crates/calibr-sim/src/mesher.rs:3997",
+      "id": "crates/calibr-sim/src/mesher.rs:4010",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private topology update (cavity replacement with interior-tet bookkeeping)",
@@ -740,10 +740,10 @@
       "when": "Called by the sliver 2-3, 3-2 and 4-4 flips, and by the quality pass's cavity insertion, quality 2-3 flip and edge removal.",
       "if_broken": "Interior tets are flagged as exterior, so they are dropped or kept wrongly in the final mesh.",
       "cases": "Six caller functions by search.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::star_deletes_locked_face": {
-      "id": "crates/calibr-sim/src/mesher.rs:2033",
+      "id": "crates/calibr-sim/src/mesher.rs:2046",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private predicate (would removing this edge's star delete a locked face)",
@@ -753,10 +753,10 @@
       "when": "Called by the 3-2 face recovery, the sliver 3-2 and 4-4 swaps and the quality pass's edge removal.",
       "if_broken": "A recovered boundary face is deleted by a later flip, so the mesh no longer matches the B-Rep face.",
       "cases": "Four caller functions by search.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::star_deletes_locked_face_exempt": {
-      "id": "crates/calibr-sim/src/mesher.rs:2043",
+      "id": "crates/calibr-sim/src/mesher.rs:2056",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private predicate (would removing this star delete a locked face, with an exemption)",
@@ -766,10 +766,10 @@
       "when": "Called by point insertion and by the star-based flips.",
       "if_broken": "A locked face is deleted by a flip, or a legitimate recovery is refused.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::swap_missing_same_face_diagonals": {
-      "id": "crates/calibr-sim/src/mesher.rs:2723",
+      "id": "crates/calibr-sim/src/mesher.rs:2736",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private surface repair: flips a diagonal between two missing triangles that lie on the same B-Rep face",
@@ -780,10 +780,10 @@
       "if_broken": "A swap that is accepted with a folded normal leaves a surface with inverted triangles, which later tet recovery cannot repair.",
       "gotchas": "Returns true only if at least one swap was made, so the caller must loop. Degenerate triangles (normal length at or below 1e-15) are skipped silently.",
       "cases": "in_degree 1, out_degree 9 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::tet_is_sliver": {
-      "id": "crates/calibr-sim/src/mesher.rs:3097",
+      "id": "crates/calibr-sim/src/mesher.rs:3110",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private sliver test on one tet: calls the shared sliver check on this tet's four vertices",
@@ -794,10 +794,10 @@
       "if_broken": "A wrong answer here is the answer of is_sliver_verts, so the sliver pass fixes too many or too few tets.",
       "gotchas": "The function only reads the tet's vertices; it does not check that the tet is alive, so the caller must filter dead tets.",
       "cases": "in_degree 1 (one caller function, called from five sites), out_degree 1 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::tet_sj": {
-      "id": "crates/calibr-sim/src/mesher.rs:3092",
+      "id": "crates/calibr-sim/src/mesher.rs:3105",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private quality measure (scaled Jacobian of one triangulation tet)",
@@ -807,10 +807,10 @@
       "when": "Called by the sliver steps, by interior classification to pick the best-shaped tet of a region, and by the quality pass to rank and accept changes.",
       "if_broken": "Slivers are kept or good tets are flipped without need; mesh quality drops or the process loops.",
       "cases": "Many callers in mesher.rs and mesher_quality.rs.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::try_insert_edge_midpoint": {
-      "id": "crates/calibr-sim/src/mesher.rs:1526",
+      "id": "crates/calibr-sim/src/mesher.rs:1539",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private wrapper (edge midpoint insertion without an exemption)",
@@ -820,10 +820,10 @@
       "when": "Called by boundary edge recovery and boundary face recovery.",
       "if_broken": "A constrained edge cannot be split, so the boundary stays non-conforming.",
       "cases": "in_degree 1 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::try_insert_edge_midpoint_exempt": {
-      "id": "crates/calibr-sim/src/mesher.rs:1535",
+      "id": "crates/calibr-sim/src/mesher.rs:1548",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private topology step (split an edge by inserting its midpoint, with rollback on refusal)",
@@ -833,10 +833,10 @@
       "when": "Called through try_insert_edge_midpoint, directly by boundary face recovery for the longest edge of an obtuse missing triangle, and by the quality pass when it splits a cap's boundary edge.",
       "if_broken": "Unused points remain in the triangulation, or a refused split is kept and the boundary no longer matches.",
       "cases": "Three callers by search: try_insert_edge_midpoint, recover_boundary_faces and try_split_cap_boundary_edge.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::try_recover_face_by_32_flip": {
-      "id": "crates/calibr-sim/src/mesher.rs:3043",
+      "id": "crates/calibr-sim/src/mesher.rs:3056",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private face recovery: swaps a 3-2 flip across a crossing edge to bring a missing boundary triangle into the tet mesh",
@@ -847,10 +847,10 @@
       "if_broken": "A flip accepted with both endpoints on one side gives overlapping tets.",
       "gotchas": "Only the first accepted crossing edge is used. Stars with more or fewer than three outside vertices are skipped without error.",
       "cases": "in_degree 1 (one caller function), out_degree 7 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::try_sliver_23_flip": {
-      "id": "crates/calibr-sim/src/mesher.rs:3729",
+      "id": "crates/calibr-sim/src/mesher.rs:3742",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private sliver fix: replaces two interior tets across one face with three, when a segment across the shared face is valid and the new min sliver measure is better",
@@ -861,10 +861,10 @@
       "if_broken": "A flip whose segment does not actually cross the face produces overlapping tets.",
       "gotchas": "It returns after the first accepted flip. A locked face (in locked_faces) is skipped, so boundary faces are never removed by this step.",
       "cases": "in_degree 1, out_degree 8 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::try_sliver_32_flip": {
-      "id": "crates/calibr-sim/src/mesher.rs:3784",
+      "id": "crates/calibr-sim/src/mesher.rs:3797",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private step (3-2 flip that removes a sliver tet by re-tetrahedralising its neighbourhood)",
@@ -874,10 +874,10 @@
       "when": "Called by sliver elimination, for slivers that the cap peel does not handle.",
       "if_broken": "A sliver is not removed, or a flip makes the minimum quality worse.",
       "cases": "in_degree 1, out_degree 10 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::try_sliver_44_swap": {
-      "id": "crates/calibr-sim/src/mesher.rs:3913",
+      "id": "crates/calibr-sim/src/mesher.rs:3926",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private 4-4 diagonal swap that tries to fix one interior sliver tet",
@@ -888,7 +888,7 @@
       "if_broken": "A swap that is accepted while making the worst tet worse, or one that deletes a locked boundary face, would leave a poor or non-conforming interior mesh.",
       "gotchas": "It returns after the first accepted swap, so one call changes at most one star. Star size other than 4 is silently skipped, not an error.",
       "cases": "in_degree 1, out_degree 10 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::TetMesh::boundary_triangles": {
       "id": "crates/calibr-sim/src/mesher.rs:225",
@@ -902,7 +902,7 @@
       "if_broken": "Wrong exterior faces: loads land on interior faces, or boundary triangles point inward and normal-based loads push the wrong way.",
       "gotchas": "Faces shared by more than two tets are dropped silently by the count == 1 test, and so are elements with fewer than four nodes. A malformed mesh gives a short surface, not an error.",
       "cases": "Three caller functions by search outside tests: boundary_triangles_in_set, boundary_triangles_for_face and calibr-studio-core build_boundary_loads.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::TetMesh::boundary_triangles_for_face": {
       "id": "crates/calibr-sim/src/mesher.rs:277",
@@ -916,7 +916,7 @@
       "if_broken": "A load or support lands on no triangles, or on neighbouring faces.",
       "gotchas": "A face that was not recorded returns an empty list when other faces were, so a missing face is silent.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::TetMesh::boundary_triangles_in_set": {
       "id": "crates/calibr-sim/src/mesher.rs:265",
@@ -930,7 +930,7 @@
       "if_broken": "A load or support is applied to no triangles, or to the wrong ones; the solve still runs.",
       "gotchas": "An unknown set name returns nothing rather than an error, so a misspelt set name silently loads nothing.",
       "cases": "in_degree 5 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::TetMesh::edge_midside_lookup": {
       "id": "crates/calibr-sim/src/mesher.rs:319",
@@ -944,7 +944,7 @@
       "if_broken": "Edge loads and normals are computed from the wrong nodes on quadratic meshes.",
       "gotchas": "Returns an empty map for Tet4 with no error, so a caller that assumes Tet10 silently gets no midside nodes.",
       "cases": "in_degree 7 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::TetMesh::quality_report": {
       "id": "crates/calibr-sim/src/mesher.rs:95",
@@ -957,7 +957,7 @@
       "when": "Called at the end of box and solid mesh generation, where an invalid report becomes a MeshQuality error, by the FEA mesh validation step, and by calibr-studio-core and calibr-bench.",
       "if_broken": "A bad mesh is accepted as valid and the solve fails or gives wrong stresses.",
       "cases": "Callers by search, outside tests: mesher.rs (two sites), fea/bc.rs (one), calibr-studio-core session.rs (two), calibr-bench impeller cae.rs (one).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::TetMesh::triangle_matches_node_set": {
       "id": "crates/calibr-sim/src/mesher.rs:294",
@@ -970,10 +970,10 @@
       "when": "Called by the node-set face selection (boundary triangles by set or by face).",
       "if_broken": "Loads or supports land on partial faces on Tet10 models, giving uneven results.",
       "cases": "in_degree 1 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::fea_orient": {
-      "id": "crates/calibr-sim/src/mesher.rs:1410",
+      "id": "crates/calibr-sim/src/mesher.rs:1423",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private orientation predicate (exact sign of tet volume)",
@@ -983,7 +983,7 @@
       "when": "Called for every candidate tet during generation, before it enters the mesh.",
       "if_broken": "Inverted elements enter the FEA model; the stiffness matrix gets negative-volume contributions and results are wrong or the solve fails.",
       "gotchas": "The swap is intentional and must stay in sync with cadr's sign convention. A cadr upgrade that changes orient3d's sign would make every tet decision here run with the wrong sense.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::generate_tet_mesh_from_box": {
       "id": "crates/calibr-sim/src/mesher.rs:454",
@@ -997,7 +997,7 @@
       "if_broken": "Boundary sets are wrong, so supports and loads land on the wrong faces; or adjacent cells stop matching and the solve fails.",
       "gotchas": "Validates all inputs up front; a zero subdivision is an error, not a silent 1.",
       "cases": "Call sites found by search are all calibr-sim unit tests and integration tests; no other crate calls it.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::generate_tet_mesh_from_solid": {
       "id": "crates/calibr-sim/src/mesher.rs:613",
@@ -1009,7 +1009,7 @@
       "ux": "Meshes follow the real faces, edges and vertices of the B-Rep solid.",
       "when": "Called for uniform-size meshing of a B-Rep solid, before solving.",
       "if_broken": "Solid-based meshes stop being generated, or are generated from the wrong topology.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::generate_tet_mesh_from_solid_with_sizing": {
       "id": "crates/calibr-sim/src/mesher.rs:624",
@@ -1025,7 +1025,7 @@
       "file_sha16": "ecf3b2163718363e"
     },
     "calibr-sim::mesher::make_positive_tet": {
-      "id": "crates/calibr-sim/src/mesher.rs:1420",
+      "id": "crates/calibr-sim/src/mesher.rs:1433",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private normalisation helper (returns a positively oriented tet or None)",
@@ -1034,10 +1034,10 @@
       "ux": "Invisible: internal.",
       "when": "Called on each candidate tet during mesh generation.",
       "if_broken": "Negative or zero-volume elements reach the solver: singular or wrong stiffness.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::promote_tet4_to_tet10": {
-      "id": "crates/calibr-sim/src/mesher.rs:1106",
+      "id": "crates/calibr-sim/src/mesher.rs:1119",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private mesh conversion (linear tets to quadratic tets with straight midsides)",
@@ -1048,10 +1048,10 @@
       "if_broken": "Neighbouring elements get different midside nodes for one edge, so the mesh does not conform and the solve is wrong.",
       "gotchas": "The midpoints are straight. On curved faces, the Tet10 path that projects midsides onto the surface is a separate step.",
       "cases": "in_degree 1 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::sorted_edge_key": {
-      "id": "crates/calibr-sim/src/mesher.rs:964",
+      "id": "crates/calibr-sim/src/mesher.rs:977",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "pure stateless key helper (crate-private)",
@@ -1061,10 +1061,10 @@
       "when": "Called by the planar Lawson flip, graded surface refinement, surface-load integration and the 2-3 flip recovery.",
       "if_broken": "Duplicated or missing edges; midside nodes get created twice or not at all.",
       "cases": "in_degree 31 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::sorted_tri_key": {
-      "id": "crates/calibr-sim/src/mesher.rs:968",
+      "id": "crates/calibr-sim/src/mesher.rs:981",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "pure stateless key helper (crate-private, triangle node-set key)",
@@ -1074,10 +1074,10 @@
       "when": "Called by the face maps of the mesher and its recovery and quality submodules. calibr-app has a separate function of the same name for contact pairs; it does not call this one.",
       "if_broken": "Interior faces look like boundary faces (or the reverse), so the exterior surface and the boundary sets come out wrong.",
       "cases": "All callers found by search are in mesher.rs, mesher_quality.rs and mesher_recovery.rs.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::tet10_eval_jacobian": {
-      "id": "crates/calibr-sim/src/mesher.rs:1056",
+      "id": "crates/calibr-sim/src/mesher.rs:1069",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private geometric evaluator (Tet10 shape functions, Jacobian and gradients at one point)",
@@ -1088,10 +1088,10 @@
       "if_broken": "Tet10 stiffness is wrong for parts far from the origin, or inverted elements are not flagged.",
       "gotchas": "A singular Jacobian returns zero gradients instead of an error, so the caller must check the determinant.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::tet10_min_gauss_det_j": {
-      "id": "crates/calibr-sim/src/mesher.rs:1091",
+      "id": "crates/calibr-sim/src/mesher.rs:1104",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "crate-private quality measure (minimum Jacobian determinant over the Tet10 Gauss points)",
@@ -1101,10 +1101,10 @@
       "when": "Called by the curved-midside projection and the mesh quality report.",
       "if_broken": "An inverted curved element is accepted, so the solve gives negative volumes or a wrong stiffness.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::tet_det4": {
-      "id": "crates/calibr-sim/src/mesher.rs:975",
+      "id": "crates/calibr-sim/src/mesher.rs:988",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "pure stateless geometric primitive (signed volume test)",
@@ -1114,10 +1114,10 @@
       "when": "Called by the mesh quality report, the sliver and flip checks, the quality optimisation pass, stiffness assembly, load integration and post-processing.",
       "if_broken": "Inverted or degenerate tets pass as valid; the solver fails or the stiffness matrix goes singular.",
       "gotchas": "The float result is approximate near zero; do not rely on it alone for exact orientation.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::tet_gauss4": {
-      "id": "crates/calibr-sim/src/mesher.rs:1008",
+      "id": "crates/calibr-sim/src/mesher.rs:1021",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "pure constant table (four-point Gauss rule for a tetrahedron)",
@@ -1127,10 +1127,10 @@
       "when": "Called by the Tet10 minimum-Jacobian check and the Tet10 element stiffness.",
       "if_broken": "Integrals are inexact, so Tet10 stiffness and volumes are off.",
       "cases": "in_degree 2 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::tet_min_scaled_jacobian": {
-      "id": "crates/calibr-sim/src/mesher.rs:982",
+      "id": "crates/calibr-sim/src/mesher.rs:995",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "pure geometric measure (minimum scaled Jacobian of one tet, private)",
@@ -1141,10 +1141,10 @@
       "if_broken": "Flat or inverted tets are reported as good, so a bad mesh passes the quality check.",
       "gotchas": "Returns -1 for a degenerate corner rather than an error, so a bad tet is marked and not raised.",
       "cases": "in_degree 3 (functions.csv).",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::third_vertex": {
-      "id": "crates/calibr-sim/src/mesher.rs:1290",
+      "id": "crates/calibr-sim/src/mesher.rs:1303",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "pure lookup (the vertex of a triangle that is neither of two given vertices)",
@@ -1155,10 +1155,10 @@
       "if_broken": "A flip or peel uses the wrong opposite vertex and builds overlapping or folded triangles.",
       "gotchas": "Returns None on a degenerate triangle rather than an error; callers must handle None.",
       "cases": "Four caller functions by search: lawson_flip_planar, swap_missing_same_face_diagonals, peel_boundary_cap_sliver and try_coplanar_22_boundary_swap.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::winding_number": {
-      "id": "crates/calibr-sim/src/mesher.rs:1398",
+      "id": "crates/calibr-sim/src/mesher.rs:1411",
       "layer": 1,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "pure geometric query (solid-angle winding number of a point against the surface)",
@@ -1169,7 +1169,7 @@
       "if_broken": "Interior points outside the part are kept, or interior tets are dropped, so the mesh is the wrong shape.",
       "gotchas": "Interpretation of the value (inside is about 1, outside about 0) is the caller's job; this function does not return a boolean.",
       "cases": "Callers are in mesher.rs, mesher_graded.rs and mesher_quality.rs. calibr-assembly's interference check uses its own winding_number, not this one.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher_graded::LocalizedRegionSpec::contains_point": {
       "id": "crates/calibr-sim/src/mesher_graded.rs:113",
@@ -1742,7 +1742,7 @@
       "file_sha16": "93d7dfd29b5d678f"
     },
     "calibr-sim::dfm::collect_face_samples": {
-      "id": "crates/calibr-sim/src/dfm.rs:543",
+      "id": "crates/calibr-sim/src/dfm.rs:479",
       "layer": 2,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "private DFM sampler: picks up to a budget of surface triangle samples across faces, weighting each face by its area",
@@ -1753,10 +1753,10 @@
       "if_broken": "A poor split starves a face of samples, so an overhang or thin wall on that face is missed; too many samples slows the check.",
       "gotchas": "Triangles whose cross-product norm is at or below 1e-15 (twice the area) are skipped entirely, so slivers never get a sample. The result depends on the face order, which the caller supplies.",
       "cases": "in_degree 1 (one caller function), out_degree 4 (functions.csv). Read in full through the return.",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::dfm::extract_parting_lines": {
-      "id": "crates/calibr-sim/src/dfm.rs:954",
+      "id": "crates/calibr-sim/src/dfm.rs:859",
       "layer": 2,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "private mold parting-line extractor: finds the mesh edges between a core-facing and a cavity-facing triangle and chains them into open or closed loops",
@@ -1767,10 +1767,10 @@
       "if_broken": "A wrong sign split keeps the wrong edges, so the parting line runs through the wrong place on the part and the undercut check reads the wrong faces.",
       "gotchas": "Edges shared by three or more triangles are kept whenever they have both sides, which is a non-manifold case the chaining does not resolve. The result is deterministic because the vertex and edge order is fixed, but open chains can still be cut where branches meet.",
       "cases": "in_degree 1 (one caller function), out_degree 2 (functions.csv). Read in full through the return.",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::dfm::next_unvisited_neighbor": {
-      "id": "crates/calibr-sim/src/dfm.rs:1051",
+      "id": "crates/calibr-sim/src/dfm.rs:956",
       "layer": 2,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "private parting-line walk helper: returns the first neighbour of a vertex whose connecting edge has not yet been used",
@@ -1781,10 +1781,10 @@
       "if_broken": "A neighbour reached by an edge already used makes the walk loop, and the parting line is never closed.",
       "gotchas": "The neighbour set is ordered, so the first unused neighbour is the lowest index. Missing vertices return None rather than an error.",
       "cases": "in_degree 1 (one caller function, called from three sites), out_degree 1 (functions.csv). Read in full.",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::dfm::nurbs_grid_min_concave_radius": {
-      "id": "crates/calibr-sim/src/dfm.rs:684",
+      "id": "crates/calibr-sim/src/dfm.rs:620",
       "layer": 2,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "private NURBS grid sampler: returns the smallest radius found on a grid of points over a face's parameter rectangle",
@@ -1795,10 +1795,10 @@
       "if_broken": "A coarse grid can miss the tightest bend, so the reported minimum radius is larger than the true one.",
       "gotchas": "The grid is sparse, so the result is a sample minimum, not the exact minimum. Sample points that give no radius are skipped without error.",
       "cases": "in_degree 1 (one caller function), out_degree 1 (functions.csv). Read in full.",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::dfm::nurbs_min_concave_radius": {
-      "id": "crates/calibr-sim/src/dfm.rs:710",
+      "id": "crates/calibr-sim/src/dfm.rs:646",
       "layer": 2,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "private NURBS curvature probe: returns the radius of the larger principal curvature at one parameter point, when that curvature is positive",
@@ -1809,21 +1809,7 @@
       "if_broken": "A sign error makes the radius come from the wrong bending direction, so the DFM radius is reported too large or too small.",
       "gotchas": "The name says 'concave', but the code takes the positive principal curvature in the face normal's direction, so which bending is reported depends on the face sense. A degenerate first fundamental form (det at or below 1e-18) returns None.",
       "cases": "in_degree 1 (one caller function), out_degree 4 (functions.csv). Read in full.",
-      "file_sha16": "ea74a148c92ad4de"
-    },
-    "calibr-sim::dfm::ray_hits_overhang": {
-      "id": "crates/calibr-sim/src/dfm.rs:745",
-      "layer": 2,
-      "file": "crates/calibr-sim/src/dfm.rs",
-      "character": "private overhang test: casts a ray from a sample along the pull direction and reports whether any triangle on the far side faces back toward the pull",
-      "what": "Starts the ray a small offset (1e-3 mm) along the direction and along the sample's normal, so it does not hit its own face. It queries the BVH for every intersection with the ray. It ignores hits on the origin face, and returns true on the first hit whose triangle normal opposes the direction by more than 1e-4 of its length.",
-      "why": "A surface is blocked for a mould pull when something on the far side faces back toward it. Checking only the triangles that oppose the pull, rather than any hit, avoids counting faces that open away from the mould.",
-      "ux": "Shown as overhang or undercut zones in the DFM report.",
-      "when": "Called only from run_dfm_check in this graph.",
-      "if_broken": "A missed hit reports an undercut as clear, so a part that needs a side action passes the check.",
-      "gotchas": "The 1e-3 start offset and 1e-4 normal tolerance are fixed constants. A triangle with a degenerate normal (length at or below 1e-15) never counts as blocking.",
-      "cases": "in_degree 1 (one caller function), out_degree 4 (functions.csv). Read in full.",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::dfm::validate_dfm_config": {
       "id": "crates/calibr-sim/src/dfm.rs:514",
@@ -4450,7 +4436,7 @@
       "file_sha16": "d1d77a1af0a47489"
     },
     "calibr-sim::mesher::Delaunay3d::alloc_tet": {
-      "id": "crates/calibr-sim/src/mesher.rs:1578",
+      "id": "crates/calibr-sim/src/mesher.rs:1591",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay tet allocator: stores a new tetrahedron, reusing a freed slot when one exists, and registers it on its four vertices",
@@ -4461,10 +4447,10 @@
       "if_broken": "Reusing a slot without clearing its neighbour links leaves stale adjacency, and the next cavity walk follows a dead link.",
       "gotchas": "A reused slot keeps the index, so any caller that cached an old index for that slot now refers to the new tet.",
       "cases": "in_degree 1 (one caller function), out_degree 0 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::append_points": {
-      "id": "crates/calibr-sim/src/mesher.rs:1558",
+      "id": "crates/calibr-sim/src/mesher.rs:1571",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay point appender: adds extra points to the point list and returns their new indices",
@@ -4475,10 +4461,10 @@
       "if_broken": "An incident set that is not grown leaves a new vertex without a tet list, so the cavity search cannot reach it.",
       "gotchas": "Indices are assigned in append order, so the order of the extra points sets the vertex numbering used by later steps.",
       "cases": "in_degree 1 (one caller function), out_degree 0 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::existing_faces": {
-      "id": "crates/calibr-sim/src/mesher.rs:2122",
+      "id": "crates/calibr-sim/src/mesher.rs:2135",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private face collector: returns the set of sorted face keys of every live tet",
@@ -4489,10 +4475,10 @@
       "if_broken": "A missing face makes recovery think a boundary face is absent and try to insert it again, which can add an unneeded flip.",
       "gotchas": "The set is rebuilt on every call, so repeated calls in a loop cost a full scan each time. Faces are keys, not oriented faces, so the orientation is not checked here.",
       "cases": "in_degree 1 (one caller function, called from two sites), out_degree 1 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::extract_interior_mesh": {
-      "id": "crates/calibr-sim/src/mesher.rs:4016",
+      "id": "crates/calibr-sim/src/mesher.rs:4029",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private output step: keeps the interior tets, compacts the point list, and returns the mesh data with its surface and edge chains",
@@ -4503,10 +4489,10 @@
       "if_broken": "A surface triangle whose corner was dropped disappears silently, which leaves a hole in the boundary. A tet that fails the positive check is dropped without error.",
       "gotchas": "Surface triangles are kept only when all three corners survive, so a triangle with one dropped corner is removed without warning. The old-to-new map is returned for the caller to map other data.",
       "cases": "in_degree 1 (one caller function), out_degree 3 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::has_face_outside": {
-      "id": "crates/calibr-sim/src/mesher.rs:3108",
+      "id": "crates/calibr-sim/src/mesher.rs:3121",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay face-neighbour test: true when some live tet other than the excluded ones contains all three given vertices",
@@ -4517,10 +4503,10 @@
       "if_broken": "A miss creates a duplicate face, so the tetrahedralization is no longer a valid complex.",
       "gotchas": "The exclusion list is the set of tets being replaced; a caller that leaves one out gets a false match against a tet about to be removed.",
       "cases": "Three caller functions by search.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::identify_sharp_ridge_edges": {
-      "id": "crates/calibr-sim/src/mesher.rs:2135",
+      "id": "crates/calibr-sim/src/mesher.rs:2148",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private B-Rep ridge detector: marks surface edges where two triangles belong to different faces or meet at a dihedral angle of more than 30 degrees",
@@ -4531,10 +4517,10 @@
       "if_broken": "A crease missed here is not recovered first, so the mesh loses the sharp feature. Flagging a smooth curve as a ridge makes recovery work harder than needed.",
       "gotchas": "Degenerate triangles get a zero normal, whose dot product is zero, so any edge shared by a degenerate triangle and another triangle is flagged as a ridge. The threshold is a constant in this function, not a setting.",
       "cases": "in_degree 1 (one caller function), out_degree 6 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::is_super_vertex": {
-      "id": "crates/calibr-sim/src/mesher.rs:3082",
+      "id": "crates/calibr-sim/src/mesher.rs:3095",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay super-vertex test: true for the four enclosing vertices added at the start, not for mesh points",
@@ -4545,10 +4531,10 @@
       "if_broken": "A wrong range lets a bounding vertex into the mesh, adding tets that reach far outside the part.",
       "gotchas": "The range is the four indices recorded at construction. Points added later get higher indices and count as ordinary vertices.",
       "cases": "Two caller functions by search: is_valid_mesh_tet and smooth_interior_vertices.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::kill_tet": {
-      "id": "crates/calibr-sim/src/mesher.rs:1606",
+      "id": "crates/calibr-sim/src/mesher.rs:1619",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay tet release: marks a tetrahedron dead, clears its neighbour links, removes it from its vertices, and returns its slot to the free list",
@@ -4559,10 +4545,10 @@
       "if_broken": "A missed removal from a vertex set keeps a dead tet in the search, so later steps can use a tet that no longer exists.",
       "gotchas": "The slot goes on the free list immediately, so the same index can be reused by alloc_tet in the same insertion.",
       "cases": "in_degree 1 (one caller function), out_degree 0 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::locate_point": {
-      "id": "crates/calibr-sim/src/mesher.rs:1658",
+      "id": "crates/calibr-sim/src/mesher.rs:1671",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private point location: finds the tet that contains a point, walking from the last hit tet and falling back to a full scan",
@@ -4573,10 +4559,10 @@
       "if_broken": "A missed containing tet makes the insertion fail with a MeshQuality error, and a stale hint slows the walk badly.",
       "gotchas": "The full-scan fallback is linear in the tet count, so a run that reaches it on every point is much slower. Ties in the neighbour score are broken by the face index, so the walk is deterministic.",
       "cases": "in_degree 1 (one caller function), out_degree 3 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::neg_face_score": {
-      "id": "crates/calibr-sim/src/mesher.rs:1638",
+      "id": "crates/calibr-sim/src/mesher.rs:1651",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private point-location score: how far a point lies outside one face of a tet, normalised by that face's area",
@@ -4587,10 +4573,10 @@
       "if_broken": "A wrong ranking makes the walk try the less promising neighbour first, so it takes a longer path or falls through to the full scan.",
       "gotchas": "The fallback to the raw determinant for a degenerate face gives a different scale from normal scores. A non-finite result is returned as 0, which ranks it as on the face.",
       "cases": "in_degree 1 (one caller function), out_degree 5 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::new": {
-      "id": "crates/calibr-sim/src/mesher.rs:1453",
+      "id": "crates/calibr-sim/src/mesher.rs:1466",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay constructor: starts a triangulation from the surface points, with an enclosing super-tetrahedron and the constrained edge chains",
@@ -4601,10 +4587,10 @@
       "if_broken": "A super-tetrahedron too small for the points leaves part of the hull outside it, so the final mesh loses boundary tetrahedra.",
       "gotchas": "The span is floored at one millimetre, so a point set smaller than that is enclosed by a tetrahedron sized for one millimetre.",
       "cases": "in_degree 1 (one caller function), out_degree 1 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::ordered_4tet_star_ring": {
-      "id": "crates/calibr-sim/src/mesher.rs:3848",
+      "id": "crates/calibr-sim/src/mesher.rs:3861",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay edge-star ordering: checks four tetrahedra around an edge form a closed ring and returns their link vertices in ring order, or nothing if they do not",
@@ -4615,10 +4601,10 @@
       "if_broken": "A ring returned in the wrong order gives a swap that builds tetrahedra with inverted or overlapping faces, so the mesh is not valid after the swap.",
       "gotchas": "Any irregular star returns nothing rather than an error, so the caller only learns that the swap is not possible, not why.",
       "cases": "in_degree 1 (one caller function), out_degree 0 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::recover_boundary_edges": {
-      "id": "crates/calibr-sim/src/mesher.rs:2241",
+      "id": "crates/calibr-sim/src/mesher.rs:2254",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private boundary-edge recovery loop: makes every surface edge appear as a tet edge, first sharp B-Rep ridges, then the remaining edges",
@@ -4629,10 +4615,10 @@
       "if_broken": "Stopping before all edges are present, or splitting past the budget, leaves a surface that does not conform to the tet mesh.",
       "gotchas": "MIN_STEINER_EDGE_LEN is 1e-3 mm: shorter edges are skipped rather than split. The function can also return Ok with edges still missing, after stagnation or the round limit; only the point budget makes it fail. A split that changes the surface clears the failed-flip memory.",
       "cases": "in_degree 1, out_degree 8 (functions.csv). Read in full; the loop body is long, but all branches were read.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::tet_overlaps_aabb": {
-      "id": "crates/calibr-sim/src/mesher.rs:2819",
+      "id": "crates/calibr-sim/src/mesher.rs:2832",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Delaunay tet filter: returns true when a tetrahedron's bounding box overlaps the given box on every axis",
@@ -4643,10 +4629,10 @@
       "if_broken": "A too-strict test drops a tet that the triangle crosses, so the recovered boundary has a gap.",
       "gotchas": "The test is on bounding boxes, so a tet that overlaps the box in its corners but not its volume still passes.",
       "cases": "in_degree 1 (one caller function), out_degree 0 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::Delaunay3d::try_recover_edge_by_23_flip": {
-      "id": "crates/calibr-sim/src/mesher.rs:2181",
+      "id": "crates/calibr-sim/src/mesher.rs:2194",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private edge recovery: performs a 2-3 flip that inserts a missing boundary edge by replacing the two tets that share a face the edge pierces",
@@ -4657,7 +4643,7 @@
       "if_broken": "A flip through a locked ridge removes a sharp feature the recovery had already placed.",
       "gotchas": "Only the first accepted flip is taken. A candidate with a degenerate or tiny new tet (determinant at or below 1e-10) is skipped; false means no neighbour pair qualified, and the caller then splits the edge.",
       "cases": "in_degree 1 (one caller function), out_degree 5 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::defeature_for_fea": {
       "id": "crates/calibr-sim/src/mesher.rs:347",
@@ -4671,7 +4657,7 @@
       "if_broken": "A fillet suppressed by mistake changes the FEA geometry, so stresses near that edge are wrong. A fillet not suppressed keeps the mesh too fine.",
       "gotchas": "The suppression target is either the current configuration (if it excludes BOM) or a new one, so the returned document can have an extra configuration. Only fillets are checked; other features are not defeatured. The radius is converted to millimetres before the comparison; only a unitless value is first read in the document's unit.",
       "cases": "The only caller found by search is a gate test. Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::eval_fillet_radius_mm": {
       "id": "crates/calibr-sim/src/mesher.rs:420",
@@ -4685,10 +4671,10 @@
       "if_broken": "A dimensionless radius read in the wrong unit is off by the unit factor, so a fillet is kept or suppressed on the wrong side of the minimum.",
       "gotchas": "The parameter name 'r' is a fallback, so a feature with both names uses 'radius'. A dimensionless value is assumed to be in the document's unit, not mm.",
       "cases": "in_degree 1 (one caller function), out_degree 2 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::lawson_flip_planar": {
-      "id": "crates/calibr-sim/src/mesher.rs:1310",
+      "id": "crates/calibr-sim/src/mesher.rs:1323",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private planar Lawson flipper: restores the Delaunay property of a triangle set on one planar face, using in-circle tests in the face's 2D projection",
@@ -4699,10 +4685,10 @@
       "if_broken": "A flip that is not convex creates overlapping triangles, and the check that prevents it is what keeps the face valid.",
       "gotchas": "The flip count is capped, so a very irregular face can stop before it is fully Delaunay, without error. The triangle winding is changed by the flip; the caller reorients the triangles after.",
       "cases": "in_degree 1 (one caller function), out_degree 4 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::orient_planar_tri": {
-      "id": "crates/calibr-sim/src/mesher.rs:1279",
+      "id": "crates/calibr-sim/src/mesher.rs:1292",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private winding fix: flips a planar triangle's vertex order if its normal points against the face normal",
@@ -4713,10 +4699,10 @@
       "if_broken": "A triangle left with the wrong winding makes the surface normal point into the solid, and the later inside test gives the wrong answer.",
       "gotchas": "A triangle exactly edge-on to the face normal (dot product zero) is not flipped. The function uses the first two edges only, so a degenerate triangle keeps its order.",
       "cases": "in_degree 1 (one caller function, called from two sites), out_degree 3 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::project_and_untangle_curved_midsides": {
-      "id": "crates/calibr-sim/src/mesher.rs:1139",
+      "id": "crates/calibr-sim/src/mesher.rs:1152",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "private mesh step: moves each curved-edge midside node onto the B-Rep curve or face, backing off if an element would fold",
@@ -4727,10 +4713,10 @@
       "if_broken": "Accepting a fold lets a Tet10 element invert, and the stiffness there becomes wrong. Missing the projection leaves curved faces faceted, which changes stresses near curved features.",
       "gotchas": "A node with no acceptable scale is reset to the straight midpoint, so the projection is silently dropped for that edge. The backoff stops at 0.125, not at zero.",
       "cases": "in_degree 1 (one caller function), out_degree 7 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::replace_edge_tri": {
-      "id": "crates/calibr-sim/src/mesher.rs:1294",
+      "id": "crates/calibr-sim/src/mesher.rs:1307",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "planar mesh edge update: swaps one triangle id for another in the incident-triangle list of one edge",
@@ -4741,10 +4727,10 @@
       "if_broken": "A stale triangle id on an edge makes a later flip test use a triangle that no longer exists.",
       "gotchas": "Only the first occurrence is replaced, and a missing edge is silently skipped, so a bad edge key leaves the map unchanged with no error.",
       "cases": "in_degree 1 (one caller function, called from two sites), out_degree 0 (functions.csv). Read in full.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher::tet10_shape_and_dref": {
-      "id": "crates/calibr-sim/src/mesher.rs:1023",
+      "id": "crates/calibr-sim/src/mesher.rs:1036",
       "layer": 2,
       "file": "crates/calibr-sim/src/mesher.rs",
       "character": "Tet10 shape evaluator: returns the ten quadratic shape functions and their reference-space derivatives at a barycentric point",
@@ -4755,7 +4741,7 @@
       "if_broken": "A wrong midside pair order connects the wrong midside node to its edge, which distorts every Tet10 element.",
       "gotchas": "The midside pair order is fixed here and must match the element's node numbering; the function does not check that.",
       "cases": "in_degree 1 (one caller function), out_degree 0 (functions.csv). Read in full through the return.",
-      "file_sha16": "ecf3b2163718363e"
+      "file_sha16": "747803e1b7cf3959"
     },
     "calibr-sim::mesher_graded::AnalysisImprintMap::find_region_index": {
       "id": "crates/calibr-sim/src/mesher_graded.rs:525",
@@ -5888,7 +5874,7 @@
       "file_sha16": "ab934a38bdc5d7d5"
     },
     "calibr-sim::dfm::DfmConfig::default": {
-      "id": "crates/calibr-sim/src/dfm.rs:39",
+      "id": "crates/calibr-sim/src/dfm.rs:40",
       "layer": 3,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "const default settings (design-for-manufacturing rule limits)",
@@ -5899,10 +5885,10 @@
       "if_broken": "A bad default either hides real manufacturing problems or flags every part.",
       "gotchas": "Defaults assume 3-axis machining and +Z pull. A 5-axis or moulded part needs its own config.",
       "cases": "in_degree 3 (functions.csv).",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::dfm::analyze_mold_tooling": {
-      "id": "crates/calibr-sim/src/dfm.rs:824",
+      "id": "crates/calibr-sim/src/dfm.rs:729",
       "layer": 3,
       "file": "crates/calibr-sim/src/dfm.rs",
       "character": "public analysis (mold-tooling check against a pull direction and draft limit)",
@@ -5912,7 +5898,7 @@
       "when": "Called by the app's mold-tooling analysis and the AXP tooling review.",
       "if_broken": "Undercut faces are reported as safe, so the mold is designed with a fatal undercut.",
       "gotchas": "Zoning thresholds are not all read here; treat the area split as provisional until the rest of the function is curated.",
-      "file_sha16": "ea74a148c92ad4de"
+      "file_sha16": "493714d7f8dfdaeb"
     },
     "calibr-sim::dfm::run_dfm_check": {
       "id": "crates/calibr-sim/src/dfm.rs:94",

@@ -36,7 +36,7 @@
       "file_sha16": "f3cf7624162558a2"
     },
     "calibr-web::bridge::WebStudioHandle::redo": {
-      "id": "crates/calibr-web/src/bridge.rs:66",
+      "id": "crates/calibr-web/src/bridge.rs:112",
       "layer": 0,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public history control (browser handle): steps the session forward one edit and returns the summary",
@@ -47,10 +47,10 @@
       "if_broken": "Redo does nothing, or the summary shows the wrong state.",
       "gotchas": "The session's Ok value is discarded with `let _`, as in undo.",
       "cases": "1 caller (a test). The browser entry is outside this graph.",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::set_parameter": {
-      "id": "crates/calibr-web/src/bridge.rs:44",
+      "id": "crates/calibr-web/src/bridge.rs:90",
       "layer": 0,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public editor (browser handle): sets one named parameter and returns the updated summary",
@@ -60,10 +60,10 @@
       "when": "Called when the user changes a parameter value.",
       "if_broken": "The panel shows a value the model did not take, or the model and the summary disagree.",
       "cases": "1 caller (a test). The browser entry is outside this graph.",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::undo": {
-      "id": "crates/calibr-web/src/bridge.rs:56",
+      "id": "crates/calibr-web/src/bridge.rs:102",
       "layer": 0,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public history control (browser handle): steps the session back one edit and returns the summary",
@@ -74,10 +74,10 @@
       "if_broken": "Undo does nothing, or the summary shows the old state after the model changed.",
       "gotchas": "The session's Ok value is discarded with `let _`. If undo returns information the page needs, it is lost here.",
       "cases": "1 caller (a test). The browser entry is outside this graph.",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::orbit": {
-      "id": "crates/calibr-web/src/bridge.rs:72",
+      "id": "crates/calibr-web/src/bridge.rs:118",
       "layer": 1,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public camera control (browser handle): rotates the view by a mouse delta",
@@ -87,10 +87,10 @@
       "when": "Called on pointer drag in the page.",
       "if_broken": "The view does not rotate, or rotates the wrong way.",
       "cases": "1 caller (a test). The browser entry is outside this graph.",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::pan": {
-      "id": "crates/calibr-web/src/bridge.rs:77",
+      "id": "crates/calibr-web/src/bridge.rs:123",
       "layer": 1,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public camera control (browser handle): moves the view by a mouse delta",
@@ -100,10 +100,10 @@
       "when": "Called from the page's pan gesture. No caller in this Rust graph.",
       "if_broken": "The view does not move.",
       "cases": "No resolved caller in this graph (JavaScript calls it).",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::set_shading_mode": {
-      "id": "crates/calibr-web/src/bridge.rs:94",
+      "id": "crates/calibr-web/src/bridge.rs:278",
       "layer": 1,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public display control (browser handle): sets the shading mode from a text name",
@@ -113,10 +113,10 @@
       "when": "Called when the user picks a shading mode.",
       "if_broken": "A wrong or unparsed mode leaves the old display up.",
       "cases": "1 caller in this graph (a test, 2 calls). The browser entry is outside this graph.",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::zoom": {
-      "id": "crates/calibr-web/src/bridge.rs:82",
+      "id": "crates/calibr-web/src/bridge.rs:128",
       "layer": 1,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public camera control (browser handle): scales the view by a factor",
@@ -126,10 +126,10 @@
       "when": "Called from the page's zoom gesture. No caller in this Rust graph.",
       "if_broken": "Zoom does nothing, or zooms by the wrong amount.",
       "cases": "No resolved caller in this graph (JavaScript calls it).",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::export_iges": {
-      "id": "crates/calibr-web/src/bridge.rs:129",
+      "id": "crates/calibr-web/src/bridge.rs:417",
       "layer": 2,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public export (browser handle): returns the current model as IGES text",
@@ -139,10 +139,10 @@
       "when": "Called when the user asks for an IGES file.",
       "if_broken": "The download is empty or wrong.",
       "cases": "1 caller (a test). The browser entry is outside this graph.",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::export_step": {
-      "id": "crates/calibr-web/src/bridge.rs:111",
+      "id": "crates/calibr-web/src/bridge.rs:390",
       "layer": 2,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "public export (browser handle): returns the current model as STEP text",
@@ -152,7 +152,7 @@
       "when": "Called when the user asks for a STEP file.",
       "if_broken": "The download is empty or wrong, which the user finds only after importing it.",
       "cases": "1 caller (a test). The browser entry is outside this graph.",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::WebStudioHandle::export_stl": {
       "id": "crates/calibr-web/src/bridge.rs:120",
@@ -182,7 +182,7 @@
       "file_sha16": "f3cf7624162558a2"
     },
     "calibr-web::bridge::WebStudioHandle::summary_json": {
-      "id": "crates/calibr-web/src/bridge.rs:135",
+      "id": "crates/calibr-web/src/bridge.rs:423",
       "layer": 3,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "crate-private helper (browser handle): the session summary as a JSON string",
@@ -192,10 +192,10 @@
       "when": "Called after load, set_parameter, undo and redo.",
       "if_broken": "The panel shows stale or empty data after each change.",
       "cases": "5 callers (load_cst, set_parameter, undo, redo and a test).",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     },
     "calibr-web::bridge::parse_shading_mode": {
-      "id": "crates/calibr-web/src/bridge.rs:140",
+      "id": "crates/calibr-web/src/bridge.rs:483",
       "layer": 3,
       "file": "crates/calibr-web/src/bridge.rs",
       "character": "crate-private parser: maps a shading name (trimmed, case-insensitive) to a ShadingMode",
@@ -206,7 +206,7 @@
       "if_broken": "A valid name is rejected, or a bad one is accepted as the wrong mode.",
       "gotchas": "Trimming and lower-casing are applied before the match, so ' Wireframe ' is accepted.",
       "cases": "1 caller (set_shading_mode).",
-      "file_sha16": "f3cf7624162558a2"
+      "file_sha16": "c48217d25194942a"
     }
   }
 }

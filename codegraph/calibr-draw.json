@@ -82,7 +82,7 @@
       "file_sha16": "2738b4ffdb69994c"
     },
     "calibr-draw::annotations::DrawingSheet::add_view": {
-      "id": "crates/calibr-draw/src/annotations.rs:892",
+      "id": "crates/calibr-draw/src/annotations.rs:895",
       "layer": 0,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "public mutator: appends a projected view to the sheet",
@@ -93,7 +93,7 @@
       "if_broken": "Anchors fail to resolve if the view is never added, or duplicate ids cause the wrong view to match.",
       "gotchas": "Does not check for duplicate view ids, so two views with the same id make view_by_id ambiguous.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::DrawingSheet::new": {
       "id": "crates/calibr-draw/src/annotations.rs:859",
@@ -110,7 +110,7 @@
       "file_sha16": "7e362642913073c9"
     },
     "calibr-draw::annotations::DrawingSheet::upsert_view": {
-      "id": "crates/calibr-draw/src/annotations.rs:907",
+      "id": "crates/calibr-draw/src/annotations.rs:910",
       "layer": 0,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "public mutator: replace a view by id or append it",
@@ -121,10 +121,10 @@
       "if_broken": "The sheet shows a stale view, or a duplicate view appears.",
       "gotchas": "Replacing a view does not clear resolved_cache. Dimensions, threads and other cached geometry keep the old values until update_all_annotations runs again.",
       "cases": "Resolved callers: 1 (see calls.csv), from the shop_release_gate test.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::DrawingSheet::view_by_id": {
-      "id": "crates/calibr-draw/src/annotations.rs:897",
+      "id": "crates/calibr-draw/src/annotations.rs:900",
       "layer": 0,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "lookup: sheet view by id (read-only)",
@@ -135,10 +135,10 @@
       "if_broken": "A view is not found, so an anchor or annotation cannot be resolved against it.",
       "gotchas": "Resolved callers: 0 in calls.csv. Returns the first match only, so duplicate ids are not detected.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::DrawingSheet::view_by_id_mut": {
-      "id": "crates/calibr-draw/src/annotations.rs:902",
+      "id": "crates/calibr-draw/src/annotations.rs:905",
       "layer": 0,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "lookup: mutable sheet view by id",
@@ -149,7 +149,7 @@
       "if_broken": "upsert_view appends a duplicate view instead of replacing the existing one.",
       "gotchas": "Same first-match behaviour as view_by_id, so duplicate ids are not detected.",
       "cases": "Resolved callers: 1 (see calls.csv), from upsert_view.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::PartMetadata::default": {
       "id": "crates/calibr-draw/src/annotations.rs:767",
@@ -163,7 +163,7 @@
       "if_broken": "Title block shows placeholder values the user did not intend.",
       "gotchas": "The default title block says the part is named UNTITLED PART and the scale is 1:1, which is hard-coded and not read from the model.",
       "cases": "Resolved callers: 13 (see calls.csv), e.g. cmd_draw in calibr-cli and build_impeller_drawing_sheet.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::SheetSize::dimensions_mm": {
       "id": "crates/calibr-draw/src/annotations.rs:714",
@@ -177,7 +177,7 @@
       "if_broken": "Frame or exported page is the wrong size.",
       "gotchas": "not verified",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::SheetSize::label": {
       "id": "crates/calibr-draw/src/annotations.rs:730",
@@ -191,10 +191,10 @@
       "if_broken": "Wrong size name in the title block.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::AssociativeDimension::resolve_with_graphic": {
-      "id": "crates/calibr-draw/src/annotations.rs:71",
+      "id": "crates/calibr-draw/src/annotations.rs:76",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "core resolver for dimensions: computes value, callout text and drawing graphic",
@@ -205,10 +205,10 @@
       "if_broken": "A dimension shows a wrong value or leader, or fails with InvalidDimension when the geometry is valid.",
       "gotchas": "Radius and Diameter use only the primary anchor. The finiteness check runs after the graphic is already built, so a non-finite value still produces a graphic before the error is returned.",
       "cases": "Resolved callers: 2 (see calls.csv), update_dimension and DrawingSheet::update_all_annotations.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::AssociativeDimension::update_dimension": {
-      "id": "crates/calibr-draw/src/annotations.rs:61",
+      "id": "crates/calibr-draw/src/annotations.rs:66",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "public update: refreshes a dimension against the current model and view",
@@ -219,10 +219,10 @@
       "if_broken": "Stored dimension value goes stale, or an error is returned for a dimension that resolves fine.",
       "gotchas": "Builds the full graphic and throws it away, so the cost is paid with no result. Only a test calls it in calls.csv.",
       "cases": "Resolved callers: 1 (see calls.csv), from the annotations test.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::CosmeticThread::to_drawing_curves": {
-      "id": "crates/calibr-draw/src/annotations.rs:338",
+      "id": "crates/calibr-draw/src/annotations.rs:343",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "public wrapper: cosmetic thread curves without the resolved anchor",
@@ -233,10 +233,10 @@
       "if_broken": "Thread curves are missing from callers that use this path.",
       "gotchas": "Resolved callers: 0 in calls.csv, so no in-crate use is recorded here.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::CosmeticThread::to_drawing_curves_with_resolved": {
-      "id": "crates/calibr-draw/src/annotations.rs:348",
+      "id": "crates/calibr-draw/src/annotations.rs:353",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "core builder: cosmetic thread lines (side view) or arc (end view)",
@@ -247,7 +247,7 @@
       "if_broken": "Thread lines or arcs are drawn at the wrong radius, or the call fails with InvalidDimension for a valid thread.",
       "gotchas": "The side-view half length is max(nominal, 4.0) * scale. Constants 0.5413 and the 270-degree sweep are fixed in code.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::DrawingSheet::collect_sheet_overlay": {
       "id": "crates/calibr-draw/src/annotations.rs:992",
@@ -278,7 +278,7 @@
       "file_sha16": "7e362642913073c9"
     },
     "calibr-draw::annotations::LayDirection::symbol": {
-      "id": "crates/calibr-draw/src/annotations.rs:562",
+      "id": "crates/calibr-draw/src/annotations.rs:567",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "lookup: surface lay direction symbol for the sheet",
@@ -289,10 +289,10 @@
       "if_broken": "Wrong lay symbol on the surface finish callout.",
       "gotchas": "Resolved callers: 0 in calls.csv. The perpendicular symbol is a Unicode perpendicular sign, not ASCII.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_bom_balloon": {
-      "id": "crates/calibr-draw/src/annotations.rs:1624",
+      "id": "crates/calibr-draw/src/annotations.rs:1657",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: BOM balloon circle with item number, part text and optional leader",
@@ -303,10 +303,10 @@
       "if_broken": "Balloon numbers do not match the BOM table, or the leader is missing.",
       "gotchas": "Elbow coordinates are not checked for finite values here. The caller in update_all_annotations checks them.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_bom_table": {
-      "id": "crates/calibr-draw/src/annotations.rs:1745",
+      "id": "crates/calibr-draw/src/annotations.rs:1778",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: BOM table with ITEM, PART NO., DESCRIPTION, MATERIAL and QTY columns",
@@ -317,10 +317,10 @@
       "if_broken": "BOM rows are missing or misaligned.",
       "gotchas": "Long descriptions are not wrapped or clipped to the column width.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_chain_dimension": {
-      "id": "crates/calibr-draw/src/annotations.rs:2221",
+      "id": "crates/calibr-draw/src/annotations.rs:2254",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: chained linear dimensions along a series of points",
@@ -331,10 +331,10 @@
       "if_broken": "Span labels or extension lines are wrong.",
       "gotchas": "Each pair uses the same reference coordinate, so the chain is a set of parallel dimensions, not a continuous chain. Labels show the absolute span.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_datum_target_callout": {
-      "id": "crates/calibr-draw/src/annotations.rs:1562",
+      "id": "crates/calibr-draw/src/annotations.rs:1595",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: datum target symbol with a leader and an X marker at the target point",
@@ -345,10 +345,10 @@
       "if_broken": "The datum target is drawn in the wrong place, or its label is missing.",
       "gotchas": "The leader starts at the center when the target is within the circle radius. Otherwise it starts on the circle edge. The X marker half-size is max(0.35 * r, 1.2).",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_eco_triangle": {
-      "id": "crates/calibr-draw/src/annotations.rs:1719",
+      "id": "crates/calibr-draw/src/annotations.rs:1752",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: ECO triangle symbol with revision text",
@@ -359,10 +359,10 @@
       "if_broken": "Triangle or revision text is misplaced.",
       "gotchas": "Position is not checked for finite values.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_gdt_annotation": {
-      "id": "crates/calibr-draw/src/annotations.rs:1497",
+      "id": "crates/calibr-draw/src/annotations.rs:1530",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: feature control frame box and optional leader to its target",
@@ -373,10 +373,10 @@
       "if_broken": "Frame text is truncated, or the leader points to the wrong place or is missing.",
       "gotchas": "Leader start side is picked from target x against x0 only. Compartment widths are estimated from character count, not measured.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_hole_table": {
-      "id": "crates/calibr-draw/src/annotations.rs:1440",
+      "id": "crates/calibr-draw/src/annotations.rs:1473",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: hole table with TAG, X, Y, DIA and CALLOUT columns",
@@ -387,10 +387,10 @@
       "if_broken": "Hole table is missing rows or shows wrong positions.",
       "gotchas": "Unlike append_bom_table, it does not check table_origin_mm for finite values.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_multi_leader": {
-      "id": "crates/calibr-draw/src/annotations.rs:2072",
+      "id": "crates/calibr-draw/src/annotations.rs:2105",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: multi-leader with arrowhead, elbow, landing and note lines",
@@ -401,10 +401,10 @@
       "if_broken": "Arrowhead or note text is on the wrong side of the leader.",
       "gotchas": "Arrowhead is skipped silently when the leader length is at or below 1e-6. The note line placement tail was not read in detail.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_ordinate_dimension": {
-      "id": "crates/calibr-draw/src/annotations.rs:2155",
+      "id": "crates/calibr-draw/src/annotations.rs:2188",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: ordinate dimension leader and rotated value text",
@@ -415,10 +415,10 @@
       "if_broken": "Ordinate value is wrong, or text sits on the wrong axis.",
       "gotchas": "Value is shown as an absolute value, so the sign of the offset from the datum is lost.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_rect_outline": {
-      "id": "crates/calibr-draw/src/annotations.rs:1195",
+      "id": "crates/calibr-draw/src/annotations.rs:1228",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "helper: four-sided rectangle outline made of four lines",
@@ -429,10 +429,10 @@
       "if_broken": "A table or frame is drawn with a missing side.",
       "gotchas": "No check that x1 is greater than x0 or y1 greater than y0. The outline is drawn with reversed coordinates if called that way.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_revision_cloud": {
-      "id": "crates/calibr-draw/src/annotations.rs:1662",
+      "id": "crates/calibr-draw/src/annotations.rs:1695",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: revision cloud made of 10 arc lobes around a circle, with REV label",
@@ -443,10 +443,10 @@
       "if_broken": "Cloud is drawn in the wrong place or has the wrong size.",
       "gotchas": "Lobe count is fixed at 10 and is not configurable.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_revision_table": {
-      "id": "crates/calibr-draw/src/annotations.rs:1382",
+      "id": "crates/calibr-draw/src/annotations.rs:1415",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: revision table in the top-right corner",
@@ -457,10 +457,10 @@
       "if_broken": "Revision history is missing or overlaps other sheet content.",
       "gotchas": "Row count is not limited, so many revisions can run off the sheet. Text is not clipped to the column width.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_surface_finish": {
-      "id": "crates/calibr-draw/src/annotations.rs:1966",
+      "id": "crates/calibr-draw/src/annotations.rs:1999",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: ISO 1302 style surface roughness symbol with Ra text",
@@ -471,10 +471,10 @@
       "if_broken": "Roughness value or symbol is missing or wrong.",
       "gotchas": "Shape is fixed in code (2.5 mm and 4.33 mm offsets). Long Ra values are not wrapped.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_text_note": {
-      "id": "crates/calibr-draw/src/annotations.rs:2035",
+      "id": "crates/calibr-draw/src/annotations.rs:2068",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: multi-line rotated text note",
@@ -485,10 +485,10 @@
       "if_broken": "Note lines overlap or are placed at the wrong rotation.",
       "gotchas": "Line spacing is fixed at 1.4 times the height and is not tied to text width.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_title_block": {
-      "id": "crates/calibr-draw/src/annotations.rs:1209",
+      "id": "crates/calibr-draw/src/annotations.rs:1242",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: bottom-right title block with part data, projection symbol and sheet size",
@@ -499,10 +499,10 @@
       "if_broken": "Title block fields are missing or wrong on the exported sheet.",
       "gotchas": "Width is clipped with min(140, sheet_w - 2 * margin), so very small sheets get a narrower block without a warning. Text is not checked for fit in the block.",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_weld_symbol": {
-      "id": "crates/calibr-draw/src/annotations.rs:1812",
+      "id": "crates/calibr-draw/src/annotations.rs:1845",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: weld symbol leader, reference line, arrowhead and optional all-around circle",
@@ -513,10 +513,10 @@
       "if_broken": "Weld symbol is drawn at the wrong place or with the wrong side.",
       "gotchas": "Arrowhead is skipped silently when the leader has zero length (dist at or below 1e-6).",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::append_xref_sheet": {
-      "id": "crates/calibr-draw/src/annotations.rs:2287",
+      "id": "crates/calibr-draw/src/annotations.rs:2359",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "sheet builder: external reference (xref) content clipped to its clip polygon",
@@ -527,10 +527,10 @@
       "if_broken": "External content is missing, not clipped, or drawn at the wrong scale or offset.",
       "gotchas": "Returns Ok with nothing drawn when the xref is not loaded, with no message. Layer mapping is a name guess (see xref_layer_to_drawing_layer).",
       "cases": "Resolved callers: 1 (see calls.csv), from collect_sheet_overlay.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::build_hole_table": {
-      "id": "crates/calibr-draw/src/annotations.rs:280",
+      "id": "crates/calibr-draw/src/annotations.rs:285",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "public builder: hole table rows from anchored holes",
@@ -541,10 +541,10 @@
       "if_broken": "Hole positions or diameters in the table disagree with the drawn holes.",
       "gotchas": "not verified",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::build_leader_graphic": {
-      "id": "crates/calibr-draw/src/annotations.rs:2825",
+      "id": "crates/calibr-draw/src/annotations.rs:2897",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry builder: radial leader with elbow, shelf and label position",
@@ -555,10 +555,10 @@
       "if_broken": "Leader or label is misplaced, or the leader starts at the wrong point.",
       "gotchas": "Angular dimensions pass r_paper = 0, so the leader starts at the anchor point itself. The leader always goes at 45 degrees and is not chosen per feature.",
       "cases": "Resolved callers: 1 (see calls.csv), from resolve_with_graphic.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::build_linear_graphic": {
-      "id": "crates/calibr-draw/src/annotations.rs:2749",
+      "id": "crates/calibr-draw/src/annotations.rs:2821",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry builder: linear dimension lines, arrowheads and label position",
@@ -569,10 +569,10 @@
       "if_broken": "Dimension lines or arrows are drawn in the wrong place or do not close.",
       "gotchas": "Arrowheads are drawn only when the dimension length is above 1e-6. The label side is chosen from the larger of |dx| and |dy|.",
       "cases": "Resolved callers: 2 (see calls.csv), from resolve_with_graphic and append_chain_dimension.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::circle_segment_intersection_angles": {
-      "id": "crates/calibr-draw/src/annotations.rs:2543",
+      "id": "crates/calibr-draw/src/annotations.rs:2615",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry helper: angles where a circle meets a segment",
@@ -583,10 +583,10 @@
       "if_broken": "Arcs are split in the wrong places, and the clipped geometry is wrong.",
       "gotchas": "Tangent (disc near zero) hits are kept, so a tangent touch can add a zero-length split that the callers then de-duplicate.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::clip_arc_to_polygon": {
-      "id": "crates/calibr-draw/src/annotations.rs:2629",
+      "id": "crates/calibr-draw/src/annotations.rs:2701",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry helper: clips an arc to a polygon window",
@@ -597,10 +597,10 @@
       "if_broken": "Arcs are kept or dropped in the wrong places.",
       "gotchas": "Negative sweep uses a separate branch on the reversed angle. Not verified by a test in this read.",
       "cases": "Resolved callers: 1 (see calls.csv), from append_xref_sheet.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::clip_circle_to_polygon": {
-      "id": "crates/calibr-draw/src/annotations.rs:2577",
+      "id": "crates/calibr-draw/src/annotations.rs:2649",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry helper: clips a full circle to a polygon window",
@@ -611,10 +611,10 @@
       "if_broken": "Circles are dropped or kept whole when they should be clipped.",
       "gotchas": "With no crossings the circle is wholly inside or outside, so testing one sample point is valid. The sample is the point at angle 0.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::clip_segment_to_polygon": {
-      "id": "crates/calibr-draw/src/annotations.rs:2495",
+      "id": "crates/calibr-draw/src/annotations.rs:2567",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry helper: clips a line segment to a polygon window",
@@ -625,10 +625,10 @@
       "if_broken": "External lines extend past the window or are cut short.",
       "gotchas": "Tolerances are fixed at 1e-9 and 1e-7.",
       "cases": "Resolved callers: 1 (see calls.csv), from append_xref_sheet.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::find_view": {
-      "id": "crates/calibr-draw/src/annotations.rs:2682",
+      "id": "crates/calibr-draw/src/annotations.rs:2754",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "lookup: sheet view by id, or a dangling anchor error",
@@ -639,10 +639,10 @@
       "if_broken": "Annotations with a valid view fail, or annotations pointing at a missing view are not reported.",
       "gotchas": "Returns the first match, so duplicate view ids are not detected.",
       "cases": "Resolved callers: 1 (see calls.csv), from update_all_annotations.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::fmt_dim_value": {
-      "id": "crates/calibr-draw/src/annotations.rs:2853",
+      "id": "crates/calibr-draw/src/annotations.rs:2925",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "formatter: dimension value text (integer when whole, else up to 3 decimals)",
@@ -653,10 +653,10 @@
       "if_broken": "Dimension text shows too many or too few digits, or the wrong value.",
       "gotchas": "Values are rounded to 3 decimals before display, so a 0.0004 difference is hidden in the callout.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::point_in_or_on_polygon": {
-      "id": "crates/calibr-draw/src/annotations.rs:2472",
+      "id": "crates/calibr-draw/src/annotations.rs:2544",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry predicate: point inside or on a polygon (ray crossing)",
@@ -667,10 +667,10 @@
       "if_broken": "Clipped external geometry is kept or dropped in the wrong places.",
       "gotchas": "A polygon with fewer than 3 points is reported as containing every point. Callers guard the clip path with the same 3-point test, so this only matters if a caller skips that guard.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::point_on_segment": {
-      "id": "crates/calibr-draw/src/annotations.rs:2459",
+      "id": "crates/calibr-draw/src/annotations.rs:2531",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "geometry predicate: point lies on a segment within 1e-7",
@@ -681,10 +681,10 @@
       "if_broken": "Boundary points are misclassified in clipping.",
       "gotchas": "Tolerance is an absolute 1e-7 in sheet mm.",
       "cases": "Resolved callers: 1 (see calls.csv), from point_in_or_on_polygon.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::push_sheet_line": {
-      "id": "crates/calibr-draw/src/annotations.rs:1184",
+      "id": "crates/calibr-draw/src/annotations.rs:1217",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "helper: appends one line curve on a layer, with coordinates canonicalized",
@@ -695,10 +695,10 @@
       "if_broken": "Lines are placed on the wrong layer or at unstable coordinates, which changes the exported files.",
       "gotchas": "Does not check for non-finite input. Callers must validate coordinates.",
       "cases": "Resolved callers: 15 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::resolve_secondary_same_view": {
-      "id": "crates/calibr-draw/src/annotations.rs:233",
+      "id": "crates/calibr-draw/src/annotations.rs:238",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "helper: resolves the secondary anchor of a dimension or fails",
@@ -709,10 +709,10 @@
       "if_broken": "A two-point dimension fails with a missing secondary error, or the secondary is resolved in the wrong view.",
       "gotchas": "not verified",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::select_datum_target_view": {
-      "id": "crates/calibr-draw/src/annotations.rs:2690",
+      "id": "crates/calibr-draw/src/annotations.rs:2762",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "lookup: picks the view containing a datum target point, or the nearest one",
@@ -723,10 +723,10 @@
       "if_broken": "Datum target is resolved against the wrong view.",
       "gotchas": "Uses sheet bounds that include origin offsets, and a point between two views takes the nearest one.",
       "cases": "Resolved callers: 1 (see calls.csv), from update_all_annotations.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::annotations::xref_layer_to_drawing_layer": {
-      "id": "crates/calibr-draw/src/annotations.rs:2440",
+      "id": "crates/calibr-draw/src/annotations.rs:2512",
       "layer": 1,
       "file": "crates/calibr-draw/src/annotations.rs",
       "character": "lookup: maps an external layer name to a drawing layer by substring",
@@ -737,7 +737,7 @@
       "if_broken": "External geometry lands on the wrong layer or with the wrong line style.",
       "gotchas": "Substring match, so a name like HIDDEN_DIM is mapped to Hidden (first match wins). Unknown names silently map to Visible.",
       "cases": "Resolved callers: 1 (see calls.csv), from append_xref_sheet.",
-      "file_sha16": "7e362642913073c9"
+      "file_sha16": "c7806219469ea5e5"
     },
     "calibr-draw::export_dxf::export_sheet_dxf": {
       "id": "crates/calibr-draw/src/export_dxf.rs:28",
@@ -2613,7 +2613,7 @@
       "if_broken": "Pen style has the wrong weight or colour.",
       "gotchas": "No check that the lineweight is positive here. CtbPlotStyle::validate checks it later.",
       "cases": "Resolved callers: 1 (see calls.csv), from a sheet test.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::sheet::CtbPlotStyle::color_default": {
       "id": "crates/calibr-draw/src/sheet.rs:55",
@@ -2627,7 +2627,7 @@
       "if_broken": "Plot style has unexpected overrides.",
       "gotchas": "Resolved callers: 0 in calls.csv (only reached through Default in the source).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::sheet::CtbPlotStyle::default": {
       "id": "crates/calibr-draw/src/sheet.rs:47",
@@ -2641,7 +2641,7 @@
       "if_broken": "Default plot style differs from color_default.",
       "gotchas": "Resolved callers: 0 in calls.csv. Trait calls are not linked by the index.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::sheet::CtbPlotStyle::monochrome_default": {
       "id": "crates/calibr-draw/src/sheet.rs:66",
@@ -2655,7 +2655,7 @@
       "if_broken": "Monochrome output is not black, or the style has unexpected overrides.",
       "gotchas": "not verified",
       "cases": "Resolved callers: 1 (see calls.csv), from a sheet test.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::sheet::CtbPlotStyle::resolve_layer": {
       "id": "crates/calibr-draw/src/sheet.rs:80",
@@ -2669,7 +2669,7 @@
       "if_broken": "Plot style colours or weights are ignored or wrong in the export.",
       "gotchas": "Colour lookup by default colour is a fallback, so a colour-based pen can apply to several layers. A bad weight falls back silently to the default.",
       "cases": "Resolved callers: 2 (see calls.csv), from write_layer_state and resolve_svg_layer_style.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::sheet::CtbPlotStyle::validate": {
       "id": "crates/calibr-draw/src/sheet.rs:109",
@@ -2683,7 +2683,7 @@
       "if_broken": "A bad weight reaches export and is silently replaced by the default weight in resolve_layer.",
       "gotchas": "The index does not link the in-source call (method call on an Option field), so calls.csv shows no caller.",
       "cases": "Resolved callers: 0 in calls.csv. Source call exists in collect_sheet_overlay.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::sheet::XrefSheet::load_from_disk": {
       "id": "crates/calibr-draw/src/sheet.rs:187",
@@ -2697,7 +2697,7 @@
       "if_broken": "External geometry is missing, mis-scaled, or on the wrong layers.",
       "gotchas": "When the status is not Loaded, loaded is set to false and the function still returns Ok, so the caller must check the returned status. self.entities keeps the untransformed copy, while the returned attachment has the transformed entities.",
       "cases": "Resolved callers: 1 (see calls.csv), from a sheet test.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::sheet::XrefSheet::validate": {
       "id": "crates/calibr-draw/src/sheet.rs:156",
@@ -2711,7 +2711,7 @@
       "if_broken": "A bad xref reaches drawing code and fails late, or an empty name is written to output.",
       "gotchas": "Does not check the clip polygon length. append_xref_sheet only clips when there are at least 3 points. The index does not link the in-source calls.",
       "cases": "Resolved callers: 0 in calls.csv. Source calls exist in append_xref_sheet and load_from_disk.",
-      "file_sha16": "1d3c14e4374f78fe"
+      "file_sha16": "f024378d2fe9407d"
     },
     "calibr-draw::util::canon_f64": {
       "id": "crates/calibr-draw/src/util.rs:12",

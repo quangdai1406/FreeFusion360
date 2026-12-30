@@ -251,7 +251,7 @@
       "file_sha16": "dc149650ef29a090"
     },
     "calibr-step::model::StepExportConfig::default": {
-      "id": "crates/calibr-step/src/model.rs:433",
+      "id": "crates/calibr-step/src/model.rs:435",
       "layer": 2,
       "file": "crates/calibr-step/src/model.rs",
       "character": "trait impl: default export options",
@@ -262,10 +262,10 @@
       "if_broken": "A wrong default would change the protocol or unit of every export.",
       "gotchas": "The default protocol is AP242, while StepProtocol derives Default as AP214; code that calls StepProtocol::default expects the other value.",
       "cases": "Resolved callers: 25 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepImportConfig::default": {
-      "id": "crates/calibr-step/src/model.rs:374",
+      "id": "crates/calibr-step/src/model.rs:376",
       "layer": 2,
       "file": "crates/calibr-step/src/model.rs",
       "character": "trait impl: default import options",
@@ -276,7 +276,7 @@
       "if_broken": "Wrong defaults would change healing on every imported file.",
       "gotchas": "Healing is on by default, so raw vendor geometry is not kept unless a caller sets heal to false.",
       "cases": "Resolved callers: 28 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepLengthUnit::conversion_factor": {
       "id": "crates/calibr-step/src/model.rs:59",
@@ -290,7 +290,7 @@
       "if_broken": "A wrong scale would misstate the unit of every imported body.",
       "gotchas": "None found beyond the inch rounding noted for from_mm_scale.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepLengthUnit::from_mm_scale": {
       "id": "crates/calibr-step/src/model.rs:49",
@@ -304,7 +304,7 @@
       "if_broken": "A wrong factor would shrink or inflate the whole model on export.",
       "gotchas": "The inch factor 1.0/25.4 is not exact in binary floating point, so an inch round trip can differ in the last bit.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepLengthUnit::scale_to_mm": {
       "id": "crates/calibr-step/src/model.rs:39",
@@ -318,7 +318,7 @@
       "if_broken": "A wrong factor would scale every imported or exported length by the wrong amount.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::apply_dir": {
       "id": "crates/calibr-step/src/model.rs:171",
@@ -332,7 +332,7 @@
       "if_broken": "A wrong rotation would tilt every transformed axis.",
       "gotchas": "No resolved caller in calls.csv; any use is unindexed (not verified).",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::apply_point": {
       "id": "crates/calibr-step/src/model.rs:160",
@@ -346,7 +346,7 @@
       "if_broken": "A wrong transform would misplace every point of a transformed body.",
       "gotchas": "No resolved caller in calls.csv; any use is unindexed (not verified).",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::compose": {
       "id": "crates/calibr-step/src/model.rs:181",
@@ -360,7 +360,7 @@
       "if_broken": "A reversed product would apply transforms in the wrong order and misplace nested parts.",
       "gotchas": "None found; the order is documented in the doc comment.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::default": {
       "id": "crates/calibr-step/src/model.rs:100",
@@ -374,7 +374,7 @@
       "if_broken": "A non-identity default would shift every body that omits a placement.",
       "gotchas": "None found in the code; no resolved caller uses it directly.",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::from_axis2": {
       "id": "crates/calibr-step/src/model.rs:123",
@@ -388,7 +388,7 @@
       "if_broken": "A skewed frame would misplace every feature built from the axis.",
       "gotchas": "Non-finite origin components are replaced by 0.0 without any warning.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::identity": {
       "id": "crates/calibr-step/src/model.rs:108",
@@ -402,7 +402,7 @@
       "if_broken": "A wrong identity would offset every unplaced body.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 14 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::inverse_rigid": {
       "id": "crates/calibr-step/src/model.rs:195",
@@ -416,7 +416,7 @@
       "if_broken": "A wrong inverse would offset every relative placement from a mate.",
       "gotchas": "Assumes an orthonormal rotation block; a scaled or sheared placement gives a wrong inverse with no error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::is_identity": {
       "id": "crates/calibr-step/src/model.rs:239",
@@ -430,7 +430,7 @@
       "if_broken": "A wrong answer would wrap or skip the assembly structure unnecessarily.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::to_axis2": {
       "id": "crates/calibr-step/src/model.rs:220",
@@ -444,7 +444,7 @@
       "if_broken": "A wrong triple would rotate exported and imported geometry.",
       "gotchas": "Y is not returned, so any shear in the matrix is lost without a warning.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepPlacement::with_scaled_translation": {
       "id": "crates/calibr-step/src/model.rs:230",
@@ -458,7 +458,7 @@
       "if_broken": "A wrong factor would move the body to the wrong place after conversion.",
       "gotchas": "No resolved caller in calls.csv; unit scaling elsewhere is done on coordinates directly (not verified).",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::model::StepRgb::new": {
       "id": "crates/calibr-step/src/model.rs:82",
@@ -472,7 +472,7 @@
       "if_broken": "Out-of-range values would render as wrong or clipped colours.",
       "gotchas": "NaN channels pass through the clamp unchanged, because f64::clamp returns NaN for NaN input.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "f9a3238f0fa907ff"
+      "file_sha16": "b8be480b4e74b778"
     },
     "calibr-step::p21::Lexer::lex_entity_ref": {
       "id": "crates/calibr-step/src/p21.rs:368",
@@ -1231,7 +1231,7 @@
       "file_sha16": "22f7748014071d97"
     },
     "calibr-step::heal::attach_faces_to_open_shell": {
-      "id": "crates/calibr-step/src/heal.rs:215",
+      "id": "crates/calibr-step/src/heal.rs:217",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: wrap faces in a new open shell",
@@ -1242,10 +1242,10 @@
       "if_broken": "Faces in the wrong shell would be dropped from the open body.",
       "gotchas": "The shell's own solid reference is not cleared after the temporary solid is removed; whether the kernel's create_solid_shell sets that reference is not verified, so it may dangle.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::check_existing_clean_solid": {
-      "id": "crates/calibr-step/src/heal.rs:186",
+      "id": "crates/calibr-step/src/heal.rs:188",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: reuse a solid that is already clean",
@@ -1256,10 +1256,10 @@
       "if_broken": "A dirty solid returned as clean would skip the repairs it needs.",
       "gotchas": "Returns None when any solid face is missing from the surviving set, so a partly removed solid is sewn again.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::clamp_curve2d_t": {
-      "id": "crates/calibr-step/src/heal.rs:1566",
+      "id": "crates/calibr-step/src/heal.rs:1632",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: clamp a parameter for 2D NURBS pcurves",
@@ -1270,10 +1270,10 @@
       "if_broken": "Unclamped samples would fail UV evaluation at the ends of a NURBS pcurve.",
       "gotchas": "None found beyond the clamp_to_domain limit.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::clamp_curve_t": {
-      "id": "crates/calibr-step/src/heal.rs:1555",
+      "id": "crates/calibr-step/src/heal.rs:1621",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: clamp an edge parameter for NURBS curves",
@@ -1284,10 +1284,10 @@
       "if_broken": "Unclamped samples would fail evaluation at the ends of NURBS edges.",
       "gotchas": "None found beyond the clamp_to_domain limit.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::clamp_to_domain": {
-      "id": "crates/calibr-step/src/heal.rs:1546",
+      "id": "crates/calibr-step/src/heal.rs:1612",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: clamp a parameter to a NURBS domain",
@@ -1298,10 +1298,10 @@
       "if_broken": "A value outside the domain would make evaluation fail.",
       "gotchas": "A value further than 1e-12 outside the domain is passed through unchanged, so evaluation can still fail there.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::collapse_face_micro_edges": {
-      "id": "crates/calibr-step/src/heal.rs:232",
+      "id": "crates/calibr-step/src/heal.rs:234",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: collapse micro edges in one face",
@@ -1312,10 +1312,10 @@
       "if_broken": "Leftover micro edges would stop sewing from joining the faces.",
       "gotchas": "A missing face is an Err, so the caller stops the whole body.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::collapse_loop_micro_edges": {
-      "id": "crates/calibr-step/src/heal.rs:256",
+      "id": "crates/calibr-step/src/heal.rs:258",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: remove zero-length or micro edges from one loop",
@@ -1326,10 +1326,10 @@
       "if_broken": "A wrong rewire would open the loop or join vertices that do not match.",
       "gotchas": "A vertex missing from the arena is read as the origin, so an edge to it can look zero-length and be collapsed. The loop also stops early when every edge is a line and there are three or fewer coedges.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::estimate_uv_loop_area": {
-      "id": "crates/calibr-step/src/heal.rs:1326",
+      "id": "crates/calibr-step/src/heal.rs:1386",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: signed UV area of a loop of pcurves",
@@ -1340,10 +1340,10 @@
       "if_broken": "A wrong area would accept or reject a seam shift incorrectly.",
       "gotchas": "Returns 0 for fewer than three points, which the seam repair treats as a collapsed loop.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::existing_loop_pcurves_valid": {
-      "id": "crates/calibr-step/src/heal.rs:784",
+      "id": "crates/calibr-step/src/heal.rs:844",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: check that a loop's pcurves already fit",
@@ -1354,10 +1354,10 @@
       "if_broken": "A bad loop accepted here would keep wrong UV trims.",
       "gotchas": "The 1e-5 join tolerance is fixed and does not follow the model tolerance.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::fix_seam_uv_collapse": {
-      "id": "crates/calibr-step/src/heal.rs:1133",
+      "id": "crates/calibr-step/src/heal.rs:1193",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: restore a collapsed UV loop across a periodic seam",
@@ -1368,7 +1368,7 @@
       "if_broken": "A collapsed loop would trim the face to nothing.",
       "gotchas": "Analytic surfaces use a hard-coded TAU period, and the expected sign is taken from the face sense, which is a proxy; neither is verified against every surface type.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::heal_imported_faces": {
       "id": "crates/calibr-step/src/heal.rs:55",
@@ -1427,7 +1427,7 @@
       "file_sha16": "92e5ff23246400ff"
     },
     "calibr-step::heal::is_short_curve": {
-      "id": "crates/calibr-step/src/heal.rs:406",
+      "id": "crates/calibr-step/src/heal.rs:408",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: test whether an edge curve is shorter than the minimum tolerance",
@@ -1438,10 +1438,10 @@
       "if_broken": "A real short arc could be merged, or a micro arc could be left in place.",
       "gotchas": "Any evaluation failure returns true, so an edge that cannot be evaluated is treated as short and collapsed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::is_singular_uv": {
-      "id": "crates/calibr-step/src/heal.rs:1531",
+      "id": "crates/calibr-step/src/heal.rs:1597",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: test whether a UV point is at a singular pole or apex",
@@ -1452,10 +1452,10 @@
       "if_broken": "A missed pole would break the seam jump test at the sphere pole or cone apex.",
       "gotchas": "The 1e-7 tolerance matches project_singular_aware but is written as a separate literal.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::loop_3d_perimeter": {
-      "id": "crates/calibr-step/src/heal.rs:583",
+      "id": "crates/calibr-step/src/heal.rs:643",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: 3D perimeter of a loop",
@@ -1466,10 +1466,10 @@
       "if_broken": "A short perimeter would delete a real curved face.",
       "gotchas": "Eight segments per curved edge underestimate long arcs, which makes the test more likely to flag them.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::max_proj_pcurve_err": {
-      "id": "crates/calibr-step/src/heal.rs:1381",
+      "id": "crates/calibr-step/src/heal.rs:1441",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: largest 3D error of a pcurve against its edge",
@@ -1480,10 +1480,10 @@
       "if_broken": "A large error that goes unnoticed would keep a pcurve that cuts the wrong way.",
       "gotchas": "Any evaluation or projection error stops the function with Err, which aborts the rebuild.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::nurbs_seam_periodicity": {
-      "id": "crates/calibr-step/src/heal.rs:875",
+      "id": "crates/calibr-step/src/heal.rs:935",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: detect a closed NURBS surface in u or v",
@@ -1494,10 +1494,10 @@
       "if_broken": "A missed closure would leave seam pcurves on the wrong side of the surface.",
       "gotchas": "The 1e-6 closure test uses only five samples, so a surface that differs between the samples is classed as closed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::pcurve_eval_valid": {
-      "id": "crates/calibr-step/src/heal.rs:1318",
+      "id": "crates/calibr-step/src/heal.rs:1378",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: check that a pcurve maps to the surface at its midpoint",
@@ -1508,10 +1508,10 @@
       "if_broken": "A broken pcurve could pass and be used for seam repair.",
       "gotchas": "Only the midpoint is checked, so a pcurve that fails elsewhere still passes.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::pcurve_matches_edge_3d": {
-      "id": "crates/calibr-step/src/heal.rs:832",
+      "id": "crates/calibr-step/src/heal.rs:892",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: check a pcurve against its 3D edge",
@@ -1522,10 +1522,10 @@
       "if_broken": "A wrong match would keep a bad pcurve or rebuild a good one.",
       "gotchas": "Any pcurve or surface evaluation error returns false, so the pcurve is treated as bad and rebuilt.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::project_singular_aware": {
-      "id": "crates/calibr-step/src/heal.rs:1406",
+      "id": "crates/calibr-step/src/heal.rs:1466",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: UV projection that handles sphere poles and cone apices",
@@ -1536,7 +1536,7 @@
       "if_broken": "A poorly chosen u at a pole would wind the pcurve across the surface.",
       "gotchas": "The pole and apex thresholds (1e-7 and 1e-5 of the range) are hard-coded.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::rebuild_pcurve_on_surface": {
       "id": "crates/calibr-step/src/heal.rs:925",
@@ -1553,7 +1553,7 @@
       "file_sha16": "92e5ff23246400ff"
     },
     "calibr-step::heal::remove_face_from_model": {
-      "id": "crates/calibr-step/src/heal.rs:647",
+      "id": "crates/calibr-step/src/heal.rs:707",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: delete a face and its loops from the model",
@@ -1564,10 +1564,10 @@
       "if_broken": "A partial delete would leave dangling coedges that break later sewing.",
       "gotchas": "Errors from unlink_radial are discarded with let _ =, so a failed unlink leaves a stale ring entry without any warning.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::repair_face_pcurves": {
-      "id": "crates/calibr-step/src/heal.rs:677",
+      "id": "crates/calibr-step/src/heal.rs:737",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: repair pcurves for every loop of one face",
@@ -1578,10 +1578,10 @@
       "if_broken": "Unrepaired pcurves would make the face evaluate on the wrong UV.",
       "gotchas": "A missing face is an Err that stops the body.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::repair_loop_pcurves": {
-      "id": "crates/calibr-step/src/heal.rs:705",
+      "id": "crates/calibr-step/src/heal.rs:765",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: repair the pcurves of one loop",
@@ -1592,10 +1592,10 @@
       "if_broken": "A mismatched pcurve would trim the face in the wrong place.",
       "gotchas": "On planar faces a mismatched pcurve is set to None and never rebuilt, so the face loses its trim curve rather than getting a corrected one.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::sample_loop_3d_area": {
-      "id": "crates/calibr-step/src/heal.rs:537",
+      "id": "crates/calibr-step/src/heal.rs:597",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: signed 3D area of a loop projected onto a normal",
@@ -1606,10 +1606,10 @@
       "if_broken": "A wrong area would remove real planar faces or keep slivers.",
       "gotchas": "A loop with fewer than three sampled points returns 0 silently, which the sliver test then reads as a sliver.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::sample_loop_uv_pts": {
-      "id": "crates/calibr-step/src/heal.rs:611",
+      "id": "crates/calibr-step/src/heal.rs:671",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: UV samples of a loop's pcurves",
@@ -1620,10 +1620,10 @@
       "if_broken": "A wrong polygon would give a wrong UV area for the sliver test.",
       "gotchas": "A coedge with no pcurve makes the function return an empty list with no error, and the caller treats that as a sliver.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::shift_pcurve_2d": {
-      "id": "crates/calibr-step/src/heal.rs:1358",
+      "id": "crates/calibr-step/src/heal.rs:1418",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: translate a 2D pcurve in UV",
@@ -1634,10 +1634,10 @@
       "if_broken": "A wrong shift would move the trim away from its edge.",
       "gotchas": "If the NURBS rebuild fails, the original unshifted curve is returned silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::solve_dense_2d": {
-      "id": "crates/calibr-step/src/heal.rs:1474",
+      "id": "crates/calibr-step/src/heal.rs:1540",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: dense solve for two right-hand sides",
@@ -1648,10 +1648,10 @@
       "if_broken": "A bad solve would give a wrong pcurve.",
       "gotchas": "The singularity threshold 1e-14 is absolute and does not scale with the parameter span.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::surface_periodicity": {
-      "id": "crates/calibr-step/src/heal.rs:1522",
+      "id": "crates/calibr-step/src/heal.rs:1588",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: which analytic surface directions are periodic",
@@ -1662,10 +1662,10 @@
       "if_broken": "A missed period would leave seam edges unwrapped.",
       "gotchas": "NURBS surfaces always report false here, even when closed; closed NURBS are handled by nurbs_seam_periodicity instead.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::sync_surviving_tolerances": {
-      "id": "crates/calibr-step/src/heal.rs:1209",
+      "id": "crates/calibr-step/src/heal.rs:1269",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: raise edge and vertex tolerances to the measured gaps",
@@ -1676,10 +1676,10 @@
       "if_broken": "Edges with real gaps would fail sewing, or gaps would be hidden by an oversized tolerance.",
       "gotchas": "Gaps above the cap are ignored, so an edge further off than the cap keeps its old tolerance without any warning.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::unwrap_closed_nurbs_uv": {
-      "id": "crates/calibr-step/src/heal.rs:1085",
+      "id": "crates/calibr-step/src/heal.rs:1145",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: move a UV sample across a closed NURBS seam",
@@ -1690,10 +1690,10 @@
       "if_broken": "A jump across the seam would make the pcurve cut across the surface.",
       "gotchas": "A failed surface evaluation returns the sample unchanged without a flag.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::heal::wrap_near": {
-      "id": "crates/calibr-step/src/heal.rs:1540",
+      "id": "crates/calibr-step/src/heal.rs:1606",
       "layer": 5,
       "file": "crates/calibr-step/src/heal.rs",
       "character": "helper: shift a value by whole periods toward a target",
@@ -1704,7 +1704,7 @@
       "if_broken": "A wrong multiple would make the pcurve jump across the surface.",
       "gotchas": "Uses TAU for every direction, so it is only meaningful for angular periods.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "92e5ff23246400ff"
+      "file_sha16": "8e0b744860db6524"
     },
     "calibr-step::import::Importer::collect_body_specs": {
       "id": "crates/calibr-step/src/import.rs:458",
@@ -1721,7 +1721,7 @@
       "file_sha16": "275d86020a244a70"
     },
     "calibr-step::import::Importer::collect_callout_texts": {
-      "id": "crates/calibr-step/src/import.rs:2886",
+      "id": "crates/calibr-step/src/import.rs:2871",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: collect callout text reachable from one reference",
@@ -1732,10 +1732,10 @@
       "if_broken": "Missing text would leave a callout blank.",
       "gotchas": "TEXT_LITERAL text is read only from argument 1. If a file from another system puts the literal in argument 0, its callout text is lost (not verified against the schema text).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::collect_datum_labels": {
-      "id": "crates/calibr-step/src/import.rs:2856",
+      "id": "crates/calibr-step/src/import.rs:2841",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: collect datum labels reachable from one reference",
@@ -1746,10 +1746,10 @@
       "if_broken": "A missing datum letter would drop a datum reference from a tolerance.",
       "gotchas": "The search follows every reference, so it can visit unrelated entities before it reaches a datum. The seen set is the only limit.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::collect_product_names": {
-      "id": "crates/calibr-step/src/import.rs:650",
+      "id": "crates/calibr-step/src/import.rs:664",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: map shape items to product names",
@@ -1760,10 +1760,10 @@
       "if_broken": "Unnamed bodies would lose their product labels.",
       "gotchas": "Matching is by substring, so any record name that contains SHAPE_REPRESENTATION is treated the same way.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::collect_styles": {
-      "id": "crates/calibr-step/src/import.rs:376",
+      "id": "crates/calibr-step/src/import.rs:383",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: map styled items to RGB colours",
@@ -1774,7 +1774,7 @@
       "if_broken": "Wrong colours would appear on the wrong bodies or faces.",
       "gotchas": "A cycle in the style references returns CyclicReference, which fails the whole import rather than skipping that style.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::compute_edge_t_range": {
       "id": "crates/calibr-step/src/import.rs:1106",
@@ -1805,7 +1805,7 @@
       "file_sha16": "275d86020a244a70"
     },
     "calibr-step::import::Importer::decode_all": {
-      "id": "crates/calibr-step/src/import.rs:349",
+      "id": "crates/calibr-step/src/import.rs:356",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode every part of the file in order",
@@ -1816,10 +1816,10 @@
       "if_broken": "Out-of-order stages would link assemblies to the wrong bodies.",
       "gotchas": "A body that fails to import stops the loop and the function returns the error, so later bodies are not decoded.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_angle_unit_to_rad": {
-      "id": "crates/calibr-step/src/import.rs:280",
+      "id": "crates/calibr-step/src/import.rs:287",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a plane-angle unit to radians",
@@ -1830,7 +1830,7 @@
       "if_broken": "A wrong angle scale would change every cone's opening angle.",
       "gotchas": "An SI unit with no name argument silently defaults to RADIAN.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_assemblies": {
       "id": "crates/calibr-step/src/import.rs:2285",
@@ -1847,7 +1847,7 @@
       "file_sha16": "275d86020a244a70"
     },
     "calibr-step::import::Importer::decode_axis1_placement": {
-      "id": "crates/calibr-step/src/import.rs:1877",
+      "id": "crates/calibr-step/src/import.rs:1891",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode an AXIS1_PLACEMENT into origin and axis",
@@ -1858,10 +1858,10 @@
       "if_broken": "A wrong axis would revolve the profile about the wrong line.",
       "gotchas": "For an AXIS2_PLACEMENT_3D the X axis is dropped, which is correct for an axis but not checked.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_axis2_placement": {
-      "id": "crates/calibr-step/src/import.rs:1356",
+      "id": "crates/calibr-step/src/import.rs:1370",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode an AXIS2_PLACEMENT into a StepPlacement",
@@ -1872,10 +1872,10 @@
       "if_broken": "A wrong frame would rotate or offset every surface built from it.",
       "gotchas": "It also accepts AXIS2_PLACEMENT_2D, but then reads the 2D reference direction as the Z axis. No 3D caller passes a 2D placement in the code read, so this is latent.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_bspline_curve": {
-      "id": "crates/calibr-step/src/import.rs:1579",
+      "id": "crates/calibr-step/src/import.rs:1593",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a 3D B-spline curve",
@@ -1886,10 +1886,10 @@
       "if_broken": "A wrong degree or knot list would distort every spline edge.",
       "gotchas": "The complex form is recognised by a heuristic (six or more arguments with a leading string or omitted value), and the knot block is read from position 6 when there are nine or more arguments. Both are positional guesses.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_bspline_curve_2d": {
-      "id": "crates/calibr-step/src/import.rs:1779",
+      "id": "crates/calibr-step/src/import.rs:1793",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a 2D B-spline pcurve",
@@ -1900,10 +1900,10 @@
       "if_broken": "A wrong UV spline would trim the face in the wrong place.",
       "gotchas": "The layout logic is a copy of decode_bspline_curve, so the two can drift apart when one is fixed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_bspline_surface": {
-      "id": "crates/calibr-step/src/import.rs:2148",
+      "id": "crates/calibr-step/src/import.rs:2162",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a B_SPLINE_SURFACE or B_SPLINE_SURFACE_WITH_KNOTS entity into a NURBS surface",
@@ -1914,10 +1914,10 @@
       "if_broken": "A transposed grid or wrong knots would distort the face.",
       "gotchas": "A ragged or empty control grid is an error, and so is a weight grid whose shape differs from the control grid. The knots record's field positions depend on its argument count (13 or more shifts fields by 8), so records with a different layout are read from the wrong positions. A B_SPLINE_SURFACE_WITH_KNOTS record without a B_SPLINE_SURFACE record reads its degrees from fixed positions.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_cartesian_point": {
-      "id": "crates/calibr-step/src/import.rs:1220",
+      "id": "crates/calibr-step/src/import.rs:1234",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a 3D CARTESIAN_POINT in model units",
@@ -1928,10 +1928,10 @@
       "if_broken": "A wrong scale would misplace every point of the model.",
       "gotchas": "Scaling happens here, so parameter-space callers must use decode_cartesian_point_raw instead.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_cartesian_point_raw": {
-      "id": "crates/calibr-step/src/import.rs:1243",
+      "id": "crates/calibr-step/src/import.rs:1257",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a CARTESIAN_POINT without scaling",
@@ -1942,10 +1942,10 @@
       "if_broken": "A scaled UV point would put a pcurve off its surface.",
       "gotchas": "Accepts two-coordinate points, so a 2D point reaching a 3D caller fails only later in decode_cartesian_point.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_curve": {
-      "id": "crates/calibr-step/src/import.rs:1402",
+      "id": "crates/calibr-step/src/import.rs:1416",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a 3D curve and any pcurves attached to it",
@@ -1956,10 +1956,10 @@
       "if_broken": "A missed curve kind would stop the whole body from importing.",
       "gotchas": "A LINE keeps only the sign of its VECTOR magnitude, and the edge range is recomputed later. Unsupported curve kinds fail the import rather than being skipped.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_direction": {
-      "id": "crates/calibr-step/src/import.rs:1279",
+      "id": "crates/calibr-step/src/import.rs:1293",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a DIRECTION into a unit vector",
@@ -1970,10 +1970,10 @@
       "if_broken": "A non-unit axis would skew every placement built from it.",
       "gotchas": "A NaN component is turned into a generic non-finite error that does not say which component failed.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_edge_curve": {
-      "id": "crates/calibr-step/src/import.rs:1048",
+      "id": "crates/calibr-step/src/import.rs:1059",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode an EDGE_CURVE into an edge",
@@ -1984,10 +1984,10 @@
       "if_broken": "Swapped endpoints would reverse the edge against its neighbours.",
       "gotchas": "The cache is keyed by the EDGE_CURVE id, so an edge shared by several faces is built once. Its cached entry holds every pcurve, and each face picks its own by surface id.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_edge_loop": {
-      "id": "crates/calibr-step/src/import.rs:977",
+      "id": "crates/calibr-step/src/import.rs:988",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode an EDGE_LOOP",
@@ -1998,10 +1998,10 @@
       "if_broken": "A missed edge would open the loop.",
       "gotchas": "A VERTEX_LOOP is returned as empty, and decode_advanced_face then drops it silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_face_bound": {
-      "id": "crates/calibr-step/src/import.rs:944",
+      "id": "crates/calibr-step/src/import.rs:955",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode one FACE_BOUND or FACE_OUTER_BOUND",
@@ -2012,10 +2012,10 @@
       "if_broken": "A reversed loop with unflipped senses would trim the face inside out.",
       "gotchas": "A missing loop reference is an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_faces_into_shell": {
-      "id": "crates/calibr-step/src/import.rs:862",
+      "id": "crates/calibr-step/src/import.rs:876",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a list of faces into one shell",
@@ -2026,10 +2026,10 @@
       "if_broken": "A wrong index would attach PMI annotations to the wrong faces.",
       "gotchas": "The first face that fails to decode stops the call, so one bad face fails the whole body.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_length_unit_to_mm": {
-      "id": "crates/calibr-step/src/import.rs:220",
+      "id": "crates/calibr-step/src/import.rs:227",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a length unit to millimetres",
@@ -2040,10 +2040,10 @@
       "if_broken": "A misclassified unit would change every length in the file.",
       "gotchas": "The kind test uses an absolute 1e-6 tolerance and ignores the unit name except for INCH; a conversion to some other value is reported as millimetres.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_measure_with_unit": {
-      "id": "crates/calibr-step/src/import.rs:319",
+      "id": "crates/calibr-step/src/import.rs:326",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read a MEASURE_WITH_UNIT pair",
@@ -2054,10 +2054,10 @@
       "if_broken": "A bad factor would change the unit scale for the file.",
       "gotchas": "The unit kind is not checked against the record type; any measure record with a positive value is accepted.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_opaque_metadata": {
-      "id": "crates/calibr-step/src/import.rs:2799",
+      "id": "crates/calibr-step/src/import.rs:2784",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: keep comments and extra header records as opaque metadata",
@@ -2068,10 +2068,10 @@
       "if_broken": "Lost entries would drop data that the exporter needs to restore.",
       "gotchas": "A calibr-meta: comment with no second colon is stored as a plain comment with its full text. Nothing checks the content of any entry.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_oriented_edge": {
-      "id": "crates/calibr-step/src/import.rs:1000",
+      "id": "crates/calibr-step/src/import.rs:1011",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode one ORIENTED_EDGE or EDGE_CURVE use",
@@ -2082,10 +2082,10 @@
       "if_broken": "A wrong sense would reverse the edge direction inside the loop.",
       "gotchas": "The sense is the orientation XOR NOT same_sense. A pcurve for another surface is ignored, so the coedge has none and is rebuilt later.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_pcurve_2d": {
-      "id": "crates/calibr-step/src/import.rs:1695",
+      "id": "crates/calibr-step/src/import.rs:1709",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a 2D pcurve curve kind",
@@ -2096,10 +2096,10 @@
       "if_broken": "A missed kind would leave the pcurve absent and force a rebuild.",
       "gotchas": "Unsupported 2D kinds return None without an error, so they are dropped quietly. The LINE case uses the raw magnitude, not the unit scale, which is correct for parameter space.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_pmi_annotations": {
-      "id": "crates/calibr-step/src/import.rs:2584",
+      "id": "crates/calibr-step/src/import.rs:2569",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode AP242 PMI records into annotation entries",
@@ -2110,10 +2110,10 @@
       "if_broken": "Lost annotations or face anchors would drop GD&T data from a round trip.",
       "gotchas": "DIMENSIONAL_SIZE and DIMENSIONAL_LOCATION are read with the shape aspect reference in argument 0 and the name in argument 1, which matches calibr's own exporter. The ISO attribute order may differ (not verified against the schema text). If a file from another system puts the name first, its face anchors and description come out empty for these records. The value falls back to argument 2 when no dimension representation value exists.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_surface": {
-      "id": "crates/calibr-step/src/import.rs:1908",
+      "id": "crates/calibr-step/src/import.rs:1922",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode one STEP surface entity into the B-Rep surface enum, with a per-id cache",
@@ -2124,10 +2124,10 @@
       "if_broken": "A wrong surface would misplace or bend every face on it.",
       "gotchas": "A conical semi-angle must have an absolute value between about 0 and pi/2 (exclusive, with a 1e-12 margin). A negative semi-angle flips the cone axis instead of being rejected. Extrusion and revolution profiles are passed to curve_to_nurbs with unit_scale as the scale argument. An unsupported surface kind returns an error from this call, and the caller decides whether the whole import fails.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_vector": {
-      "id": "crates/calibr-step/src/import.rs:1325",
+      "id": "crates/calibr-step/src/import.rs:1339",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a VECTOR into a unit direction and scaled magnitude",
@@ -2138,10 +2138,10 @@
       "if_broken": "A wrong magnitude would stretch the extrusion distance.",
       "gotchas": "A zero or non-finite magnitude is an error, even though a LINE only needs the sign of its direction.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::decode_vertex_point": {
-      "id": "crates/calibr-step/src/import.rs:1193",
+      "id": "crates/calibr-step/src/import.rs:1207",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: decode a VERTEX_POINT into a model vertex",
@@ -2152,10 +2152,10 @@
       "if_broken": "A missing vertex would leave an edge with no endpoint.",
       "gotchas": "None found beyond the shared error paths.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::entity": {
-      "id": "crates/calibr-step/src/import.rs:131",
+      "id": "crates/calibr-step/src/import.rs:138",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: look up an entity by #id",
@@ -2166,10 +2166,10 @@
       "if_broken": "A silent miss would drop the entity and its geometry.",
       "gotchas": "None found; a missing id always becomes an error.",
       "cases": "Resolved callers: 29 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::extract_dimension_rep_value": {
-      "id": "crates/calibr-step/src/import.rs:2840",
+      "id": "crates/calibr-step/src/import.rs:2825",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read the length value of a dimension representation",
@@ -2180,10 +2180,10 @@
       "if_broken": "A missing value would leave a dimension without its number.",
       "gotchas": "Substring matching on record names means any record with REPRESENTATION in its name can supply the value.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::extract_length_measure_value": {
-      "id": "crates/calibr-step/src/import.rs:2823",
+      "id": "crates/calibr-step/src/import.rs:2808",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read one length value and scale it into model units",
@@ -2194,10 +2194,10 @@
       "if_broken": "A wrong value would misstate a tolerance or dimension.",
       "gotchas": "The measure's unit is not checked, so the first real in the record is taken as a length in the file's length unit.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::extract_units": {
-      "id": "crates/calibr-step/src/import.rs:154",
+      "id": "crates/calibr-step/src/import.rs:161",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read the file's length and plane-angle units",
@@ -2208,10 +2208,10 @@
       "if_broken": "A wrong unit would scale the whole model by the wrong factor.",
       "gotchas": "The fallback path orders conversion-based units before SI units, so the first match wins with no check that the file has only one length unit.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::import_single_body_spec": {
-      "id": "crates/calibr-step/src/import.rs:699",
+      "id": "crates/calibr-step/src/import.rs:713",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: import one body spec into the B-Rep model",
@@ -2222,7 +2222,7 @@
       "if_broken": "A body built from the wrong shell would be silently wrong or missing.",
       "gotchas": "Any Err from face decoding or healing fails the import. Void shells with reversed orientation have their faces flipped one by one. The temporary solid removed in the open-surface branch leaves its reference unverified.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::new": {
       "id": "crates/calibr-step/src/import.rs:101",
@@ -2239,7 +2239,7 @@
       "file_sha16": "275d86020a244a70"
     },
     "calibr-step::import::Importer::resolve_product_definition_name": {
-      "id": "crates/calibr-step/src/import.rs:628",
+      "id": "crates/calibr-step/src/import.rs:642",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: product name behind a product definition",
@@ -2250,10 +2250,10 @@
       "if_broken": "Wrong names would appear in the assembly tree.",
       "gotchas": "Any missing link returns None silently, and an empty name is treated as no name.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::resolve_style_rgb": {
-      "id": "crates/calibr-step/src/import.rs:402",
+      "id": "crates/calibr-step/src/import.rs:409",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: find an RGB colour behind a style reference",
@@ -2264,10 +2264,10 @@
       "if_broken": "A missed colour would leave a styled body in the default tint.",
       "gotchas": "Only the eight predefined colour names are recognised, and a non-finite RGB channel returns no colour rather than an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::shell_face_refs": {
-      "id": "crates/calibr-step/src/import.rs:831",
+      "id": "crates/calibr-step/src/import.rs:845",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: face references of a shell",
@@ -2278,10 +2278,10 @@
       "if_broken": "A missing face list would empty the shell.",
       "gotchas": "None found beyond the failures of shell_face_refs_with_orient.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::shell_face_refs_with_orient": {
-      "id": "crates/calibr-step/src/import.rs:835",
+      "id": "crates/calibr-step/src/import.rs:849",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: face references and orientation of a shell",
@@ -2292,10 +2292,10 @@
       "if_broken": "A wrong orientation would invert every face of a void shell.",
       "gotchas": "An ORIENTED_CLOSED_SHELL with no shell reference is an error, and any other shell kind is rejected.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::try_decode_pcurve": {
-      "id": "crates/calibr-step/src/import.rs:1667",
+      "id": "crates/calibr-step/src/import.rs:1681",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read a PCURVE record and its 2D curve",
@@ -2306,10 +2306,10 @@
       "if_broken": "A missing pcurve leaves the face trim to be rebuilt.",
       "gotchas": "Any missing link returns None without an error, so a broken pcurve is simply absent.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::Importer::with_cycle_guard": {
-      "id": "crates/calibr-step/src/import.rs:141",
+      "id": "crates/calibr-step/src/import.rs:148",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: run a decoder with cycle detection",
@@ -2320,10 +2320,10 @@
       "if_broken": "Without it, a cyclic file would recurse until the stack overflows.",
       "gotchas": "The id is removed after the closure runs whether it succeeded or failed, so the guard covers the current path only.",
       "cases": "Resolved callers: 15 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::add3": {
-      "id": "crates/calibr-step/src/import.rs:3246",
+      "id": "crates/calibr-step/src/import.rs:3203",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: add two 3-vectors",
@@ -2334,10 +2334,10 @@
       "if_broken": "A wrong sum would misplace ellipse control points.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::assign_unique_body_placements": {
-      "id": "crates/calibr-step/src/import.rs:2995",
+      "id": "crates/calibr-step/src/import.rs:2989",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: copy an occurrence placement onto bodies that occur exactly once",
@@ -2348,10 +2348,10 @@
       "if_broken": "A wrong placement would move a single-use body out of position.",
       "gotchas": "A body used more than once keeps whatever placement it already had, and nothing is logged. Its other instances exist only in the assembly tree.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::build_assembly_subtree": {
-      "id": "crates/calibr-step/src/import.rs:2939",
+      "id": "crates/calibr-step/src/import.rs:2924",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: build one assembly subtree recursively from a root product definition",
@@ -2362,10 +2362,10 @@
       "if_broken": "A missed cycle would recurse without end, and a wrong composition would misplace nested parts.",
       "gotchas": "A product with children never gets a body index, even when it also has a shape representation. Only the first body of the first representation with a body is recorded for a leaf.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::collect_entity_refs": {
-      "id": "crates/calibr-step/src/import.rs:3112",
+      "id": "crates/calibr-step/src/import.rs:3069",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: gather every entity reference in a value, depth first",
@@ -2376,10 +2376,10 @@
       "if_broken": "A missed reference would cut a datum or callout search short.",
       "gotchas": "Order follows the file's argument order. Entity references inside nested typed values are included, so the result can include ids that are not related to the search.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::collect_shell_face_colors": {
-      "id": "crates/calibr-step/src/import.rs:3025",
+      "id": "crates/calibr-step/src/import.rs:3019",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: copy the colours of one shell's faces",
@@ -2390,10 +2390,10 @@
       "if_broken": "Missing colours would leave faces in the default tint.",
       "gotchas": "A shell id missing from the model is skipped silently.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::curve_to_nurbs": {
-      "id": "crates/calibr-step/src/import.rs:3250",
+      "id": "crates/calibr-step/src/import.rs:3207",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: convert a 3D curve to a NURBS curve",
@@ -2404,10 +2404,10 @@
       "if_broken": "A wrong profile would give a wrong swept surface.",
       "gotchas": "A line profile becomes a segment one target unit long, because the caller passes the unit scale as the length, so a longer profile line is truncated. Circle and ellipse conversions ignore the length argument.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::default_ortho_x": {
-      "id": "crates/calibr-step/src/import.rs:3350",
+      "id": "crates/calibr-step/src/import.rs:3307",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: X axis orthogonal to a given Z axis",
@@ -2418,10 +2418,10 @@
       "if_broken": "A bad X axis would rotate every default-framed surface.",
       "gotchas": "The fallback to the X axis on degenerate input is silent.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::extract_2d_real_list": {
-      "id": "crates/calibr-step/src/import.rs:3195",
+      "id": "crates/calibr-step/src/import.rs:3152",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read a grid of finite real numbers",
@@ -2432,10 +2432,10 @@
       "if_broken": "Wrong weights would change the shape of a rational surface.",
       "gotchas": "A missing weight grid is an error, not an empty result, which differs from extract_real_list. The error carries id 0.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::extract_2d_ref_list": {
-      "id": "crates/calibr-step/src/import.rs:3131",
+      "id": "crates/calibr-step/src/import.rs:3088",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read a grid of control point references",
@@ -2446,10 +2446,10 @@
       "if_broken": "A wrong grid would give a distorted or rejected surface.",
       "gotchas": "Unlike the flat reference helper, a missing grid is an error rather than an empty result. The error carries id 0, so the caller's entity id is not reported.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::extract_real_list": {
-      "id": "crates/calibr-step/src/import.rs:3177",
+      "id": "crates/calibr-step/src/import.rs:3134",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read a list of finite real numbers",
@@ -2460,10 +2460,10 @@
       "if_broken": "A bad knot or weight value would distort the curve or surface.",
       "gotchas": "A missing list is accepted as empty, and the caller must check the length. Any non-finite value is an error with id 0, so the entity id is lost.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::extract_ref_list": {
-      "id": "crates/calibr-step/src/import.rs:3124",
+      "id": "crates/calibr-step/src/import.rs:3081",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read a flat list of entity references",
@@ -2474,10 +2474,10 @@
       "if_broken": "A missing reference would drop a tolerance datum or a callout item.",
       "gotchas": "Items that are not references, including nested lists, are skipped silently. A missing or malformed list is not reported, so the caller sees an empty result.",
       "cases": "Resolved callers: 9 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::extract_usize_list": {
-      "id": "crates/calibr-step/src/import.rs:3159",
+      "id": "crates/calibr-step/src/import.rs:3116",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: read a list of non-negative integers",
@@ -2488,10 +2488,10 @@
       "if_broken": "Wrong multiplicities would shift the knot vector.",
       "gotchas": "A missing multiplicity list is accepted as empty, so the knot checks downstream decide whether that is valid. The error carries id 0.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::filter_face_colors_for_shell": {
-      "id": "crates/calibr-step/src/import.rs:3055",
+      "id": "crates/calibr-step/src/import.rs:3049",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: face colours of one shell",
@@ -2502,10 +2502,10 @@
       "if_broken": "A wrong map would tint the wrong open surface.",
       "gotchas": "A shell id missing from the model gives an empty map silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::filter_face_colors_for_solid": {
-      "id": "crates/calibr-step/src/import.rs:3040",
+      "id": "crates/calibr-step/src/import.rs:3034",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: face colours of one solid",
@@ -2516,10 +2516,10 @@
       "if_broken": "A colour map with faces from other bodies would tint the wrong geometry.",
       "gotchas": "A solid id missing from the model gives an empty map silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::find_geometric_tolerance_record": {
-      "id": "crates/calibr-step/src/import.rs:3311",
+      "id": "crates/calibr-step/src/import.rs:3268",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: find the tolerance record inside an entity",
@@ -2530,10 +2530,10 @@
       "if_broken": "A missed tolerance would drop a GD&T annotation.",
       "gotchas": "The subtype list is fixed, so a tolerance type that is not on it is missed unless the entity also has a GEOMETRIC_TOLERANCE record.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::geometric_tolerance_type_name": {
-      "id": "crates/calibr-step/src/import.rs:3337",
+      "id": "crates/calibr-step/src/import.rs:3294",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: name the specific tolerance subtype of an entity",
@@ -2544,7 +2544,7 @@
       "if_broken": "A wrong label would show the wrong GD&T type.",
       "gotchas": "The first matching record wins, so an entity with two subtype records reports only that one.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::import_step": {
       "id": "crates/calibr-step/src/import.rs:28",
@@ -2561,7 +2561,7 @@
       "file_sha16": "275d86020a244a70"
     },
     "calibr-step::import::infer_implicit_knot_spec": {
-      "id": "crates/calibr-step/src/import.rs:3008",
+      "id": "crates/calibr-step/src/import.rs:3002",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: knot spec implied by a Bezier, quasi-uniform or uniform record",
@@ -2572,24 +2572,10 @@
       "if_broken": "A wrong spec would synthesize the wrong knots when the file gives none.",
       "gotchas": "Used only when no WITH_KNOTS record is present; when one is, its knot_spec enum is used instead.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
-    },
-    "calibr-step::import::pick_largest_loop_index": {
-      "id": "crates/calibr-step/src/import.rs:3065",
-      "layer": 6,
-      "file": "crates/calibr-step/src/import.rs",
-      "character": "helper: choose the loop with the largest extent",
-      "what": "Returns the index of the bound whose vertices have the largest bounding-box diagonal; with no vertices it returns the first bound.",
-      "why": "Chooses an outer loop when the file marks none as outer.",
-      "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "A hole chosen as the outer loop would invert the face.",
-      "gotchas": "The bounding-box diagonal is not an area, so a long thin inner hole can beat the true outer loop.",
-      "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::predefined_color_rgb": {
-      "id": "crates/calibr-step/src/import.rs:3209",
+      "id": "crates/calibr-step/src/import.rs:3166",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: RGB for a predefined colour name",
@@ -2600,10 +2586,10 @@
       "if_broken": "A wrong colour would render the body in the wrong tint.",
       "gotchas": "Only eight names are known, so other predefined names give no colour.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::resolve_body_name": {
-      "id": "crates/calibr-step/src/import.rs:3102",
+      "id": "crates/calibr-step/src/import.rs:3059",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: choose a body's display name",
@@ -2614,10 +2600,10 @@
       "if_broken": "Two bodies with the same fallback name would be hard to tell apart.",
       "gotchas": "The body_ fallback uses the STEP entity number, which changes when the file is re-exported.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::import::si_prefix_factor": {
-      "id": "crates/calibr-step/src/import.rs:3223",
+      "id": "crates/calibr-step/src/import.rs:3180",
       "layer": 6,
       "file": "crates/calibr-step/src/import.rs",
       "character": "helper: multiplier for an SI prefix",
@@ -2628,10 +2614,10 @@
       "if_broken": "A missed prefix would scale a length unit by the wrong factor.",
       "gotchas": "An unknown or misspelled prefix returns 1.0 silently. calls.csv lists no callers, but import.rs uses it through map_or in the unit decoders, so the index misses those edges.",
       "cases": "Resolved callers: 0 in calls.csv The count is unreliable; see when.",
-      "file_sha16": "275d86020a244a70"
+      "file_sha16": "1a774c3b22576bc4"
     },
     "calibr-step::export::Exporter::emit_assembly_node": {
-      "id": "crates/calibr-step/src/export.rs:598",
+      "id": "crates/calibr-step/src/export.rs:612",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write one node of the assembly tree and return its product definition ids",
@@ -2642,10 +2628,10 @@
       "if_broken": "A wrong tree would misplace nested parts on re-import.",
       "gotchas": "A leaf with neither children nor a body index returns an Export error, and so does a body index that is out of range. The placement of the top node is not written, only the placements of its children. Occurrence names are NAUO_ followed by a counter that is shared across the whole tree.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_axis2": {
-      "id": "crates/calibr-step/src/export.rs:1401",
+      "id": "crates/calibr-step/src/export.rs:1415",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write an AXIS2_PLACEMENT_3D from an origin and two directions",
@@ -2656,10 +2642,10 @@
       "if_broken": "A wrong frame would rotate or move every shape that uses it.",
       "gotchas": "The x direction is not made orthogonal to z here, so the caller must pass perpendicular axes. The origin is not scaled here, unlike the surface and curve writers.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_body": {
-      "id": "crates/calibr-step/src/export.rs:1126",
+      "id": "crates/calibr-step/src/export.rs:1140",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write the topology of one body and return its root record",
@@ -2670,10 +2656,10 @@
       "if_broken": "Wrong topology would give a solid that other tools cannot close.",
       "gotchas": "A solid id that is not in the model returns an Export error. Shells are written in the order the model stores them, which the importer and other tools then rely on.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_body_shape_representation": {
-      "id": "crates/calibr-step/src/export.rs:732",
+      "id": "crates/calibr-step/src/export.rs:746",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write the product and shape representation for one body",
@@ -2684,10 +2670,10 @@
       "if_broken": "A missing product or representation would hide the body from other tools.",
       "gotchas": "The body's placement is not used here. The origin axis is always the identity, and placement is written by the caller.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_curve": {
-      "id": "crates/calibr-step/src/export.rs:1421",
+      "id": "crates/calibr-step/src/export.rs:1435",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write the STEP curve for an edge",
@@ -2698,10 +2684,10 @@
       "if_broken": "A wrong curve would bend or misplace the edge.",
       "gotchas": "A line's direction is normalised by emit_dir, and its VECTOR magnitude is always 1.0, so the edge's parameter scale is not kept. Cutting a NURBS curve to the range can return an error that this function passes on.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_dir": {
-      "id": "crates/calibr-step/src/export.rs:1369",
+      "id": "crates/calibr-step/src/export.rs:1383",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write a unit DIRECTION, deduplicated by exact normalised components",
@@ -2712,10 +2698,10 @@
       "if_broken": "A zero or non-unit direction would make an axis unusable on import.",
       "gotchas": "Input is normalised, so any scale of the direction gives the same record. A zero-length input is an error here, and callers have no fallback.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_edge": {
-      "id": "crates/calibr-step/src/export.rs:1294",
+      "id": "crates/calibr-step/src/export.rs:1308",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write an EDGE_CURVE with its two vertices and its curve, cached per edge",
@@ -2726,10 +2712,10 @@
       "if_broken": "A duplicated edge would stop faces from sharing a boundary in other tools.",
       "gotchas": "The curve is not cached, and it is written again for each edge that is not in the cache. The sense is always T, and the orientation comes from the coedge.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_face": {
-      "id": "crates/calibr-step/src/export.rs:1226",
+      "id": "crates/calibr-step/src/export.rs:1240",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write one ADVANCED_FACE with its bounds and surface",
@@ -2740,10 +2726,10 @@
       "if_broken": "A wrong face sense or missing bound would flip or open the face.",
       "gotchas": "A face id that is not in the model returns an Export error. The surface is written again for every face, with no cache, so a shared surface is duplicated.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_face_bound": {
-      "id": "crates/calibr-step/src/export.rs:1252",
+      "id": "crates/calibr-step/src/export.rs:1266",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write one face loop as a bound around an EDGE_LOOP",
@@ -2754,10 +2740,10 @@
       "if_broken": "A wrong edge order or sense would break the face boundary.",
       "gotchas": "A missing loop or coedge returns an error. The bound sense is always T, so no reversed bound is written. The ORIENTED_EDGE start and end attributes are written as derived.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_header_contexts": {
-      "id": "crates/calibr-step/src/export.rs:423",
+      "id": "crates/calibr-step/src/export.rs:437",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write the application, product and representation context records",
@@ -2768,10 +2754,10 @@
       "if_broken": "Wrong contexts would make the file fail schema checks in other tools.",
       "gotchas": "The uncertainty is 1e-7 times the unit scale, so it is fixed regardless of the model's tolerance. The application and protocol names differ between AP214 and AP242.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_nurbs_curve": {
-      "id": "crates/calibr-step/src/export.rs:1493",
+      "id": "crates/calibr-step/src/export.rs:1507",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write a B-spline curve, rational or not",
@@ -2782,10 +2768,10 @@
       "if_broken": "Wrong weights or knots would change the curve's shape.",
       "gotchas": "The knot spec is always written as UNSPECIFIED, even when the model has a spec. Non-positive weights are an error, so a valid rational curve with negative weights cannot be exported.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_nurbs_surface": {
-      "id": "crates/calibr-step/src/export.rs:1710",
+      "id": "crates/calibr-step/src/export.rs:1724",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write a B-spline surface, rational or not",
@@ -2796,10 +2782,10 @@
       "if_broken": "Wrong weights or knots would change the surface's shape.",
       "gotchas": "The knot spec is always written as UNSPECIFIED. chunks_exact panics when the v count is zero, so this depends on NurbsSurface never having a zero v count (not checked in this crate).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_pmi_annotations": {
-      "id": "crates/calibr-step/src/export.rs:803",
+      "id": "crates/calibr-step/src/export.rs:817",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write all PMI annotations as STEP PMI entities",
@@ -2810,10 +2796,10 @@
       "if_broken": "Lost or wrong PMI would make the tolerances or dimensions incorrect in CAD tools.",
       "gotchas": "A datum label that has no DATUM_FEATURE annotation is created as a DATUM record, with the label in both the name and the fifth argument. A non-finite value returns an Export error. An unknown modifier returns an error through pmi_modifier_to_step_enum. The callout text is written as the second argument of TEXT_LITERAL, after the literal name, with the origin axis in the alignment slot. This order differs from the ISO layout as I recall it (not verified against the schema text). The importer reads the text from the same position, so a calibr round trip still works.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_pmi_face_anchors": {
-      "id": "crates/calibr-step/src/export.rs:774",
+      "id": "crates/calibr-step/src/export.rs:788",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write GEOMETRIC_ITEM_SPECIFIC_USAGE links from a PMI item to its faces",
@@ -2824,10 +2810,10 @@
       "if_broken": "A wrong or missing face link would show the callout on the wrong face.",
       "gotchas": "A face index beyond the exported faces returns an Export error that names the annotation and the count.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_point": {
-      "id": "crates/calibr-step/src/export.rs:1343",
+      "id": "crates/calibr-step/src/export.rs:1357",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write a CARTESIAN_POINT, deduplicated by exact coordinates",
@@ -2838,10 +2824,10 @@
       "if_broken": "A non-finite point would make the file unreadable.",
       "gotchas": "Points are matched by exact bit pattern, so two positions that differ only by rounding are written as two points. A negative zero is written as positive zero.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_product_chain": {
-      "id": "crates/calibr-step/src/export.rs:1046",
+      "id": "crates/calibr-step/src/export.rs:1060",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write a PRODUCT, PRODUCT_DEFINITION_FORMATION and PRODUCT_DEFINITION chain",
@@ -2852,10 +2838,10 @@
       "if_broken": "A missing product would hide the part from downstream tools.",
       "gotchas": "The formation version is always 1, and the product definition is always named design. Repeated names are written as separate products.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_shell": {
-      "id": "crates/calibr-step/src/export.rs:1201",
+      "id": "crates/calibr-step/src/export.rs:1215",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write one shell and all of its faces",
@@ -2866,10 +2852,10 @@
       "if_broken": "A missing face would leave a hole in the exported solid.",
       "gotchas": "A shell id that is not in the model returns an Export error. Faces are not cached, so a face that appears in two shells is written twice.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_si_length_unit": {
-      "id": "crates/calibr-step/src/export.rs:577",
+      "id": "crates/calibr-step/src/export.rs:591",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write an SI length unit record",
@@ -2880,10 +2866,10 @@
       "if_broken": "A wrong unit would scale the whole model on import.",
       "gotchas": "Only the millimetre and metre cases are produced here, so the inch case reuses MILLI as its base.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_styled_item": {
-      "id": "crates/calibr-step/src/export.rs:1075",
+      "id": "crates/calibr-step/src/export.rs:1089",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write a colour style and attach it to a target",
@@ -2894,10 +2880,10 @@
       "if_broken": "A wrong colour would show on the wrong body or face.",
       "gotchas": "Every colour creates a full new chain of records, so the file grows with each styled face. The colour components are written as given, with no range check.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_surface": {
-      "id": "crates/calibr-step/src/export.rs:1574",
+      "id": "crates/calibr-step/src/export.rs:1588",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write the STEP surface for a face",
@@ -2908,10 +2894,10 @@
       "if_broken": "A wrong surface would misplace or bend the face.",
       "gotchas": "For a cone, the base radius and base position come from estimate_cone_v_ref. The plane writer ignores the plane's fourth field. Surfaces are written again for each face, with no cache.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::emit_vertex": {
-      "id": "crates/calibr-step/src/export.rs:1320",
+      "id": "crates/calibr-step/src/export.rs:1334",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: write a VERTEX_POINT at a scaled position, cached per vertex",
@@ -2922,10 +2908,10 @@
       "if_broken": "A wrong vertex position would open the edges that meet there.",
       "gotchas": "A vertex id that is not in the model returns an Export error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::estimate_cone_v_ref": {
-      "id": "crates/calibr-step/src/export.rs:1684",
+      "id": "crates/calibr-step/src/export.rs:1698",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: choose the axial distance used to place a cone's base circle",
@@ -2936,10 +2922,10 @@
       "if_broken": "A bad value would place the cone's base in the wrong position.",
       "gotchas": "The fallback of 1.0 is in model units, so it is not a real measure of the face. A face whose vertices all fail to project gets that fallback silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::new": {
-      "id": "crates/calibr-step/src/export.rs:341",
+      "id": "crates/calibr-step/src/export.rs:355",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "constructor: sets up the exporter state and the header records",
@@ -2950,10 +2936,10 @@
       "if_broken": "Wrong schema or unit scale would make the file fail to open or misread lengths.",
       "gotchas": "The FILE_NAME timestamp is fixed at 2026-01-01T00:00:00, not the current time. A header_record that fails to parse, or that is one of the three FILE_ records, is kept as a calibr-meta comment instead.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::push_complex": {
-      "id": "crates/calibr-step/src/export.rs:416",
+      "id": "crates/calibr-step/src/export.rs:430",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: append a complex entity made of several records and return its new id",
@@ -2964,10 +2950,10 @@
       "if_broken": "A malformed complex entity would fail to parse in other tools.",
       "gotchas": "No check is made on the record set, so an incomplete combination is written as is.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::Exporter::push_simple": {
-      "id": "crates/calibr-step/src/export.rs:403",
+      "id": "crates/calibr-step/src/export.rs:417",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: append a simple entity and return its new id",
@@ -2978,10 +2964,10 @@
       "if_broken": "Duplicate or dangling ids would corrupt every reference in the file.",
       "gotchas": "No check is made that the name or arguments are valid for the schema. Ids are assigned in call order, so the output depends on the order of calls.",
       "cases": "Resolved callers: 22 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::canon": {
-      "id": "crates/calibr-step/src/export.rs:1840",
+      "id": "crates/calibr-step/src/export.rs:1854",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: map negative zero to positive zero",
@@ -2992,10 +2978,10 @@
       "if_broken": "Signed zeros would produce different output text for the same geometry.",
       "gotchas": "Only exact zeros are changed. Values that differ by rounding are left as they are.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::encode_step_knots": {
-      "id": "crates/calibr-step/src/export.rs:1829",
+      "id": "crates/calibr-step/src/export.rs:1843",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: compress a knot vector into STEP multiplicities and distinct knots",
@@ -3006,10 +2992,10 @@
       "if_broken": "Wrong multiplicities would change the knot vector on import.",
       "gotchas": "Multiplicities are cast from usize to i64 without a check, which is safe only for knot counts far below i64 range.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::export_solid_step": {
-      "id": "crates/calibr-step/src/export.rs:19",
+      "id": "crates/calibr-step/src/export.rs:41",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "public entry point: export one closed solid as a STEP string",
@@ -3020,7 +3006,7 @@
       "if_broken": "A missing or wrong solid would give an empty or wrong file.",
       "gotchas": "A solid id that is not in the model returns an Export error. The body name comes from cfg.name.",
       "cases": "Resolved callers: 10 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     },
     "calibr-step::export::export_step": {
       "id": "crates/calibr-step/src/export.rs:40",
@@ -3051,7 +3037,7 @@
       "file_sha16": "ff60b2e5e0fb2894"
     },
     "calibr-step::export::pmi_modifier_to_step_enum": {
-      "id": "crates/calibr-step/src/export.rs:1811",
+      "id": "crates/calibr-step/src/export.rs:1825",
       "layer": 7,
       "file": "crates/calibr-step/src/export.rs",
       "character": "helper: map a PMI material-condition modifier to its STEP keyword",
@@ -3062,7 +3048,7 @@
       "if_broken": "A wrong or unknown modifier would be written as the wrong material condition.",
       "gotchas": "An unknown modifier stops the whole export with an error, rather than being skipped.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "ff60b2e5e0fb2894"
+      "file_sha16": "de06d609d55d67ee"
     }
   }
 }

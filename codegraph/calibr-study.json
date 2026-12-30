@@ -20,7 +20,7 @@
       "if_broken": "The patch writes the wrong parameter or feature key, or writes a number with the wrong unit.",
       "gotchas": "Feature-property variables are written through a staging parameter (prepare_working_doc), so the patch name is that synthetic name, not the feature's original expression.",
       "cases": "1 caller (finalize_outcome).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::DiscoveredDesignVar::to_study_variable": {
       "id": "crates/calibr-study/src/closed_loop.rs:80",
@@ -34,7 +34,7 @@
       "if_broken": "A wrong bound or name would make the study search a different range or parameter.",
       "gotchas": "Carries eval_name, not display_name, so the search key differs from the label the user sees.",
       "cases": "1 caller (prepare_working_doc).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::default_opt_bounds": {
       "id": "crates/calibr-study/src/closed_loop.rs:339",
@@ -48,7 +48,7 @@
       "if_broken": "A search range that is too narrow prevents reaching the target; too wide slows convergence.",
       "gotchas": "The floors matter for tiny initial values: a value of 1e-6 gets bounds from the 1e-9 floor, not from the 0.5\u00d7 rule.",
       "cases": "2 callers (make_doc_param_var, discover_feature_fallback_vars).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::discover_design_variables": {
       "id": "crates/calibr-study/src/closed_loop.rs:117",
@@ -62,7 +62,7 @@
       "if_broken": "A wrong or empty variable list makes the optimiser fail, or change a dimension the user did not mean to size.",
       "gotchas": "Matches are applied in target order, and a target that matches nothing is silently skipped if another target matches; only an empty selection is an error. The fallback is taken only for a requested name when no parameter matches it.",
       "cases": "Called from run_closed_loop_optimize (line 430 in the call graph) and from two tests in closed_loop.rs.",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::discover_feature_fallback_vars": {
       "id": "crates/calibr-study/src/closed_loop.rs:253",
@@ -76,10 +76,10 @@
       "if_broken": "A feature dimension is not optimised, or a wrong key is picked.",
       "gotchas": "Only one key per feature is taken (it breaks after the first hit). A requested key filters the candidate list, so a target name is matched case-insensitively against the keys.",
       "cases": "1 caller (discover_design_variables).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::format_var_expr": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1211",
+      "id": "crates/calibr-study/src/closed_loop.rs:1212",
       "layer": 0,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private formatter: a number with its unit as a parameter expression",
@@ -90,7 +90,7 @@
       "if_broken": "The written value loses precision, so the validated design differs from the one searched.",
       "gotchas": "Values of 0.05 or more get only 4 decimals, so a tiny change to a size near 0.05 can round to the same text.",
       "cases": "2 callers.",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::make_doc_param_var": {
       "id": "crates/calibr-study/src/closed_loop.rs:211",
@@ -104,10 +104,10 @@
       "if_broken": "Wrong default bounds make the search range too narrow or too wide.",
       "gotchas": "Bounds are derived only from the initial value, so they are not checked against any real limit.",
       "cases": "2 callers (discover_design_variables, resolve_referenced_doc_param).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::parse_numeric_literal": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1269",
+      "id": "crates/calibr-study/src/closed_loop.rs:1270",
       "layer": 0,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private parser: a plain number optionally followed by one unit",
@@ -118,10 +118,10 @@
       "if_broken": "A literal that should be optimised is skipped.",
       "gotchas": "Only the first two whitespace tokens are read; expressions such as '2 * 5 mm' are rejected rather than evaluated.",
       "cases": "2 callers.",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::quantity_to_value_and_unit": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1236",
+      "id": "crates/calibr-study/src/closed_loop.rs:1237",
       "layer": 0,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private converter: a parsed parameter quantity as a number and unit string",
@@ -132,7 +132,7 @@
       "if_broken": "A value is read in the wrong unit, so the search range is off by a factor.",
       "gotchas": "Only length dimensions are converted to a default; a non-length, non-dimensionless quantity such as an angle is dropped and the variable is not offered.",
       "cases": "2 callers (discover_design_variables, discover_feature_fallback_vars).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::resolve_referenced_doc_param": {
       "id": "crates/calibr-study/src/closed_loop.rs:224",
@@ -146,7 +146,7 @@
       "if_broken": "The optimiser changes an unrelated parameter, or misses the one the feature uses.",
       "gotchas": "A referenced parameter that matches no sizing name still gets the lowest-priority rank, so it is picked only when it is the only referenced one.",
       "cases": "1 caller (discover_feature_fallback_vars).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::sizing_param_priority": {
       "id": "crates/calibr-study/src/closed_loop.rs:378",
@@ -160,7 +160,7 @@
       "if_broken": "A non-sizing parameter is optimised, or a real dimension is ignored.",
       "gotchas": "The exclusion words are checked only for names outside the exact list, so 'length' is never a sizing name even when it contains 'height'. Match is on the trimmed, lowercased name.",
       "cases": "2 callers (discover_design_variables, resolve_referenced_doc_param).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::unique_synthetic_param_name": {
       "id": "crates/calibr-study/src/closed_loop.rs:324",
@@ -174,7 +174,7 @@
       "if_broken": "Two variables share a name, and one silently overwrites the other.",
       "gotchas": "The name is checked against the original document, not the working copy, so names created earlier in the same call are only avoided through the sequence counter.",
       "cases": "1 caller (discover_feature_fallback_vars).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::var_step_eps": {
       "id": "crates/calibr-study/src/closed_loop.rs:346",
@@ -188,7 +188,7 @@
       "if_broken": "A real change is ignored, or noise produces a patch with no effect.",
       "gotchas": "The threshold is relative below 1 unit, so the same test behaves differently for mm-scale and metre-scale values.",
       "cases": "3 callers.",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::check_cancel": {
       "id": "crates/calibr-study/src/closed_loop.rs:354",
@@ -202,10 +202,10 @@
       "if_broken": "A cancel request is ignored until the loop ends.",
       "gotchas": "Checked only at the loop's own points; a single FEA solve runs to its own cancel check.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::choose_interior_trial": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1028",
+      "id": "crates/calibr-study/src/closed_loop.rs:1029",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private search step: chooses the next trial inside a bracket",
@@ -216,7 +216,7 @@
       "if_broken": "Trials bunch near one end, or a trial lands outside the bracket.",
       "gotchas": "The 20%\u201380% limit prevents a step at the bracket end, so convergence can be slower near an endpoint.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::clamp_case1_trial": {
       "id": "crates/calibr-study/src/closed_loop.rs:926",
@@ -230,10 +230,10 @@
       "if_broken": "A trial equal to a bound is evaluated, or a valid trial is discarded.",
       "gotchas": "The name refers to one branch of the loop (case 1); the call site was not read in this pass.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::compute_secondary_multiplier": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1005",
+      "id": "crates/calibr-study/src/closed_loop.rs:1006",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private step rule: the multiplier for a later trial step",
@@ -244,10 +244,10 @@
       "if_broken": "Steps stall when the bracket is narrow.",
       "gotchas": "Unlike the warm-start rule, it does not take a square root, so it reacts more strongly to large deficits.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::compute_warm_start_multiplier": {
-      "id": "crates/calibr-study/src/closed_loop.rs:998",
+      "id": "crates/calibr-study/src/closed_loop.rs:999",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private step rule: the multiplier for the first trial step",
@@ -258,10 +258,10 @@
       "if_broken": "The first trial is too far or too near.",
       "gotchas": "The clamp means very large deficits still take at most 2.5 times the step.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::constraint_deficit_ratio": {
-      "id": "crates/calibr-study/src/closed_loop.rs:988",
+      "id": "crates/calibr-study/src/closed_loop.rs:989",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private measure: how far the current design is from the FOS and displacement targets, as a ratio",
@@ -272,7 +272,7 @@
       "if_broken": "A wrong ratio gives a step that is too small to reach the target, or too large to bracket it.",
       "gotchas": "A ratio above 1 means infeasible and below 1 means feasible on that constraint; the value is not capped.",
       "cases": "2 callers.",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::evaluate_snapshot": {
       "id": "crates/calibr-study/src/closed_loop.rs:967",
@@ -286,10 +286,10 @@
       "if_broken": "A non-finite metric reaches the bracket logic and corrupts the search.",
       "gotchas": "Errors from the evaluator are passed through as the loop's error.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::finalize_outcome": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1115",
+      "id": "crates/calibr-study/src/closed_loop.rs:1116",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private builder: turns the loop's state into the public outcome",
@@ -300,10 +300,10 @@
       "if_broken": "A patch that does not apply, or a result that claims convergence with no patch.",
       "gotchas": "The infeasible fallback skips the first history entry, so that entry is never the reported best infeasible design.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::goal_violation_score": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1085",
+      "id": "crates/calibr-study/src/closed_loop.rs:1086",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private measure: the total relative violation of a snapshot against the goal",
@@ -314,7 +314,7 @@
       "if_broken": "A wrong design is reported as the closest to feasible.",
       "gotchas": "The three terms are added without weights, so a large mass violation can outweigh a small FOS one.",
       "cases": "1 caller (finalize_outcome).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::prepare_working_doc": {
       "id": "crates/calibr-study/src/closed_loop.rs:938",
@@ -328,7 +328,7 @@
       "if_broken": "The optimiser has no effect on a feature, so every candidate gives the same metrics.",
       "gotchas": "The staging edits are made on the working copy, not the user's document. Returns the study variables built by to_study_variable.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::run_closed_loop_optimize": {
       "id": "crates/calibr-study/src/closed_loop.rs:430",
@@ -342,10 +342,10 @@
       "if_broken": "A design is reported converged while it violates the goal, or the patch changes the wrong parameter.",
       "gotchas": "Does not mutate the input document; the returned patch is checked against a clone. Cancellation is read from both the outer flag and the solver flag. The loop body is not yet fully verified in this curation pass.",
       "cases": "Callers: calibr-app copilot_optimize (169), calibr-axp workflows_optimize (679), and tests at closed_loop.rs 1331, 1398, 1462, 1566.",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::safe_clamp": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1105",
+      "id": "crates/calibr-study/src/closed_loop.rs:1106",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private helper: clamps a value into a range with fallbacks for bad input",
@@ -356,10 +356,10 @@
       "if_broken": "A bad input becomes a silent 0 or midpoint.",
       "gotchas": "A non-finite bound returns 0 even when the value is finite; the 0 is not checked against the variable's range.",
       "cases": "2 callers.",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::should_stop_bracket": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1009",
+      "id": "crates/calibr-study/src/closed_loop.rs:1010",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private test: whether the bracket search can stop",
@@ -370,10 +370,10 @@
       "if_broken": "The search stops too early (a poor answer) or runs too long.",
       "gotchas": "The FOS band test requires feasibility, so an over-strong point is not accepted as the answer.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::snap_design_val": {
-      "id": "crates/calibr-study/src/closed_loop.rs:1193",
+      "id": "crates/calibr-study/src/closed_loop.rs:1194",
       "layer": 1,
       "file": "crates/calibr-study/src/closed_loop.rs",
       "character": "private helper: rounds a design value to a fixed resolution",
@@ -384,7 +384,7 @@
       "if_broken": "A value is written that differs from the one evaluated.",
       "gotchas": "A value is rounded to the grid before evaluation, so a very coarse grid can make two bracket ends collapse onto one value.",
       "cases": "2 callers (choose_interior_trial, run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::closed_loop::snapshot_from_candidate": {
       "id": "crates/calibr-study/src/closed_loop.rs:978",
@@ -412,7 +412,7 @@
       "if_broken": "An infeasible point is kept as best if a caller passes one in.",
       "gotchas": "The caller must pass only feasible points. The function trusts the caller and checks no constraint.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "3035e1804611ecd7"
+      "file_sha16": "cf8bc93f13dca006"
     },
     "calibr-study::evaluator::CadFeaEvaluator::cache_hits": {
       "id": "crates/calibr-study/src/evaluator.rs:165",
@@ -426,7 +426,7 @@
       "if_broken": "A wrong count misleads the cost report.",
       "gotchas": "The call graph shows no caller because the read is through a struct field (resolver limit).",
       "cases": "No linked caller (resolver did not link the read).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::CadFeaEvaluator::cache_len": {
       "id": "crates/calibr-study/src/evaluator.rs:177",
@@ -440,7 +440,7 @@
       "if_broken": "A wrong count hides repeated evaluations.",
       "gotchas": "Failed evaluations are cached too, so this counts them.",
       "cases": "No linked caller (resolver did not link the read).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::CadFeaEvaluator::cache_misses": {
       "id": "crates/calibr-study/src/evaluator.rs:171",
@@ -454,10 +454,10 @@
       "if_broken": "Cost is under-reported.",
       "gotchas": "Counted before the uncached evaluation, so a failed evaluation is still a miss.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::CadFeaEvaluator::evaluate": {
-      "id": "crates/calibr-study/src/evaluator.rs:273",
+      "id": "crates/calibr-study/src/evaluator.rs:286",
       "layer": 2,
       "file": "crates/calibr-study/src/evaluator.rs",
       "character": "trait method: memoised evaluation of one parameter map",
@@ -468,7 +468,7 @@
       "if_broken": "A stale result is returned for a different design.",
       "gotchas": "The key is the bit pattern of each value with -0 mapped to +0, so 0.1+0.2 and 0.3 are distinct keys even though they print the same.",
       "cases": "No linked caller (the runner calls it through the trait).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::CadFeaEvaluator::evaluate_uncached": {
       "id": "crates/calibr-study/src/evaluator.rs:181",
@@ -496,7 +496,7 @@
       "if_broken": "Not applicable beyond the outputs below.",
       "gotchas": "Each call creates a new CPU client; the runner's SLSQP path also creates one, so a study can hold several clients.",
       "cases": "Callers: calibr-app study.rs:182, closed_loop 430, runner tests 922.",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::CadFeaEvaluator::with_config_id": {
       "id": "crates/calibr-study/src/evaluator.rs:151",
@@ -510,7 +510,7 @@
       "if_broken": "The wrong configuration is regenerated.",
       "gotchas": "Defaults to none, so an unset id uses the document's default behaviour.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::CadFeaEvaluator::with_fea": {
       "id": "crates/calibr-study/src/evaluator.rs:158",
@@ -524,7 +524,7 @@
       "if_broken": "Metrics come from geometry alone, so stress constraints are never checked.",
       "gotchas": "Without FEA, the displacement and stress fields are 0 and FOS is 99.9, so constraints on them pass silently.",
       "cases": "1 caller (run_closed_loop_optimize).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::StudyEvaluator::evaluate": {
       "id": "crates/calibr-study/src/evaluator.rs:30",
@@ -538,10 +538,10 @@
       "if_broken": "Not applicable: it is a contract.",
       "gotchas": "An Err is not a failure of the study; the runner records it as infeasible geometry.",
       "cases": "Implementations: CadFeaEvaluator and the test cantilever evaluator.",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::apply_candidate_to_document": {
-      "id": "crates/calibr-study/src/evaluator.rs:290",
+      "id": "crates/calibr-study/src/evaluator.rs:303",
       "layer": 2,
       "file": "crates/calibr-study/src/evaluator.rs",
       "character": "public function: builds the CST patch that applies one candidate to the document",
@@ -552,10 +552,10 @@
       "if_broken": "A patch that fails to apply, or one missing a parameter.",
       "gotchas": "Only document parameters are upserted; feature-property variables are not handled here.",
       "cases": "Callers: calibr-app study.rs:628 and a runner test at runner.rs:922.",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::canonical_f64_bits": {
-      "id": "crates/calibr-study/src/evaluator.rs:342",
+      "id": "crates/calibr-study/src/evaluator.rs:355",
       "layer": 2,
       "file": "crates/calibr-study/src/evaluator.rs",
       "character": "crate helper: a float as a deterministic cache-key word",
@@ -566,7 +566,7 @@
       "if_broken": "Equal designs miss the cache or distinct ones hit it.",
       "gotchas": "NaN values are keyed by their bit pattern; NaN candidates are rejected before caching in evaluate_uncached.",
       "cases": "2 callers.",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::collect_face_nodes_and_tris_on_mesh": {
       "id": "crates/calibr-study/src/evaluator.rs:70",
@@ -580,10 +580,10 @@
       "if_broken": "A load misses part of its face, or includes nodes from another face.",
       "gotchas": "Uses a sorted set, so iteration is deterministic as the rules require.",
       "cases": "1 caller (calibr-axp workflows_optimize.rs:522).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::fill_param_key": {
-      "id": "crates/calibr-study/src/evaluator.rs:351",
+      "id": "crates/calibr-study/src/evaluator.rs:364",
       "layer": 2,
       "file": "crates/calibr-study/src/evaluator.rs",
       "character": "crate helper: fills a reusable buffer with the cache key for a parameter map",
@@ -594,10 +594,10 @@
       "if_broken": "A key that depends on insertion order would miss the cache.",
       "gotchas": "Relies on the map's key order; the names themselves are not in the key, only the values, so two maps with different names but the same values collide.",
       "cases": "1 caller (evaluate).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::fill_slice_key": {
-      "id": "crates/calibr-study/src/evaluator.rs:357",
+      "id": "crates/calibr-study/src/evaluator.rs:370",
       "layer": 2,
       "file": "crates/calibr-study/src/evaluator.rs",
       "character": "crate helper: fills a reusable buffer with the cache key for an ordered value slice",
@@ -608,10 +608,10 @@
       "if_broken": "The same design under a different order is a miss, or vice versa.",
       "gotchas": "Keys by position only, so the caller must use the same variable order throughout.",
       "cases": "1 caller (evaluate_slice).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::format_param_expr": {
-      "id": "crates/calibr-study/src/evaluator.rs:331",
+      "id": "crates/calibr-study/src/evaluator.rs:344",
       "layer": 2,
       "file": "crates/calibr-study/src/evaluator.rs",
       "character": "crate helper: a value with its unit as a parameter expression, without extra rounding",
@@ -622,7 +622,7 @@
       "if_broken": "A value written in the wrong unit or form.",
       "gotchas": "This differs from closed_loop's format_var_expr, which rounds to fixed decimals. Two formatters exist for the same job.",
       "cases": "2 callers.",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::evaluator::resolve_face_anchor_on_body": {
       "id": "crates/calibr-study/src/evaluator.rs:46",
@@ -636,7 +636,7 @@
       "if_broken": "A load is applied to the wrong face, or the study reports a valid design as failed.",
       "gotchas": "The resolver's error is converted to a message; the four outcomes are reported distinctly.",
       "cases": "No caller in the call graph; the resolver did not link callers from the load-builder closures (an unlinked closure call, not a dead function).",
-      "file_sha16": "efdd32441ad3f6cd"
+      "file_sha16": "d20bfae4edb885b2"
     },
     "calibr-study::runner::StudyTracker::evaluate_slice": {
       "id": "crates/calibr-study/src/runner.rs:344",
@@ -650,7 +650,7 @@
       "if_broken": "Duplicate or missing candidates; a wrong feasibility status.",
       "gotchas": "Feasibility uses total violation <= 0, so a violation of exactly zero counts as feasible.",
       "cases": "Callers: runner.rs 28, 109, and the NSGA-II closure.",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::StudyTracker::into_result": {
       "id": "crates/calibr-study/src/runner.rs:396",
@@ -664,7 +664,7 @@
       "if_broken": "The front or recommended design is ordered by the wrong goal.",
       "gotchas": "Only the first objective orders the list; the others affect ranks but not the displayed order.",
       "cases": "1 caller (run_study).",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::StudyTracker::new": {
       "id": "crates/calibr-study/src/runner.rs:332",
@@ -678,7 +678,7 @@
       "if_broken": "Not applicable.",
       "gotchas": "Holds a mutable borrow of the evaluator for the whole run.",
       "cases": "1 caller (run_study).",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::assign_pareto_ranks_and_crowding": {
       "id": "crates/calibr-study/src/runner.rs:488",
@@ -692,7 +692,7 @@
       "if_broken": "A wrong front or crowding value changes which designs look spread out.",
       "gotchas": "Pairwise comparison is O(n squared) in candidate count. Ties in an objective are broken by index, so the result is deterministic. A zero or non-finite objective range leaves that objective's interior points unchanged.",
       "cases": "1 caller (into_result).",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::candidate_dominates": {
       "id": "crates/calibr-study/src/runner.rs:453",
@@ -706,7 +706,7 @@
       "if_broken": "A bad design ranks on the front, or a good one is dominated.",
       "gotchas": "Feasible pairs with a missing metric return false, so they never dominate each other.",
       "cases": "1 caller (assign_pareto_ranks_and_crowding).",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::candidate_goal_value": {
       "id": "crates/calibr-study/src/runner.rs:435",
@@ -720,7 +720,7 @@
       "if_broken": "A missing candidate sorts as best.",
       "gotchas": "Infinity is used for ordering only; it is not written into the result.",
       "cases": "2 callers.",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::check_cancelled": {
       "id": "crates/calibr-study/src/runner.rs:589",
@@ -734,7 +734,7 @@
       "if_broken": "A cancel is missed.",
       "gotchas": "Checked before each sample in the LHS loop and each warm-start point.",
       "cases": "2 callers.",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::compare_candidates_by_goal": {
       "id": "crates/calibr-study/src/runner.rs:442",
@@ -748,7 +748,7 @@
       "if_broken": "A non-deterministic result order.",
       "gotchas": "NaN is ordered by total_cmp, so it sorts after finite values.",
       "cases": "1 caller (into_result).",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::is_cancelled": {
       "id": "crates/calibr-study/src/runner.rs:584",
@@ -762,7 +762,7 @@
       "if_broken": "A cancel is missed.",
       "gotchas": "Relaxed ordering: a cancel is seen at the next check, not instantly.",
       "cases": "3 callers.",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::run_slsqp": {
       "id": "crates/calibr-study/src/runner.rs:109",
@@ -776,7 +776,7 @@
       "if_broken": "A solver failure is reported as success; the reported design is then an earlier evaluated point, not an optimum.",
       "gotchas": "The success-on-any-valid-candidate rule hides a solver failure. The tail of the function (about lines 300\u2013318, after the solve) was read; the remaining part of the constraint-evaluation closure was read as well. A cancelled flag set inside the solver closures is returned as cancelled even if the solver finished.",
       "cases": "1 caller (run_study).",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::runner::run_study": {
       "id": "crates/calibr-study/src/runner.rs:28",
@@ -790,10 +790,10 @@
       "if_broken": "A study reports a result after cancel, or uses an invalid spec.",
       "gotchas": "The LHS branch ignores each evaluation's result (let _), so its failures are recorded only through the tracker.",
       "cases": "Callers: calibr-app study.rs:182 and runner tests at 714, 809, 863, 890.",
-      "file_sha16": "97f98520881ecd8d"
+      "file_sha16": "05eb18c7e3be4afc"
     },
     "calibr-study::spec::CandidateMetrics::get": {
-      "id": "crates/calibr-study/src/spec.rs:292",
+      "id": "crates/calibr-study/src/spec.rs:296",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public accessor: one metric by name",
@@ -804,10 +804,10 @@
       "if_broken": "A goal reads the wrong field.",
       "gotchas": "Mass is in kg here (the closed loop converts to g separately).",
       "cases": "No linked caller in the call graph; the calls are made from methods on the goal and constraint types, which the resolver did not link.",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::CandidateMetrics::is_finite": {
-      "id": "crates/calibr-study/src/spec.rs:305",
+      "id": "crates/calibr-study/src/spec.rs:309",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public check: all six metrics are finite",
@@ -818,10 +818,10 @@
       "if_broken": "A NaN metric becomes feasible.",
       "gotchas": "Checks six fields; a field added later would be missed unless this is updated.",
       "cases": "14 callers across the study crate.",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::ConstraintBound::limit": {
-      "id": "crates/calibr-study/src/spec.rs:79",
+      "id": "crates/calibr-study/src/spec.rs:80",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "crate accessor: the numeric limit of a constraint bound",
@@ -832,10 +832,10 @@
       "if_broken": "Not applicable.",
       "gotchas": "None.",
       "cases": "3 callers.",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::StudyConstraint::slsqp_margin": {
-      "id": "crates/calibr-study/src/spec.rs:113",
+      "id": "crates/calibr-study/src/spec.rs:114",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public method: a constraint's signed margin for SLSQP (positive means satisfied)",
@@ -846,10 +846,10 @@
       "if_broken": "SLSQP steers toward infeasible designs if the sign is wrong.",
       "gotchas": "Unlike violation, this does not clamp at zero and does not treat NaN specially; a NaN metric gives a NaN margin.",
       "cases": "1 caller (run_slsqp).",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::StudyConstraint::violation": {
-      "id": "crates/calibr-study/src/spec.rs:98",
+      "id": "crates/calibr-study/src/spec.rs:99",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public method: how far a candidate breaks one constraint",
@@ -860,10 +860,10 @@
       "if_broken": "A violated design is treated as feasible.",
       "gotchas": "A NaN metric is treated as infinitely violated, so it can never be feasible.",
       "cases": "1 caller (total_constraint_violation).",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::StudyGoal::metric": {
-      "id": "crates/calibr-study/src/spec.rs:50",
+      "id": "crates/calibr-study/src/spec.rs:51",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public accessor: the metric a goal refers to",
@@ -874,10 +874,10 @@
       "if_broken": "Not applicable.",
       "gotchas": "None.",
       "cases": "1 caller (signed_value).",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::StudyGoal::signed_value": {
-      "id": "crates/calibr-study/src/spec.rs:58",
+      "id": "crates/calibr-study/src/spec.rs:59",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public method: a goal's value with the sign that makes lower better",
@@ -888,10 +888,10 @@
       "if_broken": "A maximise goal is minimised, giving the worst design.",
       "gotchas": "The negated value is internal; the result reports the metric itself.",
       "cases": "Callers: run_slsqp 3, candidate_dominates 2, run_study 1, candidate_goal_value 1.",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::StudySpec::total_constraint_violation": {
-      "id": "crates/calibr-study/src/spec.rs:267",
+      "id": "crates/calibr-study/src/spec.rs:268",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public method: the sum of all constraint violations for one candidate",
@@ -902,10 +902,10 @@
       "if_broken": "Feasibility is wrong.",
       "gotchas": "A single infinite violation makes the sum infinite.",
       "cases": "3 callers.",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     },
     "calibr-study::spec::StudySpec::validate": {
-      "id": "crates/calibr-study/src/spec.rs:169",
+      "id": "crates/calibr-study/src/spec.rs:170",
       "layer": 3,
       "file": "crates/calibr-study/src/spec.rs",
       "character": "public method: checks a study specification before it runs",
@@ -916,7 +916,7 @@
       "if_broken": "A bad setup runs and fails inside the optimiser, or a valid one is rejected.",
       "gotchas": "Variable names are checked for duplicates with a set, so names that differ only in case are distinct.",
       "cases": "Callers: run_study and run_closed_loop_optimize.",
-      "file_sha16": "d56e9cda219d9893"
+      "file_sha16": "61e9338b2a6bb568"
     }
   }
 }

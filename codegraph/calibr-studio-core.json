@@ -142,7 +142,7 @@
       "file_sha16": "6988a00b905a7bc3"
     },
     "calibr-studio-core::session::StudioCoreSession::camera": {
-      "id": "crates/calibr-studio-core/src/session.rs:107",
+      "id": "crates/calibr-studio-core/src/session.rs:249",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public accessor: the current orbit camera",
@@ -152,10 +152,10 @@
       "when": "No resolved caller in this graph.",
       "if_broken": "Wrong view state reads.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::doc": {
-      "id": "crates/calibr-studio-core/src/session.rs:83",
+      "id": "crates/calibr-studio-core/src/session.rs:225",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public accessor: the current document, through the history",
@@ -165,10 +165,10 @@
       "when": "No resolved caller in this graph.",
       "if_broken": "Wrong document reads.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::eval": {
-      "id": "crates/calibr-studio-core/src/session.rs:95",
+      "id": "crates/calibr-studio-core/src/session.rs:237",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public accessor: the current evaluation of the document (bodies, mass and hash)",
@@ -178,7 +178,7 @@
       "when": "Called four times from a test in this graph.",
       "if_broken": "Exports and summaries use the wrong model.",
       "cases": "1 caller (a test, 4 calls).",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::from_cst": {
       "id": "crates/calibr-studio-core/src/session.rs:61",
@@ -195,7 +195,7 @@
       "file_sha16": "fc1a3884234ce6a1"
     },
     "calibr-studio-core::session::StudioCoreSession::history": {
-      "id": "crates/calibr-studio-core/src/session.rs:89",
+      "id": "crates/calibr-studio-core/src/session.rs:231",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public accessor: the command history",
@@ -205,10 +205,10 @@
       "when": "No resolved caller in this graph.",
       "if_broken": "Wrong undo state reads.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::new_bracket": {
-      "id": "crates/calibr-studio-core/src/session.rs:52",
+      "id": "crates/calibr-studio-core/src/session.rs:133",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public constructor: builds a session from the built-in bracket template",
@@ -218,7 +218,7 @@
       "when": "Called from a test. WebStudioHandle::new also calls it.",
       "if_broken": "The studio opens empty or with a broken model.",
       "cases": "1 caller (a test). WebStudioHandle::new also calls it.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::rebuild_from_doc": {
       "id": "crates/calibr-studio-core/src/session.rs:312",
@@ -235,7 +235,7 @@
       "file_sha16": "fc1a3884234ce6a1"
     },
     "calibr-studio-core::session::StudioCoreSession::redo": {
-      "id": "crates/calibr-studio-core/src/session.rs:172",
+      "id": "crates/calibr-studio-core/src/session.rs:332",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public history action: redoes one edit and rebuilds the model",
@@ -246,10 +246,10 @@
       "if_broken": "The document and the displayed model disagree after redo.",
       "gotchas": "Same as undo: a failed rebuild leaves the scene behind the document.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::revision": {
-      "id": "crates/calibr-studio-core/src/session.rs:119",
+      "id": "crates/calibr-studio-core/src/session.rs:261",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public accessor: the revision counter",
@@ -259,10 +259,10 @@
       "when": "No resolved caller in this graph.",
       "if_broken": "A caller that caches by revision keeps old data.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::scene": {
-      "id": "crates/calibr-studio-core/src/session.rs:101",
+      "id": "crates/calibr-studio-core/src/session.rs:243",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public accessor: the display scene",
@@ -272,10 +272,10 @@
       "when": "No resolved caller in this graph.",
       "if_broken": "Wrong display state reads.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::set_parameter": {
-      "id": "crates/calibr-studio-core/src/session.rs:129",
+      "id": "crates/calibr-studio-core/src/session.rs:289",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public edit: trims a parameter name and value, records the change as an undo step, and rebuilds the model",
@@ -286,10 +286,10 @@
       "if_broken": "A rejected value is shown as applied, or an applied change is not undoable.",
       "gotchas": "The history records the change before the rebuild. If the rebuild fails, the document has the new value but the displayed model does not match it, and the error is returned to the caller.",
       "cases": "1 caller (a test). WebStudioHandle::set_parameter also calls it.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::shading_mode": {
-      "id": "crates/calibr-studio-core/src/session.rs:113",
+      "id": "crates/calibr-studio-core/src/session.rs:255",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public accessor: the current shading mode",
@@ -299,10 +299,10 @@
       "when": "No resolved caller in this graph.",
       "if_broken": "Wrong display mode reads.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::undo": {
-      "id": "crates/calibr-studio-core/src/session.rs:157",
+      "id": "crates/calibr-studio-core/src/session.rs:317",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public history action: undoes one edit and rebuilds the model",
@@ -313,10 +313,10 @@
       "if_broken": "The document and the displayed model disagree after undo.",
       "gotchas": "If the rebuild fails after the history has already moved, the document is reverted but the scene is not updated.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::evaluate_doc": {
-      "id": "crates/calibr-studio-core/src/session.rs:323",
+      "id": "crates/calibr-studio-core/src/session.rs:901",
       "layer": 1,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "crate-private evaluator: evaluates the active configuration of a document with the single-threaded evaluator",
@@ -327,10 +327,10 @@
       "if_broken": "The model is built wrong or not at all.",
       "gotchas": "The sketch map is always empty, so sketches defined in the document are not passed to the evaluator here.",
       "cases": "2 callers.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::orbit": {
-      "id": "crates/calibr-studio-core/src/session.rs:181",
+      "id": "crates/calibr-studio-core/src/session.rs:341",
       "layer": 2,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public camera action: rotates the camera and copies it to the scene",
@@ -340,10 +340,10 @@
       "when": "Called from a test. WebStudioHandle::orbit also calls it.",
       "if_broken": "The camera and the rendered view drift apart.",
       "cases": "1 caller (a test). WebStudioHandle::orbit also calls it.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::pan": {
-      "id": "crates/calibr-studio-core/src/session.rs:187",
+      "id": "crates/calibr-studio-core/src/session.rs:347",
       "layer": 2,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public camera action: pans the camera and copies it to the scene",
@@ -353,7 +353,7 @@
       "when": "Called from a test. No non-test caller linked in this graph.",
       "if_broken": "The rendered view does not follow the camera.",
       "cases": "1 caller (a test).",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::render_rgba8": {
       "id": "crates/calibr-studio-core/src/session.rs:207",
@@ -370,7 +370,7 @@
       "file_sha16": "fc1a3884234ce6a1"
     },
     "calibr-studio-core::session::StudioCoreSession::set_shading_mode": {
-      "id": "crates/calibr-studio-core/src/session.rs:199",
+      "id": "crates/calibr-studio-core/src/session.rs:359",
       "layer": 2,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public display action: sets the shading mode on the session and the scene",
@@ -380,10 +380,10 @@
       "when": "Called from a test. WebStudioHandle::set_shading_mode also calls it; the resolver did not link that call.",
       "if_broken": "The panel and the display disagree.",
       "cases": "1 caller (a test).",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::zoom": {
-      "id": "crates/calibr-studio-core/src/session.rs:193",
+      "id": "crates/calibr-studio-core/src/session.rs:353",
       "layer": 2,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public camera action: zooms the camera by a factor and copies it to the scene",
@@ -394,10 +394,10 @@
       "if_broken": "The view zooms about the wrong point.",
       "gotchas": "The name says 'toward cursor', but this function always passes (0, 0). The camera's meaning of that point was not read here, so the visible zoom centre is not stated.",
       "cases": "1 caller (a test).",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::export_iges": {
-      "id": "crates/calibr-studio-core/src/session.rs:248",
+      "id": "crates/calibr-studio-core/src/session.rs:732",
       "layer": 3,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public export: writes the model as IGES text",
@@ -408,10 +408,10 @@
       "if_broken": "A missing body appears in the exported file.",
       "gotchas": "The scene colours are not passed, so IGES output carries no colours.",
       "cases": "1 caller (a test).",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::export_step": {
-      "id": "crates/calibr-studio-core/src/session.rs:234",
+      "id": "crates/calibr-studio-core/src/session.rs:718",
       "layer": 3,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "public export: writes the model as STEP text",
@@ -421,7 +421,7 @@
       "when": "Called from a test. The web handle calls it outside this graph.",
       "if_broken": "A missing body or a wrong colour appears in the exported file.",
       "cases": "1 caller (a test) plus the web handle outside this graph.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::StudioCoreSession::export_stl_binary": {
       "id": "crates/calibr-studio-core/src/session.rs:258",
@@ -452,7 +452,7 @@
       "file_sha16": "fc1a3884234ce6a1"
     },
     "calibr-studio-core::session::append_brep_into_model": {
-      "id": "crates/calibr-studio-core/src/session.rs:427",
+      "id": "crates/calibr-studio-core/src/session.rs:1005",
       "layer": 3,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "crate-private copier: copies one B-Rep into a destination model, remapping vertices, edges, shells, solids, faces and loops",
@@ -463,7 +463,7 @@
       "if_broken": "Faces or loops are dropped or remapped wrongly, and the exported model is broken.",
       "gotchas": "Edges whose ends are not in the vertex map are silently skipped, and so are coedges whose edge is missing. Parts of a face can be lost without an error.",
       "cases": "1 caller (build_combined_brep). Part of the body was not read.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::build_combined_brep": {
       "id": "crates/calibr-studio-core/src/session.rs:393",
@@ -480,7 +480,7 @@
       "file_sha16": "fc1a3884234ce6a1"
     },
     "calibr-studio-core::session::merge_scene_io_meshes": {
-      "id": "crates/calibr-studio-core/src/session.rs:581",
+      "id": "crates/calibr-studio-core/src/session.rs:1159",
       "layer": 3,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "crate-private merger: joins the visible scene meshes into one IO mesh for STL",
@@ -491,10 +491,10 @@
       "if_broken": "Triangles point at the wrong vertices, which corrupts the STL.",
       "gotchas": "Only the first body's colour is kept for the whole file.",
       "cases": "1 caller (export_stl_binary).",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::shading_mode_name": {
-      "id": "crates/calibr-studio-core/src/session.rs:627",
+      "id": "crates/calibr-studio-core/src/session.rs:1205",
       "layer": 3,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "crate-private name map: a shading mode to its text name",
@@ -504,10 +504,10 @@
       "when": "Called from summary_json.",
       "if_broken": "The page shows a mode name it does not recognise.",
       "cases": "1 caller (summary_json).",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     },
     "calibr-studio-core::session::sync_scene_bodies": {
-      "id": "crates/calibr-studio-core/src/session.rs:337",
+      "id": "crates/calibr-studio-core/src/session.rs:915",
       "layer": 3,
       "file": "crates/calibr-studio-core/src/session.rs",
       "character": "crate-private sync: replaces the scene bodies with the evaluated bodies, one display colour per body",
@@ -518,7 +518,7 @@
       "if_broken": "A body is missing from the view, or colours change when the body order changes.",
       "gotchas": "Removal results are ignored. Colours follow the body index in the map order, so adding a body can change the colour of the others. An open shell with no usable shell id is skipped without an error.",
       "cases": "2 callers.",
-      "file_sha16": "fc1a3884234ce6a1"
+      "file_sha16": "03e1ea238a095f17"
     }
   }
 }
