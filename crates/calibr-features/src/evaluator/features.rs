@@ -4,8 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
 
 use cadr::brep::{
-    BooleanOp, BrepError, EvolutionHistory, ExtrudeConfig, FaceId, OriginFeature, Profile2d,
-    ProfileLoop2d, ProfileSegment2d, RevolveConfig, TessellationLod, TriangleBvh,
+    BooleanOp, BrepError, Curve, EvolutionHistory, ExtrudeConfig, FaceId, OriginFeature, Profile2d,
+    ProfileLoop2d, ProfileSegment2d, RevolveConfig, SurfaceKind, TessellationLod, TriangleBvh,
 };
 use cadr::nurbs::NurbsCurve2d;
 use calibr_model::{BodyId, FeatureId};
@@ -1155,11 +1155,247 @@ pub(super) fn eval_extrude_feature(
     ctx: &WaveEvalCtx<'_>,
 ) -> Result<EvalOutput, FeatureError> {
     let origin = OriginFeature::new(fid.0, 0);
-    let (tool_solid, tool_hist) = build_extrude_tool_solid(fid, ex, ctx, origin)?;
+    let reached = cut_tool_past_flush_faces(fid, ex, ctx, origin)?;
+    let is_reached = reached.is_some();
+    let (tool_solid, tool_hist) = match reached {
+        Some(tool) => tool,
+        None => build_extrude_tool_solid(fid, ex, ctx, origin)?,
+    };
 
     apply_generative_target(
         ex.target, ex.cut, ex.role, fid, origin, tool_solid, tool_hist, ctx.slots,
     )
+    .map_err(|err| match err {
+        FeatureError::Kernel(cause) if is_reached => FeatureError::UnsupportedFeature(format!(
+            "extrude {fid} cuts across a round face flush with the body, and the kernel could not build it ({cause}); cut the slot in one pass through the whole body"
+        )),
+        other => other,
+    })
+}
+
+const FLUSH_MM: f64 = 1e-6;
+const PAST_FLUSH_MM: f64 = 1.0;
+/// The kernel was seen to loop when the flush face of the block looks along -X, +Y or -Z.
+const LOOPING_SIDE: [f64; 3] = [-1.0, 1.0, -1.0];
+
+/// The world axis and sign that `direction` points along, if it runs along one.
+fn world_axis(direction: [f64; 3]) -> Option<(usize, f64)> {
+    (0..3)
+        .find(|&i| direction[i].abs() >= 1.0 - 1e-9)
+        .map(|i| (i, direction[i].signum()))
+}
+
+/// True when every edge is a line or a circle, so that no face reaches past its vertices except
+/// sideways on a round face.
+fn has_only_straight_and_round_edges(solid: &KernelSolid) -> bool {
+    solid.edge_ids().into_iter().all(|edge| {
+        solid
+            .model
+            .edges
+            .get(edge)
+            .is_some_and(|e| matches!(e.curve, Curve::Line { .. } | Curve::Circle { .. }))
+    })
+}
+
+/// How far `solid` can reach along the world axis `i` on the `sign` side; never too little.
+/// `None` when that is not known.
+fn reach_of(solid: &KernelSolid, i: usize, sign: f64) -> Option<f64> {
+    if !has_only_straight_and_round_edges(solid) {
+        return None;
+    }
+    let mut reach = f64::NEG_INFINITY;
+    for vertex in solid.vertex_ids() {
+        if let Some(v) = solid.model.vertices.get(vertex) {
+            reach = reach.max(sign * v.point[i]);
+        }
+    }
+    for face in solid.face_ids() {
+        match solid.face_surface_kind(face).ok()? {
+            SurfaceKind::Plane => {}
+            SurfaceKind::Cylinder => {
+                let round = solid.face_cylinder_info(face).ok()?;
+                let side = round.radius * (1.0 - round.axis[i] * round.axis[i]).max(0.0).sqrt();
+                for s in [round.s_min, round.s_max] {
+                    reach = reach.max(sign * (round.origin[i] + s * round.axis[i]) + side);
+                }
+            }
+            _ => return None,
+        }
+    }
+    reach.is_finite().then_some(reach)
+}
+
+/// True when a wall of the block `low..high` passes through a cylinder that runs along the world
+/// axis `i` and ends at the coordinate `at`.
+fn walls_cross_round_face(
+    solid: &KernelSolid,
+    low: [f64; 3],
+    high: [f64; 3],
+    i: usize,
+    at: f64,
+) -> bool {
+    let (j, k) = ((i + 1) % 3, (i + 2) % 3);
+    let corners = [
+        [low[j], low[k]],
+        [high[j], low[k]],
+        [high[j], high[k]],
+        [low[j], high[k]],
+    ];
+    for face in solid.face_ids() {
+        let Ok(round) = solid.face_cylinder_info(face) else {
+            continue;
+        };
+        if world_axis(round.axis).map(|(axis, _)| axis) != Some(i) {
+            continue;
+        }
+        let ends = [round.s_min, round.s_max].map(|s| round.origin[i] + s * round.axis[i]);
+        if at < ends[0].min(ends[1]) - FLUSH_MM || at > ends[0].max(ends[1]) + FLUSH_MM {
+            continue;
+        }
+        let centre = [round.origin[j], round.origin[k]];
+        if (0..4).any(|n| {
+            distance_to_segment(centre, corners[n], corners[(n + 1) % 4]) < round.radius - FLUSH_MM
+        }) {
+            return true;
+        }
+    }
+    false
+}
+
+/// The tool for a rectangular block cut that crosses a round face at a flush face the kernel can
+/// loop on, lengthened past every flush face. Both forms remove the same solid.
+fn cut_tool_past_flush_faces(
+    fid: FeatureId,
+    ex: &ExtrudeOp,
+    ctx: &WaveEvalCtx<'_>,
+    origin: OriginFeature,
+) -> Result<Option<(KernelSolid, EvolutionHistory)>, FeatureError> {
+    if !ex.cut || ex.draft_deg.is_some() || ex.direction2.is_some() || ex.thin_wall_mm.is_some() {
+        return Ok(None);
+    }
+    let Some(base) = ctx.slots.get(&extrude_target_body_id(ex.target)) else {
+        return Ok(None);
+    };
+    let profile = resolve_extrude_profile(ex, ctx)?.validate_and_normalize()?;
+    let n_hat = profile.plane_normal()?;
+    let (span, length, symmetric) = resolve_extrude_span_for_condition(
+        fid,
+        &profile,
+        n_hat,
+        ex.target,
+        ex.cut,
+        ex.symmetric,
+        ex.distance_mm,
+        ex.neg_depth,
+        &ex.end_condition,
+        ctx.slots,
+    )?;
+    let start = if symmetric {
+        shift_profile_along_normal(&span, -0.5 * length)?
+    } else {
+        span
+    };
+    let normal = start.plane_normal()?;
+    let mut corners = Vec::with_capacity(4);
+    for segment in &start.outer.segments {
+        match segment {
+            ProfileSegment2d::Line { start, end }
+                if (start[0] - end[0]).abs() <= FLUSH_MM
+                    || (start[1] - end[1]).abs() <= FLUSH_MM =>
+            {
+                corners.push(*start);
+            }
+            _ => return Ok(None),
+        }
+    }
+    let (Some(u), Some(v), Some(n)) = (
+        world_axis(start.u_axis),
+        world_axis(start.v_axis),
+        world_axis(normal),
+    ) else {
+        return Ok(None);
+    };
+    if corners.len() != 4 || !start.holes.is_empty() {
+        return Ok(None);
+    }
+    let least = |c: usize| corners.iter().map(|p| p[c]).fold(f64::INFINITY, f64::min);
+    let most = |c: usize| {
+        corners
+            .iter()
+            .map(|p| p[c])
+            .fold(f64::NEG_INFINITY, f64::max)
+    };
+    let mut low = [0.0; 3];
+    let mut high = [0.0; 3];
+    for ((i, sign), from, to) in [
+        (u, least(0), most(0)),
+        (v, least(1), most(1)),
+        (n, 0.0, length),
+    ] {
+        let ends = [from, to].map(|t| start.plane_origin[i] + sign * t);
+        low[i] = ends[0].min(ends[1]);
+        high[i] = ends[0].max(ends[1]);
+    }
+    let mut flush = [[false; 2]; 3];
+    let mut looping = false;
+    for i in 0..3 {
+        for (side, sign) in [-1.0, 1.0].into_iter().enumerate() {
+            let at = if side == 0 { low[i] } else { high[i] };
+            let Some(reach) = reach_of(&base.solid, i, sign) else {
+                return Ok(None);
+            };
+            flush[i][side] = (reach - sign * at).abs() <= FLUSH_MM;
+            if flush[i][side] && sign * LOOPING_SIDE[i] > 0.0 {
+                looping |= walls_cross_round_face(&base.solid, low, high, i, at);
+            }
+        }
+    }
+    if !looping {
+        return Ok(None);
+    }
+    let past = |(i, sign): (usize, f64), forward: bool| {
+        if flush[i][usize::from((sign > 0.0) == forward)] {
+            PAST_FLUSH_MM
+        } else {
+            0.0
+        }
+    };
+    let longer: Vec<[f64; 2]> = corners
+        .iter()
+        .map(|p| {
+            [(0, u), (1, v)].map(|(c, axis)| {
+                if (p[c] - least(c)).abs() <= FLUSH_MM {
+                    p[c] - past(axis, false)
+                } else {
+                    p[c] + past(axis, true)
+                }
+            })
+        })
+        .collect();
+    let block = Profile2d::new(
+        start.plane_origin,
+        start.u_axis,
+        start.v_axis,
+        ProfileLoop2d::polygon(&longer)?,
+        Vec::new(),
+    )?;
+    let back = past(n, false);
+    kernel_extrude(
+        &shift_profile_along_normal(&block, -back)?,
+        ExtrudeConfig::new(length + back + past(n, true), false, origin),
+    )
+    .map(Some)
+}
+
+fn distance_to_segment(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
+    let edge = [b[0] - a[0], b[1] - a[1]];
+    let length_sq = edge[0] * edge[0] + edge[1] * edge[1];
+    let t = if length_sq > 0.0 {
+        (((p[0] - a[0]) * edge[0] + (p[1] - a[1]) * edge[1]) / length_sq).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (p[0] - a[0] - t * edge[0]).hypot(p[1] - a[1] - t * edge[1])
 }
 
 fn is_open_sketch_profile(source: &ProfileSource, sketches: &BTreeMap<String, Sketch2d>) -> bool {
