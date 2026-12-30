@@ -398,14 +398,63 @@ def test_N6_moved_function_is_reported_moved_and_treated_as_changed(tmp_path):
     assert graph(repo)["nodes"]["x::alpha"] == before
 
 
-def test_N6_moved_with_edited_text_is_not_unchanged_or_moved(tmp_path):
+def test_N6_moved_and_edited_in_same_crate_is_moved_and_keeps_node(tmp_path):
     other = "crates/x/src/other.rs"
     text = "pub fn alpha(x: u32) -> u32 {\n    x + 1\n}\n"
     repo = make_repo(tmp_path, {LIB: text, other: "pub fn keep() -> u8 {\n    0\n}\n"}, dict([node("x::alpha", LIB, 1, text)]))
     write(repo, LIB, "pub fn filler() -> u8 {\n    9\n}\n")
     write(repo, other, "pub fn keep() -> u8 {\n    0\n}\n\npub fn alpha(x: u32) -> u32 {\n    x + 2\n}\n")
     commit(repo)
-    assert statuses(sync.analyse(repo))["x::alpha"] not in ("unchanged", "moved")
+    assert statuses(sync.analyse(repo)) == {"x::alpha": "moved"}
+    before = graph(repo)["nodes"]["x::alpha"]
+    sync.write(repo)
+    assert graph(repo)["nodes"]["x::alpha"] == before
+    assert graph(repo)["nodes"]["x::alpha"]["id"] == f"{LIB}:1"
+
+
+def test_N6_moved_to_other_crate_is_removed(tmp_path):
+    other = "crates/y/src/other.rs"
+    text = "pub fn alpha(x: u32) -> u32 {\n    x + 1\n}\n"
+    repo = make_repo(tmp_path, {LIB: text, other: "pub fn keep() -> u8 {\n    0\n}\n"}, dict([node("x::alpha", LIB, 1, text)]))
+    write(repo, LIB, "pub fn filler() -> u8 {\n    9\n}\n")
+    write(repo, other, "pub fn keep() -> u8 {\n    0\n}\n\npub fn alpha(x: u32) -> u32 {\n    x + 2\n}\n")
+    commit(repo)
+    assert statuses(sync.analyse(repo)) == {"x::alpha": "removed"}
+
+
+def test_N6_several_same_crate_candidates_keep_node_and_list_them(tmp_path):
+    text = "pub fn alpha(x: u32) -> u32 {\n    x + 1\n}\n"
+    repo = make_repo(tmp_path, {LIB: text}, dict([node("x::alpha", LIB, 1, text)]))
+    write(repo, LIB, "pub fn filler() -> u8 {\n    9\n}\n")
+    write(repo, "crates/x/src/one.rs", "pub fn alpha(x: u32) -> u32 {\n    x + 3\n}\n")
+    write(repo, "crates/x/src/two.rs", "pub fn alpha(x: u32) -> u32 {\n    x + 4\n}\n")
+    commit(repo)
+    plan = sync.analyse(repo)
+    assert plan.items[0]["status"] == "moved"
+    assert len(plan.items[0]["candidates"]) == 2
+    before = graph(repo)["nodes"]["x::alpha"]
+    sync.write(repo)
+    assert graph(repo)["nodes"]["x::alpha"] == before
+
+
+def test_N7_nested_fn_inside_method_matches_enclosing_impl(tmp_path):
+    base = (
+        "pub struct Srv;\n\nimpl Srv {\n    fn run(&self) -> bool {\n        const fn default_true() -> bool {\n"
+        "            true\n        }\n        default_true()\n    }\n}\n"
+    )
+    repo = make_repo(tmp_path, {LIB: base}, dict([node("x::Srv::default_true", LIB, 5, base)]))
+    write(repo, LIB, "// head\n" + base)
+    commit(repo)
+    assert statuses(sync.analyse(repo)) == {"x::Srv::default_true": "unchanged"}
+    assert sync.analyse(repo).items[0]["current"] == {"file": LIB, "line": 6}
+
+
+def test_U2b_index_keeps_declarations_inside_raw_string(tmp_path):
+    text = 'pub const SHADER: &str = r#"\nfn lookup(x: u32) -> u32 {\n    x\n}\n"#;\n'
+    index = HEADER + "- `crates/x/src/lib.rs` — lookup:2\n"
+    repo = make_repo(tmp_path, {LIB: text}, index=index)
+    sync.write(repo)
+    assert (repo / "docs" / "CODE_INDEX.md").read_text(encoding="utf-8") == HEADER + "- `crates/x/src/lib.rs` — lookup:2\n"
 
 
 def test_U1_report_writes_nothing_and_lists_each_node_once(tmp_path, capsys):

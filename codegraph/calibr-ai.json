@@ -1819,7 +1819,7 @@
       "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::default_true": {
-      "id": "crates/calibr-ai/src/mcp.rs:549",
+      "id": "crates/calibr-ai/src/mcp.rs:556",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "serde default helper: returns true for the set_active flag",
@@ -1830,7 +1830,7 @@
       "if_broken": "Omitting set_active would leave the active document unchanged.",
       "gotchas": "The name clashes with nothing at module level, but the graph attributes it to McpServer.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::document": {
       "id": "crates/calibr-ai/src/mcp.rs:144",

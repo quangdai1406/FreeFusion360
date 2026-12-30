@@ -20,6 +20,7 @@ SPECIAL = re.compile(r"//|/\*|(?<!\w)(?P<raw>b?r(?P<hashes>#*)\")|(?<!\w)b?\"|(?
 MODIFIERS = {"pub", "async", "const", "unsafe", "extern", "default"}
 DECL_WORDS = {"struct", "enum", "trait", "type"}
 IMPL_PREFIX = {None, ";", "{", "}", "]", "unsafe", "default"}
+RAW_DECL = re.compile(r"\b(?:fn|struct|enum|trait|type|def|class)\s+([^\W\d]\w*)")
 
 
 def sha16(data):
@@ -295,8 +296,8 @@ def scan_rust(text):
             test = (frames[-1]["test"] if frames else False) or any("test" in attr for attr in attributes)
             owner = None
             for frame in reversed(frames):
-                if frame["kind"] != "other":
-                    owner = frame["name"] if frame["kind"] in ("impl", "trait") else None
+                if frame["kind"] in ("impl", "trait"):
+                    owner = frame["name"]
                     break
             start_line = lines.number(positions[first])
             while start_line > 1 and lines.lines[start_line - 2].lstrip().startswith("///"):
@@ -450,6 +451,22 @@ def classify(path, key, record, versions, parsed, by_signature, old_cache):
     return "removed", None
 
 
+def crate_of(path):
+    parts = path.split("/")
+    return parts[1] if parts[0] == "crates" and len(parts) > 2 else None
+
+
+def same_crate_candidates(plan, path, name, owner, covered):
+    found = []
+    for other in sorted(plan.parsed):
+        if crate_of(other) != crate_of(path):
+            continue
+        for fn in same_signature(plan.parsed[other]["fns"], name, owner):
+            if (other, fn["line"]) not in covered:
+                found.append((other, fn))
+    return found
+
+
 def analyse(root):
     root = Path(root)
     plan = Plan(root)
@@ -474,26 +491,45 @@ def analyse(root):
             by_signature[(fn["name"], fn["owner"])].append((path, fn))
     old_cache = {}
     covered = set()
+    pending = []
     for index, graph in enumerate(plan.graphs):
         for key, record in graph["data"]["nodes"].items():
             status, location = classify(
                 record["file"], key, record, versions, plan.parsed, by_signature, old_cache
             )
+            if status == "removed":
+                pending.append((index, key, record))
+                continue
             if location is not None:
                 covered.add((location[0], location[1]["line"]))
             plan.entries.append({"graph": index, "key": key, "status": status, "location": location})
-            plan.items.append(
-                {
-                    "graph": graph["name"],
-                    "key": key,
-                    "file": record["file"],
-                    "id": record["id"],
-                    "status": status,
-                    "current": None
-                    if location is None
-                    else {"file": location[0], "line": location[1]["line"]},
-                }
-            )
+    for index, key, record in pending:
+        name, owner = split_key(key)
+        candidates = same_crate_candidates(plan, record["file"], name, owner, covered)
+        if candidates:
+            status = "moved"
+            location = candidates[0]
+        else:
+            status, location = "removed", None
+        plan.entries.append(
+            {"graph": index, "key": key, "status": status, "location": location, "candidates": candidates}
+        )
+        if location is not None:
+            covered.add((location[0], location[1]["line"]))
+    for entry in plan.entries:
+        record = plan.graphs[entry["graph"]]["data"]["nodes"][entry["key"]]
+        location = entry["location"]
+        item = {
+            "graph": plan.graphs[entry["graph"]]["name"],
+            "key": entry["key"],
+            "file": record["file"],
+            "id": record["id"],
+            "status": entry["status"],
+            "current": None if location is None else {"file": location[0], "line": location[1]["line"]},
+        }
+        if len(entry.get("candidates", [])) > 1:
+            item["candidates"] = [{"file": path, "line": fn["line"]} for path, fn in entry["candidates"]]
+        plan.items.append(item)
     for path in sorted(plan.parsed):
         if not in_scope(path):
             continue
@@ -546,6 +582,16 @@ def regenerate_entries(entries, decls):
     return [entry for entry in result if entry]
 
 
+def raw_declarations(text, decls):
+    seen = {(name, number) for name, number, _ in decls}
+    extra = []
+    for number, line in enumerate(text.split("\n"), 1):
+        for match in RAW_DECL.finditer(line):
+            if (match[1], number) not in seen:
+                extra.append((match[1], number, True))
+    return decls + extra
+
+
 def index_line(path, entries):
     return f"- `{path}` — {', '.join(entries)}" if entries else f"- `{path}`"
 
@@ -567,7 +613,8 @@ def rebuild_index(plan):
             out.append(line)
             continue
         entries = (match[2] or "").split(", ") if match[2] else []
-        out.append(index_line(path, regenerate_entries(entries, plan.parsed[path]["decls"])))
+        decls = raw_declarations(plan.current[path].decode("utf-8", errors="replace"), plan.parsed[path]["decls"])
+        out.append(index_line(path, regenerate_entries(entries, decls)))
     for path in sorted(set(plan.parsed) - listed):
         entries = [f"{name}:{number}" for name, number, top in plan.parsed[path]["decls"] if top]
         new_line = index_line(path, entries)

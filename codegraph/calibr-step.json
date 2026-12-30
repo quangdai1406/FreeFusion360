@@ -2574,6 +2574,20 @@
       "cases": "Resolved callers: 3 (see calls.csv).",
       "file_sha16": "1a774c3b22576bc4"
     },
+    "calibr-step::import::pick_largest_loop_index": {
+      "id": "crates/calibr-step/src/import.rs:3065",
+      "layer": 6,
+      "file": "crates/calibr-step/src/import.rs",
+      "character": "helper: choose the loop with the largest extent",
+      "what": "Returns the index of the bound whose vertices have the largest bounding-box diagonal; with no vertices it returns the first bound.",
+      "why": "Chooses an outer loop when the file marks none as outer.",
+      "ux": "Not visible.",
+      "when": "Resolved callers: 1 (see calls.csv).",
+      "if_broken": "A hole chosen as the outer loop would invert the face.",
+      "gotchas": "The bounding-box diagonal is not an area, so a long thin inner hole can beat the true outer loop.",
+      "cases": "Resolved callers: 1 (see calls.csv).",
+      "file_sha16": "275d86020a244a70"
+    },
     "calibr-step::import::predefined_color_rgb": {
       "id": "crates/calibr-step/src/import.rs:3166",
       "layer": 6,

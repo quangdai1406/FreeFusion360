@@ -806,6 +806,20 @@
       "cases": "1 caller (cmd_convert).",
       "file_sha16": "218dcfbc7eca4771"
     },
+    "calibr-cli::engineering::build_axp_host_and_router": {
+      "id": "crates/calibr-cli/src/engineering.rs:1408",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/engineering.rs",
+      "character": "crate builder: the AXP host and its loopback HTTP router for one document",
+      "what": "Rejects an empty token. Uses the given document or the built-in default. The workspace is the file's folder, else the current folder. It builds the host and a router that requires the token.",
+      "why": "The AXP server needs a host and a router that share one runtime.",
+      "ux": "Behind `calibr axp`.",
+      "when": "Called from cmd_axp and from a test at engineering.rs 2659.",
+      "if_broken": "The server exposes a document or folder other than the user's.",
+      "gotchas": "With no file, the default document is used. A bare file name with no folder part uses the current folder as the workspace.",
+      "cases": "Callers: cmd_axp (engineering.rs 1434) and one test (2659).",
+      "file_sha16": "c14081d89b2f6685"
+    },
     "calibr-cli::engineering::build_contact_setup": {
       "id": "crates/calibr-cli/src/engineering.rs:1816",
       "layer": 2,
@@ -819,6 +833,20 @@
       "gotchas": "The two branches choose different plane origins; for a load not aligned to an axis, the plane origin uses a 0.5 threshold per axis.",
       "cases": "1 caller (solve_fea_study_with_runtime).",
       "file_sha16": "eebeec1b17f36d87"
+    },
+    "calibr-cli::engineering::cmd_axp": {
+      "id": "crates/calibr-cli/src/engineering.rs:1434",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/engineering.rs",
+      "character": "public command: runs the AXP HTTP JSON-RPC and event server on a loopback address",
+      "what": "Parses the bind address and refuses any non-loopback address. It builds the host and router, starts a Tokio runtime, binds the listener, and serves until stopped. It returns an empty string.",
+      "why": "Lets a local AI agent drive the document over HTTP without exposing it on the network.",
+      "ux": "`calibr axp --bind 127.0.0.1:port --token \u2026`.",
+      "when": "Called from dispatch.",
+      "if_broken": "The server binds to a public address, or runs without the token.",
+      "gotchas": "The loopback check is on the parsed address, so 0.0.0.0 is refused. The server runs until killed; the empty return means no output is printed.",
+      "cases": "1 caller (dispatch).",
+      "file_sha16": "c14081d89b2f6685"
     },
     "calibr-cli::engineering::cmd_dfm": {
       "id": "crates/calibr-cli/src/engineering.rs:1031",
