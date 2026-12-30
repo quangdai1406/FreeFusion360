@@ -19,6 +19,8 @@ mod motion_contacts;
 mod motion_limits;
 mod part;
 mod part_workbenches;
+#[cfg(not(target_arch = "wasm32"))]
+mod presspull;
 mod sim;
 mod sketch_collinear;
 mod sketch_curvature;

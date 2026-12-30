@@ -579,6 +579,21 @@ pub fn sync_bridge(bridge: &SharedViewportBridge, state: &StudioState) {
     }
 }
 
+/// Drops a live drag preview from `bridge` when its drag ended without a commit, and asks for a frame.
+pub fn clear_bridge_live_preview(bridge: &SharedViewportBridge, redraw: &dyn ShellProvider) {
+    let cleared = bridge.lock().is_ok_and(|mut guard| {
+        if guard.live_overrides.preview_bodies.is_none() {
+            return false;
+        }
+        Arc::make_mut(&mut guard.live_overrides).preview_bodies = None;
+        guard.dirty = true;
+        true
+    });
+    if cleared {
+        redraw.request_redraw();
+    }
+}
+
 /// Applies off-VDOM live camera, hover, sketch, and gizmo overrides from `live` onto `bridge`
 /// without reading or writing reactive `Signal<StudioState>`.
 ///

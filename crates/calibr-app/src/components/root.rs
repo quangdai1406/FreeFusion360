@@ -45,7 +45,9 @@ use crate::state::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 use crate::viewport_bridge::sanitize_scale;
-use crate::viewport_bridge::{SharedViewportBridge, new_shared_bridge, sync_bridge};
+use crate::viewport_bridge::{
+    SharedViewportBridge, clear_bridge_live_preview, new_shared_bridge, sync_bridge,
+};
 
 const TOKENS_CSS: &str = include_str!("../../assets/tokens.css");
 const LAYOUT_CSS: &str = include_str!("../../assets/layout.css");
@@ -1165,6 +1167,8 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
     let ui_zoom_css = crate::settings::ui_zoom_root_font_size_css(ui_zoom_percent);
 
     let live_shell_up = viewport_live.clone();
+    let redraw_shell_up = try_consume_context::<Arc<dyn blitz_traits::shell::ShellProvider>>()
+        .unwrap_or_else(|| Arc::new(blitz_traits::shell::DummyShellProvider));
     let live_body_move = viewport_live.clone();
     let win_body_move = window_ctx.clone();
     let win_left_down = window_ctx.clone();
@@ -1219,6 +1223,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                     if app.active_gizmo_drag.is_some() {
                         if let Err(err) = app.commit_gizmo_drag() {
                             app.toast = Some((true, format!("{err}")));
+                            clear_bridge_live_preview(&bridge.read(), redraw_shell_up.as_ref());
                         }
                         #[cfg(not(target_arch = "wasm32"))]
                         app.sync_live_axp_engine();

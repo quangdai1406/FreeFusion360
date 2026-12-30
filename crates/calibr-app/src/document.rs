@@ -433,7 +433,7 @@ static SESSION_STORE_SEQ: AtomicU64 = AtomicU64::new(1);
 /// Removes the backing session cache `.redb` file when all [`crate::StudioState`] clones drop.
 #[derive(Debug)]
 pub struct SessionCacheFileGuard {
-    path: PathBuf,
+    pub(crate) path: PathBuf,
 }
 
 impl SessionCacheFileGuard {

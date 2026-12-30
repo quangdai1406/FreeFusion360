@@ -1,0 +1,360 @@
+//! Push/pull drags rebuild their preview off the UI thread and show it when it arrives.
+
+use std::sync::atomic::Ordering;
+use std::sync::{Mutex, MutexGuard};
+use std::time::{Duration, Instant};
+
+use blitz_traits::events::{MouseEventButton, MouseEventButtons};
+use dioxus_native::prelude::dioxus_html::input_data::keyboard_types::Modifiers;
+
+use super::PersistentStudioRenderer;
+use super::live_redraw_sketch_tests::gizmo_screen_points;
+use super::live_redraw_tests::{counting_hook, viewport_center};
+use crate::document::compute_scene_mass_props;
+use crate::scenes::default_launch_state;
+use crate::state::StudioState;
+use crate::state::gizmo_preview::{HOLD_PREVIEW_JOBS, rebuilds_on_current_thread};
+
+const WIN_W: u32 = 1440;
+const WIN_H: u32 = 1800;
+const STEPS: [[f32; 2]; 4] = [[0.0, -6.0], [0.0, -12.0], [0.0, -18.0], [0.0, -24.0]];
+static SERIAL: Mutex<()> = Mutex::new(());
+
+/// Holds preview jobs open while alive, so a test can act before a result arrives.
+struct HoldJobs;
+
+impl HoldJobs {
+    fn engage() -> Self {
+        HOLD_PREVIEW_JOBS.store(true, Ordering::Release);
+        Self
+    }
+}
+
+impl Drop for HoldJobs {
+    fn drop(&mut self) {
+        HOLD_PREVIEW_JOBS.store(false, Ordering::Release);
+    }
+}
+
+fn serial() -> MutexGuard<'static, ()> {
+    SERIAL
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn settle_for(renderer: &mut PersistentStudioRenderer, span: Duration) {
+    let started = Instant::now();
+    while started.elapsed() < span {
+        renderer.poll_and_settle();
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+fn settle_until(
+    renderer: &mut PersistentStudioRenderer,
+    done: impl Fn(&PersistentStudioRenderer) -> bool,
+) -> Result<(), String> {
+    let started = Instant::now();
+    loop {
+        renderer.poll_and_settle();
+        if done(renderer) {
+            return Ok(());
+        }
+        if started.elapsed() > Duration::from_secs(20) {
+            return Err("the preview did not arrive".to_owned());
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+/// Settles until a preview is staged and its volume stops changing for `quiet`.
+fn settle_until_quiet(
+    renderer: &mut PersistentStudioRenderer,
+    quiet: Duration,
+) -> Result<(), String> {
+    let started = Instant::now();
+    let mut seen = None;
+    let mut unchanged_since = Instant::now();
+    loop {
+        renderer.poll_and_settle();
+        let now = preview_volume(renderer)?;
+        if now != seen {
+            seen = now;
+            unchanged_since = Instant::now();
+        }
+        if seen.is_some() && unchanged_since.elapsed() >= quiet {
+            return Ok(());
+        }
+        if started.elapsed() > Duration::from_secs(20) {
+            return Err("the preview did not settle".to_owned());
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+fn preview_volume(renderer: &PersistentStudioRenderer) -> Result<Option<f64>, String> {
+    let bridge = renderer.bridge.lock().map_err(|e| e.to_string())?;
+    Ok(bridge
+        .live_overrides
+        .preview_bodies
+        .as_ref()
+        .map(|bodies| bodies.values().map(|b| b.mesh.signed_volume()).sum()))
+}
+
+/// Committed volume in cm3, as `compute_scene_mass_props` reports it.
+fn committed_volume(renderer: &PersistentStudioRenderer) -> Result<f64, String> {
+    let bridge = renderer.bridge.lock().map_err(|e| e.to_string())?;
+    Ok(compute_scene_mass_props(&bridge.latest.scene).0)
+}
+
+fn grab_handle(
+    renderer: &mut PersistentStudioRenderer,
+    state: &mut StudioState,
+) -> Result<[f32; 2], String> {
+    let [cx, cy] = viewport_center(renderer)?;
+    renderer.ui_click_at_logical(cx, cy, state)?;
+    renderer.poll_and_settle();
+    gizmo_screen_points(renderer)?
+        .first()
+        .copied()
+        .ok_or_else(|| "no gizmo handle after selecting the body".to_owned())
+}
+
+fn drag_to(renderer: &mut PersistentStudioRenderer, handle: [f32; 2]) -> [f32; 2] {
+    renderer.send_mouse_down(
+        handle[0],
+        handle[1],
+        MouseEventButton::Main,
+        Modifiers::empty(),
+    );
+    renderer.poll_and_settle();
+    let mut at = handle;
+    for [dx, dy] in STEPS {
+        at = [handle[0] + dx, handle[1] + dy];
+        renderer.send_mouse_move(at[0], at[1], MouseEventButtons::Primary);
+        renderer.poll_and_settle();
+    }
+    at
+}
+
+#[test]
+fn presspull_preview_arrives_after_moves_stop_and_asks_once_more() -> Result<(), String> {
+    let _serial = serial();
+    let mut state = default_launch_state();
+    let (hook, count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let asks_before = count.load(Ordering::SeqCst);
+    let rebuilds_before = rebuilds_on_current_thread();
+    let last = drag_to(&mut renderer, handle);
+    assert_eq!(
+        rebuilds_on_current_thread(),
+        rebuilds_before,
+        "no pointer move may rebuild on the UI thread"
+    );
+    settle_until_quiet(&mut renderer, Duration::from_secs(1))?;
+    assert!(
+        count.load(Ordering::SeqCst) > asks_before,
+        "the arriving preview must ask for a redraw with no pointer event"
+    );
+    let preview_mm3 = preview_volume(&renderer)?.ok_or("no preview after the moves")?;
+    let preview = preview_mm3 / 1000.0;
+    renderer.send_mouse_up(last[0], last[1], MouseEventButton::Main);
+    settle_for(&mut renderer, Duration::from_millis(50));
+    let committed = committed_volume(&renderer)?;
+    assert!(
+        (committed - preview).abs() <= 0.02 * preview.abs().max(1.0),
+        "preview {preview} cm3 must match the committed last distance {committed} cm3"
+    );
+    Ok(())
+}
+
+#[test]
+fn presspull_result_after_escape_is_dropped() -> Result<(), String> {
+    let _serial = serial();
+    let mut state = default_launch_state();
+    let (hook, count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let hold = HoldJobs::engage();
+    renderer.send_mouse_down(
+        handle[0],
+        handle[1],
+        MouseEventButton::Main,
+        Modifiers::empty(),
+    );
+    renderer.poll_and_settle();
+    renderer.send_mouse_move(handle[0], handle[1] - 8.0, MouseEventButtons::Primary);
+    renderer.poll_and_settle();
+    renderer.ui_key_press("Escape", &mut state)?;
+    renderer.poll_and_settle();
+    let asks = count.load(Ordering::SeqCst);
+    drop(hold);
+    settle_for(&mut renderer, Duration::from_millis(300));
+    assert!(
+        preview_volume(&renderer)?.is_none(),
+        "a result that arrives after Escape must not reach the bridge"
+    );
+    assert_eq!(
+        count.load(Ordering::SeqCst),
+        asks,
+        "a dropped result asks nothing"
+    );
+    Ok(())
+}
+
+/// One drag run: committed volume, whether a preview is still staged, and the volumes around undo.
+struct Committed {
+    volume: f64,
+    stray_preview: bool,
+    base_volume: f64,
+    undone_volume: f64,
+}
+
+fn committed_after_drag(hold_until_release: bool) -> Result<Committed, String> {
+    let mut state = default_launch_state();
+    let (hook, _count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let base_volume = committed_volume(&renderer)?;
+    let hold = hold_until_release.then(HoldJobs::engage);
+    let last = drag_to(&mut renderer, handle);
+    renderer.send_mouse_up(last[0], last[1], MouseEventButton::Main);
+    renderer.poll_and_settle();
+    drop(hold);
+    settle_for(&mut renderer, Duration::from_millis(300));
+    let stray_preview = preview_volume(&renderer)?.is_some();
+    let volume = committed_volume(&renderer)?;
+    renderer.sync_state_from_mounted(&mut state);
+    if !state.undo().map_err(|e| e.to_string())? {
+        return Err("the release must leave one undo step".to_owned());
+    }
+    renderer.sync_mounted_from_state(&state);
+    settle_for(&mut renderer, Duration::from_millis(50));
+    let undone_volume = committed_volume(&renderer)?;
+    Ok(Committed {
+        volume,
+        stray_preview,
+        base_volume,
+        undone_volume,
+    })
+}
+
+#[test]
+fn presspull_release_while_a_job_is_held_commits_the_final_distance() -> Result<(), String> {
+    let _serial = serial();
+    let sync = committed_after_drag(false)?;
+    let held = committed_after_drag(true)?;
+    assert!(
+        (held.volume - sync.volume).abs() <= 1e-9 * sync.volume.abs().max(1.0),
+        "release with a job in flight must commit the same as a sync drag: {} vs {}",
+        held.volume,
+        sync.volume
+    );
+    assert!(
+        !held.stray_preview,
+        "a late result must not stay in the bridge after release"
+    );
+    assert!(
+        (held.undone_volume - held.base_volume).abs() <= 1e-9 * held.base_volume.abs().max(1.0),
+        "one undo must restore the base: {} vs {}",
+        held.undone_volume,
+        held.base_volume
+    );
+    Ok(())
+}
+
+#[test]
+fn presspull_failed_commit_leaves_the_base_on_screen() -> Result<(), String> {
+    let _serial = serial();
+    let mut tried = Vec::new();
+    for dy in [-400.0_f32, -4000.0, -20000.0] {
+        let mut state = default_launch_state();
+        let (hook, _count) = counting_hook();
+        let mut renderer =
+            PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+        let handle = grab_handle(&mut renderer, &mut state)?;
+        let base = committed_volume(&renderer)?;
+        renderer.send_mouse_down(
+            handle[0],
+            handle[1],
+            MouseEventButton::Main,
+            Modifiers::empty(),
+        );
+        renderer.poll_and_settle();
+        renderer.send_mouse_move(handle[0], handle[1] + dy, MouseEventButtons::Primary);
+        settle_for(&mut renderer, Duration::from_millis(100));
+        let during = preview_volume(&renderer)?.is_some();
+        renderer.send_mouse_up(handle[0], handle[1] + dy, MouseEventButton::Main);
+        settle_for(&mut renderer, Duration::from_millis(300));
+        renderer.sync_state_from_mounted(&mut state);
+        let failed = state.toast.as_ref().is_some_and(|(error, _)| *error);
+        let after_preview = preview_volume(&renderer)?.is_some();
+        let volume = committed_volume(&renderer)?;
+        tried.push(format!(
+            "dy={dy} failed={failed} preview_during_drag={during} volume={volume:.3} base={base:.3}"
+        ));
+        if failed {
+            assert!(
+                !after_preview,
+                "a failed release must not leave a preview in the bridge"
+            );
+            assert!(
+                (volume - base).abs() <= 1e-9 * base.abs().max(1.0),
+                "a failed release must leave the base shape: {volume} vs {base}"
+            );
+            return Ok(());
+        }
+    }
+    Err(format!(
+        "no tried distance failed the commit: {}",
+        tried.join("; ")
+    ))
+}
+
+#[test]
+fn presspull_failed_release_clears_the_last_good_preview() -> Result<(), String> {
+    let _serial = serial();
+    let mut tried = Vec::new();
+    for dy in [-400.0_f32, -4000.0, -20000.0] {
+        let mut state = default_launch_state();
+        let (hook, _count) = counting_hook();
+        let mut renderer =
+            PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+        let handle = grab_handle(&mut renderer, &mut state)?;
+        renderer.send_mouse_down(
+            handle[0],
+            handle[1],
+            MouseEventButton::Main,
+            Modifiers::empty(),
+        );
+        renderer.poll_and_settle();
+        renderer.send_mouse_move(handle[0], handle[1] - 6.0, MouseEventButtons::Primary);
+        settle_until(&mut renderer, |r| {
+            preview_volume(r).is_ok_and(|v| v.is_some())
+        })?;
+        renderer.send_mouse_move(handle[0], handle[1] + dy, MouseEventButtons::Primary);
+        settle_for(&mut renderer, Duration::from_millis(100));
+        renderer.send_mouse_up(handle[0], handle[1] + dy, MouseEventButton::Main);
+        settle_for(&mut renderer, Duration::from_millis(300));
+        renderer.sync_state_from_mounted(&mut state);
+        let failed = state.toast.as_ref().is_some_and(|(error, _)| *error);
+        tried.push(format!("dy={dy} failed={failed}"));
+        if !failed {
+            continue;
+        }
+        let after = preview_volume(&renderer)?;
+        assert!(
+            after.is_none(),
+            "a failed release must clear the last good preview from the bridge, still {after:?}"
+        );
+        return Ok(());
+    }
+    Err(format!(
+        "no tried distance failed the commit: {}",
+        tried.join("; ")
+    ))
+}

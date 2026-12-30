@@ -29,16 +29,92 @@ use crate::components::root::{
 };
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
 use crate::document::{export_file_dialog, has_native_file_dialog, open_file_dialog};
+use crate::state::gizmo_preview::{PreviewJob, PreviewRequest, PreviewStep, rebuild_drag_preview};
 use crate::state::{
-    ContextMenuState, DraftingCommand, FilePromptMode, FilePromptState, InspectorPanel,
+    ContextMenuState, DraftingCommand, FilePromptMode, FilePromptState, GizmoMove, InspectorPanel,
     PendingCloseAction, PendingViewCubeClick, PointerButtonKind, PointerDragState, PopupDragMode,
     PopupDragState, StudioState, ViewportLiveSlice, WorkspaceMode, WorkspaceProfile,
 };
 use crate::viewport_bridge::{
-    CalibrViewportWidget, SharedViewportBridge, bridge_size, sync_bridge, sync_bridge_live,
+    CalibrViewportWidget, SharedViewportBridge, bridge_size, clear_bridge_live_preview,
+    sync_bridge, sync_bridge_live,
 };
 
 const RIGHT_CLICK_DRAG_DEADZONE_PX: f64 = 4.0;
+
+/// Drops the job slot of a preview job whose worker was dropped before it reported back.
+#[cfg(not(target_arch = "wasm32"))]
+struct PreviewJobGuard {
+    live: ViewportLiveSlice,
+    id: u64,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Drop for PreviewJobGuard {
+    fn drop(&mut self) {
+        self.live.abandon_preview_job(self.id);
+    }
+}
+
+/// Runs a push/pull preview rebuild on the shared worker and publishes the result to the bridge.
+///
+/// A newer distance that arrives while a job runs replaces the queued request, so at most one
+/// rebuild is in flight and the last distance always gets its own rebuild.
+#[cfg(not(target_arch = "wasm32"))]
+fn dispatch_gizmo_preview(
+    live: ViewportLiveSlice,
+    bridge: SharedViewportBridge,
+    redraw: Arc<dyn ShellProvider>,
+    request: PreviewRequest,
+) {
+    let Some(first) = live.request_preview_job(request) else {
+        return;
+    };
+    let rt = match crate::state::shared_axp_tokio_rt() {
+        Ok(rt) => rt,
+        Err(_) => {
+            live.abandon_preview_job(first.id);
+            return;
+        }
+    };
+    dioxus_native::prelude::spawn(async move {
+        let mut next = Some(first);
+        while let Some(job) = next.take() {
+            let PreviewJob { id, request, store } = job;
+            let guard = PreviewJobGuard {
+                live: live.clone(),
+                id,
+            };
+            let (tx, rx) = tokio::sync::oneshot::channel();
+            rt.spawn_blocking(move || {
+                crate::state::gizmo_preview::hold_preview_job_for_tests();
+                let model = store.as_ref().map(|s| Arc::clone(&s.model));
+                let bodies = rebuild_drag_preview(&request.drag, &request.ctx, model.as_deref());
+                let _ = tx.send(bodies);
+            });
+            let bodies = rx.await.ok().flatten();
+            let step = live.finish_preview_job(id, bodies);
+            drop(guard);
+            sync_bridge_live(&bridge, &live, redraw.as_ref());
+            next = match step {
+                PreviewStep::Next(job) => Some(*job),
+                PreviewStep::Idle | PreviewStep::Published => None,
+            };
+        }
+    });
+}
+
+/// Runs a push/pull preview rebuild on the calling thread on `wasm32`, which has no worker pool.
+#[cfg(target_arch = "wasm32")]
+fn dispatch_gizmo_preview(
+    live: ViewportLiveSlice,
+    bridge: SharedViewportBridge,
+    redraw: Arc<dyn ShellProvider>,
+    request: PreviewRequest,
+) {
+    live.rebuild_preview_sync(request);
+    sync_bridge_live(&bridge, &live, redraw.as_ref());
+}
 
 fn map_mouse_button(btn: Option<MouseButton>) -> Option<PointerButtonKind> {
     match btn {
@@ -422,6 +498,7 @@ pub fn Viewport() -> Element {
     let live_down = viewport_live.clone();
     let live_move = viewport_live.clone();
     let live_up = viewport_live.clone();
+    let redraw_up = redraw_leave.clone();
     let live_cancel = viewport_live.clone();
     let live_leave = viewport_live.clone();
     let live_wheel = viewport_live.clone();
@@ -659,12 +736,27 @@ pub fn Viewport() -> Element {
                     }
                     if live_move.is_gizmo_or_sketch_active(cur.action.is_none()) {
                         if live_move.has_active_gizmo_drag() {
-                            if live_move.update_gizmo_drag_live(coords.x, coords.y) {
-                                sync_bridge_live(&bridge.read(), &live_move, redraw_move.as_ref());
-                                let next_label = live_move.gizmo_dim_label();
-                                if *live_gizmo_dim_label.peek() != next_label {
-                                    live_gizmo_dim_label.set(next_label);
+                            match live_move.move_gizmo_drag_live(coords.x, coords.y) {
+                                GizmoMove::Idle => {}
+                                GizmoMove::Applied => {
+                                    sync_bridge_live(
+                                        &bridge.read(),
+                                        &live_move,
+                                        redraw_move.as_ref(),
+                                    );
                                 }
+                                GizmoMove::Rebuild(request) => {
+                                    dispatch_gizmo_preview(
+                                        live_move.clone(),
+                                        bridge.read().clone(),
+                                        Arc::clone(&redraw_move),
+                                        *request,
+                                    );
+                                }
+                            }
+                            let next_label = live_move.gizmo_dim_label();
+                            if *live_gizmo_dim_label.peek() != next_label {
+                                live_gizmo_dim_label.set(next_label);
                             }
                             return;
                         }
@@ -774,6 +866,7 @@ pub fn Viewport() -> Element {
                         if app.active_gizmo_drag.is_some() {
                             if let Err(err) = app.commit_gizmo_drag() {
                                 app.toast = Some((true, format!("{err}")));
+                                clear_bridge_live_preview(&bridge.read(), redraw_up.as_ref());
                             }
                             sync_bridge(&bridge.read(), &app);
                             live_up.reset_from_state(&app);

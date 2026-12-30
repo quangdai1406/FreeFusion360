@@ -4,8 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use cadr::brep::{FaceId, TessellationLod};
-use calibr::features::EvaluatorConfig;
+use cadr::brep::FaceId;
 use calibr::model::{BodyId, ConfigId, FeatureId};
 use calibr::sketch::{IconCullConfig, Sketch2d, SketchConstraintId, SketchPlane};
 use calibr::view::{
@@ -15,8 +14,11 @@ use calibr::view::{
 use super::core::{orbit_camera_by, pan_camera_by, zoom_camera_by};
 use super::explode::translate_scene_body_delta;
 use super::gizmo::{
-    build_gizmo_patch_with, compute_gizmo_delta, format_length_mm_in_unit,
-    resolve_explode_drag_axis, step_feature_builder_gizmo_drag,
+    compute_gizmo_delta, format_length_mm_in_unit, resolve_explode_drag_axis,
+    step_feature_builder_gizmo_drag,
+};
+use super::gizmo_preview::{
+    PressPullState, PreviewJob, PreviewRequest, PreviewStep, PreviewStore, rebuild_drag_preview,
 };
 use super::picking::{hover_pick_with_bvh, pixel_pick_tolerance_for};
 use super::sketch::{
@@ -183,6 +185,15 @@ fn active_tab_id_for_state(state: &StudioState) -> u64 {
 }
 
 impl ViewportLiveData {
+    /// Returns `true` when the model, sketch, geometry, layout or tab differs from what was synced.
+    fn external_revision_changed(&self, state: &StudioState) -> bool {
+        self.synced_layout_revision != state.layout_revision
+            || self.synced_active_tab_id != active_tab_id_for_state(state)
+            || self.synced_scene_revision != state.scene_revision
+            || self.synced_sketch_revision != state.sketch_revision
+            || self.synced_geometry_revision != state.geometry_revision
+    }
+
     /// Captures an initial [`ViewportLiveData`] snapshot from `state`.
     #[must_use]
     pub fn from_state(state: &StudioState) -> Self {
@@ -260,12 +271,24 @@ pub struct LiveSketchDelta {
     pub hovered_sketch_constraint: Option<SketchConstraintId>,
 }
 
+/// Result of a gizmo drag move: work done now, or a preview rebuild the caller must run.
+#[derive(Clone)]
+pub(crate) enum GizmoMove {
+    /// No gizmo drag is active.
+    Idle,
+    /// The move was applied in full on the calling thread.
+    Applied,
+    /// The delta is applied; the preview rebuild still needs to run.
+    Rebuild(Box<PreviewRequest>),
+}
+
 /// Thread-safe, non-reactive off-VDOM viewport slice provided via Dioxus context (`use_context_provider`)
 /// without subscribing `StudioRoot` or other VDOM components to 60–120 Hz pointer updates.
 #[derive(Clone, Debug)]
 pub struct ViewportLiveSlice {
     data: Arc<Mutex<ViewportLiveData>>,
     revision: Arc<AtomicU64>,
+    press_pull: Arc<Mutex<PressPullState>>,
 }
 
 impl ViewportLiveSlice {
@@ -275,6 +298,7 @@ impl ViewportLiveSlice {
         Self {
             data: Arc::new(Mutex::new(ViewportLiveData::from_state(state))),
             revision: Arc::new(AtomicU64::new(0)),
+            press_pull: Arc::new(Mutex::new(PressPullState::default())),
         }
     }
 
@@ -320,6 +344,9 @@ impl ViewportLiveSlice {
         let Ok(mut data) = self.data.lock() else {
             return;
         };
+        if state.active_gizmo_drag.is_none() {
+            self.invalidate_preview_jobs();
+        }
         let in_2d = state.in_sketch_session()
             || matches!(state.active_profile, WorkspaceProfile::Drafting2d);
         let in_sim = state.workspace == WorkspaceMode::Sim || state.active_sim_collector.is_some();
@@ -345,6 +372,7 @@ impl ViewportLiveSlice {
             return;
         }
         if external_rev_changed {
+            self.invalidate_preview_jobs();
             data.camera_dirty = false;
             data.hover_dirty = false;
             data.sketch_dirty = false;
@@ -477,6 +505,9 @@ impl ViewportLiveSlice {
         let Ok(mut data) = self.data.lock() else {
             return;
         };
+        if state.active_gizmo_drag.is_none() || data.external_revision_changed(state) {
+            self.invalidate_preview_jobs();
+        }
         let preserved_bvh = if data.bvh_geometry_revision == state.geometry_revision {
             state.bvh_cache.clone().or_else(|| data.bvh_cache.clone())
         } else {
@@ -491,6 +522,7 @@ impl ViewportLiveSlice {
         let Some(ref drag) = state.active_gizmo_drag else {
             return;
         };
+        self.invalidate_preview_jobs();
         let fid = state.next_feature_id();
         let deps: Vec<FeatureId> = state
             .latest_feature_id_for_body(drag.target_body)
@@ -795,10 +827,25 @@ impl ViewportLiveSlice {
     }
 
     /// Updates the live gizmo drag delta and stages preview body meshes off-VDOM with zero undo pushes.
+    ///
+    /// Runs the preview rebuild on the calling thread; the viewport pointer move uses
+    /// [`Self::move_gizmo_drag_live`] and runs the rebuild off the UI thread instead.
     pub fn update_gizmo_drag_live(&self, screen_x: f64, screen_y: f64) -> bool {
+        match self.move_gizmo_drag_live(screen_x, screen_y) {
+            GizmoMove::Idle => false,
+            GizmoMove::Applied => true,
+            GizmoMove::Rebuild(request) => {
+                self.rebuild_preview_sync(*request);
+                true
+            }
+        }
+    }
+
+    /// Applies a gizmo drag move: delta, label and handles now, and the preview rebuild deferred.
+    pub(crate) fn move_gizmo_drag_live(&self, screen_x: f64, screen_y: f64) -> GizmoMove {
         let (explode_work, cst_work) = {
             let Ok(mut data) = self.data.lock() else {
-                return false;
+                return GizmoMove::Idle;
             };
             let mm_per_px =
                 pixel_pick_tolerance_for(&data.camera, data.viewport_size, 1.0).max(0.15);
@@ -807,7 +854,7 @@ impl ViewportLiveSlice {
             let unit_label = data.unit_label.clone();
             let data_ref = &mut *data;
             let Some(ref mut drag) = data_ref.active_gizmo_drag else {
-                return false;
+                return GizmoMove::Idle;
             };
             if drag.feature_builder_target.is_some() {
                 let next_val = step_feature_builder_gizmo_drag(
@@ -824,7 +871,7 @@ impl ViewportLiveSlice {
                 data_ref.gizmo_dirty = true;
                 drop(data);
                 self.bump_revision();
-                return true;
+                return GizmoMove::Applied;
             }
             let delta =
                 compute_gizmo_delta(drag.kind, drag.start_screen, screen_x, screen_y, mm_per_px);
@@ -901,55 +948,141 @@ impl ViewportLiveSlice {
                 }
                 self.bump_revision();
             }
-            return true;
+            return GizmoMove::Applied;
         }
 
-        if let Some((drag_snap, ctx)) = cst_work
-            && let Some((patch, _)) = build_gizmo_patch_with(
-                &drag_snap,
-                &drag_snap.base_cst,
-                ctx.next_fid,
-                ctx.deps,
-                ctx.before,
-                ctx.resolved_face_anchor.as_deref(),
-                ctx.resolved_edge_midpoint,
-                ctx.pull_direction,
-            )
-        {
-            let mut preview_doc = drag_snap.base_cst;
-            if preview_doc.apply_patch(&patch).is_ok()
-                && let Ok(eval) = calibr::features::evaluate_document(
-                    &preview_doc,
-                    ctx.active_config_id,
-                    &ctx.active_sketches,
-                    &EvaluatorConfig::default(),
-                )
-            {
-                let mut preview_scene = CadScene::default();
-                for (&bid, body_state) in &eval.bodies {
-                    let mat = ctx
-                        .base_materials
-                        .get(&bid)
-                        .copied()
-                        .unwrap_or_else(DisplayMaterial::aluminum);
-                    let _ = preview_scene.add_solid(
-                        bid,
-                        body_state.name.clone(),
-                        &body_state.solid.model,
-                        body_state.solid.solid,
-                        TessellationLod::Drag,
-                        mat,
-                    );
-                }
-                if let Ok(mut data) = self.data.lock() {
-                    data.preview_bodies = Some(preview_scene.bodies);
-                    self.bump_revision();
-                }
-                return true;
-            }
+        if let Some((drag, ctx)) = cst_work {
+            let token = self.press_pull_token();
+            return GizmoMove::Rebuild(Box::new(PreviewRequest { token, drag, ctx }));
         }
         self.bump_revision();
+        GizmoMove::Applied
+    }
+
+    /// Rebuilds the preview for `request` on the calling thread and publishes it when still current.
+    pub(crate) fn rebuild_preview_sync(&self, request: PreviewRequest) {
+        let store = self.preview_store();
+        let bodies = rebuild_drag_preview(
+            &request.drag,
+            &request.ctx,
+            store.as_ref().map(|s| s.model.as_ref()),
+        );
+        if let Some(bodies) = bodies {
+            self.publish_preview(request.token, bodies);
+        }
+    }
+
+    /// Returns the drag session token that a new preview request must carry.
+    pub(crate) fn press_pull_token(&self) -> u64 {
+        self.press_pull.lock().map_or(0, |pp| pp.token)
+    }
+
+    /// Returns the preview store, opening it on first use.
+    pub(crate) fn preview_store(&self) -> Option<PreviewStore> {
+        self.press_pull
+            .lock()
+            .ok()
+            .and_then(|mut pp| pp.preview_store())
+    }
+
+    /// Makes every preview request and job of earlier drags stale and frees the job slot.
+    pub(crate) fn invalidate_preview_jobs(&self) {
+        if let Ok(mut pp) = self.press_pull.lock() {
+            pp.invalidate();
+        }
+    }
+
+    /// Stores `bodies` as the live drag preview when `token` is still the current drag session.
+    pub(crate) fn publish_preview(&self, token: u64, bodies: BTreeMap<BodyId, SceneBody>) -> bool {
+        if self.press_pull_token() != token {
+            return false;
+        }
+        let Ok(mut data) = self.data.lock() else {
+            return false;
+        };
+        if data.active_gizmo_drag.is_none() {
+            return false;
+        }
+        data.preview_bodies = Some(bodies);
+        data.gizmo_dirty = true;
+        drop(data);
+        self.bump_revision();
         true
+    }
+
+    /// Asks for a preview job for `request`: a free slot starts one, a busy slot keeps only the
+    /// newest request as the follow-up.
+    pub(crate) fn request_preview_job(&self, request: PreviewRequest) -> Option<PreviewJob> {
+        let Ok(mut pp) = self.press_pull.lock() else {
+            return None;
+        };
+        if request.token != pp.token {
+            return None;
+        }
+        if pp.active_job.is_some() {
+            pp.pending = Some(request);
+            return None;
+        }
+        let id = pp.start_job();
+        let store = pp.preview_store();
+        Some(PreviewJob { id, request, store })
+    }
+
+    /// Ends job `id` with its `bodies` (`None` on failure) and says what the worker does next.
+    pub(crate) fn finish_preview_job(
+        &self,
+        id: u64,
+        bodies: Option<BTreeMap<BodyId, SceneBody>>,
+    ) -> PreviewStep {
+        let (token, next) = {
+            let Ok(mut pp) = self.press_pull.lock() else {
+                return PreviewStep::Idle;
+            };
+            if pp.active_job != Some(id) {
+                return PreviewStep::Idle;
+            }
+            let pending = pp.pending.take();
+            let next = match pending {
+                Some(request) if request.token == pp.token => {
+                    let next_id = pp.start_job();
+                    let store = pp.preview_store();
+                    Some(Box::new(PreviewJob {
+                        id: next_id,
+                        request,
+                        store,
+                    }))
+                }
+                _ => {
+                    pp.active_job = None;
+                    None
+                }
+            };
+            (pp.token, next)
+        };
+        let published = bodies.is_some_and(|bodies| self.publish_preview(token, bodies));
+        match (next, published) {
+            (Some(job), _) => PreviewStep::Next(job),
+            (None, true) => PreviewStep::Published,
+            (None, false) => PreviewStep::Idle,
+        }
+    }
+
+    /// Returns `true` while a preview rebuild job holds the slot.
+    #[cfg(test)]
+    pub(crate) fn preview_job_in_flight(&self) -> bool {
+        self.press_pull
+            .lock()
+            .is_ok_and(|pp| pp.active_job.is_some())
+    }
+
+    /// Frees the slot when job `id` ends without a result, such as a dropped or panicked worker.
+    pub(crate) fn abandon_preview_job(&self, id: u64) {
+        if let Ok(mut pp) = self.press_pull.lock()
+            && pp.active_job == Some(id)
+        {
+            pp.active_job = None;
+            pp.pending = None;
+        }
     }
 
     /// Captures dirty overrides for `sync_bridge_live` without holding `self.data` across bridge locks.

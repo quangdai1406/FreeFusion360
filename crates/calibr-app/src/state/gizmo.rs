@@ -1344,10 +1344,46 @@ impl StudioState {
             }
             return Ok(false);
         };
+        self.check_gizmo_patch_evaluates(&patch)?;
         self.apply_cst_patch(patch, label.clone())?;
         self.refresh_gizmo_handles();
         self.toast = Some((false, format!("Committed {label}")));
         Ok(true)
+    }
+
+    /// Evaluates `patch` on a copy of the base document, so a failing release leaves the document
+    /// and the scene as they were. Uses the session checkpoint cache, so `apply_cst_patch` reuses
+    /// the checkpoints this evaluation wrote.
+    fn check_gizmo_patch_evaluates(&mut self, patch: &CstPatch) -> Result<(), AppError> {
+        let mut patch = patch.clone();
+        self.add_rollback_cursor(&mut patch);
+        let mut doc = self.history.doc.clone();
+        doc.apply_patch(&patch)?;
+        if doc.features().is_empty() {
+            return Ok(());
+        }
+        let active_sketches = self.active_sketches_map();
+        let cfg = EvaluatorConfig::default();
+        match self.ensure_cache_store() {
+            Some(store) => {
+                let _ = calibr::features::evaluate_document_with_store(
+                    &doc,
+                    self.active_config_id,
+                    &active_sketches,
+                    &store,
+                    &cfg,
+                )?;
+            }
+            None => {
+                let _ = calibr::features::evaluate_document(
+                    &doc,
+                    self.active_config_id,
+                    &active_sketches,
+                    &cfg,
+                )?;
+            }
+        }
+        Ok(())
     }
 
     /// Applies the active `InspectorPanel::DirectEdit` via a real `CstPatch` (`InsertFeature`)

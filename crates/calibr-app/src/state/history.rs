@@ -56,18 +56,8 @@ impl StudioState {
             .and_then(|idx| features.get(idx + 1).map(|f| f.id))
     }
 
-    /// Applies a real `CstPatch` to `self.history.doc`, syncs UI parameters, and triggers live regen
-    /// through `evaluate_document_with_store` when features are present.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`AppError`] if the patch or live parametric evaluation fails.
-    pub fn apply_cst_patch(
-        &mut self,
-        mut patch: CstPatch,
-        label: impl Into<String>,
-    ) -> Result<(), AppError> {
-        self.ensure_history_seeded();
+    /// Adds the rollback-cursor step `apply_cst_patch` applies, so a pre-check evaluates the same document.
+    pub(super) fn add_rollback_cursor(&self, patch: &mut CstPatch) {
         let has_rollback =
             self.rollback_index.is_some() || self.history.doc.header().rollback.is_some();
         let has_explicit_cursor = patch
@@ -83,6 +73,21 @@ impl StudioState {
                 patch.ops.push(PatchOp::SetRollbackCursor(Some(fid)));
             }
         }
+    }
+
+    /// Applies a real `CstPatch` to `self.history.doc`, syncs UI parameters, and triggers live regen
+    /// through `evaluate_document_with_store` when features are present.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AppError`] if the patch or live parametric evaluation fails.
+    pub fn apply_cst_patch(
+        &mut self,
+        mut patch: CstPatch,
+        label: impl Into<String>,
+    ) -> Result<(), AppError> {
+        self.ensure_history_seeded();
+        self.add_rollback_cursor(&mut patch);
         let had_ops = !patch.is_empty();
         self.history.apply_patch(patch, label)?;
         if had_ops {
