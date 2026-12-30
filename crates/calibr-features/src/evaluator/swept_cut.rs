@@ -34,13 +34,8 @@ pub(super) fn refuse_swept_cut(
     )))
 }
 
-/// Updates `swept` for what `out` creates, merges and removes; call before `out` changes `slots`.
-pub(super) fn track_swept_bodies(
-    op: &FeatureOp,
-    out: &EvalOutput,
-    slots: &BTreeMap<BodyId, LiveBodySlot>,
-    swept: &mut BTreeSet<BodyId>,
-) {
+/// Updates `swept` for what `out` creates, merges and removes; call before later features read `swept`.
+pub(super) fn track_swept_bodies(op: &FeatureOp, out: &EvalOutput, swept: &mut BTreeSet<BodyId>) {
     let any = |bodies: &[BodyId]| bodies.iter().any(|body| swept.contains(body));
     let marked: Vec<BodyId> = match op {
         FeatureOp::Pipe(_) | FeatureOp::Coil(_) => {
@@ -49,20 +44,17 @@ pub(super) fn track_swept_bodies(
         FeatureOp::Boolean(b) if b.op != BooleanKind::Difference && any(&[b.tool_body]) => {
             vec![b.target_body]
         }
-        FeatureOp::Group(_) => out
-            .group_members
-            .iter()
-            .filter(|(_, member)| swept.contains(member))
-            .map(|&(body, _)| body)
-            .collect(),
         FeatureOp::SurfaceKnit(knit) if any(&knit.source_bodies) => vec![knit.body],
         FeatureOp::SplitBody(split) if any(&[split.target_body]) => vec![split.new_body],
-        _ => pattern_view(op).map_or_else(Vec::new, |(_, view)| view.marked(out, slots, swept)),
+        _ => out
+            .body_sources
+            .iter()
+            .filter(|(_, input)| swept.contains(input))
+            .map(|&(body, _)| body)
+            .collect(),
     };
-    if let FeatureOp::Group(group) = op {
-        for body in &group.target_bodies {
-            swept.remove(body);
-        }
+    for (body, _) in &out.body_sources {
+        swept.remove(body);
     }
     for body in &out.removed_bodies {
         swept.remove(body);
@@ -123,10 +115,6 @@ impl PatternView<'_> {
             .chain(self.extra_bodies.iter().copied())
     }
 
-    fn merges(&self) -> bool {
-        matches!(self.target, FeatureTargetBody::MergeInto(_))
-    }
-
     fn cut_body(
         &self,
         ops: &BTreeMap<FeatureId, FeatureOp>,
@@ -134,7 +122,7 @@ impl PatternView<'_> {
         swept: &BTreeSet<BodyId>,
     ) -> Option<BodyId> {
         let target = extrude_target_body_id(self.target);
-        let subtracts = self.subtract && self.merges();
+        let subtracts = self.subtract && matches!(self.target, FeatureTargetBody::MergeInto(_));
         if slots.contains_key(&target) {
             let cuts_features = self.source_features.iter().any(|id| match ops.get(id) {
                 Some(FeatureOp::Extrude(extrude)) => extrude.cut,
@@ -148,43 +136,11 @@ impl PatternView<'_> {
             let cuts_new_copy = subtracts
                 && self.source_features.is_empty()
                 && swept.contains(&self.source_body)
-                && self.extra_bodies.iter().any(|&body| body != target);
+                && self
+                    .extra_bodies
+                    .iter()
+                    .any(|&body| body != target && body != self.source_body);
             cuts_new_copy.then_some(target)
         }
-    }
-
-    fn marked(
-        &self,
-        out: &EvalOutput,
-        slots: &BTreeMap<BodyId, LiveBodySlot>,
-        swept: &BTreeSet<BodyId>,
-    ) -> Vec<BodyId> {
-        let target = extrude_target_body_id(self.target);
-        let merges_into_live =
-            self.merges() && target != self.source_body && slots.contains_key(&target);
-        let source_lands_on_target = self.source_features.is_empty() && !merges_into_live;
-        let mut from_swept = false;
-        let mut marked = Vec::new();
-        for body in &out.updated_bodies {
-            if body.name.is_none() {
-                from_swept = if body.id == target && source_lands_on_target {
-                    swept.contains(&self.source_body)
-                } else {
-                    swept.contains(&body.id)
-                };
-            }
-            if from_swept {
-                marked.push(body.id);
-            }
-        }
-        if self.merges()
-            && !self.subtract
-            && self
-                .copied_bodies()
-                .any(|body| body != target && swept.contains(&body))
-        {
-            marked.push(target);
-        }
-        marked
     }
 }

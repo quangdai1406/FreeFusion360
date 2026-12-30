@@ -57,14 +57,14 @@
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: decodes the checkpoint byte payload back into an EvalOutput",
-      "what": "Parses the JSON into CachedEvalOutput, rebuilds each body's solid with decode_kernel_solid and its history with decode_history using that body's remap, decodes emitted histories with an empty remap, and copies the remaining fields back. An entry without group_members does not decode and counts as a miss.",
+      "what": "Parses the JSON into CachedEvalOutput, rebuilds each body's solid with decode_kernel_solid and its history with decode_history using that body's remap, decodes emitted histories with an empty remap, and copies the remaining fields back. An entry without body_sources does not decode and counts as a miss.",
       "why": "Restores a cached evaluation result from ModelStore bytes.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "The evaluator would receive a body or history that does not match what was stored.",
       "gotchas": "Emitted histories are decoded with an empty remap, so their references come back as synthesized ids rather than solid entities.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c75eadff3e68ecd"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::decode_history": {
       "id": "crates/calibr-features/src/checkpoint.rs:1307",
@@ -155,14 +155,14 @@
       "layer": 0,
       "file": "crates/calibr-features/src/checkpoint.rs",
       "character": "helper: encodes an EvalOutput into the checkpoint byte payload",
-      "what": "Encodes each updated body's solid with encode_kernel_solid and its histories with the solid's id maps. Emitted histories are encoded against empty id maps. Copies the remaining fields (datum planes and axes, sheet models, tapped hole) by clone, then serializes the DTO to JSON bytes. group_members is stored too.",
+      "what": "Encodes each updated body's solid with encode_kernel_solid and its histories with the solid's id maps. Emitted histories are encoded against empty id maps. Copies the remaining fields (datum planes and axes, sheet models, tapped hole) by clone, then serializes the DTO to JSON bytes. body_sources is stored too.",
       "why": "ModelStore keeps evaluation results as bytes, so the output must round-trip through this payload.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "A cached evaluation would be reloaded with missing or wrong bodies.",
       "gotchas": "Emitted histories use empty id maps, so every entity reference in them is encoded as Raw and decodes to a synthesized id. Serialization failure is reported as InvalidParameter.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c75eadff3e68ecd"
+      "file_sha16": "313e22ba3121aad3"
     },
     "calibr-features::checkpoint::encode_history": {
       "id": "crates/calibr-features/src/checkpoint.rs:1121",
@@ -1030,7 +1030,7 @@
       "if_broken": "Features would run before their inputs or in an unsafe order, and cached results would be wrong.",
       "gotchas": "A failed cache write is ignored (the put result is discarded). A cache payload that fails to decode is treated as a miss without any message. Tapped holes are not removed when their body is removed. A dependency cycle or a stuck wave returns DependencyCycle.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "bc325cef17e27dba"
+      "file_sha16": "0c6e4021b42e51b1"
     },
     "calibr-features::evaluator::eval::evaluate_document": {
       "id": "crates/calibr-features/src/evaluator/eval.rs:56",
@@ -1303,14 +1303,14 @@
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/features.rs",
       "character": "evaluator: group feature that unions solid bodies and subtracts hole bodies",
-      "what": "Rejects an empty target list, surface bodies, and a group with no solid body. Solid bodies are merged into clusters by bounding box overlap with kernel_boolean_multi, one union per overlap. Each hole body is subtracted from every overlapping cluster. The cluster that carries the group body id keeps the group name. Other merged bodies are removed. It also reports group_members: which input body ended up in which output.",
+      "what": "Rejects an empty target list, surface bodies, and a group with no solid body. Solid bodies are merged into clusters by bounding box overlap with kernel_boolean_multi, one union per overlap. Each hole body is subtracted from every overlapping cluster. The cluster that carries the group body id keeps the group name. Other merged bodies are removed. It also reports body_sources: which input body ended up in which output.",
       "why": "Implements the Group feature, which combines several bodies into one.",
       "ux": "Not verified.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "Bodies would be merged or left separate by mistake, or hole bodies would not be cut.",
       "gotchas": "If no cluster carries the group body id, the first cluster is given that id and the group name. That can rename an unrelated body. A union that leaves several solids keeps the cluster separate without a message.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "61dcd8741128a8b3"
+      "file_sha16": "8ef3f0d50dbe83d9"
     },
     "calibr-features::evaluator::features::eval_revolve_feature": {
       "id": "crates/calibr-features/src/evaluator/features.rs:1425",
@@ -2115,14 +2115,14 @@
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/patterns.rs",
       "character": "helper: runs a pattern over each body and writes the results to the working slots",
-      "what": "For each body it works out the target, which merges into another body only when the target is different, and then runs the pattern closure with the merge flag. It calls finalize_pattern_target, removes bodies the result marks as removed, and updates or inserts the slot for each updated body. The next auto body id is kept at least one past any id used. Histories are gathered in combined.",
+      "what": "For each body it works out the target, which merges into another body only when the target is different, and then runs the pattern closure with the merge flag. It calls finalize_pattern_target, removes bodies the result marks as removed, and updates or inserts the slot for each updated body. The next auto body id is kept at least one past any id used. Histories are gathered in combined. It also records body_sources: which input body each output was made from.",
       "why": "Shared loop for linear, circular and mirror patterns over one or more bodies.",
       "ux": "Not visible.",
       "when": "Resolved callers: 3 (see calls.csv).",
       "if_broken": "Bodies could be lost, duplicated, or get auto ids that clash.",
       "gotchas": "Non-primary bodies are always given NewBody targets unless the op target merges into a different body. A body inserted with no name is named Body followed by its id.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e52e819b37923b57"
+      "file_sha16": "200172bb742163b2"
     },
     "calibr-features::evaluator::patterns::build_feature_tool_solids": {
       "id": "crates/calibr-features/src/evaluator/patterns.rs:220",
@@ -2402,7 +2402,7 @@
       "if_broken": "Stale or leftover emitted items could leak between features.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 25 (see calls.csv).",
-      "file_sha16": "1ed4d06caea77d42"
+      "file_sha16": "f2a57c7244a784fc"
     },
     "calibr-features::evaluator::types::EvaluatorConfig::default": {
       "id": "crates/calibr-features/src/evaluator/types.rs:30",
@@ -8506,24 +8506,24 @@
       "if_broken": "A hole on a pipe or coil would give a wrong body.",
       "gotchas": "Extrude, revolve and boolean cuts are not refused.",
       "cases": "Tested in tests/swept_cut.rs.",
-      "file_sha16": "5a6cb2eddeb98c52"
+      "file_sha16": "5c3494e5893083ff"
     },
     "calibr-features::evaluator::swept_cut::track_swept_bodies": {
       "id": "crates/calibr-features/src/evaluator/swept_cut.rs:38",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
       "character": "bookkeeping",
-      "what": "Adds bodies that take in coil or pipe geometry (create, union, intersection, group, knit, split, copy) and drops removed ones.",
+      "what": "Adds bodies that take in coil or pipe geometry (create, union, intersection, group, knit, split, pattern copy or merge) and drops removed ones. Groups and patterns are followed through body_sources.",
       "why": "The refusal needs to follow the geometry into other body ids.",
       "ux": "Error message only.",
       "when": "Called during regeneration.",
       "if_broken": "A copy or union of a pipe would slip past the refusal.",
       "gotchas": "A difference with a coil or pipe tool does not mark the target.",
       "cases": "Tested in tests/swept_cut.rs.",
-      "file_sha16": "5a6cb2eddeb98c52"
+      "file_sha16": "5c3494e5893083ff"
     },
     "calibr-features::evaluator::swept_cut::pattern_view": {
-      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:81",
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:73",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
       "character": "helper",
@@ -8534,10 +8534,10 @@
       "if_broken": "One pattern kind would skip the rule.",
       "gotchas": "Mirror has no subtract flag.",
       "cases": "Tested in tests/swept_cut.rs.",
-      "file_sha16": "5a6cb2eddeb98c52"
+      "file_sha16": "5c3494e5893083ff"
     },
     "calibr-features::evaluator::swept_cut::copied_bodies": {
-      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:118",
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:110",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
       "character": "helper",
@@ -8548,10 +8548,10 @@
       "if_broken": "Marks and refusals would use the wrong sources.",
       "gotchas": "None.",
       "cases": "Tested in tests/swept_cut.rs.",
-      "file_sha16": "5a6cb2eddeb98c52"
+      "file_sha16": "5c3494e5893083ff"
     },
     "calibr-features::evaluator::swept_cut::cut_body": {
-      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:130",
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:118",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
       "character": "guard",
@@ -8562,35 +8562,7 @@
       "if_broken": "Cut patterns would pass, or copies would be refused.",
       "gotchas": "subtract cuts only with a merge target that differs from the source.",
       "cases": "Tested in tests/swept_cut.rs.",
-      "file_sha16": "5a6cb2eddeb98c52"
-    },
-    "calibr-features::evaluator::swept_cut::marked": {
-      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:156",
-      "layer": 2,
-      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
-      "character": "bookkeeping",
-      "what": "Finds the pattern outputs copied from a swept source.",
-      "why": "Copies get new ids.",
-      "ux": "Error message only.",
-      "when": "Called during regeneration.",
-      "if_broken": "A copy of a pipe could be holed.",
-      "gotchas": "Copies follow the unnamed output of their source in output order.",
-      "cases": "Tested in tests/swept_cut.rs.",
-      "file_sha16": "5a6cb2eddeb98c52"
-    },
-    "calibr-features::evaluator::swept_cut::merges": {
-      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:126",
-      "layer": 2,
-      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
-      "character": "helper",
-      "what": "True when the pattern target is a merge target.",
-      "why": "Only a merge target can be subtracted from or unioned into.",
-      "ux": "Error message only.",
-      "when": "Called during regeneration.",
-      "if_broken": "Copies would be refused, or cuts would pass.",
-      "gotchas": "None.",
-      "cases": "Tested in tests/swept_cut.rs.",
-      "file_sha16": "5a6cb2eddeb98c52"
+      "file_sha16": "5c3494e5893083ff"
     }
   }
 }

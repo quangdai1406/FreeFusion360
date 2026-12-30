@@ -183,7 +183,7 @@ pub(super) fn eval_group_feature(
     let group_name = (!g.name.trim().is_empty()).then(|| g.name.clone());
     let mut updated_bodies = Vec::with_capacity(clusters.len());
     let mut kept_ids = BTreeSet::new();
-    let mut group_members = Vec::new();
+    let mut body_sources = Vec::new();
     for (idx, cl) in clusters.into_iter().enumerate() {
         let (id, name) = if idx == primary_idx {
             (g.body, group_name.clone())
@@ -191,7 +191,7 @@ pub(super) fn eval_group_feature(
             (cl.body_id, None)
         };
         kept_ids.insert(id);
-        group_members.extend(cl.members.iter().map(|&member| (id, member)));
+        body_sources.extend(cl.members.iter().map(|&member| (id, member)));
         updated_bodies.push(UpdatedBody {
             id,
             name,
@@ -209,7 +209,7 @@ pub(super) fn eval_group_feature(
     Ok(EvalOutput {
         updated_bodies,
         removed_bodies,
-        group_members,
+        body_sources,
         emitted_histories,
         ..EvalOutput::empty(fid)
     })

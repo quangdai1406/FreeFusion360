@@ -740,7 +740,7 @@ fn evaluate_dag_waves(
             let fid = out.feature_id;
             let op = ops.get(&fid).ok_or(FeatureError::MissingFeature(fid))?;
             refuse_body_loss(op, &out, &slots, &body_names)?;
-            track_swept_bodies(op, &out, &slots, &mut swept_bodies);
+            track_swept_bodies(op, &out, &mut swept_bodies);
             warnings.extend(out.warnings);
             let key_hash = wave_cp_keys
                 .get(&fid)

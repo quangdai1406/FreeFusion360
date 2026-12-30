@@ -349,3 +349,35 @@ fn a_pipe_as_tool_or_copied_extra_body_does_not_block_a_box() -> TestResult {
     evaluate(&extra)?;
     Ok(())
 }
+
+#[test]
+fn a_copy_follows_the_body_it_was_copied_from() -> TestResult {
+    let cut = feature(1, "box", 1, BOX)
+        + &feature(2, "pipe", 2, FAR_PIPE)
+        + &feature(3, "hole", 1, BOX_HOLE);
+    let extras = "source_features = 3\ntarget = 1\nextra_bodies = [2, 1]\nseparate_bodies = true\ndirection = [1, 0, 0]\nspacing = 10 mm\ncount = 2";
+    let pattern = cut + &feature(4, "linear_pattern", 1, extras);
+    let box_copy = pattern.clone()
+        + &feature(5, "group", 3, "bodies = [6]")
+        + &feature(
+            6,
+            "hole",
+            3,
+            "entry_point = [30 mm, 8 mm, 10 mm]\ndirection = [0, 0, -1]\ndiameter = 3 mm\ndepth = 4 mm",
+        );
+    evaluate(&box_copy)?;
+    let pipe_copy =
+        pattern + &feature(5, "group", 3, "bodies = [5]") + &feature(6, "hole", 3, BOX_HOLE);
+    assert_refused(&pipe_copy, "hole", 6, 3)?;
+    let merged_then_copied = feature(1, "box", 1, BOX)
+        + &feature(2, "pipe", 2, PIPE)
+        + &feature(
+            3,
+            "linear_pattern",
+            1,
+            "source = 2\ntarget = 1\nmerge = true\nextra_bodies = 1\nseparate_bodies = true\ndirection = [0, 1, 0]\nspacing = 10 mm\ncount = 2",
+        )
+        + &feature(4, "group", 3, "bodies = [5]")
+        + &feature(5, "hole", 3, BOX_HOLE);
+    assert_refused(&merged_then_copied, "hole", 5, 3)
+}

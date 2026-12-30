@@ -195,8 +195,8 @@ pub(crate) struct EvalOutput {
     pub(crate) feature_id: FeatureId,
     pub(crate) updated_bodies: Vec<UpdatedBody>,
     pub(crate) removed_bodies: Vec<BodyId>,
-    /// `(output, input)` pairs: which grouped input ended up in which output body.
-    pub(crate) group_members: Vec<(BodyId, BodyId)>,
+    /// `(output, input)` pairs: which input of a group or pattern ended up in which output body.
+    pub(crate) body_sources: Vec<(BodyId, BodyId)>,
     pub(crate) emitted_histories: Vec<EvolutionHistory>,
     pub(crate) emitted_datum_plane: Option<DatumPlane>,
     pub(crate) emitted_datum_axis: Option<DatumAxis>,
@@ -214,7 +214,7 @@ impl EvalOutput {
             feature_id,
             updated_bodies: Vec::new(),
             removed_bodies: Vec::new(),
-            group_members: Vec::new(),
+            body_sources: Vec::new(),
             emitted_histories: Vec::new(),
             emitted_datum_plane: None,
             emitted_datum_axis: None,
