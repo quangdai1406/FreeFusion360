@@ -5291,7 +5291,7 @@
       "file_sha16": "32c959ce1c6e57c7"
     },
     "calibr-app::state::core::StudioState::active_automation_snapshot": {
-      "id": "crates/calibr-app/src/state/core.rs:1279",
+      "id": "crates/calibr-app/src/state/core.rs:1286",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: automation snapshot of the current studio state",
@@ -5302,7 +5302,7 @@
       "if_broken": "Automation would see a wrong state.",
       "gotchas": "Not verified: its caller, since calls.csv has none.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::active_body_id": {
       "id": "crates/calibr-app/src/state/core.rs:606",
@@ -5316,7 +5316,7 @@
       "if_broken": "A command acts on the wrong body.",
       "gotchas": "The fallback BodyId 1 is returned silently when the document has no bodies at all, which may refer to a body that does not exist.",
       "cases": "Resolved callers: 42 (start_gizmo_drag_for_handle x2, Inspector, active_measure_mass_properties, run_live_measure, run_live_dfm, cycle_active_body_appearance, and others).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::active_switcher_workspace": {
       "id": "crates/calibr-app/src/state/core.rs:365",
@@ -5330,10 +5330,10 @@
       "if_broken": "The switcher highlights the wrong workspace.",
       "gotchas": "A session whose return workspace is Sketch maps to Part; the return value never names Sketch.",
       "cases": "Resolved callers: 2 (WorkspaceRail, enter_sketch_session).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::active_workspace_snapshot": {
-      "id": "crates/calibr-app/src/state/core.rs:1271",
+      "id": "crates/calibr-app/src/state/core.rs:1278",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: viewport snapshot of the current workspace",
@@ -5344,7 +5344,7 @@
       "if_broken": "A stale or wrong snapshot would show in the viewport bridge.",
       "gotchas": "Not verified: its caller, since calls.csv has none.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::apply_resolved_theme": {
       "id": "crates/calibr-app/src/state/core.rs:205",
@@ -5358,10 +5358,10 @@
       "if_broken": "The theme and the scene differ, or the exploded trail colours are out of date.",
       "gotchas": "The early return checks both fields, so a mismatch in only one of them still updates both. The witness line colour is only updated when the exploded view is on.",
       "cases": "Resolved callers: 6 (GlobalShortcutsHost x2, tests x2, set_theme_preference, toggle_theme, with_start_hub, compile_trajectory).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::body_bounding_box": {
-      "id": "crates/calibr-app/src/state/core.rs:751",
+      "id": "crates/calibr-app/src/state/core.rs:753",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: axis-aligned bounding box of one body from its welded mesh",
@@ -5372,7 +5372,7 @@
       "if_broken": "A wrong box gives a wrong feature size or position.",
       "gotchas": "Only the first axis is checked for finiteness; the other two are not checked. A body with no points returns None.",
       "cases": "Resolved callers: 5 (append_standard_hole_feature, append_shell_feature, append_shell_feature_on, apply_feature_builder, resolve_sheet_edge_from_point).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::bump_geometry_revision": {
       "id": "crates/calibr-app/src/state/core.rs:66",
@@ -5386,7 +5386,7 @@
       "if_broken": "A missed cache clear shows stale mass or collision results.",
       "gotchas": "The sketch revision is bumped only when the wireframe lines were not empty. Cache clears here do not cover every cache in the state (not verified).",
       "cases": "Resolved callers: 27 (scrub_motion_step, restore_motion_baseline, drop_body_to_build_plate x2, assembly_remove_mate, and others).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::bump_layout_revision": {
       "id": "crates/calibr-app/src/state/core.rs:88",
@@ -5400,7 +5400,7 @@
       "if_broken": "A missed bump keeps a stale layout.",
       "gotchas": "Does not touch the scene or sketch revisions.",
       "cases": "Resolved callers: 15 (open_assembly_bom, open_assembly_interference, new_document_tab, set_viewport_size, switch_document_tab, close_document_tab_force).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::bump_scene_revision": {
       "id": "crates/calibr-app/src/state/core.rs:53",
@@ -5414,7 +5414,7 @@
       "if_broken": "A missed bump keeps a stale scene on screen until the next change.",
       "gotchas": "Saturating add: after u64 max the counter stops changing, so later changes would not be seen (not reachable in practice).",
       "cases": "Resolved callers: 65 (apply_fea_post_settings x6, dispatch_action_as x5, flush_to_state x3, InspectBrowser x2, toggle_section_plane x2, copilot_discard_pending_patch x2, and others).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::bump_sketch_revision": {
       "id": "crates/calibr-app/src/state/core.rs:82",
@@ -5428,7 +5428,7 @@
       "if_broken": "A missed bump leaves a stale sketch on screen.",
       "gotchas": "Every call also bumps the scene revision, so the scene is always marked changed with the sketch.",
       "cases": "Resolved callers: 74 (SimBrowser x7, sketch_pointer_down x7, PhysicsCallbacks::new x6, dispatch_action_as x4, cancel_gizmo_drag x3, cancel_sketch_draw_or_tool x3, and others).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::bvh_build_count": {
       "id": "crates/calibr-app/src/state/core.rs:94",
@@ -5442,10 +5442,10 @@
       "if_broken": "A wrong value would mislead a test about rebuild counts.",
       "gotchas": "Not verified: where the counter is incremented (not in this function).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::capture_active_tab_snapshot": {
-      "id": "crates/calibr-app/src/state/core.rs:845",
+      "id": "crates/calibr-app/src/state/core.rs:847",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "helper: copies the live document state into a snapshot",
@@ -5456,7 +5456,7 @@
       "if_broken": "A missing field would be lost when switching tabs.",
       "gotchas": "Every clone is a full copy of the state, so a switch costs time in proportion to the document size. Fields not on the snapshot are not saved (not verified against the struct).",
       "cases": "Resolved callers: 1 (suspend_active_tab).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::clear_sim_ui_on_workspace_switch": {
       "id": "crates/calibr-app/src/state/core.rs:334",
@@ -5470,10 +5470,10 @@
       "if_broken": "Simulation overlays stay on screen after leaving Sim.",
       "gotchas": "If the previous workspace was not Sim and no setup was open, the overlays are not cleared; the check is made with prev_workspace before it is changed.",
       "cases": "Resolved callers: 1 (StudioState::set_workspace).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::close_document_tab": {
-      "id": "crates/calibr-app/src/state/core.rs:1228",
+      "id": "crates/calibr-app/src/state/core.rs:1235",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: closes a document tab, asking first when it is dirty",
@@ -5484,10 +5484,10 @@
       "if_broken": "A document closes with unsaved changes, or the prompt does not appear.",
       "gotchas": "A false return means either the index was bad or the prompt was opened; the caller cannot tell which from the return value alone.",
       "cases": "Resolved callers: 1 (trigger_close_document_tab).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::close_document_tab_force": {
-      "id": "crates/calibr-app/src/state/core.rs:1247",
+      "id": "crates/calibr-app/src/state/core.rs:1254",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: closes a document tab without asking",
@@ -5498,7 +5498,7 @@
       "if_broken": "The wrong tab is removed or the active document is wrong after close.",
       "gotchas": "Closing the first tab while active moves to tab index 1 (the second tab), which is only valid because the function has already checked that more than one tab exists. The switch result is discarded with let _.",
       "cases": "Resolved callers: 2 (finish_save_and_pending_close, close_document_tab).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::cycle_profile": {
       "id": "crates/calibr-app/src/state/core.rs:518",
@@ -5512,10 +5512,10 @@
       "if_broken": "The profile does not advance.",
       "gotchas": "None beyond set_profile.",
       "cases": "Resolved callers: 1 (dispatch_action_as).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::cycle_ui_zoom_percent": {
-      "id": "crates/calibr-app/src/state/core.rs:792",
+      "id": "crates/calibr-app/src/state/core.rs:794",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: moves to the next interface zoom preset",
@@ -5526,21 +5526,21 @@
       "if_broken": "The size does not advance through the presets.",
       "gotchas": "None beyond set_ui_zoom_percent.",
       "cases": "Resolved callers: 2 (dispatch_action_as, execute_palette_command).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::dismiss_overlays": {
       "id": "crates/calibr-app/src/state/core.rs:673",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: closes all open overlays, prompts and transient state",
-      "what": "Computes whether anything modal or transient is open (drag, draw anchor, palette, popovers, tooltip, dialogs, toast, context menu, prompts, modals, start hub, mention picker, sidebar drag and others). Then cancels the gizmo drag and restores the sketch from an active sketch drag, clears sketch draw and hover state, and closes the palette, popovers, tooltip, dialogs, toast, menus and prompts. Closes the export modal inspector. Then it resets the focus flags, the semantic focus and the export modal inspector. Only if nothing transient was open at the start, it closes the explode panel (when that is the inspector), else the feature builder, else the copilot popup (one of these at most).",
+      "what": "Computes whether anything modal or transient is open (drag, draw anchor, palette, popovers, tooltip, dialogs, a pending feature delete, toast, context menu, prompts, modals, start hub, mention picker, sidebar drag and others). Then cancels the gizmo drag and restores the sketch from an active sketch drag, clears sketch draw and hover state, and closes the palette, popovers, tooltip, dialogs, the pending feature delete, toast, menus and prompts. Closes the export modal inspector. Then it resets the focus flags, the semantic focus and the export modal inspector. Only if nothing transient was open at the start, it closes the explode panel (when that is the inspector), else the feature builder, else the copilot popup (one of these at most).",
       "why": "The Escape key uses this to clear everything at once.",
       "ux": "Shows the open overlays and prompts closed.",
       "when": "Called from the global shortcuts host and from five test functions (one studio renderer test included). Resolved callers: 6 (see calls.csv).",
       "if_broken": "An overlay stays open after Escape, or the wrong panel closes.",
       "gotchas": "The sketch restore from an active sketch drag runs only when a drag exists. The explode, feature builder and copilot branches run only when nothing transient was open at the start, so a panel that is open together with a dialog stays open on the first Escape (read from the code).",
       "cases": "Resolved callers: 6 (GlobalShortcutsHost, and five test functions in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::doc_body_ids": {
       "id": "crates/calibr-app/src/state/core.rs:644",
@@ -5554,10 +5554,10 @@
       "if_broken": "Group or align acts on the wrong set of bodies.",
       "gotchas": "The BodyId 1 fallback may name a body that does not exist when the document is empty.",
       "cases": "Resolved callers: 2 (group_maker_selection, align_maker_selection).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::doc_tab_summaries": {
-      "id": "crates/calibr-app/src/state/core.rs:1031",
+      "id": "crates/calibr-app/src/state/core.rs:1037",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: summaries of all open document tabs",
@@ -5568,10 +5568,10 @@
       "if_broken": "The tab strip shows a wrong title or dirty marker.",
       "gotchas": "Uses id 1 for the empty case, which is the same id that ensure_open_tabs_initialized uses.",
       "cases": "Resolved callers: 2 (compute_ui_tree, TopBar).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::ensure_open_tabs_initialized": {
-      "id": "crates/calibr-app/src/state/core.rs:813",
+      "id": "crates/calibr-app/src/state/core.rs:815",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "helper: makes sure the tab list has one entry for the current document",
@@ -5582,7 +5582,7 @@
       "if_broken": "A tab operation works on a missing tab.",
       "gotchas": "The fallback index reset goes to 0, not to the nearest tab.",
       "cases": "Resolved callers: 4 (new_document_tab, switch_document_tab, close_document_tab, close_document_tab_force).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::enter_sketch_session": {
       "id": "crates/calibr-app/src/state/core.rs:380",
@@ -5596,7 +5596,7 @@
       "if_broken": "Leaving the sketch returns to the wrong workspace.",
       "gotchas": "Calls set_workspace, which keeps an existing sketch session (it does not replace it).",
       "cases": "Resolved callers: 13 (test functions, execute_toolbar_action, and others in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::fit_all": {
       "id": "crates/calibr-app/src/state/core.rs:162",
@@ -5610,7 +5610,7 @@
       "if_broken": "A bad fit leaves the model off screen. An error from scene.fit_all is returned to the caller.",
       "gotchas": "Returns an error from the scene fit before the revisions are bumped, so the view is not refreshed on failure.",
       "cases": "Resolved callers: 19 (dispatch_action_as x2, apply_imported_file_result x2, sample_render_state, populate_scene, shot_a15_dark_realistic_pbr, shot_a16_dark_mold_draft, and others).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::frame_blank_sketch_camera": {
       "id": "crates/calibr-app/src/state/core.rs:322",
@@ -5624,7 +5624,7 @@
       "if_broken": "A sketch opens at the wrong position or scale.",
       "gotchas": "The values are fixed numbers in the body, not tied to the viewport aspect.",
       "cases": "Resolved callers: 2 (sketch_start_with_offset, create_new_document_for_mode).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::frame_finished_sketch_camera": {
       "id": "crates/calibr-app/src/state/core.rs:279",
@@ -5638,10 +5638,10 @@
       "if_broken": "A wrong framing or a view reset.",
       "gotchas": "The radius uses sketch_r times 2.2 (via mul_add with 0.0), so the mul_add is a plain multiply here.",
       "cases": "Resolved callers: 1 (sketch_finish).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::has_any_dirty_tab": {
-      "id": "crates/calibr-app/src/state/core.rs:1215",
+      "id": "crates/calibr-app/src/state/core.rs:1222",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: whether any open document has unsaved changes",
@@ -5652,7 +5652,7 @@
       "if_broken": "The app closes with unsaved work, or warns about none.",
       "gotchas": "The active tab is read from the live dirty flag, not from its entry.",
       "cases": "Resolved callers: 1 (GlobalShortcutsHost).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::in_sketch_session": {
       "id": "crates/calibr-app/src/state/core.rs:359",
@@ -5666,7 +5666,7 @@
       "if_broken": "Sketch controls appear or hide at the wrong time.",
       "gotchas": "Either condition alone is enough, so a session that has ended but still has the Sketch workspace reads as active.",
       "cases": "Resolved callers: 19 (compute_ui_tree x2, visible_tool_labels_for_state x2, GlobalShortcutsHost, Sidebar, StatusBar, execute_toolbar_action).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::invalidate_render_preview_if_active": {
       "id": "crates/calibr-app/src/state/core.rs:59",
@@ -5680,7 +5680,7 @@
       "if_broken": "If it is missed, the render view can show a frame for an old camera.",
       "gotchas": "Only the frame is cleared; the scene revision is not changed here (the caller does that).",
       "cases": "Resolved callers: 10 (set_render_camera_lens, orbit_by, pan_by, zoom_by, fit_all, snap_view and others).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::is_dirty": {
       "id": "crates/calibr-app/src/state/core.rs:106",
@@ -5694,7 +5694,7 @@
       "if_broken": "A wrong value would show an unsaved marker on a clean document, or hide one on a dirty document.",
       "gotchas": "Only the active document is read; other tabs keep their own dirty flag.",
       "cases": "Resolved callers: 6 (doc_tab_summaries, suspend_active_tab, has_any_dirty_tab, close_document_tab, ensure_open_tabs_initialized, sync_active_tab_metadata).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::is_drafting_bar_visible": {
       "id": "crates/calibr-app/src/state/core.rs:552",
@@ -5708,7 +5708,7 @@
       "if_broken": "The drafting bar shows or hides at the wrong time.",
       "gotchas": "Calls in_sketch_session, so a sketch session with the Sketch workspace also shows the bar.",
       "cases": "Resolved callers: 2 (GlobalShortcutsHost, Viewport).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::latest_feature_id_for_body": {
       "id": "crates/calibr-app/src/state/core.rs:626",
@@ -5722,7 +5722,7 @@
       "if_broken": "A new feature is attached after the wrong feature, or a rolled-back feature is used.",
       "gotchas": "A feature with no body is treated as BodyId 1 in the match, so it counts for body 1. A rollback id that is not found falls through to the rollback_index check.",
       "cases": "Resolved callers: 35 (apply_feature_builder x5, surface_boundary_fill_from_refs x2, surface_trim_bodies x2, drop_body_to_build_plate, drop_all_floating_to_build_plate, copilot_run_playbook).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::mesh_rebuild_count": {
       "id": "crates/calibr-app/src/state/core.rs:100",
@@ -5736,10 +5736,10 @@
       "if_broken": "A wrong value would mislead a test about rebuild counts.",
       "gotchas": "Not verified: where the counter is incremented (not in this function).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::new_document_tab": {
-      "id": "crates/calibr-app/src/state/core.rs:1085",
+      "id": "crates/calibr-app/src/state/core.rs:1091",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: creates a new blank document tab and makes it active",
@@ -5750,7 +5750,7 @@
       "if_broken": "The new tab shows the previous document's state.",
       "gotchas": "The next tab id is advanced before the tab is pushed, so an error between them would skip an id (none seen). The fresh snapshot's sheet and drafting defaults are fixed values in the body.",
       "cases": "Resolved callers: 9 (trigger_new_document_tab, and test functions in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::next_body_id": {
       "id": "crates/calibr-app/src/state/core.rs:576",
@@ -5764,7 +5764,7 @@
       "if_broken": "A duplicate body id would merge or overwrite two bodies.",
       "gotchas": "Not reserved, so two calls before an insert return the same id. Features with no body are ignored here.",
       "cases": "Resolved callers: 12 (apply_feature_builder x3, assembly_insert_file x2, insert_hardware_fastener, apply_imported_file_result, append_maker_shape_with_params, append_revolve_feature).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::next_feature_id": {
       "id": "crates/calibr-app/src/state/core.rs:560",
@@ -5778,7 +5778,7 @@
       "if_broken": "A duplicate feature id would corrupt feature lookups.",
       "gotchas": "Only the document and the UI list are checked. The id is not reserved, so two calls before an insert return the same id.",
       "cases": "Resolved callers: 45 (apply_feature_builder x7, drop_body_to_build_plate, drop_all_floating_to_build_plate, copilot_run_playbook, apply_imported_file_result, and one test).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::orbit_by": {
       "id": "crates/calibr-app/src/state/core.rs:119",
@@ -5792,7 +5792,7 @@
       "if_broken": "The view does not update if the scene revision is not bumped.",
       "gotchas": "The camera change itself does not bump the geometry revision, so no mesh rebuild happens (test coverage named in calls.csv).",
       "cases": "Resolved callers: 6 (all are test functions in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::pan_by": {
       "id": "crates/calibr-app/src/state/core.rs:126",
@@ -5806,7 +5806,7 @@
       "if_broken": "The view does not update if the scene revision is not bumped.",
       "gotchas": "Uses the viewport height from viewport_size.1.",
       "cases": "Resolved callers: 3 (test functions in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::publish_activity": {
       "id": "crates/calibr-app/src/state/core.rs:39",
@@ -5820,7 +5820,7 @@
       "if_broken": "A failed publish is silently ignored, so the activity display can stay stale.",
       "gotchas": "The Result from publish is dropped with let _. No error is reported.",
       "cases": "Resolved callers: 6 (dispatch_assistant_turn, dispatch_action_as, apply_compute_result, begin_assistant_optimize_turn, finish_assistant_optimize_turn, sync_bridge).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::restore_3d_camera": {
       "id": "crates/calibr-app/src/state/core.rs:264",
@@ -5834,10 +5834,10 @@
       "if_broken": "The view opens in a wrong or empty framing.",
       "gotchas": "The fit_all error is discarded with let _. The snap_view call already bumps the scene revision, so the bump at the end is a second one.",
       "cases": "Resolved callers: 6 (apply_feature_builder x5 edges, frame_finished_sketch_camera x2 edges, set_workspace, sketch_finish, create_new_document_for_mode, open_sample).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::restore_tab_snapshot": {
-      "id": "crates/calibr-app/src/state/core.rs:924",
+      "id": "crates/calibr-app/src/state/core.rs:927",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "helper: copies a saved snapshot back into the live state",
@@ -5848,10 +5848,10 @@
       "if_broken": "Stale state from the previous document leaks into the new one.",
       "gotchas": "The sketch undo and redo stacks are cleared here, so sketch undo history does not carry over when a tab is restored.",
       "cases": "Resolved callers: 2 (new_document_tab, switch_document_tab).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::save_settings_if_interactive": {
-      "id": "crates/calibr-app/src/state/core.rs:770",
+      "id": "crates/calibr-app/src/state/core.rs:772",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: writes the user settings file when running interactively",
@@ -5862,10 +5862,10 @@
       "if_broken": "Settings are not saved, so the choice is lost on restart.",
       "gotchas": "The save error is dropped with let _, so a failed write is silent. In test builds and wasm builds the function does nothing.",
       "cases": "Resolved callers: 7 (GlobalShortcutsHost x3, set_theme_preference, toggle_theme, set_nav_preset, set_ui_zoom_percent, set_invert_scroll_zoom, per calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_invert_scroll_zoom": {
-      "id": "crates/calibr-app/src/state/core.rs:798",
+      "id": "crates/calibr-app/src/state/core.rs:800",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: sets whether scroll zoom is inverted",
@@ -5876,7 +5876,7 @@
       "if_broken": "The wheel zooms the wrong way.",
       "gotchas": "Not verified: any non-test caller (calls.csv lists only tests).",
       "cases": "Resolved callers: 2 (recent_files_and_studio_preferences_sync_and_roundtrip, zoom_wheel_scroll_up_zooms_in_ignores_zero_and_honors_invert).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_nav_preset": {
       "id": "crates/calibr-app/src/state/core.rs:508",
@@ -5890,7 +5890,7 @@
       "if_broken": "The preset is not saved, so it resets next start.",
       "gotchas": "Settings are saved only when not in tests and automation is off (see save_settings_if_interactive). The return value is the same preset passed in.",
       "cases": "Resolved callers: 3 (dispatch_action_as, and two test functions).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_profile": {
       "id": "crates/calibr-app/src/state/core.rs:491",
@@ -5904,7 +5904,7 @@
       "if_broken": "The palette lists commands for the wrong profile.",
       "gotchas": "The palette is re-filtered only when it is open (the take() is followed by a filter with the old query).",
       "cases": "Resolved callers: 10 (dispatch_action_as, cycle_profile, and test functions in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_shading_mode": {
       "id": "crates/calibr-app/src/state/core.rs:198",
@@ -5918,7 +5918,7 @@
       "if_broken": "The viewport keeps the old shading.",
       "gotchas": "The render preview is not invalidated here (unlike the camera methods).",
       "cases": "Resolved callers: 4 (execute_toolbar_action, dispatch_action_as, toggle_zebra_shading, toggle_curvature_shading).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_theme_preference": {
       "id": "crates/calibr-app/src/state/core.rs:222",
@@ -5932,10 +5932,10 @@
       "if_broken": "A wrong resolved theme for the system preference.",
       "gotchas": "The toast is set even when the theme does not change. Saving is skipped in tests and when automation is on.",
       "cases": "Resolved callers: 2 (theme_preference_and_toggle_keep_ui_scene_and_settings_in_sync x2 edges in the test module, and recent_files_and_studio_preferences_sync_and_roundtrip).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_ui_zoom_percent": {
-      "id": "crates/calibr-app/src/state/core.rs:779",
+      "id": "crates/calibr-app/src/state/core.rs:781",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: sets the interface zoom percent",
@@ -5946,7 +5946,7 @@
       "if_broken": "The interface stays at the wrong size, or the size is not saved.",
       "gotchas": "The toast is set even when the value did not change. The layout revision is bumped only on a real change.",
       "cases": "Resolved callers: 5 (execute_palette_command x4 edges, dispatch_action_as, cycle_ui_zoom_percent, and two tests).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_viewport_size": {
       "id": "crates/calibr-app/src/state/core.rs:111",
@@ -5960,7 +5960,7 @@
       "if_broken": "A missed size update leaves the camera aspect wrong.",
       "gotchas": "A zero width or height is silently ignored, so the stored size can lag the real window.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::set_workspace": {
       "id": "crates/calibr-app/src/state/core.rs:390",
@@ -5974,7 +5974,7 @@
       "if_broken": "A missed reset leaves stale panels or a wrong camera in the new workspace.",
       "gotchas": "Setting the toast to None happens only when the workspace changes. The Drawing rebuild error is discarded with let _. For Render it sets the inspector even when the workspace is already Render (no check of prev_workspace there).",
       "cases": "Resolved callers: 52 (execute_palette_command x8, and test functions in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::snap_view": {
       "id": "crates/calibr-app/src/state/core.rs:172",
@@ -5988,7 +5988,7 @@
       "if_broken": "A wrong view or a view that does not fit the model.",
       "gotchas": "The bounding box can be None for an empty scene; the camera snap receives that as is.",
       "cases": "Resolved callers: 23 (apply_assistant_camera_command x7, positive_quadrant_datum_plane test x3, restore_3d_camera x2, and scene shots).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::snap_view_direction": {
       "id": "crates/calibr-app/src/state/core.rs:180",
@@ -6002,10 +6002,10 @@
       "if_broken": "A wrong view direction.",
       "gotchas": "Not verified: whether the up hint is validated by the camera (not in this function).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::suspend_active_tab": {
-      "id": "crates/calibr-app/src/state/core.rs:1070",
+      "id": "crates/calibr-app/src/state/core.rs:1076",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "helper: saves the active document into its tab entry",
@@ -6016,10 +6016,10 @@
       "if_broken": "A document's unsaved work is lost on switch.",
       "gotchas": "If the previous index is out of range, the snapshot is taken but not stored, and it is dropped (no error).",
       "cases": "Resolved callers: 2 (new_document_tab, switch_document_tab).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::switch_document_tab": {
-      "id": "crates/calibr-app/src/state/core.rs:1193",
+      "id": "crates/calibr-app/src/state/core.rs:1200",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "method: makes another open document tab active",
@@ -6030,10 +6030,10 @@
       "if_broken": "The previous document's state stays on screen under the new tab.",
       "gotchas": "If the target tab has no saved session, the active index changes but the live state is not replaced (read from this function; reachability not verified). The return value is true even in that case.",
       "cases": "Resolved callers: 2 (finish_save_and_pending_close, close_document_tab_force).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::sync_active_tab_metadata": {
-      "id": "crates/calibr-app/src/state/core.rs:829",
+      "id": "crates/calibr-app/src/state/core.rs:831",
       "layer": 3,
       "file": "crates/calibr-app/src/state/core.rs",
       "character": "helper: copies the current document metadata into the active tab entry",
@@ -6044,7 +6044,7 @@
       "if_broken": "The tab strip shows the wrong name or dirty state.",
       "gotchas": "The saved session of the active tab is set to None; that is fine for the active tab, which keeps its live state.",
       "cases": "Resolved callers: 7 (sketch_finish x2, finish_save_and_pending_close, switch_document_tab, close_document_tab_force, set_workspace, save_document).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::sync_automation": {
       "id": "crates/calibr-app/src/state/core.rs:45",
@@ -6058,7 +6058,7 @@
       "if_broken": "Stale automation snapshots if the sync is skipped while automation is on.",
       "gotchas": "The check reads only automation_enabled; the sync takes no argument to say what changed.",
       "cases": "Resolved callers: 13 (apply_compute_result x9 edges, StudioRoot, dispatch_assistant_turn x2 edges, register_mounted_node, InteractiveLaunchApp, plus one test).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::toggle_body_expanded": {
       "id": "crates/calibr-app/src/state/core.rs:250",
@@ -6072,7 +6072,7 @@
       "if_broken": "A body stays collapsed or expanded when it should not.",
       "gotchas": "Does not bump any revision (read from this function), so a redraw depends on the caller.",
       "cases": "Resolved callers: 2 (test function x2 edges; dispatch_action_as in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::toggle_command_palette": {
       "id": "crates/calibr-app/src/state/core.rs:660",
@@ -6086,7 +6086,7 @@
       "if_broken": "The palette does not open or close.",
       "gotchas": "Opening always starts from an empty query, not the last query.",
       "cases": "Resolved callers: 5 (GlobalShortcutsHost, dispatch_action_as, and three test functions).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::toggle_ortho": {
       "id": "crates/calibr-app/src/state/core.rs:537",
@@ -6100,7 +6100,7 @@
       "if_broken": "Ortho does not change, or the toast shows the wrong state.",
       "gotchas": "The toast text names F8 as a fixed string.",
       "cases": "Resolved callers: 3 (GlobalShortcutsHost, dispatch_action_as, execute_palette_command).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::toggle_osnap": {
       "id": "crates/calibr-app/src/state/core.rs:523",
@@ -6114,7 +6114,7 @@
       "if_broken": "OSNAP does not change, or the toast shows the wrong state.",
       "gotchas": "The toast text names F3 as a fixed string.",
       "cases": "Resolved callers: 3 (GlobalShortcutsHost, dispatch_action_as, execute_palette_command).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::toggle_projection": {
       "id": "crates/calibr-app/src/state/core.rs:188",
@@ -6128,7 +6128,7 @@
       "if_broken": "The view stays in the wrong projection.",
       "gotchas": "Only the projection is flipped; the camera position is not changed.",
       "cases": "Resolved callers: 1 (dispatch_action_as).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::toggle_theme": {
       "id": "crates/calibr-app/src/state/core.rs:236",
@@ -6142,7 +6142,7 @@
       "if_broken": "The theme does not flip, or the preference is wrong.",
       "gotchas": "No toast is set, unlike set_theme_preference.",
       "cases": "Resolved callers: 3 (dispatch_action_as, execute_palette_command, and one test).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::toggle_zen_mode": {
       "id": "crates/calibr-app/src/state/core.rs:257",
@@ -6156,7 +6156,7 @@
       "if_broken": "Panels stay hidden or shown incorrectly.",
       "gotchas": "Both revisions are bumped on every toggle.",
       "cases": "Resolved callers: 4 (GlobalShortcutsHost, dispatch_action_as, execute_palette_command, and one test).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::zoom_by": {
       "id": "crates/calibr-app/src/state/core.rs:136",
@@ -6170,7 +6170,7 @@
       "if_broken": "A missed bump leaves the view stale.",
       "gotchas": "The zero check is repeated in zoom_camera_by. The two checks are the same, so the second is redundant.",
       "cases": "Resolved callers: 4 (zoom_wheel, dispatch_drafting_command, and two test functions).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::StudioState::zoom_wheel": {
       "id": "crates/calibr-app/src/state/core.rs:148",
@@ -6184,7 +6184,7 @@
       "if_broken": "Wrong scroll direction if the invert setting is ignored.",
       "gotchas": "Not verified: other callers, since calls.csv lists one test caller.",
       "cases": "Resolved callers: 1 (a test function, 4 call edges in calls.csv).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::orbit_camera_by": {
       "id": "crates/calibr-app/src/state/core.rs:18",
@@ -6198,7 +6198,7 @@
       "if_broken": "A wrong scale makes orbit too fast or too slow.",
       "gotchas": "The scale is a literal in the body, not a named constant.",
       "cases": "Resolved callers: 2 (StudioState::orbit_by, ViewportLiveSlice::orbit_by_live).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::pan_camera_by": {
       "id": "crates/calibr-app/src/state/core.rs:23",
@@ -6212,7 +6212,7 @@
       "if_broken": "A wrong height gives a wrong pan speed.",
       "gotchas": "Only the height is used; the width is not. Pan speed is proportional to the viewport height.",
       "cases": "Resolved callers: 2 (StudioState::pan_by, ViewportLiveSlice::pan_by_live).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::core::zoom_camera_by": {
       "id": "crates/calibr-app/src/state/core.rs:28",
@@ -6226,7 +6226,7 @@
       "if_broken": "A wrong factor gives a wrong zoom step.",
       "gotchas": "The step is fixed per event, so the size of the wheel delta does not change the zoom amount.",
       "cases": "Resolved callers: 2 (StudioState::zoom_by, ViewportLiveSlice::zoom_by_live).",
-      "file_sha16": "32b0a9e61f3c88c2"
+      "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::document_io::StudioState::apply_imported_file_result": {
       "id": "crates/calibr-app/src/state/document_io.rs:168",
@@ -6565,21 +6565,21 @@
       "file_sha16": "1bf4b8737fb61395"
     },
     "calibr-app::state::evaluate::StudioState::active_sketches_map": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:18",
+      "id": "crates/calibr-app/src/state/evaluate.rs:58",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "state helper: builds the name-to-sketch map that the feature evaluator uses to resolve sketch references",
-      "what": "Walks the document features. For each sketch feature whose sketch_json parses as a Sketch2d, it inserts the feature name, and also the cleaned name parameter when that is not empty. If there is an active sketch with at least one segment, it inserts it under 'active_sketch'. It then adds that same active sketch under any sketch feature name not yet in the map, and under any sketch parameter value (trimmed of double quotes) not yet in the map. Returns the map.",
+      "what": "Returns sketches_for_doc applied to the current document and to the active sketch, when one exists. The name rules and the parse rules are in sketches_for_doc.",
       "why": "Lets feature definitions refer to sketches by name, and lets an in-progress sketch stand in for a sketch that is not yet stored.",
       "ux": "Not visible.",
       "when": "Resolved callers: 12 (see calls.csv).",
-      "if_broken": "A sketch feature whose JSON does not parse is skipped in the first pass, then given the active sketch in the second pass, so a broken feature can silently evaluate against the wrong sketch. A wrong map entry changes the geometry that evaluates.",
-      "gotchas": "Parse errors are skipped with no message. The 'sketch' parameter is cleaned with trim_matches on double quotes, not unquote_cst_string, so escaped characters are not decoded. An alias insert can overwrite an earlier entry with the same name without a check.",
+      "if_broken": "See sketches_for_doc: a wrong map entry changes the geometry that evaluates.",
+      "gotchas": "The parse and alias rules are documented on sketches_for_doc, which holds the code after the split.",
       "cases": "Resolved callers: 12 (Inspector, render_sketch_inspector, sync_live_axp_engine_on, evaluate_patched_document, prepare_design_optimize_job, evaluate_and_sync_scene, update_gizmo_drag, surface_loft, surface_sweep, surface_boundary_fill, seed_gizmo_context_from_state, prepare_design_study_input_stamped).",
-      "file_sha16": "72b9847aebe1f04c"
+      "file_sha16": "2c13363e394e72b1"
     },
     "calibr-app::state::evaluate::StudioState::evaluate_and_sync_scene": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:61",
+      "id": "crates/calibr-app/src/state/evaluate.rs:72",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "state method: evaluates the feature document and rebuilds the scene bodies, feature rows and status label from the result",
@@ -6590,10 +6590,10 @@
       "if_broken": "An error from add_shell, add_solid or the pose re-apply returns with ? after the scene bodies were already cleared, so the scene is left partly rebuilt. The pose error is dropped by let _ and is not reported.",
       "gotchas": "The 'Manifold OK' label is set whenever there are no cache hits, but this function does not check the manifold result. The rebuild path resets motion and CAM results on every rebuild, not only when the sketch changed. An open surface with no solid record is added as a solid instead of a shell.",
       "cases": "Resolved callers: 117 (see calls.csv). Verified examples: sync_cam_from_eval, affected_outputs_summary_tracks_mesh_and_drawing_presence test, pending_patch_rejects_empty_hash_doc_mutation_and_config_change test.",
-      "file_sha16": "72b9847aebe1f04c"
+      "file_sha16": "2c13363e394e72b1"
     },
     "calibr-app::state::evaluate::quote_cst_string": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:279",
+      "id": "crates/calibr-app/src/state/evaluate.rs:296",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "helper: quotes a Rust string as a CST string literal",
@@ -6604,10 +6604,10 @@
       "if_broken": "A missing escape would break the document text, since a raw quote or newline ends the literal early.",
       "gotchas": "Only five characters are escaped. Other control characters are written as they are, so a string with them may not round trip exactly.",
       "cases": "Resolved callers: 5 (build_sketch_feature_decl, apply_feature_builder, stage_surface_loft_test_sketches, stage_loft_test_sketches, g2_2_sheet_metal_v2_workflows_bend_overlay_and_flat_dxf test).",
-      "file_sha16": "72b9847aebe1f04c"
+      "file_sha16": "2c13363e394e72b1"
     },
     "calibr-app::state::evaluate::unquote_cst_string": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:296",
+      "id": "crates/calibr-app/src/state/evaluate.rs:313",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "helper: reads a CST string literal back into its plain text",
@@ -6618,7 +6618,7 @@
       "if_broken": "Because it never returns None, a caller that expects None for bad input never sees one. A bad literal is returned with its contents as they are.",
       "gotchas": "The Option return type is always Some, so the error path is never taken. A trailing backslash inside the quotes is dropped. A value that only starts with a quote is returned as the raw text.",
       "cases": "Resolved callers: 2 (evaluate_patched_document, active_sketches_map).",
-      "file_sha16": "72b9847aebe1f04c"
+      "file_sha16": "2c13363e394e72b1"
     },
     "calibr-app::state::explode::StudioState::add_or_update_explode_step": {
       "id": "crates/calibr-app/src/state/explode.rs:318",
@@ -13467,7 +13467,7 @@
       "file_sha16": "e04ab21e3f99a889"
     },
     "calibr-app::state::studio_state::StudioState::blank": {
-      "id": "crates/calibr-app/src/state/studio_state.rs:595",
+      "id": "crates/calibr-app/src/state/studio_state.rs:612",
       "layer": 3,
       "file": "crates/calibr-app/src/state/studio_state.rs",
       "character": "constructor: builds an empty studio state with a blank document",
@@ -13478,24 +13478,24 @@
       "if_broken": "A wrong blank state would open a document that is not empty.",
       "gotchas": "The blank state keeps the default two paper sheets, the default drafting layers and the default show_start_hub value of false, which the code does not set here.",
       "cases": "Resolved callers: 94 (see calls.csv).",
-      "file_sha16": "8d2ef60f8d087f33"
+      "file_sha16": "c215acd0f1bf09a6"
     },
     "calibr-app::state::studio_state::StudioState::default": {
-      "id": "crates/calibr-app/src/state/studio_state.rs:393",
+      "id": "crates/calibr-app/src/state/studio_state.rs:404",
       "layer": 3,
       "file": "crates/calibr-app/src/state/studio_state.rs",
       "character": "constructor: builds the full default studio state",
-      "what": "Returns a StudioState with every field set to a starting value. Notable values: document title \"untitled.calibr\", configs Standard, Heavy-Duty and Lightweight with Standard active, Part workspace, Mcad profile, Calibr nav preset, dark theme, two paper sheets named \"Sheet 1\" and \"Sheet 2\", viewport size 1196 by 798, all revision counters at 1, empty history from CommandHistory::default(), and an empty drafting layer list of 0, VISIBLE, HIDDEN, CENTER and DIM with VISIBLE active. Native-only fields (live controller, AXP host, viewport bridge, activity bus, assistant runtime, automation geometry, DOM rects, cached DOF) are set only when the target is not wasm32. Each sub-state is built by its own default.",
+      "what": "Returns a StudioState with every field set to a starting value. Notable values: document title \"untitled.calibr\", configs Standard, Heavy-Duty and Lightweight with Standard active, Part workspace, Mcad profile, Calibr nav preset, dark theme, two paper sheets named \"Sheet 1\" and \"Sheet 2\", viewport size 1196 by 798, all revision counters at 1, empty history from CommandHistory::default(), and an empty drafting layer list of 0, VISIBLE, HIDDEN, CENTER and DIM with VISIBLE active. Native-only fields (live controller, AXP host, viewport bridge, activity bus, assistant runtime, automation geometry, DOM rects, cached DOF) are set only when the target is not wasm32. pending_feature_delete starts as None. Each sub-state is built by its own default.",
       "why": "One constructor gives a valid starting state for the whole Studio, and blank() reuses it.",
       "ux": "Not visible.",
       "when": "Resolved callers: 142 (see calls.csv). Named callers include calibr-app::state::tests::actions::closing_unit2_specialized_inspector_panel_actions_execute_real_computations, calibr-app::studio_renderer::tests::inspector_and_toolbar_semantic_ids_resolve_physical_rects and calibr-app::screenshots::tests::renders_maker_and_drafting_drawing_profiles_headlessly.",
       "if_broken": "A wrong default changes the first screen the user sees and every test that starts from a blank Studio.",
       "gotchas": "Not verified: the default history (CommandHistory::default()) does not use the undo capacity that blank() sets with DEFAULT_UNDO_CAPACITY, so the two constructors give different undo limits. The viewport size of 1196 by 798 is a hard-coded literal. Two paper sheets are created even though the default config is a non-blank Part.",
       "cases": "Resolved callers: 142 (see calls.csv).",
-      "file_sha16": "8d2ef60f8d087f33"
+      "file_sha16": "c215acd0f1bf09a6"
     },
     "calibr-app::state::studio_state::StudioState::reset_dock_width": {
-      "id": "crates/calibr-app/src/state/studio_state.rs:627",
+      "id": "crates/calibr-app/src/state/studio_state.rs:646",
       "layer": 3,
       "file": "crates/calibr-app/src/state/studio_state.rs",
       "character": "setter: clears a dock width back to its automatic value",
@@ -13506,10 +13506,10 @@
       "if_broken": "A wrong target resets the other dock or leaves the width set.",
       "gotchas": "Unlike the two setters above, this always bumps the layout revision, even when nothing changed, so each reset forces a relayout.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8d2ef60f8d087f33"
+      "file_sha16": "c215acd0f1bf09a6"
     },
     "calibr-app::state::studio_state::StudioState::set_left_dock_width": {
-      "id": "crates/calibr-app/src/state/studio_state.rs:609",
+      "id": "crates/calibr-app/src/state/studio_state.rs:628",
       "layer": 3,
       "file": "crates/calibr-app/src/state/studio_state.rs",
       "character": "setter: sets the left dock width, clamped to its limits",
@@ -13520,10 +13520,10 @@
       "if_broken": "A missing clamp would let the dock grow past its limits.",
       "gotchas": "None found in the body.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8d2ef60f8d087f33"
+      "file_sha16": "c215acd0f1bf09a6"
     },
     "calibr-app::state::studio_state::StudioState::set_right_inspector_width": {
-      "id": "crates/calibr-app/src/state/studio_state.rs:618",
+      "id": "crates/calibr-app/src/state/studio_state.rs:637",
       "layer": 3,
       "file": "crates/calibr-app/src/state/studio_state.rs",
       "character": "setter: sets the right inspector width, clamped to its limits",
@@ -13534,7 +13534,7 @@
       "if_broken": "A missing clamp would let the inspector grow past its limits.",
       "gotchas": "None found in the body.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "8d2ef60f8d087f33"
+      "file_sha16": "c215acd0f1bf09a6"
     },
     "calibr-app::state::tool_setup::StudioState::apply_tool_setup": {
       "id": "crates/calibr-app/src/state/tool_setup.rs:933",
@@ -17149,21 +17149,21 @@
       "file_sha16": "c0ad6d05ef894287"
     },
     "calibr-app::components::root::GlobalShortcutsHost": {
-      "id": "crates/calibr-app/src/components/root.rs:1871",
+      "id": "crates/calibr-app/src/components/root.rs:1915",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "headless component that holds the window-event listener and the global keyboard shortcuts",
-      "what": "Renders nothing. On non-wasm32 it applies the OS theme when the preference is System, sets dpi_scale, and either syncs the automation snapshot or sets the saved window geometry (resolved against the monitors). It then registers use_window_event. That handler does four things: on pending_window_exit it saves geometry and exits. It applies DPI and debounced 500 ms geometry saves on move and resize. It handles theme changes, modifiers, focus loss, file drag and drop, and close requests (dirty tabs set the exit prompt). For keys: Escape closes overlays, Delete removes sketch items, Tab cycles the dim HUD fields, Enter runs the palette, dim HUD or drafting command. Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z undo and redo. Ctrl+1 toggles the feature inspector, Ctrl+O, N, S, Shift+S, I, W, G, Shift+E, K, Shift+A, comma and J run their commands. F3 and F8 toggle osnap and ortho. Single letters run toolbar shortcuts (e, b, f, c, q, x, k), O, H, D, N, Z, and digits 1 to 9 switch the workspace.",
+      "what": "Renders nothing. On non-wasm32 it applies the OS theme when the preference is System, sets dpi_scale, and either syncs the automation snapshot or sets the saved window geometry (resolved against the monitors). It then registers use_window_event. That handler does four things: on pending_window_exit it saves geometry and exits. It applies DPI and debounced 500 ms geometry saves on move and resize. It handles theme changes, modifiers, focus loss, file drag and drop, and close requests (dirty tabs set the exit prompt). For keys: Escape closes overlays, Delete removes sketch items or, when no sketch session, text box or modal has focus, the selected feature through delete_selected_feature_key, Tab cycles the dim HUD fields, Enter runs the palette, dim HUD or drafting command. Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z undo and redo. Ctrl+1 toggles the feature inspector, Ctrl+O, N, S, Shift+S, I, W, G, Shift+E, K, Shift+A, comma and J run their commands. F3 and F8 toggle osnap and ortho. Single letters run toolbar shortcuts (e, b, f, c, q, x, k), O, H, D, N, Z, and digits 1 to 9 switch the workspace.",
       "why": "Keeps the keyboard and window behaviour in one place, mounted only when a native window exists.",
-      "ux": "Keyboard shortcuts work across the studio. Dropping a file opens it. Closing the window with unsaved tabs shows the save prompt first.",
+      "ux": "Keyboard shortcuts work across the studio. Dropping a file opens it. Closing the window with unsaved tabs shows the save prompt first. Delete removes the selected feature, after a dialog when other features depend on it.",
       "when": "Resolved callers: 0 in calls.csv. The call graph does not record closure or component rendering calls.",
       "if_broken": "Without a window, the component is not rendered and no global shortcuts are active. A key handler that finds no matching arm does nothing.",
       "gotchas": "DragDropped is matched with a pattern that ignores its payload ({ .. }). hovered_file is set on DragEntered to a fixed placeholder path string, not the dropped file. So path.is_file() is false and the code always goes to the native dialog or the prompt, and the dropped file is never opened. H, D, N, Z and the digit shortcuts check !ctrl only, so Alt+letter also triggers them. O and the toolbar letters check !alt, but not shift.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::LowerPanelOpenSignal::is_visible": {
-      "id": "crates/calibr-app/src/components/root.rs:382",
+      "id": "crates/calibr-app/src/components/root.rs:398",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "reports whether the Lower Panel is shown",
@@ -17174,10 +17174,10 @@
       "if_broken": "A None active_job_key leaves visibility to the open flag alone.",
       "gotchas": "none found in code read.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::LowerPanelOpenSignal::open_tab": {
-      "id": "crates/calibr-app/src/components/root.rs:400",
+      "id": "crates/calibr-app/src/components/root.rs:416",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "opens the Lower Panel on a given tab",
@@ -17188,10 +17188,10 @@
       "if_broken": "Not visible.",
       "gotchas": "calls.csv has no caller, so the code that opens a tab is not recorded. Not verified from the graph.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::LowerPanelOpenSignal::toggle_for_job": {
-      "id": "crates/calibr-app/src/components/root.rs:389",
+      "id": "crates/calibr-app/src/components/root.rs:405",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "toggles the Lower Panel for the active job",
@@ -17202,10 +17202,10 @@
       "if_broken": "Hiding a panel when no job is active only clears open.",
       "gotchas": "none found in code read.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::MountCaptureGuard::drop": {
-      "id": "crates/calibr-app/src/components/root.rs:72",
+      "id": "crates/calibr-app/src/components/root.rs:84",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "drop guard that clears the mounted-root capture flag",
@@ -17216,10 +17216,10 @@
       "if_broken": "If the flag were not cleared, later StudioRoot mounts on the same thread would capture a channel they should not.",
       "gotchas": "Drop is implicit, so the call graph in calls.csv does not show it.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::RootApp": {
-      "id": "crates/calibr-app/src/components/root.rs:518",
+      "id": "crates/calibr-app/src/components/root.rs:534",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "zero-argument launcher component that renders StudioRoot with the default state",
@@ -17230,24 +17230,24 @@
       "if_broken": "A panic in default_launch_state would stop the first render. Not verified.",
       "gotchas": "none found in code read.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::StudioRoot": {
-      "id": "crates/calibr-app/src/components/root.rs:527",
+      "id": "crates/calibr-app/src/components/root.rs:543",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "top-level studio component: builds the state and the context providers, runs the background loops, and renders the full shell",
-      "what": "Builds the Signal<StudioState> from the initial state. On non-wasm32 it takes the live action receiver or creates a LiveStudioController when a window exists. It creates or reuses the viewport bridge, attaches LiveViewportHost when needed, and installs the studio_snapshot_provider (5 s timeout). It provides the bridge and the ViewportLiveSlice. When CAPTURE_MOUNTED_ROOT is set, it spawns a loop that applies pending states and syncs the bridge, and it stores the handle in PENDING_MOUNT_CAPTURE. It provides the mounted-node registry, popover registry, overlay portal, viewport focus, preferences, and LowerPanelOpenSignal. A workspace-change effect moves the Lower Panel to Timeline when entering Motion with a visible job. On non-wasm32 a motion playback effect ticks every 33 ms and advances the step. A layout-stamp effect measures every mounted node when automation is on. Another effect spawns the snapshot responder and the live action loop, which runs compute jobs on the blocking pool. It then reads a snapshot for the render, including the dock style, the Lower Panel snapshot and the tutorial spotlight. The rsx shows the CSS, GlobalShortcutsHost when a window exists, the shell with its drag-end handlers, TopBar, the body with the Sidebar and Inspector, the dock splitters, ToolStrip (not in Sim), Viewport, the three-tab Lower Panel, the status bar, AppModals, ShellOverlayPortal, StartHub, and the tutorial HUD with its spotlight ring.",
+      "what": "Builds the Signal<StudioState> from the initial state. On non-wasm32 it takes the live action receiver or creates a LiveStudioController when a window exists. It creates or reuses the viewport bridge, attaches LiveViewportHost when needed, and installs the studio_snapshot_provider (5 s timeout). It provides the bridge and the ViewportLiveSlice. When CAPTURE_MOUNTED_ROOT is set, it spawns a loop that applies pending states and syncs the bridge, and it stores the handle in PENDING_MOUNT_CAPTURE. It provides the mounted-node registry, popover registry, overlay portal, viewport focus, preferences, and LowerPanelOpenSignal. A workspace-change effect moves the Lower Panel to Timeline when entering Motion with a visible job. On non-wasm32 a motion playback effect ticks every 33 ms and advances the step. A layout-stamp effect measures every mounted node when automation is on. Another effect spawns the snapshot responder and the live action loop, which runs compute jobs on the blocking pool. It then reads a snapshot for the render, including the dock style, the Lower Panel snapshot and the tutorial spotlight. The rsx shows the CSS, GlobalShortcutsHost when a window exists, the shell with its drag-end handlers, TopBar, the body with the Sidebar and Inspector, the dock splitters, ToolStrip (not in Sim), Viewport, the three-tab Lower Panel, the status bar, AppModals, FeatureDeleteDialog, ShellOverlayPortal, StartHub, and the tutorial HUD with its spotlight ring.",
       "why": "Brings all of the studio's state, input and layout into one root, so the shell can be driven from one signal and one bridge.",
       "ux": "The whole studio window: top bar, browser, viewport, tool strip, inspector, lower panel, status bar and the Start Hub or tutorial HUD.",
       "when": "Resolved callers: 0 in calls.csv. The call graph does not record closure or component rendering calls.",
       "if_broken": "If the snapshot responder or the live loop ends, the automation channel stops answering. The live loop replies with an Err to the caller on a failed runtime or a failed compute job. Not verified beyond the code read.",
       "gotchas": "take_live_action_receiver succeeds only for the first mount of the process, so a second StudioRoot gets a fresh controller. In the motion effect, a failed try_write skips that tick silently. The result of scrub_motion_step is discarded with let _. The lower-panel close button and the Ctrl+J shortcut both write dismissed_job, so a job hidden by one is also hidden by the other.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::active_background_job_key": {
-      "id": "crates/calibr-app/src/components/root.rs:408",
+      "id": "crates/calibr-app/src/components/root.rs:424",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "returns the key for the running background job",
@@ -17258,10 +17258,10 @@
       "if_broken": "None means no job is running.",
       "gotchas": "The max(1) maps job id 0 to 1, so a solve with id 0 has the same key as id 1.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::capture_window_geometry": {
-      "id": "crates/calibr-app/src/components/root.rs:1859",
+      "id": "crates/calibr-app/src/components/root.rs:1903",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "builds the next WindowGeometry from a live window",
@@ -17272,10 +17272,10 @@
       "if_broken": "A failed minimized query is read as not minimized.",
       "gotchas": "The merge with prev is done by update_window_geometry_from_state, which is not read here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::compute_body_dock_style": {
-      "id": "crates/calibr-app/src/components/root.rs:2597",
+      "id": "crates/calibr-app/src/components/root.rs:2651",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "builds the inline CSS variables for the dock widths",
@@ -17286,10 +17286,10 @@
       "if_broken": "With a zero or invalid window width, the custom widths are used unclamped by the window, which may overflow a narrow window. Not verified.",
       "gotchas": "compute_layout is called with a literal 1000 as its second argument. Its meaning is not verified here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::finish_save_and_pending_close": {
-      "id": "crates/calibr-app/src/components/root.rs:189",
+      "id": "crates/calibr-app/src/components/root.rs:205",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "completes a close or exit that was waiting on a save",
@@ -17300,10 +17300,10 @@
       "if_broken": "If window_ctx is None, pending_window_exit is still set, but no redraw is requested.",
       "gotchas": "For CloseTab, the index is used without a check that it still names a valid tab after the save. The result of close_document_tab_force and of HubOpen is discarded with let _.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::handle_dock_resize_keydown": {
-      "id": "crates/calibr-app/src/components/root.rs:2682",
+      "id": "crates/calibr-app/src/components/root.rs:2736",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "keyboard resize for the dock splitter handles",
@@ -17314,10 +17314,10 @@
       "if_broken": "A key other than the arrows or Home does nothing and is not stopped, so it reaches other handlers.",
       "gotchas": "window_w is used only for responsive_dock_widths base values. Other keys are not stopped, so they pass through unchanged.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::match_toolbar_shortcut": {
-      "id": "crates/calibr-app/src/components/root.rs:2549",
+      "id": "crates/calibr-app/src/components/root.rs:2603",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "maps a single-letter key to a toolbar tool for the active workspace profile",
@@ -17328,10 +17328,10 @@
       "if_broken": "A key with no entry returns None, and the caller does nothing.",
       "gotchas": "The Bevel shortcut uses the Fillet icon, and Boolean uses the CutExtrude icon. Not verified whether the icons are meant to be shared.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::monitor_to_rect": {
-      "id": "crates/calibr-app/src/components/root.rs:1830",
+      "id": "crates/calibr-app/src/components/root.rs:1874",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "converts a winit monitor into a MonitorRect in physical pixels",
@@ -17342,10 +17342,10 @@
       "if_broken": "A monitor with no video mode is left out of the list rather than failing the whole startup.",
       "gotchas": "m.position().unwrap_or_default() turns a failed position query into (0, 0) with no error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::mount_persistent_studio_document": {
-      "id": "crates/calibr-app/src/components/root.rs:78",
+      "id": "crates/calibr-app/src/components/root.rs:90",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "headless mount of a VirtualDom into a DioxusDocument that captures the StudioRoot update channel",
@@ -17356,10 +17356,10 @@
       "if_broken": "A StudioRoot that never sends its channel returns Err, and the caller gets the message as a String.",
       "gotchas": "The result of doc.poll(None) is discarded with let _, so a poll failure is not reported. The flag is thread-local, so two mounts on one thread must not overlap.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::read_window_pos_and_logical_size": {
-      "id": "crates/calibr-app/src/components/root.rs:1847",
+      "id": "crates/calibr-app/src/components/root.rs:1891",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "reads a window's outer position and its logical size",
@@ -17370,10 +17370,10 @@
       "if_broken": "A failed outer_position query gives None for the position, and the size is still returned.",
       "gotchas": "none found in code read.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::rect_differs": {
-      "id": "crates/calibr-app/src/components/root.rs:443",
+      "id": "crates/calibr-app/src/components/root.rs:459",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "compares two rects with a half-pixel tolerance",
@@ -17384,10 +17384,10 @@
       "if_broken": "A difference under 0.5 is treated as unchanged, so a small move is not recorded.",
       "gotchas": "Compiled only for non-wasm32 targets.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::register_live_action_receiver": {
-      "id": "crates/calibr-app/src/components/root.rs:102",
+      "id": "crates/calibr-app/src/components/root.rs:114",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "stores the live action receiver for the next StudioRoot mount",
@@ -17398,10 +17398,10 @@
       "if_broken": "If it is called twice before a mount, the first receiver is dropped silently.",
       "gotchas": "Compiled only for non-wasm32 targets. There is no error when a previous receiver is overwritten.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::register_mounted_node": {
-      "id": "crates/calibr-app/src/components/root.rs:452",
+      "id": "crates/calibr-app/src/components/root.rs:468",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "records a mounted DOM node by its semantic ID",
@@ -17412,10 +17412,10 @@
       "if_broken": "If get_client_rect fails, the rect is not updated and no error is reported.",
       "gotchas": "When automation is disabled the rect is never stored, though the node is still inserted. The spawned task ignores a poisoned rect lock silently (changed = false).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::resolve_body_window_width": {
-      "id": "crates/calibr-app/src/components/root.rs:2566",
+      "id": "crates/calibr-app/src/components/root.rs:2620",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "estimates the width of the body row used for dock sizing",
@@ -17426,10 +17426,10 @@
       "if_broken": "A zero window width and an unmeasured body fall back to the layout estimate.",
       "gotchas": "Not verified whether the layout estimate matches the real body width.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::take_live_action_receiver": {
-      "id": "crates/calibr-app/src/components/root.rs:110",
+      "id": "crates/calibr-app/src/components/root.rs:122",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "takes the stored live action receiver once",
@@ -17440,10 +17440,10 @@
       "if_broken": "None is returned when nothing is stored, so StudioRoot creates its own channel.",
       "gotchas": "Only the first mount gets the receiver. Later mounts on the same process fall back to a new channel.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::trigger_close_document_tab": {
-      "id": "crates/calibr-app/src/components/root.rs:160",
+      "id": "crates/calibr-app/src/components/root.rs:176",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "closes a document tab, with a dirty-tab prompt or the Start Hub fallback",
@@ -17454,10 +17454,10 @@
       "if_broken": "If the HubOpen dispatch fails, its error is discarded and the state is still synced.",
       "gotchas": "The result of dispatch_human_action is discarded with let _, so a failed HubOpen is silent.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::trigger_import_file": {
-      "id": "crates/calibr-app/src/components/root.rs:341",
+      "id": "crates/calibr-app/src/components/root.rs:357",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "imports a CAD or mesh file through the dialog or the in-app path prompt",
@@ -17468,10 +17468,10 @@
       "if_broken": "A cancelled dialog changes nothing. A failed import shows the 'Import failed:' prefix through dispatch_open_file.",
       "gotchas": "The fallback prompt uses FilePromptMode::Open, the same mode as trigger_open_file, and does not carry show_start_hub. Not verified: how the prompt's confirm path reads that mode.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::trigger_new_document_tab": {
-      "id": "crates/calibr-app/src/components/root.rs:142",
+      "id": "crates/calibr-app/src/components/root.rs:158",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "opens a new document tab from the top bar or a shortcut",
@@ -17482,10 +17482,10 @@
       "if_broken": "A failure from new_document_tab is ignored, so the viewport is reset as if the tab had been created.",
       "gotchas": "The Result returned by new_document_tab is discarded with let _.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::trigger_open_file": {
-      "id": "crates/calibr-app/src/components/root.rs:304",
+      "id": "crates/calibr-app/src/components/root.rs:320",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "opens a document file through the dialog or the in-app path prompt",
@@ -17496,10 +17496,10 @@
       "if_broken": "A cancelled dialog leaves the state unchanged.",
       "gotchas": "The fallback uses doc_title when no file path is set, which is a display name rather than a path.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::trigger_save_document": {
-      "id": "crates/calibr-app/src/components/root.rs:227",
+      "id": "crates/calibr-app/src/components/root.rs:243",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "saves the active document, or opens Save As",
@@ -17510,10 +17510,10 @@
       "if_broken": "A failed save leaves the document open and shows the toast. pending_close_action is not cleared on that path.",
       "gotchas": "On the native path, cancelling the dialog clears pending_close_action, which cancels any close that was waiting on the save. On the native path with a failed save, pending_close_action is not cleared. The save-as default directory is taken only from the file path parent.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::root::winit_theme_to_mode": {
-      "id": "crates/calibr-app/src/components/root.rs:2542",
+      "id": "crates/calibr-app/src/components/root.rs:2596",
       "layer": 4,
       "file": "crates/calibr-app/src/components/root.rs",
       "character": "maps a winit theme to the studio ThemeMode",
@@ -17524,7 +17524,7 @@
       "if_broken": "none found in code read.",
       "gotchas": "none found in code read.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "6ae74566d2341479"
+      "file_sha16": "94bb94ec20e1e0b2"
     },
     "calibr-app::components::sidebar::Sidebar": {
       "id": "crates/calibr-app/src/components/sidebar/mod.rs:304",
@@ -17611,7 +17611,7 @@
       "file_sha16": "17ecd975fce2336e"
     },
     "calibr-app::components::sidebar::model_browser::ModelBrowser": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:2192",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:2253",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "left dock model browser: the model tree for the Part, Sheet Metal, Surface and Assembly workspaces",
@@ -17622,10 +17622,10 @@
       "if_broken": "A workspace not listed falls into the default features and bodies branch.",
       "gotchas": "Collapse All does not close the root row (doc_open), only the groups. In the Assembly workspace the features tree is not shown, and in Surface the bodies and features trees are not shown. The Clear Filter entry only appears when a filter is set.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::body_more_callback": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1575",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1626",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "callback for the body more menu: Select, Visibility, Isolate and Mention",
@@ -17636,10 +17636,10 @@
       "if_broken": "A failed isolate or visibility change is ignored, with no toast, because its result is discarded.",
       "gotchas": "The isolate and visibility results are discarded with let _, so a failure is silent.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::collect_pending_patch_tree_badges": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:109",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:111",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "diff badges for features and bodies affected by the pending AI patch",
@@ -17650,10 +17650,10 @@
       "if_broken": "With no pending patch, both maps are empty and no badges show.",
       "gotchas": "A param name is matched as a substring of each param value, so a param named d1 also matches a value such as d10, and gives its features a delta badge in error. Inserts use insert, so a later op can overwrite an earlier badge, while the delta ops keep the first one. Not verified whether the substring match is intended.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::doc_feature_body": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:98",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:100",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "body that a feature in the document belongs to",
@@ -17664,24 +17664,24 @@
       "if_broken": "A feature with no body returns None, and no body badge is set for it.",
       "gotchas": "Each call scans the whole feature list, and collect_pending_patch_tree_badges calls it once per patch op. Not a defect for correctness.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::feature_more_callback": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:948",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:940",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
-      "character": "callback for the feature more menu: Edit, Rename, Suppress, Rollback and Mention",
-      "what": "Edit Feature selects the feature and opens its inspector. Rename sets renaming_feature to the current label and focuses the text input. Suppress dispatches SidebarSetFeatureSuppressed with the opposite of the current state, and cascade equal to the current state. Rollback clears the rollback when this feature is already the rollback point, and sets it to the feature otherwise. Mention attaches the feature to the assistant. Each dispatch failure shows a toast.",
+      "character": "callback for the feature more menu: Edit, Rename, Suppress, Rollback, Mention and Delete",
+      "what": "Edit Feature selects the feature and opens its inspector. Rename sets renaming_feature to the current label and focuses the text input. Suppress dispatches SidebarSetFeatureSuppressed with the opposite of the current state, and cascade equal to the current state. Rollback clears the rollback when this feature is already the rollback point, and sets it to the feature otherwise. Mention attaches the feature to the assistant. Each dispatch failure shows a toast. Delete calls request_feature_delete for the feature, which opens the dependents dialog when other features depend on it. A failure shows a toast.",
       "why": "Gives every feature row one menu with the same behaviour.",
-      "ux": "The feature's more menu shows Edit Feature, Rename, Suppress or Unsuppress, Roll Back Here or Clear Rollback, and Reference in Assistant.",
+      "ux": "The feature's more menu shows Edit Feature, Rename, Suppress or Unsuppress, Roll Back Here or Clear Rollback, Reference in Assistant, and Delete.",
       "when": "Resolved callers: 1 (see calls.csv): components::sidebar::model_browser::render_features_section (1 call).",
       "if_broken": "A failed dispatch shows a toast, and the state stays as it was.",
       "gotchas": "cascade is set to the current suppressed state, so only Unsuppress cascades and Suppress does not. Not verified whether that is intended. The rename callback does not check for an empty name.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::feature_row_classes": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:927",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:919",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "extra CSS classes for a feature row",
@@ -17692,10 +17692,10 @@
       "if_broken": "None means the row has no extra classes.",
       "gotchas": "none found in code read.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::is_subtractive_feature_kind": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:81",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:83",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "tests whether a feature kind removes material",
@@ -17706,10 +17706,10 @@
       "if_broken": "A subtractive kind not in the list gets the plus badge.",
       "gotchas": "chamfer and shell are listed as subtractive, although they can add or remove material depending on the operation. Not verified.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::read_model_snapshot": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1920",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1967",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "reads the whole model into the snapshot used by the model browser",
@@ -17720,10 +17720,10 @@
       "if_broken": "Without an evaluation, the reference geometry and flat pattern are empty, and the sheet rule shows the default.",
       "gotchas": "When there are no assembly components, each body is shown with a made-up part number PART-nnn, which the model does not define. The sheet rule shows the default 2.0 mm and K 0.44 when there is no sheet base, which reads as if the model had that rule. The flat pattern summary takes the first entry of flat_patterns, and the code does not check its order. Not verified whether that map is ordered.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::render_bodies_section": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1616",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1667",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "Bodies group: body list with hole, surface and isolated tags, visibility and more buttons",
@@ -17734,10 +17734,10 @@
       "if_broken": "A body with no label entry in the map is shown as its raw node ID.",
       "gotchas": "The on_select branch for feat. IDs is dead code, because this tree only creates body. node IDs. The Bodies count is the total, not the filtered count.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::render_configs_section": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:807",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:798",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "Configurations group: list of configs and the config select",
@@ -17748,24 +17748,24 @@
       "if_broken": "A failed apply shows a toast and the active config stays as it was.",
       "gotchas": "expanded is forced true when there is more than one config, so the configs_open toggle has no effect in that case. The row click still flips configs_open, but the group stays open.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::render_features_section": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1005",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:1004",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "Features group: the feature tree with nesting, rollback bar, actions and reordering",
-      "what": "Builds the parent and child maps from the feature dependencies, and nests sketches under the feature that uses them. Top-level features become tree rows, with their nested sketch rows shown when expanded. Filtering keeps a feature when its own label or a child's label matches. Each row gets a badge: ERR for an error, the diff symbol for a pending patch, or OFF when suppressed. The hovered feature highlights its parents and children. Each feature has a more menu. The rollback bar is shown at the top when the rollback point is not on a visible row, and after a row when it is. The tree supports toggle, select, hover, double-click to rename, and drag reorder (disabled while filtering, which uses SidebarMoveFeatureBefore). The row trailing area has suppress, mention, rollback and more buttons. The tail rollback bar is shown when there is no rollback and the list is not filtered.",
+      "what": "Builds the parent and child maps from the feature dependencies, and nests sketches under the feature that uses them. Top-level features become tree rows, with their nested sketch rows shown when expanded. Filtering keeps a feature when its own label or a child's label matches. Each row gets a badge: ERR for an error, the diff symbol for a pending patch, or OFF when suppressed. The hovered feature highlights its parents and children. Each feature has a more menu. The rollback bar is shown at the top when the rollback point is not on a visible row, and after a row when it is. The tree supports toggle, select, hover, double-click to rename, and drag reorder (disabled while filtering, which uses SidebarMoveFeatureBefore). The row trailing area has suppress, mention, rollback and more buttons. The tail rollback bar is shown when there is no rollback and the list is not filtered. The Features heading has a more button whose menu holds Delete All Features, which opens the confirm dialog. Each row menu also has Delete.",
       "why": "Shows the model's construction history and gives the edit actions on each step.",
-      "ux": "A Features group in the model tree: a nested list of features with status badges, rollback controls and per-row action buttons.",
+      "ux": "A Features group in the model tree: a nested list of features with status badges, rollback controls and per-row action buttons. A more button on the Features heading offers Delete All Features.",
       "when": "Resolved callers: 0 in calls.csv. The call graph does not record closure or component rendering calls.",
       "if_broken": "A failed dispatch shows a toast and the tree is not changed. A rename Escape cancels it.",
       "gotchas": "Drag reorder maps the drop index through visible_fids, which includes nested sketch rows, and uses to_idx + 1 for downward moves. Not verified against the VirtualTree index semantics. The Features count in the header is the number of top-level features. The rename input accepts an empty name, and Enter dispatches it. The header Add Sketch button always uses the XY plane.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::render_maker_shape_bin": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:247",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:249",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "Maker shape library panel with the solid/hole, group, align and drop actions",
@@ -17776,10 +17776,10 @@
       "if_broken": "A failed append or action shows a toast.",
       "gotchas": "The Solid/Hole label names the H key, and the Group label shows ^G. The header count uses the number of shape kinds, not the number shown in the grid.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::render_origin_section": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:338",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:340",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "Origin group with the three datum planes",
@@ -17790,10 +17790,10 @@
       "if_broken": "Without a selection the plane highlight stays on the local signal only.",
       "gotchas": "The selected plane is kept in a local signal, so it is not part of the studio state. The + buttons and double-click call dispatch_sketch_start directly.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::render_parameters_section": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:424",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:426",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "Parameters group: list, add row, design table, and the more menu",
@@ -17804,10 +17804,10 @@
       "if_broken": "A failed add, delete or edit shows a toast. The rows stay as they were.",
       "gotchas": "Clicking the Parameters row toggles params_open even when the group has no content, so the chevron stays right and the click has no visible effect. The Parameters count is the total, not the filtered count. The Delete button calls ParamRemove on the selected name, with no confirmation.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser::render_tail_rollback_bar": {
-      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:208",
+      "id": "crates/calibr-app/src/components/sidebar/model_browser.rs:210",
       "layer": 4,
       "file": "crates/calibr-app/src/components/sidebar/model_browser.rs",
       "character": "rollback bar below the last feature, for stepping back from the end of history",
@@ -17818,7 +17818,7 @@
       "if_broken": "With no features the button does nothing.",
       "gotchas": "The label says End of history, but the title says Roll back above last feature, and the click rolls back to the second-to-last feature. With exactly one feature the click sets the rollback to that feature. The two text fields disagree on what the action does.",
       "cases": "Resolved callers: 0 (see calls.csv).",
-      "file_sha16": "f4c9815b08ee67bb"
+      "file_sha16": "4c4fa116a9b9a2b5"
     },
     "calibr-app::components::sidebar::model_browser_sections::is_curve_feature_kind": {
       "id": "crates/calibr-app/src/components/sidebar/model_browser_sections.rs:55",
@@ -20618,7 +20618,7 @@
       "if_broken": "No effect. A no-op flush cannot lose data here.",
       "gotchas": "No resolved callers in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "f1f027f548fd816f"
+      "file_sha16": "1f4419f9ed3bdb3d"
     },
     "calibr-app::studio_renderer::digests::HasherWriter::write": {
       "id": "crates/calibr-app/src/studio_renderer/digests.rs:21",
@@ -20632,7 +20632,7 @@
       "if_broken": "If bytes were dropped the digest would miss state changes and the renderer would keep a stale frame.",
       "gotchas": "No resolved callers in calls.csv (trait dispatch). Serialization errors from serde_json are discarded by the caller, so a value that fails to serialize adds nothing to the digest.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "f1f027f548fd816f"
+      "file_sha16": "1f4419f9ed3bdb3d"
     },
     "calibr-app::studio_renderer::digests::hash_f64_slice": {
       "id": "crates/calibr-app/src/studio_renderer/digests.rs:36",
@@ -20646,7 +20646,7 @@
       "if_broken": "A missed float change would leave the digest unchanged and the frame stale.",
       "gotchas": "No length prefix is written, so two adjacent slices can run together. The callers always pass slices of fixed size, which avoids this in practice.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f1f027f548fd816f"
+      "file_sha16": "1f4419f9ed3bdb3d"
     },
     "calibr-app::studio_renderer::digests::hash_str": {
       "id": "crates/calibr-app/src/studio_renderer/digests.rs:31",
@@ -20660,7 +20660,7 @@
       "if_broken": "Two different states could share a digest and the renderer would reuse a stale frame.",
       "gotchas": "The length is cast from usize to u64, which is exact on the supported targets.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f1f027f548fd816f"
+      "file_sha16": "1f4419f9ed3bdb3d"
     },
     "calibr-app::studio_renderer::digests::prepare_render_state": {
       "id": "crates/calibr-app/src/studio_renderer/digests.rs:5",
@@ -20674,21 +20674,21 @@
       "if_broken": "A state copy that still holds live handles could drive the viewport bridge from the render path. A wrong size would render the scene at the wrong resolution.",
       "gotchas": "The clone copies the full StudioState on every call, including on each frame when the DOM changed. The viewport_rect x and y values are ignored.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "f1f027f548fd816f"
+      "file_sha16": "1f4419f9ed3bdb3d"
     },
     "calibr-app::studio_renderer::digests::state_render_digests": {
       "id": "crates/calibr-app/src/studio_renderer/digests.rs:42",
       "layer": 5,
       "file": "crates/calibr-app/src/studio_renderer/digests.rs",
       "character": "helper: computes two blake3 digests from the studio state, one for the DOM layer and one for the viewport layer",
-      "what": "Builds the DOM digest from the revision, viewport size, DPI scale, zoom, last evaluation digest, a bit-flag word of UI booleans, the sketch and in-session flags, selection (body ids, face and edge counts), explode and hole state, the parameter list, the camera projection values, study and render-studio state, the material and design-table modals, the copilot pending patch, dock widths, the dim HUD, the context menu, file prompt, tutorial step, tooltip, assembly components, paper sheets, features, bodies and parameters, the sketch draw and constraint state, and the sim setup. Many of these are serialized with serde_json into the hasher through HasherWriter, with the serialize result discarded. The base digest extends the DOM digest with the scene and sketch revisions, camera eye, target, up, fov, near and far, viewport flags, overlay JSON and the sketch anchor and hover. It returns (DOM digest, base digest).",
+      "what": "Builds the DOM digest from the revision, viewport size, DPI scale, zoom, last evaluation digest, a bit-flag word of UI booleans, the sketch and in-session flags, selection (body ids, face and edge counts), explode and hole state, the parameter list, the camera projection values, study and render-studio state, the material and design-table modals, the copilot pending patch, dock widths, the dim HUD, the context menu, file prompt, tutorial step, tooltip, assembly components, paper sheets, features, bodies and parameters, the sketch draw and constraint state, the pending feature delete (feature ids, names and title), and the sim setup. Many of these are serialized with serde_json into the hasher through HasherWriter, with the serialize result discarded. The base digest extends the DOM digest with the scene and sketch revisions, camera eye, target, up, fov, near and far, viewport flags, overlay JSON and the sketch anchor and hover. It returns (DOM digest, base digest).",
       "why": "Lets the renderer skip a DOM settle or a viewport raster when nothing the frame depends on has changed.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 8 (see calls.csv). Listed callers: calibr-app::studio_renderer::renderer::PersistentStudioRenderer::new, calibr-app::studio_renderer::renderer::PersistentStudioRenderer::render_frame, calibr-app::studio_renderer::tests::state_render_digests_invalidates_dom_on_sim_sketch_and_drawing_changes (and further test callers in calls.csv).",
+      "when": "Resolved callers: 8 (see calls.csv). Listed callers: calibr-app::studio_renderer::renderer::PersistentStudioRenderer::new, calibr-app::studio_renderer::renderer::PersistentStudioRenderer::render_frame, calibr-app::studio_renderer::tests::state_render_digests_invalidates_dom_on_sim_sketch_and_drawing_changes (and further test callers in calls.csv), and studio_renderer::tests::delete_dialog_lists_dependent_names_and_count_digest.",
       "if_broken": "A missing field in the digest makes the renderer keep an old frame after that field changes. An extra field only costs extra redraws.",
       "gotchas": "Selection is hashed only by counts for faces and edges (selected_faces.len and selected_edges.len), not by id, so swapping one selected face for another with the same count does not change the DOM digest unless selection_label changes (not verified for every path). render_studio's last frame is hashed only by its size and byte length, not its contents. Serde errors are discarded, so an unserializable field adds nothing and does not invalidate the digest. Only the last copilot message is hashed by text. The digest is large and is recomputed on every frame.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "f1f027f548fd816f"
+      "file_sha16": "1f4419f9ed3bdb3d"
     },
     "calibr-app::studio_renderer::pointer::blend_rgba_pixel": {
       "id": "crates/calibr-app/src/studio_renderer/pointer.rs:342",
@@ -25449,6 +25449,202 @@
       "gotchas": "Reasons come from the gate code and are sanitised by add_header_note.",
       "cases": "app_post_marks_a_gate_that_did_not_run.",
       "file_sha16": "c4da405895eff792"
+    },
+    "calibr-app::state::evaluate::sketches_for_doc": {
+      "id": "crates/calibr-app/src/state/evaluate.rs:18",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/evaluate.rs",
+      "character": "helper: builds the name-to-sketch map of a document and an optional active sketch",
+      "what": "Walks the document features. For each sketch feature whose sketch_json parses as a Sketch2d, it inserts the feature name, and also the cleaned name parameter when that is not empty. If an active sketch with at least one segment is given, it inserts it under 'active_sketch'. It then adds that same active sketch under any sketch feature name not yet in the map, and under any sketch parameter value (trimmed of double quotes) not yet in the map. Returns the map.",
+      "why": "Lets feature definitions refer to sketches by name, and lets an in-progress sketch stand in for a sketch that is not yet stored. Taking the document as an argument lets a delete check evaluate a staged copy.",
+      "ux": "Not visible.",
+      "when": "Callers (text search): StudioState::active_sketches_map and StudioState::check_delete_patch in state/feature_edit.rs.",
+      "if_broken": "A sketch feature whose JSON does not parse is skipped in the first pass, then given the active sketch in the second pass, so a broken feature can silently evaluate against the wrong sketch. A wrong map entry changes the geometry that evaluates.",
+      "gotchas": "Parse errors are skipped with no message. The 'sketch' parameter is cleaned with trim_matches on double quotes, not unquote_cst_string, so escaped characters are not decoded. An alias insert can overwrite an earlier entry with the same name without a check.",
+      "cases": "Callers (text search): active_sketches_map, check_delete_patch.",
+      "file_sha16": "2c13363e394e72b1"
+    },
+    "calibr-app::state::feature_edit::delete_closure": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:35",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "helper: the feature and every feature built on it, in tree order",
+      "what": "Starts with the target and repeatedly adds any feature whose deps list names a feature already in the set, until nothing new is added. Returns the members in document order. Suppressed and rolled-back features are included because the scan reads the document, not the evaluated tree.",
+      "why": "The dependents dialog and the delete patch both need the full set of features that go with one feature.",
+      "ux": "Not visible: its names appear in the delete dialog.",
+      "when": "Callers (text search): request_feature_delete.",
+      "if_broken": "A missing dependent leaves a feature that refers to a deleted one; the rebuild check then refuses the delete.",
+      "gotchas": "Only deps edges count. A feature that names a deleted feature in a parameter is not included and is caught only by the rebuild check.",
+      "cases": "Callers (text search): request_feature_delete.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::feature_name": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:55",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "helper: the display name of a feature, or 'Feature <id>' when it is missing",
+      "what": "Looks the id up in the document's features and returns its name. When no feature has the id it returns 'Feature <id>'.",
+      "why": "Dialog text and undo labels need a readable name for each feature.",
+      "ux": "The names in the delete dialog and the undo label.",
+      "when": "Callers (text search): request_feature_delete and request_delete_all_features.",
+      "if_broken": "A wrong name appears in the dialog or the undo label; no document change.",
+      "gotchas": "Lookup is by id, so two features with the same name are not told apart in the dialog.",
+      "cases": "Callers (text search): request_feature_delete, request_delete_all_features.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::rollback_ops": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:62",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "helper: the rollback cursor move that a delete needs",
+      "what": "When the rollback cursor is not among the removed features, returns no operation. Otherwise it moves the cursor to the nearest surviving feature before it. If no feature before it survives and a surviving feature lies after it, it returns the error 'Cannot delete the rolled-back feature...'. If nothing survives before or after, it clears the cursor.",
+      "why": "Keeps rolled-back features rolled back after the cursor feature is deleted, instead of making them active.",
+      "ux": "The refusal text is shown as a toast.",
+      "when": "Callers (text search): build_delete_patch.",
+      "if_broken": "A cursor left on a deleted feature is rejected by the patch validation, so the delete is refused.",
+      "gotchas": "When the refusal applies the user must clear the rollback first; the cursor is not moved past the removed feature.",
+      "cases": "Callers (text search): build_delete_patch.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::override_ops": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:93",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "helper: removes suppress overrides for deleted features from every configuration",
+      "what": "For each configuration whose suppress_overrides names a removed feature, builds an UpsertConfig with those entries removed. Other fields of the configuration are unchanged. Returns the list, which is empty when no configuration is affected.",
+      "why": "Without this the configuration names a feature that no longer exists, and the feature graph rejects it.",
+      "ux": "Not visible.",
+      "when": "Callers (text search): build_delete_patch.",
+      "if_broken": "A leftover override makes the feature graph fail with an unknown feature error.",
+      "gotchas": "Only suppress overrides are cleaned. Parameter overrides are not touched.",
+      "cases": "Callers (text search): build_delete_patch.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::build_delete_patch": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:112",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "helper: builds the one patch that removes a set of features",
+      "what": "Collects the ids into a set, then returns one CstPatch: the rollback operation (if any), the configuration override clean-ups, and one RemoveFeature per id in the given order. Errors from the rollback step are returned.",
+      "why": "Keeps the delete as one patch, so the rebuild check and the undo entry cover all of it.",
+      "ux": "Not visible.",
+      "when": "Callers (text search): apply_feature_delete, request_feature_delete, request_delete_all_features.",
+      "if_broken": "A missing removal leaves the feature in the document, and the rebuild check does not catch it.",
+      "gotchas": "Built from the current document, so it must be built again after any change.",
+      "cases": "Callers (text search): apply_feature_delete, request_feature_delete, request_delete_all_features.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::StudioState::check_delete_patch": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:122",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "method: checks that a patched copy of the document validates and still rebuilds",
+      "what": "Applies the patch to a clone of the document. A patch error returns 'Cannot delete: ...'. A clone with no features passes. Otherwise it evaluates the clone with the active configuration and the sketch map, through the store-backed evaluator when a cache store is open and the plain evaluator otherwise. A failed rebuild returns 'Cannot delete: the model would not rebuild without it'. The live state is not changed.",
+      "why": "The live document changes only when the rebuild succeeds.",
+      "ux": "The message is shown as a toast.",
+      "when": "Callers (text search): apply_feature_delete, request_feature_delete, request_delete_all_features.",
+      "if_broken": "A model that passes here but fails later would fail the live evaluation after the change.",
+      "gotchas": "Takes &mut self because ensure_cache_store may open the store.",
+      "cases": "Callers (text search): apply_feature_delete, request_feature_delete, request_delete_all_features.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::StudioState::apply_feature_delete": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:148",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "method: applies a delete as one undoable document replacement",
+      "what": "Builds and checks the patch, applies it to a clone, and records the old and new documents as one undo step with the given label. Then it syncs parameters and re-evaluates, or, when no features remain, discards the evaluated geometry and clears the rollback index. It clears the pending dialog and the selection label when the selected feature was removed, and closes a Feature Edit inspector when the feature it targets was removed.",
+      "why": "Snapshot undo restores the document text exactly; a patch inverse does not restore blank lines and comments.",
+      "ux": "The removed rows disappear; the undo label reads 'Delete <name>'.",
+      "when": "Callers (text search): request_feature_delete (no dependents) and confirm_feature_delete.",
+      "if_broken": "A failed evaluation after the replacement leaves the document changed; the check before it makes this unlikely.",
+      "gotchas": "The undo entry keeps two full copies of the document, within the snapshot byte budget.",
+      "cases": "Callers (text search): request_feature_delete, confirm_feature_delete.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::StudioState::request_feature_delete": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:201",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "method: starts a delete of one feature and its dependents",
+      "what": "Computes the closure, refuses an unknown id, builds and checks the patch, then either deletes at once when nothing depends on the feature, or stores a PendingFeatureDelete for the dialog that lists the dependent names. Errors are returned and the document is unchanged.",
+      "why": "One entry point for the row menu and the Delete key.",
+      "ux": "A leaf is deleted at once; with dependents the dialog 'Delete <name>' opens and lists them.",
+      "when": "Callers (text search): the row menu callback in model_browser.rs, delete_selected_feature_key and tests.",
+      "if_broken": "A refusal shows a toast and nothing changes.",
+      "gotchas": "The patch is validated here and again when the dialog is confirmed.",
+      "cases": "Callers (text search): feature_more_callback, delete_selected_feature_key.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::StudioState::request_delete_all_features": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:235",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "method: opens the confirm dialog that removes every feature",
+      "what": "With no features, shows the toast 'No features to delete'. Otherwise builds and checks the delete of every id and stores a PendingFeatureDelete with scope All that lists every feature name.",
+      "why": "Delete All Features needs a confirmation before it removes everything.",
+      "ux": "The dialog 'Delete All Features' with the button 'Delete all N'.",
+      "when": "Callers (text search): the Features heading menu in model_browser.rs and tests.",
+      "if_broken": "A refusal returns an error and no dialog opens.",
+      "gotchas": "Parameters, configurations, bodies and meshes are kept; only features are removed.",
+      "cases": "Callers (text search): render_features_section.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::StudioState::confirm_feature_delete": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:269",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "method: runs the delete the user confirmed",
+      "what": "Takes the pending delete (none means nothing to do), labels it 'Delete <name>' for one feature or the title for All, applies it, and sets a toast with the count. The pending value is taken before applying, so a refusal leaves no dialog open.",
+      "why": "Removes exactly the ids the dialog showed.",
+      "ux": "The dialog's 'Delete all N' button.",
+      "when": "Callers (text search): FeatureDeleteDialog and tests.",
+      "if_broken": "A refusal shows a toast from the caller; nothing is removed.",
+      "gotchas": "The undo label for one feature reads Delete <name>.",
+      "cases": "Callers (text search): FeatureDeleteDialog.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::StudioState::cancel_feature_delete": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:284",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "method: closes the delete dialog without changing the document",
+      "what": "Clears the pending delete and bumps the scene revision when one was open. Never changes features, undo or redo.",
+      "why": "Cancel, the close button and Esc all end the dialog without a change.",
+      "ux": "The dialog closes.",
+      "when": "Callers (text search): FeatureDeleteDialog and tests.",
+      "if_broken": "A dialog that is not cleared keeps blocking the Delete key.",
+      "gotchas": "Esc goes through dismiss_overlays, which clears the same field.",
+      "cases": "Callers (text search): FeatureDeleteDialog.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::state::feature_edit::StudioState::delete_selected_feature_key": {
+      "id": "crates/calibr-app/src/state/feature_edit.rs:295",
+      "layer": 3,
+      "file": "crates/calibr-app/src/state/feature_edit.rs",
+      "character": "method: the Delete key: deletes the selected feature when no text box, modal or sketch session has focus",
+      "what": "Returns Ok(false) without action when a text box has focus, the palette, a cascade or delete dialog, a sketch session, the start hub, the dirty close prompt, a file prompt or the startup modal is up. Otherwise it finds the selected tree row, calls request_feature_delete and returns Ok(true). Returns Ok(false) when no row is selected.",
+      "why": "Keeps the Delete key from editing the model while the user types or a dialog has priority.",
+      "ux": "Pressing Delete on a selected tree row deletes it, or opens the dialog when features depend on it.",
+      "when": "Called from the Delete branch of the key handler in root.rs, after the sketch-item branch.",
+      "if_broken": "A missed gate would delete a feature while the user types.",
+      "gotchas": "The gate list is a copy of the root key handler gates and must be kept in step with them.",
+      "cases": "Callers (text search): GlobalShortcutsHost.",
+      "file_sha16": "5ddf04ffc6133095"
+    },
+    "calibr-app::components::feature_delete_dialog::FeatureDeleteDialog": {
+      "id": "crates/calibr-app/src/components/feature_delete_dialog.rs:10",
+      "layer": 4,
+      "file": "crates/calibr-app/src/components/feature_delete_dialog.rs",
+      "character": "component: confirm dialog for deleting one feature with its dependents, or every feature",
+      "what": "Reads the pending delete from the state and renders nothing when none is pending. Otherwise it shows a modal with the heading 'Delete <name>' or 'Delete All Features', the dependent names (or a sentence with the count for All), a close button, Cancel and 'Delete all N'. Close and Cancel call cancel_feature_delete; the confirm button calls confirm_feature_delete and shows a toast on refusal.",
+      "why": "Makes the user confirm a delete that removes other features too.",
+      "ux": "A modal over the studio with the dependent names and the delete buttons.",
+      "when": "Rendered from StudioRoot, next to AppModals.",
+      "if_broken": "Without the dialog the pending delete stays until Cancel or Esc.",
+      "gotchas": "The count on the confirm button includes the chosen feature.",
+      "cases": "Rendered by StudioRoot (root.rs).",
+      "file_sha16": "05db7b2c7add77f2"
     }
   }
 }

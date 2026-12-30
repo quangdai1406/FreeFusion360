@@ -163,6 +163,16 @@ pub(super) fn state_render_digests(
     let _ = serde_json::to_writer(&mut w, &state.command_palette);
     let _ = serde_json::to_writer(&mut w, &state.cascade_dialog);
     let _ = serde_json::to_writer(&mut w, &state.cascade_blocked_feature);
+    let _ = serde_json::to_writer(
+        &mut w,
+        &state.pending_feature_delete.as_ref().map(|p| {
+            (
+                p.ids.iter().map(|id| id.0).collect::<Vec<u64>>(),
+                p.names.clone(),
+                p.title.clone(),
+            )
+        }),
+    );
     let _ = serde_json::to_writer(&mut w, &state.rollback_index);
     let _ = serde_json::to_writer(&mut w, &state.collapsed_features);
     let _ = serde_json::to_writer(&mut w, &state.renaming_feature);
