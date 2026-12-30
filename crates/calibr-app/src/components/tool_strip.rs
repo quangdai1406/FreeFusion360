@@ -349,7 +349,6 @@ pub fn all_toolbar_specs() -> Vec<ToolSpec> {
     ] {
         out.extend(groups.iter().flat_map(|g| g.iter()).copied());
     }
-    out.extend(EXTRA_COMPAT_TOOLS.iter().copied());
     for mode in WorkspaceMode::ALL {
         out.extend(
             tools_for_workspace(mode)
@@ -549,17 +548,17 @@ pub fn resolve_toolbar_spec(
     {
         return Some(*spec);
     }
-    if let Some(spec) = EXTRA_COMPAT_TOOLS
-        .iter()
-        .find(|s| s.label.eq_ignore_ascii_case(target))
-    {
-        return Some(*spec);
-    }
     if workspace == WorkspaceMode::Sketch
         && let Some(spec) = DRAFTING_2D_TOOLS
             .iter()
             .flat_map(|g| g.iter())
             .find(|s| s.label.eq_ignore_ascii_case(target))
+    {
+        return Some(*spec);
+    }
+    if let Some(spec) = EXTRA_COMPAT_TOOLS
+        .iter()
+        .find(|s| s.label.eq_ignore_ascii_case(target))
     {
         return Some(*spec);
     }

@@ -167,7 +167,7 @@ pub(super) fn state_render_digests(
         &state
             .key_conflict
             .as_ref()
-            .map(|c| (&c.command, &c.chord, &c.other)),
+            .map(|c| (&c.command, &c.chord, c.others.join(","))),
     );
     let _ = serde_json::to_writer(&mut w, &state.cascade_dialog);
     let _ = serde_json::to_writer(&mut w, &state.cascade_blocked_feature);

@@ -499,7 +499,7 @@ pub fn TopBar() -> Element {
                         register_mounted_node(mounted_nodes, state, "topbar.undo", evt.data());
                     },
                     class: "icon-btn",
-                    title: "Undo (Ctrl+Z)",
+                    title: state.read().command_title("undo", "Undo"),
                     onclick: {
                         let live = viewport_live.clone();
                         move |_| {
@@ -521,7 +521,7 @@ pub fn TopBar() -> Element {
                         register_mounted_node(mounted_nodes, state, "topbar.redo", evt.data());
                     },
                     class: "icon-btn",
-                    title: "Redo (Ctrl+Y)",
+                    title: state.read().command_title("redo", "Redo"),
                     onclick: {
                         let live = viewport_live.clone();
                         move |_| {
@@ -559,7 +559,7 @@ pub fn TopBar() -> Element {
                         register_mounted_node(mounted_nodes, state, "assistant.toggle", data);
                     },
                     class: if copilot_open { "cmd-pill active" } else { "cmd-pill" },
-                    title: "Toggle Assistant (Ctrl+Shift+A)",
+                    title: state.read().command_title("toggle_assistant", "Toggle Assistant"),
                     onclick: move |_| {
                         let mut app = state.write();
                         let _ = app.dispatch_human_action(&StudioAction::CopilotToggle);

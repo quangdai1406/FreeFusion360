@@ -110,9 +110,13 @@ pub fn StatusBar() -> Element {
         "status-toggle mono"
     };
     let jobs_title = if lower_panel_visible {
-        "Collapse Lower Panel (Ctrl+J)"
+        state
+            .read()
+            .command_title("background_jobs", "Collapse Lower Panel")
     } else {
-        "Open Jobs & Diagnostics Panel (Ctrl+J)"
+        state
+            .read()
+            .command_title("background_jobs", "Open Jobs & Diagnostics Panel")
     };
 
     let nav_options: Vec<SelectOption> = NavPreset::all()

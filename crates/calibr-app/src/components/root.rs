@@ -39,7 +39,7 @@ use crate::settings::{
 };
 use crate::state::{
     DockResizeTarget, FilePromptMode, FilePromptState, InitialStudioState, LEFT_DOCK_MAX_PX,
-    LEFT_DOCK_MIN_PX, RIGHT_INSPECTOR_MAX_PX, RIGHT_INSPECTOR_MIN_PX, StudioState,
+    LEFT_DOCK_MIN_PX, RIGHT_INSPECTOR_MAX_PX, RIGHT_INSPECTOR_MIN_PX, SearchRun, StudioState,
     ViewportLiveSlice, WorkspaceMode, WorkspaceProfile, compute_layout, responsive_dock_widths,
     scale_chrome_px,
 };
@@ -154,18 +154,19 @@ pub(crate) struct PreferencesOpenSignal(pub(crate) Signal<bool>);
 pub(crate) struct HeadlessSyncCompute(pub(crate) bool);
 
 /// Opens a new document tab, flushing and resetting `viewport_live` when mounted.
-/// Runs the window command that search left pending, if any.
-pub(crate) fn run_pending_window_action(
+/// Runs a search row the same way for click, Enter and the automation API.
+pub(crate) fn run_search_label(
     mut state: Signal<StudioState>,
     bridge: CopyValue<SharedViewportBridge>,
     viewport_live: Option<&ViewportLiveSlice>,
     window_ctx: Option<&Arc<dyn Window>>,
     prefs: Option<PreferencesOpenSignal>,
     lower_panel: Option<LowerPanelOpenSignal>,
+    label: &str,
 ) {
-    let pending = state.write().take_window_action();
-    if let Some(action) = pending {
-        run_window_action(
+    let run = state.write().run_search_entry(label);
+    match run {
+        Ok(SearchRun::Window(action)) => run_window_action(
             action,
             state,
             bridge,
@@ -173,7 +174,19 @@ pub(crate) fn run_pending_window_action(
             window_ctx,
             prefs,
             lower_panel,
-        );
+        ),
+        Ok(SearchRun::Done(_)) => {
+            let app = state.read();
+            sync_bridge(&bridge.read(), &app);
+            if let Some(slice) = viewport_live {
+                slice.reset_from_state(&app);
+            }
+        }
+        Err(err) => {
+            let mut app = state.write();
+            app.toast = Some((true, format!("{err}")));
+            sync_bridge(&bridge.read(), &app);
+        }
     }
 }
 
@@ -1241,6 +1254,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
     let live_timeline_preview = viewport_live.clone();
     let live_timeline_commit = viewport_live.clone();
 
+    let jobs_key = state.read().key_hint("background_jobs");
     rsx! {
         style { "{TOKENS_CSS}" }
         style { "{LAYOUT_CSS}" }
@@ -1505,7 +1519,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                     button {
                                         id: "lower_panel.close",
                                         class: "icon-btn",
-                                        title: "Collapse Lower Panel (Ctrl+J)",
+                                        title: state.read().command_title("background_jobs", "Collapse Lower Panel"),
                                         onclick: move |_| {
                                             lower_panel.open.set(false);
                                             lower_panel.dismissed_job.set(active_job_key);
@@ -1756,7 +1770,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                         }
                                         if !has_active_job && !lp_snap.has_fea_results {
                                             div { class: "lower-panel-empty",
-                                                "No active background jobs. Press Ctrl+J to toggle this panel."
+                                                "No active background jobs. Press {jobs_key} to toggle this panel."
                                             }
                                         }
                                     },
@@ -2374,13 +2388,17 @@ fn GlobalShortcutsHost() -> Element {
                             None
                         };
                         if let Some(cmd_label) = top_palette_cmd {
-                            let mut app = state.write();
-                            if let Err(err) = app.execute_palette_command(&cmd_label) {
-                                app.toast = Some((true, format!("{err}")));
-                            }
-                            app.text_input_focused = false;
+                            state.write().text_input_focused = false;
                             vp_focus.set(None);
-                            sync_bridge(&bridge.read(), &app);
+                            run_search_label(
+                                state,
+                                bridge,
+                                viewport_live.as_ref(),
+                                win_for_events.as_ref(),
+                                prefs_open,
+                                lower_panel_toggle,
+                                &cmd_label,
+                            );
                         } else if !has_blocking_modal
                             && state.read().dim_hud.is_some()
                             && (!input_focused || cur_focus == Some(ViewportInputFocus::DimHud))

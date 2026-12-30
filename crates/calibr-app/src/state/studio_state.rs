@@ -108,8 +108,6 @@ pub struct StudioState {
     pub key_capture: Option<String>,
     /// Conflict question shown after a captured key is already used by another command.
     pub key_conflict: Option<super::keys::KeyConflict>,
-    /// Window-layer command run from search or a key, waiting for the window to handle it.
-    pub pending_window: Option<crate::commands::WindowAction>,
     /// Active hover tooltip `(icon, title, shortcut, description)` overlay.
     pub tooltip: Option<(CadIcon, String, String, String)>,
     /// Empty startup hub & new-document template modal toggle.
@@ -448,7 +446,6 @@ impl Default for StudioState {
             command_palette: None,
             key_capture: None,
             key_conflict: None,
-            pending_window: None,
             tooltip: None,
             startup_modal: false,
             cascade_dialog: None,

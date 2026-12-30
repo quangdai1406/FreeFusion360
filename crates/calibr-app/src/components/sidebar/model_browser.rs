@@ -298,7 +298,7 @@ fn render_maker_shape_bin(
                 }
                 button {
                     class: "maker-action-btn",
-                    title: "Group active selection (Ctrl+G)",
+                    title: state.read().command_title("group_selection", "Group active selection"),
                     onclick: move |_| {
                         let mut app = state.write();
                         if let Err(err) = app.dispatch_human_action(&StudioAction::SidebarMakerGroup) {

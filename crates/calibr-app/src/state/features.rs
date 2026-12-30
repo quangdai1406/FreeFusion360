@@ -243,7 +243,10 @@ impl StudioState {
         for row in &mut self.features {
             row.is_selected = row.id == fid.0;
         }
-        self.toast = Some((false, format!("Grouped selection: {label} (Ctrl+G)")));
+        self.toast = Some((
+            false,
+            self.command_title("group_selection", &format!("Grouped selection: {label}")),
+        ));
         Ok(fid)
     }
 

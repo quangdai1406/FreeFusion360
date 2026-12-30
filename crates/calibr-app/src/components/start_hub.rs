@@ -85,6 +85,7 @@ pub fn StartHub() -> Element {
         ),
     ];
 
+    let open_key = state.read().key_hint("open");
     rsx! {
         div { class: "start-hub-overlay",
             div { class: "start-hub-shell",
@@ -271,7 +272,7 @@ pub fn StartHub() -> Element {
                                                 .map(|s| s.narration.clone())
                                                 .unwrap_or_default()
                                         };
-                                        rsx! {
+    rsx! {
                                             div {
                                                 key: "tut-{tut.id}",
                                                 class: if is_active {
@@ -329,7 +330,7 @@ pub fn StartHub() -> Element {
                             div { class: "start-hub-recent-list",
                                 if recent_files.is_empty() {
                                     div { class: "start-hub-empty",
-                                        "No recent files yet. Open a curated sample or press Ctrl+O to load a .calibr or STEP model."
+                                        "No recent files yet. Open a curated sample or press {open_key} to load a .calibr or STEP model."
                                     }
                                 } else {
                                     for entry in recent_files {

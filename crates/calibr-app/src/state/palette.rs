@@ -107,12 +107,20 @@ impl StudioState {
                 self.workspace.label()
             )));
         }
-        crate::components::tool_strip::execute_toolbar_action(self, label, icon)
+        let button_icon = self.toolbar_icon(label, icon);
+        crate::components::tool_strip::execute_toolbar_action(self, label, button_icon)
     }
 
-    /// Takes the window-layer command that search or a key asked for, if any.
-    pub fn take_window_action(&mut self) -> Option<commands::WindowAction> {
-        self.pending_window.take()
+    /// Icon of the toolbar button `label` in the current profile and workspace.
+    #[must_use]
+    pub fn toolbar_icon(&self, label: &str, fallback: CadIcon) -> CadIcon {
+        crate::components::tool_strip::resolve_toolbar_spec(
+            self.active_profile,
+            self.workspace,
+            false,
+            label,
+        )
+        .map_or(fallback, |spec| spec.icon)
     }
 
     /// Executes a `Ctrl+K` palette command by label or canonical ID, closing the palette.
@@ -125,8 +133,14 @@ impl StudioState {
         self.command_palette = None;
         if let Some(cmd) = commands::find_by_label_in(cmd_id, self.active_profile) {
             match cmd.action {
-                KeyAction::Window(action) => {
-                    self.pending_window = Some(action);
+                KeyAction::Window(_) => {
+                    return Err(AppError::Cli(format!(
+                        "'{}' runs from the window; use its key",
+                        cmd.label
+                    )));
+                }
+                KeyAction::Toolbar(label) => {
+                    self.run_toolbar_entry(label, cmd.icon)?;
                     return Ok(cmd.label.to_owned());
                 }
                 KeyAction::Standard(view) => {
@@ -159,11 +173,11 @@ impl StudioState {
                 Ok("Export Document".to_string())
             }
             "zoom in" => {
-                self.zoom_wheel(ZOOM_STEP, 0.0, 0.0);
+                self.zoom_by(-ZOOM_STEP, 0.0, 0.0);
                 Ok("Zoom In".to_string())
             }
             "zoom out" => {
-                self.zoom_wheel(-ZOOM_STEP, 0.0, 0.0);
+                self.zoom_by(ZOOM_STEP, 0.0, 0.0);
                 Ok("Zoom Out".to_string())
             }
             "fit view" | "fit" => {
@@ -394,16 +408,7 @@ impl StudioState {
                 self.open_export_modal();
                 Ok("Export STEP / Mesh".to_string())
             }
-            _ => match commands::find_by_label_in(cmd_id, self.active_profile) {
-                Some(cmd) => match cmd.action {
-                    KeyAction::Toolbar(label) => {
-                        self.run_toolbar_entry(label, cmd.icon)?;
-                        Ok(cmd.label.to_owned())
-                    }
-                    _ => Err(AppError::Cli(format!("unknown palette command '{cmd_id}'"))),
-                },
-                None => Err(AppError::Cli(format!("unknown palette command '{cmd_id}'"))),
-            },
+            _ => Err(AppError::Cli(format!("unknown palette command '{cmd_id}'"))),
         }
     }
 }

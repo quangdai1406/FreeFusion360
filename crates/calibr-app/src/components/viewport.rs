@@ -25,8 +25,7 @@ use crate::components::assistant::CopilotDrawer;
 use crate::components::icons::{BrandMark, CadIcon, CadIconSvg};
 use crate::components::root::{
     LiveMountedNodes, LowerPanelOpenSignal, PreferencesOpenSignal, ViewportInputFocus,
-    finish_save_and_pending_close, register_mounted_node, run_pending_window_action,
-    trigger_save_document,
+    finish_save_and_pending_close, register_mounted_node, run_search_label, trigger_save_document,
 };
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
 use crate::document::{export_file_dialog, has_native_file_dialog, open_file_dialog};
@@ -265,8 +264,12 @@ pub fn Viewport() -> Element {
         };
         let conflict = app.key_conflict.as_ref().map(|conflict| {
             let target = commands::find_by_id(&conflict.command).map_or("", |cmd| cmd.label);
-            let other = commands::find_by_id(&conflict.other).map_or("", |cmd| cmd.label);
-            (conflict.chord.clone(), target.to_owned(), other.to_owned())
+            let others: Vec<&str> = conflict
+                .others
+                .iter()
+                .map(|id| commands::find_by_id(id).map_or("", |cmd| cmd.label))
+                .collect();
+            (conflict.chord.clone(), target.to_owned(), others.join(", "))
         });
         (capture, conflict)
     };
@@ -1743,25 +1746,20 @@ pub fn Viewport() -> Element {
                                                 list.first().map(|(label, _, _)| label.clone())
                                             });
                                         if let Some(cmd_label) = top_cmd {
-                                            let mut app = state.write();
-                                            if let Err(err) = app.execute_palette_command(&cmd_label)
-                                            {
-                                                app.toast = Some((true, format!("{err}")));
-                                            }
-                                            app.text_input_focused = false;
+                                            state.write().text_input_focused = false;
                                             if let Some(mut focus) = vp_focus {
                                                 focus.set(None);
                                             }
-                                            sync_bridge(&bridge.read(), &app);
+                                            run_search_label(
+                                                state,
+                                                bridge,
+                                                Some(&palette_live),
+                                                palette_window.as_ref(),
+                                                prefs_ctx,
+                                                lower_ctx,
+                                                &cmd_label,
+                                            );
                                         }
-                                        run_pending_window_action(
-                                            state,
-                                            bridge,
-                                            Some(&palette_live),
-                                            palette_window.as_ref(),
-                                            prefs_ctx,
-                                            lower_ctx,
-                                        );
                                     }
                                     KbKey::Named(KbNamedKey::Escape) => {
                                         evt.prevent_default();
@@ -1814,24 +1812,14 @@ pub fn Viewport() -> Element {
                                     let live = palette_live.clone();
                                     let win = palette_window.clone();
                                     move |_| {
-                                        {
-                                            let mut app = state.write();
-                                            if let Err(err) = app.dispatch_human_action(
-                                                &calibr_axp::StudioAction::PaletteExecute {
-                                                    label: cmd_label.clone(),
-                                                },
-                                            ) {
-                                                app.toast = Some((true, format!("{err}")));
-                                            }
-                                            sync_bridge(&bridge.read(), &app);
-                                        }
-                                        run_pending_window_action(
+                                        run_search_label(
                                             state,
                                             bridge,
                                             Some(&live),
                                             win.as_ref(),
                                             prefs_ctx,
                                             lower_ctx,
+                                            &cmd_label,
                                         );
                                     }
                                 },
@@ -1850,7 +1838,10 @@ pub fn Viewport() -> Element {
                                     let assign_label = label.clone();
                                     move |evt| {
                                         evt.stop_propagation();
-                                        if let Some(cmd) = commands::find_by_label(&assign_label) {
+                                        let profile = state.peek().active_profile;
+                                        if let Some(cmd) =
+                                            commands::find_by_label_in(&assign_label, profile)
+                                        {
                                             state.write().begin_key_capture(cmd.id);
                                         }
                                     }

@@ -66,6 +66,7 @@ pub(crate) use fea_solve::{
     effective_fea_target_edge_mm, execute_fea_solve, execute_sim_mesh, extract_face_anchor_for_set,
     extract_face_boundary_box,
 };
+pub use keys::{KeyConflict, SearchRun};
 pub use palette::{default_palette_items, palette_items_for_profile, palette_items_with};
 pub use part_types::{
     ActiveGizmoDrag, ActiveSketchDrag, ContextMenuState, DimHudState, DraftingCommand,

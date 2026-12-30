@@ -146,7 +146,7 @@ pub const COMMANDS: &[Command] = &[
         profiles: MCAD,
         keys: &[],
         words: &["cut", "pocket"],
-        action: KeyAction::Palette,
+        action: KeyAction::Toolbar("Cut"),
     },
     Command {
         id: "fillet_edges",
@@ -576,7 +576,7 @@ pub const COMMANDS: &[Command] = &[
         label: "Redo",
         icon: CadIcon::Redo,
         profiles: ALL,
-        keys: &["Ctrl+Y", "Ctrl+Shift+Z"],
+        keys: &["Ctrl+Y", "Ctrl+Shift+Y", "Ctrl+Shift+Z"],
         words: &["again", "forward"],
         action: KeyAction::Palette,
     },
@@ -678,6 +678,15 @@ pub const COMMANDS: &[Command] = &[
         keys: &["Ctrl+J"],
         words: &["jobs", "progress"],
         action: KeyAction::Window(WindowAction::Jobs),
+    },
+    Command {
+        id: "fillet_2d",
+        label: "Fillet",
+        icon: CadIcon::Fillet2d,
+        profiles: DRAFTING,
+        keys: &[],
+        words: &["fillet", "round", "2d"],
+        action: KeyAction::Toolbar("Fillet"),
     },
     Command {
         id: "start_hub",
@@ -1085,20 +1094,24 @@ pub fn command_for_chord(
     })
 }
 
-/// Finds another command that already uses `chord` where `cmd` would run.
+/// Ids of every other command that uses `chord` in a profile that `cmd` also uses.
 #[must_use]
-pub fn conflict_for(
+pub fn conflicts_for(
     bindings: &BTreeMap<&'static str, Vec<String>>,
     cmd: &Command,
     chord: &str,
-) -> Option<&'static Command> {
-    all().iter().find(|other| {
-        other.id != cmd.id
-            && overlaps(other, cmd)
-            && bindings
-                .get(other.id)
-                .is_some_and(|keys| keys.iter().any(|key| key == chord))
-    })
+) -> Vec<String> {
+    all()
+        .iter()
+        .filter(|other| {
+            other.id != cmd.id
+                && overlaps(other, cmd)
+                && bindings
+                    .get(other.id)
+                    .is_some_and(|keys| keys.iter().any(|key| key == chord))
+        })
+        .map(|other| other.id.to_owned())
+        .collect()
 }
 
 /// Finds a command by its stable id.
@@ -1120,7 +1133,7 @@ pub fn find_by_label_in(label: &str, profile: WorkspaceProfile) -> Option<&'stat
 #[must_use]
 pub fn find_by_label(label: &str) -> Option<&'static Command> {
     let wanted = label.trim();
-    COMMANDS
+    all()
         .iter()
         .find(|cmd| cmd.label.eq_ignore_ascii_case(wanted))
 }

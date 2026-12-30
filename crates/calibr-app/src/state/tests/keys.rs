@@ -1,4 +1,4 @@
-use crate::commands::{self, KeyAction};
+use crate::commands::{self, KeyAction, WindowAction};
 use crate::components::icons::CadIcon;
 use crate::error::AppError;
 use crate::settings::{UserSettings, settings_file_path};
@@ -75,8 +75,8 @@ fn assign_f_to_fit_view_moves_key_from_fillet() -> Result<(), AppError> {
         .key_conflict
         .clone()
         .ok_or_else(|| missing("no conflict question"))?;
-    assert_eq!(conflict.other, "fillet_edges");
-    let other_label = commands::find_by_id(&conflict.other).map_or("", |cmd| cmd.label);
+    assert_eq!(conflict.others, vec!["fillet_edges".to_owned()]);
+    let other_label = commands::find_by_id(&conflict.others[0]).map_or("", |cmd| cmd.label);
     assert_eq!(other_label, "Fillet Edges");
     assert_eq!(state.key_hint("fillet_edges"), "F");
     state.move_key_conflict();
@@ -642,17 +642,21 @@ fn views_zoom_and_window_commands_run_from_search() -> Result<(), AppError> {
         "Start Hub",
         "Export Document",
     ] {
-        state.execute_palette_command(label)?;
+        state.run_search_entry(label)?;
     }
     for cmd in commands::all()
         .iter()
         .filter(|cmd| matches!(cmd.action, KeyAction::Window(_)))
     {
-        state.execute_palette_command(cmd.label)?;
         let KeyAction::Window(action) = cmd.action else {
             return Err(missing(cmd.label));
         };
-        assert_eq!(state.take_window_action(), Some(action), "{}", cmd.label);
+        assert_eq!(
+            state.run_search_entry(cmd.label)?,
+            crate::state::SearchRun::Window(action),
+            "{}",
+            cmd.label
+        );
     }
     Ok(())
 }
@@ -697,4 +701,299 @@ fn hints_follow_saved_bindings() -> Result<(), AppError> {
     assert_eq!(*hint_choice, "New Document");
     assert_eq!(state.key_hint(command_id), "Ctrl+Alt+N");
     Ok(())
+}
+
+#[test]
+fn e_f_c_keys_run_in_every_workspace_and_profile() -> Result<(), AppError> {
+    for profile in WorkspaceProfile::ALL {
+        for mode in WorkspaceMode::ALL {
+            for chord in ["E", "F", "C"] {
+                let mut state = keys_state();
+                state.set_profile(profile);
+                state.set_workspace(mode);
+                let Some(cmd) = state.command_for_key(chord, false, false) else {
+                    continue;
+                };
+                if let Err(err) = state.run_key_command(cmd) {
+                    let text = err.to_string();
+                    assert!(
+                        !text.contains("not available"),
+                        "{chord} in {profile:?}/{mode:?}: {text}"
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn enter_runs_window_command_once_and_axp_refuses_it() -> Result<(), AppError> {
+    let mut state = keys_state();
+    state.toggle_command_palette();
+    state.filter_command_palette("close tab");
+    let run = state.run_search_entry("Close Tab")?;
+    assert_eq!(run, crate::state::SearchRun::Window(WindowAction::CloseTab));
+    assert_eq!(
+        state.run_search_entry("Fit View")?,
+        crate::state::SearchRun::Done("Fit View".to_owned())
+    );
+    let refused = state.dispatch_human_action(&calibr_axp::StudioAction::PaletteExecute {
+        label: "Save".to_owned(),
+    });
+    let text = match refused {
+        Err(err) => err.to_string(),
+        Ok(_) => return Err(missing("automation reported a window command as run")),
+    };
+    assert!(text.contains("window"), "{text}");
+    Ok(())
+}
+
+#[test]
+fn every_listed_search_row_has_an_assign_command() -> Result<(), AppError> {
+    for profile in WorkspaceProfile::ALL {
+        let mut state = keys_state();
+        state.set_profile(profile);
+        for (label, _, _) in state.palette_items() {
+            assert!(
+                commands::find_by_label_in(&label, profile).is_some(),
+                "{label} in {profile:?} has no assign command"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn move_takes_chord_from_every_overlapping_command_and_survives_reload() -> Result<(), AppError> {
+    let cases = [
+        ("E", vec!["extrude_boss", "extrude_direct"]),
+        ("C", vec!["chamfer_edges", "chamfer_direct"]),
+        ("D", vec!["dimension_box", "drop_to_workplane"]),
+    ];
+    for (chord, expected) in cases {
+        let path = temp_settings_path(&format!("move-{chord}"));
+        let mut state = keys_state();
+        state.toggle_command_palette();
+        state.begin_key_capture("fit_view");
+        state.capture_key(chord);
+        let conflict = state
+            .key_conflict
+            .clone()
+            .ok_or_else(|| missing("no conflict question"))?;
+        for id in &expected {
+            assert!(
+                conflict.others.iter().any(|other| other == id),
+                "{chord} misses {id}"
+            );
+        }
+        state.move_key_conflict();
+        for id in &expected {
+            assert!(
+                state.key_hint(id).split(" / ").all(|key| key != chord),
+                "{id} keeps {chord}"
+            );
+        }
+        assert_eq!(state.key_hint("fit_view"), chord);
+        let saved = state.copilot.settings.clone();
+        saved.save_to_path(&path).map_err(AppError::Cli)?;
+        let mut restored = keys_state();
+        restored.copilot.settings = UserSettings::load_from_path(&path);
+        assert_eq!(restored.key_hint("fit_view"), chord);
+        for id in &expected {
+            assert!(
+                restored.key_hint(id).split(" / ").all(|key| key != chord),
+                "{id} after reload"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn every_toolbar_entry_reaches_the_action_its_button_runs() -> Result<(), AppError> {
+    for profile in WorkspaceProfile::ALL {
+        for mode in WorkspaceMode::ALL {
+            let mut probe = keys_state();
+            probe.set_profile(profile);
+            probe.set_workspace(mode);
+            let visible = crate::components::tool_strip::visible_tool_labels_for_state(&probe);
+            for cmd in commands::all()
+                .iter()
+                .filter(|cmd| commands::valid_in(cmd, profile))
+            {
+                let KeyAction::Toolbar(label) = cmd.action else {
+                    continue;
+                };
+                if !visible.contains(&label) {
+                    continue;
+                }
+                let mut direct = keys_state();
+                direct.set_profile(profile);
+                direct.set_workspace(mode);
+                let icon = direct.toolbar_icon(label, cmd.icon);
+                let direct_result =
+                    crate::components::tool_strip::execute_toolbar_action(&mut direct, label, icon)
+                        .map_err(|err| err.to_string());
+                let mut search = keys_state();
+                search.set_profile(profile);
+                search.set_workspace(mode);
+                let search_result = search
+                    .run_search_entry(cmd.label)
+                    .map(|_| ())
+                    .map_err(|err| err.to_string());
+                let context = format!("{} ({label}) in {profile:?}/{mode:?}", cmd.label);
+                for result in [&direct_result, &search_result] {
+                    if let Err(text) = result {
+                        assert!(
+                            !text.contains("unhandled") && !text.contains("unknown"),
+                            "{context}: {text}"
+                        );
+                    }
+                }
+                assert_eq!(direct_result, search_result, "{context}");
+                assert_eq!(direct.active_tool, search.active_tool, "{context}");
+                assert_eq!(
+                    format!("{:?}", direct.inspector),
+                    format!("{:?}", search.inspector),
+                    "{context}"
+                );
+                assert_eq!(direct.toast, search.toast, "{context}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn every_toolbar_label_has_an_action() {
+    for spec in crate::components::tool_strip::all_toolbar_specs() {
+        let mut state = keys_state();
+        if let Err(err) =
+            crate::components::tool_strip::execute_toolbar_action(&mut state, spec.label, spec.icon)
+        {
+            assert!(
+                !err.to_string().contains("unhandled"),
+                "{}: {err}",
+                spec.label
+            );
+        }
+    }
+}
+
+#[test]
+fn zoom_buttons_ignore_invert_scroll_zoom() -> Result<(), AppError> {
+    for label in ["Zoom In", "Zoom Out"] {
+        let mut plain = keys_state();
+        plain.invert_scroll_zoom = false;
+        let mut inverted = keys_state();
+        inverted.invert_scroll_zoom = true;
+        let before = format!("{:?}", plain.scene.camera);
+        plain.run_search_entry(label)?;
+        inverted.run_search_entry(label)?;
+        assert_ne!(
+            format!("{:?}", plain.scene.camera),
+            before,
+            "{label} did nothing"
+        );
+        assert_eq!(
+            format!("{:?}", plain.scene.camera),
+            format!("{:?}", inverted.scene.camera),
+            "{label} flips with invert"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn restored_chords_run_their_commands() -> Result<(), AppError> {
+    let mut state = keys_state();
+    state.set_profile(WorkspaceProfile::Maker);
+    for (chord, id) in [
+        ("Ctrl+Shift+Y", "redo"),
+        ("Alt+H", "toggle_hole"),
+        ("Alt+D", "drop_to_workplane"),
+        ("Alt+N", "quick_dimensions"),
+        ("Alt+Z", "toggle_zen"),
+        ("Alt+1", "workspace_part"),
+        ("Ctrl+F3", "toggle_osnap"),
+        ("Shift+F8", "toggle_ortho"),
+    ] {
+        let cmd = state
+            .command_for_key(chord, false, false)
+            .ok_or_else(|| missing(chord))?;
+        assert_eq!(cmd.id, id, "{chord}");
+    }
+    Ok(())
+}
+
+#[test]
+fn ctrl_shift_k_closes_an_open_palette() -> Result<(), AppError> {
+    let mut state = keys_state();
+    state.toggle_command_palette();
+    let cmd = state
+        .command_for_key("Ctrl+Shift+K", false, true)
+        .ok_or_else(|| missing("Ctrl+Shift+K while palette open"))?;
+    assert_eq!(cmd.id, "search");
+    Ok(())
+}
+
+#[test]
+fn ctrl_and_alt_letters_do_not_run_while_typing() -> Result<(), AppError> {
+    let state = keys_state();
+    for chord in ["Ctrl+C", "Ctrl+V", "Ctrl+A", "Ctrl+X", "Alt+X"] {
+        assert!(
+            state.command_for_key(chord, true, false).is_none(),
+            "{chord} runs while typing"
+        );
+    }
+    let save = state
+        .command_for_key("Ctrl+S", true, false)
+        .ok_or_else(|| missing("Ctrl+S while typing"))?;
+    assert_eq!(save.id, "save");
+    Ok(())
+}
+
+#[test]
+fn hints_follow_saved_bindings_for_ui_titles() -> Result<(), AppError> {
+    let mut state = keys_state();
+    assert_eq!(state.command_title("undo", "Undo"), "Undo (Ctrl+Z)");
+    assert_eq!(
+        state.command_title("toggle_assistant", "Assistant"),
+        "Assistant (Ctrl+Shift+A)"
+    );
+    state.toggle_command_palette();
+    state.begin_key_capture("undo");
+    state.capture_key("Ctrl+Alt+U");
+    assert_eq!(state.command_title("undo", "Undo"), "Undo (Ctrl+Alt+U)");
+    assert_eq!(
+        state.command_title("background_jobs", "Jobs"),
+        "Jobs (Ctrl+J)"
+    );
+    Ok(())
+}
+
+#[test]
+fn every_toolbar_command_sits_on_a_button() {
+    let mut orphans = Vec::new();
+    for cmd in commands::all() {
+        let KeyAction::Toolbar(label) = cmd.action else {
+            continue;
+        };
+        let on_button = WorkspaceProfile::ALL.iter().any(|&profile| {
+            commands::valid_in(cmd, profile)
+                && WorkspaceMode::ALL.iter().any(|&mode| {
+                    [false, true].iter().any(|&meshes| {
+                        crate::components::tool_strip::active_tool_groups(profile, mode, meshes)
+                            .iter()
+                            .flat_map(|group| group.iter())
+                            .any(|spec| spec.label == label)
+                    })
+                })
+        });
+        if !on_button {
+            orphans.push(format!("{} ({label})", cmd.label));
+        }
+    }
+    assert!(orphans.is_empty(), "on no toolbar: {}", orphans.join(", "));
 }

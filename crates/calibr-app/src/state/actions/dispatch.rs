@@ -1083,11 +1083,18 @@ impl StudioState {
                 )
             }
             StudioAction::PaletteExecute { label } => {
-                let msg = self.execute_palette_command(label)?;
+                let msg = match self.run_search_entry(label)? {
+                    crate::state::SearchRun::Done(msg) => msg,
+                    crate::state::SearchRun::Window(_) => {
+                        return Err(AppError::Cli(format!(
+                            "'{label}' runs from the window and cannot run in automation"
+                        )));
+                    }
+                };
                 self.command_palette = None;
                 let summary = format!("Executed palette command: {msg}");
                 let data = json!({ "label": label, "message": msg });
-                if msg == "Manufacturing NC Program" {
+                if matches!(msg.as_str(), "Manufacturing NC Program" | "Post G-Code") {
                     self.cam_post_reply(summary, data)
                 } else {
                     (summary, data)
