@@ -1019,18 +1019,18 @@
       "file_sha16": "cbc71bf459143cfd"
     },
     "calibr-features::evaluator::eval::evaluate_dag_waves": {
-      "id": "crates/calibr-features/src/evaluator/eval.rs:508",
+      "id": "crates/calibr-features/src/evaluator/eval.rs:543",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/eval.rs",
       "character": "core: runs the feature DAG in dependency waves with checkpoint reuse",
-      "what": "Repeats until no features remain. Each pass collects every feature whose dependencies are complete and whose body reads and writes do not conflict with the wave. Global-alloc features run alone. For each wave with a store, it derives a checkpoint key from the op hash, the config, the rollback cursor and input hashes, and reuses a decoded result when one is found. Misses are evaluated with eval_wave_parallel or sequentially. The results are applied to slots, datums, sheet models, tapped holes and body keys in the order of the wave.",
+      "what": "Repeats until no features remain. Each pass collects every feature whose dependencies are complete and whose body reads and writes do not conflict with the wave. Global-alloc features run alone. For each wave with a store, it derives a checkpoint key from the op hash, the config, the rollback cursor and input hashes, and reuses a decoded result when one is found. Misses are evaluated with eval_wave_parallel or sequentially. The results are applied to slots, datums, sheet models, tapped holes and body keys in the order of the wave. Before the cache lookup of each wave it calls refuse_swept_cut, and it calls track_swept_bodies on each output before the slots change.",
       "why": "This is the evaluator's main loop, and the wave order is what makes parallel evaluation deterministic.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "Features would run before their inputs or in an unsafe order, and cached results would be wrong.",
       "gotchas": "A failed cache write is ignored (the put result is discarded). A cache payload that fails to decode is treated as a miss without any message. Tapped holes are not removed when their body is removed. A dependency cycle or a stuck wave returns DependencyCycle.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "cbc71bf459143cfd"
+      "file_sha16": "bc325cef17e27dba"
     },
     "calibr-features::evaluator::eval::evaluate_document": {
       "id": "crates/calibr-features/src/evaluator/eval.rs:56",
@@ -8493,6 +8493,90 @@
       "gotchas": "Negative thickness is accepted and only zero is rejected, so the side is set by the sign. The ThickenSpec doc says the symmetric option uses plus or minus half the thickness.",
       "cases": "Resolved callers: 1 (see calls.csv).",
       "file_sha16": "93c9ddad8a93e375"
+    },
+    "calibr-features::evaluator::swept_cut::refuse_swept_cut": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:14",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "guard",
+      "what": "Returns an error when a hole, or a pattern or mirror that cuts, targets a body in the swept set.",
+      "why": "The kernel can give a wrong body with no warning on coil and pipe geometry.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "A hole on a pipe or coil would give a wrong body.",
+      "gotchas": "Extrude, revolve and boolean cuts are not refused.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "1c72d169b7778f6b"
+    },
+    "calibr-features::evaluator::swept_cut::track_swept_bodies": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:38",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "bookkeeping",
+      "what": "Adds bodies that take in coil or pipe geometry (create, union, intersection, group, knit, split, copy) and drops removed ones.",
+      "why": "The refusal needs to follow the geometry into other body ids.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "A copy or union of a pipe would slip past the refusal.",
+      "gotchas": "A difference with a coil or pipe tool does not mark the target.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "1c72d169b7778f6b"
+    },
+    "calibr-features::evaluator::swept_cut::pattern_view": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:71",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "helper",
+      "what": "Reads the shared pattern fields of linear, circular and mirror features.",
+      "why": "One cut and copy rule serves all three.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "One pattern kind would skip the rule.",
+      "gotchas": "Mirror has no subtract flag.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "1c72d169b7778f6b"
+    },
+    "calibr-features::evaluator::swept_cut::copied_bodies": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:108",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "helper",
+      "what": "Lists the bodies a pattern copies.",
+      "why": "source_body is unused when source_features is set.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "Marks and refusals would use the wrong sources.",
+      "gotchas": "None.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "1c72d169b7778f6b"
+    },
+    "calibr-features::evaluator::swept_cut::cut_body": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:116",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "guard",
+      "what": "Returns the swept target body a pattern would cut, if any.",
+      "why": "Copy-only patterns must still work.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "Cut patterns would pass, or copies would be refused.",
+      "gotchas": "subtract cuts only with a merge target that differs from the source.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "1c72d169b7778f6b"
+    },
+    "calibr-features::evaluator::swept_cut::marked": {
+      "id": "crates/calibr-features/src/evaluator/swept_cut.rs:137",
+      "layer": 2,
+      "file": "crates/calibr-features/src/evaluator/swept_cut.rs",
+      "character": "bookkeeping",
+      "what": "Finds the pattern outputs copied from a swept source.",
+      "why": "Copies get new ids.",
+      "ux": "Error message only.",
+      "when": "Called during regeneration.",
+      "if_broken": "A copy of a pipe could be holed.",
+      "gotchas": "Copies are matched by the Name#n body name.",
+      "cases": "Tested in tests/swept_cut.rs.",
+      "file_sha16": "1c72d169b7778f6b"
     }
   }
 }
