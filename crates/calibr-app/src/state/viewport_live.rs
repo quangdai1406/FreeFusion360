@@ -829,7 +829,7 @@ impl ViewportLiveSlice {
     /// Updates the live gizmo drag delta and stages preview body meshes off-VDOM with zero undo pushes.
     ///
     /// Runs the preview rebuild on the calling thread; the viewport pointer move uses
-    /// [`Self::move_gizmo_drag_live`] and runs the rebuild off the UI thread instead.
+    /// `move_gizmo_drag_live` and runs the rebuild off the UI thread instead.
     pub fn update_gizmo_drag_live(&self, screen_x: f64, screen_y: f64) -> bool {
         match self.move_gizmo_drag_live(screen_x, screen_y) {
             GizmoMove::Idle => false,
