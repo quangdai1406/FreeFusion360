@@ -2178,7 +2178,7 @@
       "ux": "Not visible.",
       "when": "Resolved callers: 0 in calls.csv. The source calls it from calibr-app::scenes::spec::all_shots.",
       "if_broken": "The drawing screenshot shows the wrong views, dimensions or title block.",
-      "gotchas": "Dimension labels (80.0, 60.0, 30.0, 10.0, R6.0, 2X \u00d88.0, \u00d816.0) are fixed strings, not computed from the model, so they stay correct only while the fixed model is unchanged. The 2X \u00d88.0 dimension has identical start and end points, so it has zero length. The parameter rows, the command log, the selection label and the feature rows are also fixed. The title block and sheet names are fixed text.",
+      "gotchas": "Dimension labels (80.0, 60.0, 30.0, 10.0, R6.0, 2X Ø8.0, Ø16.0) are fixed strings, not computed from the model, so they stay correct only while the fixed model is unchanged. The 2X Ø8.0 dimension has identical start and end points, so it has zero length. The parameter rows, the command log, the selection label and the feature rows are also fixed. The title block and sheet names are fixed text.",
       "cases": "Resolved callers: 0 in calls.csv.",
       "file_sha16": "0a334f50c6ae779a"
     },
@@ -2298,8 +2298,8 @@
       "id": "crates/calibr-app/src/scenes/sheet_fea.rs:28",
       "layer": 3,
       "file": "crates/calibr-app/src/scenes/sheet_fea.rs",
-      "character": "Builds the dark sheet-metal U-bracket fixture: a bent profile extruded 56 mm with two \u00d88 base holes and two \u00d86 flange holes",
-      "what": "Builds a closed profile of a U-channel (2 mm thick, 3 mm inner and 5 mm outer bend radii, 60 mm wide, 32 mm flanges) with arcs, extrudes it 56 mm symmetrically, and cuts two \u00d88 holes in the base with hole_feature (direction -Z, through) and two \u00d86 holes in the flanges (direction -X, depth 5 mm). Adds the solid as body 1 with aluminium, fits the view and orbits. Builds a dark SheetMetal-workspace state with fixed feature labels, fixed parameters (thickness 2 mm, k-factor 0.44, bend radius 3 mm), a FeatureEdit inspector, and two witness lines and two callouts naming the bend and the holes. Returns a ShotSpec.",
+      "character": "Builds the dark sheet-metal U-bracket fixture: a bent profile extruded 56 mm with two Ø8 base holes and two Ø6 flange holes",
+      "what": "Builds a closed profile of a U-channel (2 mm thick, 3 mm inner and 5 mm outer bend radii, 60 mm wide, 32 mm flanges) with arcs, extrudes it 56 mm symmetrically, and cuts two Ø8 holes in the base with hole_feature (direction -Z, through) and two Ø6 holes in the flanges (direction -X, depth 5 mm). Adds the solid as body 1 with aluminium, fits the view and orbits. Builds a dark SheetMetal-workspace state with fixed feature labels, fixed parameters (thickness 2 mm, k-factor 0.44, bend radius 3 mm), a FeatureEdit inspector, and two witness lines and two callouts naming the bend and the holes. Returns a ShotSpec.",
       "why": "Shows the sheet-metal bend and holes for the showcase.",
       "ux": "Not visible.",
       "when": "Resolved callers: 0 in calls.csv. The source calls it from calibr-app::scenes::spec::all_shots.",
@@ -5211,7 +5211,7 @@
       "layer": 3,
       "file": "crates/calibr-app/src/state/copilot_types.rs",
       "character": "method: full context meter label",
-      "what": "Returns 'used / limit \u00b7 percent%' with the used tokens, the limit (at least the minimum window size) and the percent, each formatted by format_token_count.",
+      "what": "Returns 'used / limit · percent%' with the used tokens, the limit (at least the minimum window size) and the percent, each formatted by format_token_count.",
       "why": "The assistant header shows the full context usage text.",
       "ux": "Shows as the full context meter text in the Assistant header.",
       "when": "Called from the assistant surface. Resolved callers: 1 (see calls.csv).",
@@ -5899,7 +5899,7 @@
       "character": "method: switches the workspace profile",
       "what": "Stores the profile, clears the active tool, and if the command palette is open re-filters it with its current query. Sets a toast with the profile label and the navigation preset label.",
       "why": "Profiles set which command set and workspace layout the user works in; the palette must match the new profile.",
-      "ux": "Shows a 'Profile: ... \u00b7 Nav: ...' toast and changes the command set in the palette.",
+      "ux": "Shows a 'Profile: ... · Nav: ...' toast and changes the command set in the palette.",
       "when": "Called from the action dispatcher, the profile cycle, the palette alias test, the screenshot test and workspace tests. Resolved callers: 10 (see calls.csv).",
       "if_broken": "The palette lists commands for the wrong profile.",
       "gotchas": "The palette is re-filtered only when it is open (the take() is followed by a filter with the old query).",
@@ -11301,7 +11301,7 @@
       "layer": 3,
       "file": "crates/calibr-app/src/state/sim_types.rs",
       "character": "method: default load item",
-      "what": "Builds a load with id 1, name Load 1, enabled, kind DistributedForce, the default target, direction GlobalNegZ, force from default_force_n (0, 0, -1000 N), csys Global, distribution Total, pressure 1 MPa, torque 10 N\u00b7m, ConsistentCouple, reference point origin, axis +Z, no origin or torque axis, fluid density 1000, gravity from default_gravity, compressive_only true, bearing direction -Z, bearing profile Cosine, bearing force 1000, remote moment zero, RBE3 remote coupling, and zero angular speed and acceleration.",
+      "what": "Builds a load with id 1, name Load 1, enabled, kind DistributedForce, the default target, direction GlobalNegZ, force from default_force_n (0, 0, -1000 N), csys Global, distribution Total, pressure 1 MPa, torque 10 N·m, ConsistentCouple, reference point origin, axis +Z, no origin or torque axis, fluid density 1000, gravity from default_gravity, compressive_only true, bearing direction -Z, bearing profile Cosine, bearing force 1000, remote moment zero, RBE3 remote coupling, and zero angular speed and acceleration.",
       "why": "Gives a new load a complete starting record that is valid for the default kind.",
       "ux": "Not visible.",
       "when": "Resolved callers: 3 (see calls.csv): components::inspector::sim::ensure_load_at, state::actions::dispatch::StudioState::dispatch_action_as, and SimSetupState::sync_legacy_to_items.",
@@ -11371,7 +11371,7 @@
       "layer": 3,
       "file": "crates/calibr-app/src/state/sim_types.rs",
       "character": "method: unit string for a load kind's primary value",
-      "what": "Returns N for DistributedForce, PointForce, Bearing and RemoteForce; MPa for Pressure and Hydrostatic; N\u00b7m for Torque; m/s\u00b2 for Gravity; rad/s for Centrifugal.",
+      "what": "Returns N for DistributedForce, PointForce, Bearing and RemoteForce; MPa for Pressure and Hydrostatic; N·m for Torque; m/s² for Gravity; rad/s for Centrifugal.",
       "why": "Gives the inspector the unit that matches the value stored for each load kind.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv): components::inspector::sim::render_load_inspector.",
@@ -12224,7 +12224,7 @@
       "id": "crates/calibr-app/src/state/sim_types.rs:232",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sim_types.rs",
-      "character": "helper: default torque value in N\u00b7m",
+      "character": "helper: default torque value in N·m",
       "what": "Returns the constant 10.0.",
       "why": "Supplies the default torque for a new torque load.",
       "ux": "Not visible.",
@@ -12291,7 +12291,7 @@
       "file_sha16": "27169081e3a1bdae"
     },
     "calibr-app::state::sketch::StudioState::add_dimension_to_selected_segment": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1379",
+      "id": "crates/calibr-app/src/state/sketch.rs:1364",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: adds a dimension constraint to the first selected segment and opens its editor",
@@ -12302,10 +12302,10 @@
       "if_broken": "A wrong dimension would be placed on the wrong segment or with the wrong value.",
       "gotchas": "For an unsupported segment kind the undo snapshot was already pushed before the error is returned, so the undo stack gets an entry for a change that did not happen. The first selected segment is used from the selection set, so with several selected the choice follows set order (not verified whether the set is ordered). The open_sketch_dim_edit result is discarded.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::apply_constraint_to_selected_segments": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1443",
+      "id": "crates/calibr-app/src/state/sketch.rs:1428",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: adds a named geometric constraint (such as horizontal or tangent) to the selected segments and solves",
@@ -12314,12 +12314,12 @@
       "ux": "Shows the toast 'Applied <kind> constraint & solved'.",
       "when": "Resolved callers: 1 (see calls.csv): calibr-app::state::tool_setup::StudioState::execute_tool_setup.",
       "if_broken": "A wrong constraint type or wrong segment would change the sketch and the solver would then move geometry.",
-      "gotchas": "The returned count is the total number of constraints in the sketch, not the number added, even though the name suggests otherwise. An unsupported kind or a missing second segment returns an error after the undo snapshot is pushed, leaving a stale undo entry. If the solve fails after add_constraint, the constraint stays in the sketch while an error is returned, with no rollback. For the one-segment kinds, any extra selected segment is ignored.",
+      "gotchas": "The returned count is the total number of constraints in the sketch. An unsupported kind or a missing second segment returns an error after the undo snapshot is pushed, leaving a stale undo entry. If the solve fails, the constraint and the undo entry are removed. For the one-segment kinds, any extra selected segment is ignored.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::apply_sketch_region_boolean": {
-      "id": "crates/calibr-app/src/state/sketch.rs:840",
+      "id": "crates/calibr-app/src/state/sketch.rs:821",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: applies a boolean (union, cut or intersect) to the first two closed sketch profiles",
@@ -12330,10 +12330,10 @@
       "if_broken": "A wrong boolean would give the wrong profile shape. A failure path that does not reach the user would leave the sketch unchanged with no message.",
       "gotchas": "Only the first two profiles are used, whatever the number of closed profiles in the sketch. The first branch returns NoClosedProfile when no sketch is active, but the message text says the sketch needs at least two profiles. A failure from apply_profile_boolean_to_sketch is returned with ? before the success path updates the label, so the old label stays. The post-operation profile count uses 0 on failure without a message.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::cancel_sketch_draw_or_tool": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1766",
+      "id": "crates/calibr-app/src/state/sketch.rs:1764",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: cancels the innermost active sketch action (drag, inline editor, pending segment, or tool) on Escape",
@@ -12344,10 +12344,10 @@
       "if_broken": "Escape would leave a sketch interaction open, or cancel more than the user meant.",
       "gotchas": "A drag is taken from active_sketch_drag and its toast is shown even when there is no active sketch to restore. Only one step is cancelled per call, so the user presses Escape once for each layer.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::commit_sketch_dim_edit": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1210",
+      "id": "crates/calibr-app/src/state/sketch.rs:1191",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: applies an edited dimension value to a constraint and re-solves, rolling back on error",
@@ -12358,10 +12358,10 @@
       "if_broken": "A wrong value or a wrong expression would change the constraint. A failed rollback would leave the sketch with the bad value.",
       "gotchas": "Only a test is a resolved caller in calls.csv. Defect: when there is no active sketch, push_sketch_undo adds nothing, but the error branch still pops the undo stack, so an unrelated older undo entry is removed. The driven value path (update_driven_constraint_values) is only reached when driven is true.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::convert_brep_edge_to_sketch": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1015",
+      "id": "crates/calibr-app/src/state/sketch.rs:996",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: projects one B-Rep edge of an evaluated body into the active sketch",
@@ -12372,10 +12372,10 @@
       "if_broken": "A wrong edge or wrong body would be projected. An error in the projection leaves a stale undo entry.",
       "gotchas": "The undo snapshot is pushed before the projection, so when project_brep_edge fails the undo stack still gets an entry for a change that never happened. The toast is shown only on success.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::convert_selected_edges_to_sketch": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1068",
+      "id": "crates/calibr-app/src/state/sketch.rs:1049",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: converts every selected B-Rep edge into the active sketch",
@@ -12386,7 +12386,7 @@
       "if_broken": "A partial conversion would leave some edges in the sketch and not others, with the count lost.",
       "gotchas": "On an error midway, the edges already converted stay in the sketch and each one has its own undo entry, but the caller receives only the error and not the count. The selection order comes from a set iteration (not verified whether it is ordered).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::datum_plane_extent_for_scene": {
       "id": "crates/calibr-app/src/state/sketch.rs:330",
@@ -12400,10 +12400,10 @@
       "if_broken": "A wrong extent would clip or oversize the datum plane. Picking in pick_datum_plane_hit also uses this extent, so a wrong value changes which points count as hits.",
       "gotchas": "The two branches use different clamp ranges (14 to 30 and 16 to 32), so the plane size jumps when a bounding box appears or disappears. The fallback is based on the camera distance, which changes as the view moves.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::delete_selected_sketch_items": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1333",
+      "id": "crates/calibr-app/src/state/sketch.rs:1318",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: deletes the selected constraint, or else the selected segments",
@@ -12414,7 +12414,7 @@
       "if_broken": "Wrong deletions would remove geometry or constraints the user did not select.",
       "gotchas": "A constraint that cannot be removed is still deselected, and the undo snapshot is still pushed, so an undo entry can be added with no change. When segments are selected, the undo snapshot is pushed even if no segment is removed. Segment removal uses remove_segment on each id, which may also remove constraints that depend on it (not verified in this function).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::ensure_active_sketch": {
       "id": "crates/calibr-app/src/state/sketch.rs:348",
@@ -12428,10 +12428,10 @@
       "if_broken": "If the plane pick flag is not cleared, a later click may be read as a plane pick instead of a sketch action. If the default XY sketch is created by mistake, geometry is drawn on the wrong plane.",
       "gotchas": "Any call clears pending_sketch_plane_pick, including calls that only read the sketch. A sketch that is not started on a face or plane silently falls back to the XY plane.",
       "cases": "Resolved callers: 19 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::enter_sketch_tool": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1723",
+      "id": "crates/calibr-app/src/state/sketch.rs:1721",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: makes a sketch tool active, starting a sketch session if needed, and shows its prompt",
@@ -12442,7 +12442,7 @@
       "if_broken": "A wrong tool would be active for pointer input. A wrong prompt would tell the user the wrong action.",
       "gotchas": "Any icon is accepted, including ones that are not sketch tools (for example a non-drawing icon gets the generic prompt and is still set as the active tool). The drafting profile skips entering a sketch session, so the tool is set without a session change.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::has_selected_planar_face": {
       "id": "crates/calibr-app/src/state/sketch.rs:358",
@@ -12456,10 +12456,10 @@
       "if_broken": "A false negative would stop a sketch from starting on a selected planar face. A false positive would allow a start that then fails.",
       "gotchas": "The planar check runs on every call, for each selected face, and is not cached.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::is_sketch_draw_tool_active": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1714",
+      "id": "crates/calibr-app/src/state/sketch.rs:1712",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: tells whether a sketch drawing tool is active in a 2D sketch session or the drafting profile",
@@ -12470,10 +12470,10 @@
       "if_broken": "A wrong result would route pointer input to the wrong handler.",
       "gotchas": "No resolved callers in calls.csv, so the function is not connected in the indexed graph. Not verified: whether the caller is reached through the viewport_live slice, which calls the parts helper directly.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::open_sketch_dim_edit": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1167",
+      "id": "crates/calibr-app/src/state/sketch.rs:1148",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: opens the inline dimension editor for a dimensional constraint",
@@ -12484,7 +12484,7 @@
       "if_broken": "The wrong text or unit would show in the editor, and a committed edit would then use that wrong value.",
       "gotchas": "The editor does not open for constraints that are not dimensional, and it returns false with no message. The angle is shown in degrees by the same rule as commit (see commit_sketch_dim_edit).",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::pick_datum_plane_at": {
       "id": "crates/calibr-app/src/state/sketch.rs:376",
@@ -12498,7 +12498,7 @@
       "if_broken": "A wrong slug would select the wrong datum plane.",
       "gotchas": "Only a test is a resolved caller in calls.csv, so no production path is recorded for this wrapper.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::pick_datum_plane_hit": {
       "id": "crates/calibr-app/src/state/sketch.rs:380",
@@ -12512,10 +12512,10 @@
       "if_broken": "A wrong hit would select the wrong datum plane or none. What the callers do with the slug is not verified here.",
       "gotchas": "Only the positive in-plane quadrant of each datum plane can be picked, because the range starts at -1e-6. The offset is applied to all three planes along their own normal axes.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::pick_sketch_constraint_glyph_at": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1564",
+      "id": "crates/calibr-app/src/state/sketch.rs:1562",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: finds the constraint glyph under a pixel in the active sketch",
@@ -12526,10 +12526,10 @@
       "if_broken": "A missed glyph would stop a constraint icon from being selected or hovered.",
       "gotchas": "No gotchas beyond those of pick_sketch_constraint_glyph_at_parts.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::pick_sketch_dim_callout_at": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1554",
+      "id": "crates/calibr-app/src/state/sketch.rs:1552",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: finds the dimension callout under a pixel in the active sketch",
@@ -12540,7 +12540,7 @@
       "if_broken": "A missed callout would stop the dimension click from opening the editor.",
       "gotchas": "No gotchas beyond those of pick_sketch_dim_callout_at_parts.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::pick_sketch_plane_or_face_at": {
       "id": "crates/calibr-app/src/state/sketch.rs:458",
@@ -12554,10 +12554,10 @@
       "if_broken": "If the pick is wrong the sketch starts on the wrong face or plane. If the pending flag is never cleared, later clicks keep being treated as plane picks.",
       "gotchas": "No resolved callers in calls.csv, so this path is not connected in the indexed graph. Not verified: whether the caller is a closure or a dispatch that calls.csv does not resolve. On the face path the pending_sketch_plane_pick flag is not cleared in this function, and the error from start_sketch_on_selected_face is shown but returns true anyway.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::pick_sketch_point_handle_at": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1580",
+      "id": "crates/calibr-app/src/state/sketch.rs:1578",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: finds the nearest movable sketch point handle to a pixel",
@@ -12568,10 +12568,10 @@
       "if_broken": "A wrong handle would move the wrong point during a drag. A missed handle would start a segment pick or nothing.",
       "gotchas": "For an Ellipse, the major-axis end is stored with PointHandle::SegmentStart, which is the same handle the Line start uses, so the handle kind does not say which end it is (not verified how the solver reads SegmentStart for an ellipse). Fixed points and fixed segments are skipped, so they cannot be grabbed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::pick_sketch_segment_at": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1653",
+      "id": "crates/calibr-app/src/state/sketch.rs:1651",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: finds the nearest sketch segment to a pixel by polyline distance",
@@ -12582,10 +12582,10 @@
       "if_broken": "A wrong segment would be selected. A missed segment would leave nothing selected for the next action.",
       "gotchas": "The polyline is sampled at only 32 points per segment, so the picked distance can be a little larger than the true curve distance on curved segments. Segments with a zero-length edge fall back to point distance.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::project_screen_to_sketch_2d": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1697",
+      "id": "crates/calibr-app/src/state/sketch.rs:1695",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: projects a pixel to sketch coordinates using the studio's draw anchor, osnap and ortho flags",
@@ -12596,10 +12596,10 @@
       "if_broken": "A wrong coordinate would place a sketch point in the wrong place.",
       "gotchas": "The draw anchor is passed as the snap reference, so snapping depends on the current draw state.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::push_sketch_undo": {
-      "id": "crates/calibr-app/src/state/sketch.rs:970",
+      "id": "crates/calibr-app/src/state/sketch.rs:951",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: saves a copy of the active sketch to the undo stack",
@@ -12610,7 +12610,7 @@
       "if_broken": "A missing snapshot means the edit cannot be undone. An extra snapshot makes one undo step look like nothing changed.",
       "gotchas": "Removing the oldest entry with remove(0) is O(n), but the stack is at most 64 entries. Callers push the snapshot before the change, so a failed change still leaves an undo entry (see convert_brep_edge_to_sketch).",
       "cases": "Resolved callers: 9 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::refresh_sketch_dof": {
       "id": "crates/calibr-app/src/state/sketch.rs:512",
@@ -12624,10 +12624,10 @@
       "if_broken": "A stale label shows the wrong DOF count. If the revision is not bumped, cached sketch views are not redrawn.",
       "gotchas": "If analyze_sketch fails the remaining DOF is shown as 0, which reads as fully constrained when the solver actually failed. The label is not updated when there is no active sketch, but the revision is still bumped.",
       "cases": "Resolved callers: 36 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::resolve_edge_persistent_ref_dto": {
-      "id": "crates/calibr-app/src/state/sketch.rs:982",
+      "id": "crates/calibr-app/src/state/sketch.rs:963",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: finds the persistent reference for an edge of an evaluated body",
@@ -12638,10 +12638,10 @@
       "if_broken": "A missing reference blocks Convert Entities for that edge. A wrong reference would link the sketch to the wrong feature.",
       "gotchas": "Only the newest history entry that has a ref is used, so an edge that was changed by a later feature may resolve to a different reference. Not verified: how edge_result_ref behaves for edges created directly.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::select_sketch_segment": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1156",
+      "id": "crates/calibr-app/src/state/sketch.rs:1137",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: selects a sketch segment, optionally adding to the selection",
@@ -12652,10 +12652,10 @@
       "if_broken": "A wrong selection would make the next edit act on the wrong segment.",
       "gotchas": "The sid is not checked against the active sketch, so a stale id can be selected. Clearing the constraint selection is a side effect not visible in the name.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::set_selected_sketch_segments_construction": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1090",
+      "id": "crates/calibr-app/src/state/sketch.rs:1071",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: sets construction state on every selected sketch segment",
@@ -12666,7 +12666,7 @@
       "if_broken": "Wrong construction flags would make geometry that should be solid into reference lines, or the reverse.",
       "gotchas": "The undo snapshot is pushed before the loop, so an error on a later segment leaves earlier segments changed and an undo entry that restores all of them. The no-active-sketch error is returned after the snapshot step, but push_sketch_undo does nothing in that case.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_arc": {
       "id": "crates/calibr-app/src/state/sketch.rs:590",
@@ -12680,7 +12680,7 @@
       "if_broken": "A wrong arc would be placed in the sketch.",
       "gotchas": "The arc angles are fixed, so the user cannot choose the sweep from this function.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_circle": {
       "id": "crates/calibr-app/src/state/sketch.rs:572",
@@ -12694,10 +12694,10 @@
       "if_broken": "A misplaced circle would overlap other geometry in the sketch.",
       "gotchas": "The centre is not chosen from the cursor, and it moves by 8 units per existing segment, which can push circles away from the origin as the sketch grows.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_constraint": {
-      "id": "crates/calibr-app/src/state/sketch.rs:689",
+      "id": "crates/calibr-app/src/state/sketch.rs:667",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: adds a geometric constraint to the last sketch segment and solves the sketch",
@@ -12708,10 +12708,10 @@
       "if_broken": "A wrong constraint, or a sketch left unsolved, would change the geometry without a visible error.",
       "gotchas": "Both the constraint add and the solve results are discarded, so the success toast is shown even when the constraint was not added or the solve failed. No resolved callers in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_constraint_spec": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2255",
+      "id": "crates/calibr-app/src/state/sketch.rs:2253",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: adds a constraint described by name and references (horizontal, vertical, coincident, tangent, equal, distance, radius), then solves",
@@ -12722,10 +12722,10 @@
       "if_broken": "A constraint attached to the wrong segment or point would change the sketch and the solver would move geometry.",
       "gotchas": "No undo snapshot is pushed in this function, unlike apply_constraint_to_selected_segments, so this action cannot be undone through the sketch undo stack. If the solve fails after the constraint is added, the constraint stays and an error is returned with no rollback. The success toast uses the kind text as typed after trimming in the match, but the message shows the raw kind string.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_dimension": {
-      "id": "crates/calibr-app/src/state/sketch.rs:631",
+      "id": "crates/calibr-app/src/state/sketch.rs:630",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: adds a driving dimension to the last segment of the active sketch",
@@ -12736,7 +12736,7 @@
       "if_broken": "A wrong dimension would be put on the wrong segment or with the wrong value.",
       "gotchas": "For segment kinds other than Line, Circle and Arc (for example a spline) no constraint is added, but the success toast is still shown. Constraint add results are discarded with let _, so a failed add is silent. The 'last segment' is the last value in map iteration order, not necessarily the last one drawn.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_line": {
       "id": "crates/calibr-app/src/state/sketch.rs:528",
@@ -12750,7 +12750,7 @@
       "if_broken": "A wrong or overlapping line would be placed in the sketch. Callers that depend on it (sketch_add_dimension, for example) would act on the wrong segment.",
       "gotchas": "The line placement only depends on the segment count, so repeated calls stack lines 6 units apart in y but ignore existing geometry. How the drafting command passes length_mm is not verified here.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_rect": {
       "id": "crates/calibr-app/src/state/sketch.rs:546",
@@ -12764,7 +12764,7 @@
       "if_broken": "A wrong rectangle would be placed in the sketch. If a constraint fails to add, the rectangle is created without it and no error is shown.",
       "gotchas": "Constraint add errors are discarded (let _ =), so a failed Horizontal or Vertical constraint is silent. The rectangle is placed at the segment-count offset, so it can overlap earlier geometry.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_add_spline": {
       "id": "crates/calibr-app/src/state/sketch.rs:615",
@@ -12778,10 +12778,10 @@
       "if_broken": "A wrong spline would appear in the sketch in the wrong place or shape.",
       "gotchas": "The points are hard-coded, so this always adds the same curve. The only resolved caller is a test, so no production path for this function is recorded in calls.csv.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_constraint_glyph_hits": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1546",
+      "id": "crates/calibr-app/src/state/sketch.rs:1544",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: screen positions of the constraint glyphs of the active sketch",
@@ -12792,10 +12792,10 @@
       "if_broken": "Missing glyph positions would make constraint icons unclickable or unhoverable.",
       "gotchas": "Both resolved callers are tests in calls.csv, so no production path for this method is recorded.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_dim_callout_hits": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1537",
+      "id": "crates/calibr-app/src/state/sketch.rs:1535",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: screen hit-test boxes for the dimension callouts of the active sketch",
@@ -12806,10 +12806,10 @@
       "if_broken": "A missing box would make a dimension callout not clickable.",
       "gotchas": "Only a test is a resolved caller in calls.csv. The overlay path in viewport_bridge calls the helper directly, not this method (see sketch_dim_callout_hits_parts).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_extend": {
-      "id": "crates/calibr-app/src/state/sketch.rs:752",
+      "id": "crates/calibr-app/src/state/sketch.rs:733",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: extends the last sketch line by 10 mm",
@@ -12820,10 +12820,10 @@
       "if_broken": "A wrong extension changes the length of the wrong segment.",
       "gotchas": "For a non-line last segment nothing is extended, but the toast still reports an extension. The set_segment_kind error is discarded.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_fillet_2d": {
-      "id": "crates/calibr-app/src/state/sketch.rs:813",
+      "id": "crates/calibr-app/src/state/sketch.rs:794",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: fillets the corner between the last two sketch segments",
@@ -12834,10 +12834,10 @@
       "if_broken": "A fillet on the wrong corner would change the wrong geometry. A failed fillet would leave the sketch unchanged.",
       "gotchas": "The fillet result is discarded, so a failed fillet still shows the success toast. The two segments are the last two in map order, not two that share a corner. Not verified: whether fillet_corner rejects non-adjacent segments.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_fillet_corner": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2438",
+      "id": "crates/calibr-app/src/state/sketch.rs:2436",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: fillets the corner between two given segments, for the action-driven fillet",
@@ -12848,10 +12848,10 @@
       "if_broken": "A fillet on the wrong corner would change the wrong geometry.",
       "gotchas": "Unlike sketch_fillet_2d, the error from fillet_corner is returned to the caller. The radius is not clamped here. No undo snapshot is pushed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_finish": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2487",
+      "id": "crates/calibr-app/src/state/sketch.rs:2485",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: finishes or discards the sketch, returning to the parent workspace and framing the camera",
@@ -12860,12 +12860,12 @@
       "ux": "Shows 'Sketch discarded' or 'Sketch finished (N closed profile(s) staged)' and switches the workspace.",
       "when": "Resolved callers: 6 (see calls.csv). Listed callers: calibr-app::components::tool_strip::execute_toolbar_action (2 calls), calibr-app::state::tests::part::sketch_finish_centers_camera_on_sketch_centroid_and_bounds_large_scene (2 calls), calibr-app::state::actions::dispatch_workbenches::StudioState::action_sketch_finish, calibr-app::state::tests::part::modal_contextual_sketch_session_returns_to_parent_workspace, calibr-app::state::tests::part::datum_plane_picker_activates_ray_intersects_dismisses_and_roundtrips_tabs, calibr-app::viewport_bridge::tests::sketch_plane_grid_renders_on_xy_xz_and_yz_planes_with_origin_marker.",
       "if_broken": "A wrong return workspace would leave the user in the sketch or in the wrong part view. A failed finish would strand the session.",
-      "gotchas": "Defect: sketch_session is taken before the active sketch is checked and before the solve. If the solve fails, or there is no active sketch, the function returns an error with the session already removed, so the user is not returned to the parent workspace. The profile count is 0 on a failed extract and is shown as 0 closed profiles with no error.",
+      "gotchas": "Without discard it solves first, so a failed solve leaves the session, the sketch and the workspace as they were. The profile count is 0 on a failed extract and is shown as 0 closed profiles with no error.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_offset": {
-      "id": "crates/calibr-app/src/state/sketch.rs:786",
+      "id": "crates/calibr-app/src/state/sketch.rs:767",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: offsets up to four sketch segments by a distance",
@@ -12876,10 +12876,10 @@
       "if_broken": "The wrong segments would be offset, or the offset distance would be wrong.",
       "gotchas": "The first four segments in map order are used whatever is selected, so the user's selection is ignored. The distance is clamped to at least 0.5 but the toast prints the unclamped value.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_offset_segments": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2405",
+      "id": "crates/calibr-app/src/state/sketch.rs:2403",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: offsets the given segment ids by a distance, for the action-driven offset",
@@ -12890,10 +12890,10 @@
       "if_broken": "A wrong offset would place geometry at the wrong distance or on the wrong side.",
       "gotchas": "The distance is not clamped here (sketch_offset clamps to 0.5), so a zero or negative distance is passed to offset_segments as is. No undo snapshot is pushed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_pointer_down": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1804",
+      "id": "crates/calibr-app/src/state/sketch.rs:1802",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: handles a pointer press in the sketch: converts edges, measures, selects, starts a drag, or places a drawing step",
@@ -12904,10 +12904,10 @@
       "if_broken": "A wrong branch would add the wrong shape, select the wrong item or start a drag on the wrong point.",
       "gotchas": "No resolved callers in calls.csv. Defects: the rectangle branch adds all four lines in one tuple (every add runs even if one fails), but the success toast is shown whether or not the lines and constraints were added; the shape add results are discarded, so a failed circle, arc, slot, polygon or ellipse still shows a drawn message; undo is pushed before the shape is created, so a failed shape leaves an undo entry. The arc is always a 90 degree arc from the pointer direction.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_pointer_move": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2043",
+      "id": "crates/calibr-app/src/state/sketch.rs:2041",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: handles pointer movement in the sketch: live drag, constraint hover, or the draw preview",
@@ -12918,10 +12918,10 @@
       "if_broken": "Stale hover or preview would show on the canvas. A failed drag step would leave the sketch at its last good position.",
       "gotchas": "No resolved callers in calls.csv. Defect: in the draw-tool path ensure_active_sketch is called on every move, which also clears pending_sketch_plane_pick. A failed drag step returns false without ending the drag.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_pointer_up": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2105",
+      "id": "crates/calibr-app/src/state/sketch.rs:2103",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: ends a live sketch drag or finishes a spline scribble",
@@ -12932,10 +12932,10 @@
       "if_broken": "A missed commit would lose the drag or the spline. A bad fit would add an odd curve.",
       "gotchas": "No resolved callers in calls.csv. A fit failure drops the scribble points silently: they are taken before the fit, with no message and no undo entry. Fewer than two points also drops the stroke silently.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_region_boolean_op": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2467",
+      "id": "crates/calibr-app/src/state/sketch.rs:2465",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: maps an operation name to a boolean and applies it to the first two sketch regions",
@@ -12946,10 +12946,10 @@
       "if_broken": "A wrong mapping (for example cut performing an intersection) would produce the wrong region shape.",
       "gotchas": "Accepts both cut and difference, and both intersect and intersection, as aliases. The behaviour after mapping is the same as apply_sketch_region_boolean.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_start": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2153",
+      "id": "crates/calibr-app/src/state/sketch.rs:2151",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: starts a sketch on a plane or a body face with no offset",
@@ -12960,10 +12960,10 @@
       "if_broken": "A wrong start plane would make every sketch start on the wrong plane.",
       "gotchas": "Both resolved callers are tests in calls.csv, so no production path for this wrapper is recorded.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_start_with_offset": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2168",
+      "id": "crates/calibr-app/src/state/sketch.rs:2166",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: starts a sketch on the XY, XZ or YZ plane with an offset, or on the selected or a body face",
@@ -12974,10 +12974,10 @@
       "if_broken": "A wrong plane or offset would put every sketch geometry in the wrong place. A wrong camera would hide the sketch.",
       "gotchas": "The offset is ignored when a body face is used, and also ignored for the selected_face plane name, with no message. The sketch_plane_offset_mm is only stored on the plane path, so the datum picker reads a stale value after a face start. The plane name check is case-insensitive and trimmed, but unknown names fail with an error only after nothing has changed.",
       "cases": "Resolved callers: 10 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_trim": {
-      "id": "crates/calibr-app/src/state/sketch.rs:727",
+      "id": "crates/calibr-app/src/state/sketch.rs:708",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: trims the last sketch segment at its midpoint",
@@ -12988,10 +12988,10 @@
       "if_broken": "A wrong trim removes or shortens the wrong geometry.",
       "gotchas": "When trim_segment fails the segment is deleted outright and the success toast is still shown. That is a silent data loss path. The trim is always applied to the last segment, not to a picked one.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::sketch_trim_at": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2383",
+      "id": "crates/calibr-app/src/state/sketch.rs:2381",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: trims a given segment at a picked point, for the action-driven trim",
@@ -13002,10 +13002,10 @@
       "if_broken": "A trim of the wrong sub-span would remove the wrong part of the segment.",
       "gotchas": "On a trim error the segment is left unchanged and the error is returned, unlike sketch_trim, which deletes the segment on a failed trim. No undo snapshot is pushed here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::start_sketch_on_selected_face": {
-      "id": "crates/calibr-app/src/state/sketch.rs:907",
+      "id": "crates/calibr-app/src/state/sketch.rs:888",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: starts a sketch on the first selected planar face, or on the XY plane as a fallback",
@@ -13016,10 +13016,10 @@
       "if_broken": "If the face profile fails, the sketch silently becomes an empty XY sketch, so the user draws on the wrong plane. A wrong reference would make the projected edges not follow the model.",
       "gotchas": "Silent fallback: if the selected face is not planar or the plane cannot be built, the function does not return an error; it opens an XY sketch and reports 0 projected edges in the toast. Only the first selected face is used, and the selection set is not ordered, so with several faces selected the choice depends on set iteration order (not verified whether the set is a HashSet). Nothing is pushed to undo for the sketch start.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::toggle_sketch_constraint_driven": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1283",
+      "id": "crates/calibr-app/src/state/sketch.rs:1264",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: flips a constraint between driving and driven",
@@ -13028,12 +13028,12 @@
       "ux": "The inline editor updates its text and its driven flag. The toast is not set by this function.",
       "when": "Resolved callers: 1 (see calls.csv): calibr-app::state::tests::part_workbenches::sketch_inline_dim_edit_driven_toggle_and_constraint_glyph_delete.",
       "if_broken": "The wrong driven state would make the sketch solve the dimension as a driving value when it should not.",
-      "gotchas": "If set_constraint_driven or the solve fails after the undo push, the undo entry is left on the stack and no rollback is done. Only a test is a resolved caller in calls.csv.",
+      "gotchas": "If the solve fails, the constraint goes back to its old driven state and the undo entry is removed. Only a test is a resolved caller in calls.csv.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::StudioState::toggle_sketch_construction": {
-      "id": "crates/calibr-app/src/state/sketch.rs:1124",
+      "id": "crates/calibr-app/src/state/sketch.rs:1105",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "method: toggles construction on the selected segments, or toggles the construction draw mode when nothing is selected",
@@ -13044,7 +13044,7 @@
       "if_broken": "A wrong toggle would flip all selected segments the wrong way, or switch draw mode when the user expected a change to the selection.",
       "gotchas": "The mode switch happens whenever no segment is selected, even if a sketch is active, so a user who clicks with an empty selection changes draw mode. next_state uses the first non-construction segment found, so a mixed selection is set to construction, not solid.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::is_sketch_draw_tool_active_parts": {
       "id": "crates/calibr-app/src/state/sketch.rs:186",
@@ -13058,7 +13058,7 @@
       "if_broken": "A wrong result would enable or disable the draw path for the pointer. The four callers decide input handling from it.",
       "gotchas": "Selection and dimension tools are not in the list, so they are not counted as draw tools.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::pick_sketch_constraint_glyph_at_parts": {
       "id": "crates/calibr-app/src/state/sketch.rs:291",
@@ -13072,7 +13072,7 @@
       "if_broken": "A miss would make a constraint icon not respond to clicks.",
       "gotchas": "The 12 pixel radius is fixed and does not scale with the icon size or the display scale factor.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::pick_sketch_constraint_hover_at_parts": {
       "id": "crates/calibr-app/src/state/sketch.rs:309",
@@ -13086,7 +13086,7 @@
       "if_broken": "A wrong hover target would highlight the wrong constraint.",
       "gotchas": "Dimension callouts take priority over glyphs when a pixel lies in both areas.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::pick_sketch_dim_callout_at_parts": {
       "id": "crates/calibr-app/src/state/sketch.rs:276",
@@ -13100,7 +13100,7 @@
       "if_broken": "A miss would drop the dimension click to the glyph picker or to nothing.",
       "gotchas": "The first matching box in iteration order wins. Overlapping labels are resolved by list order, not by which box is closest.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::project_screen_to_sketch_2d_raw": {
       "id": "crates/calibr-app/src/state/sketch.rs:30",
@@ -13114,7 +13114,7 @@
       "if_broken": "A wrong intersection would place every sketch pick at the wrong sketch coordinate. Callers use the result for point handle and segment picking.",
       "gotchas": "The function does not clamp to the viewport or check that the hit lies on the drawn sketch extent; any point on the infinite plane is returned. Not verified: whether u_axis and v_axis are orthonormal to normal for every SketchPlane variant, because only the dot-product projection is read here.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::project_screen_to_sketch_2d_with": {
       "id": "crates/calibr-app/src/state/sketch.rs:70",
@@ -13128,10 +13128,10 @@
       "if_broken": "A snap that is not applied would leave the drawn point at the raw cursor position. Callers take the value as the new sketch point.",
       "gotchas": "When osnap_enabled is false the object snap set is emptied, but ortho_enabled is still passed through, so ortho snapping can still move the point.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::resolve_sketch_point_ref": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2684",
+      "id": "crates/calibr-app/src/state/sketch.rs:2685",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "helper: turns a point reference (point id, or segment id with start, end or center handle) into a PointHandle",
@@ -13142,7 +13142,7 @@
       "if_broken": "A wrong handle would attach the constraint to the wrong end or centre.",
       "gotchas": "When both point_id and segment_id are set, point_id wins and segment_id is ignored, with no message. The default handle is start when none is given.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::sketch_constraint_glyph_hits_parts": {
       "id": "crates/calibr-app/src/state/sketch.rs:238",
@@ -13156,7 +13156,7 @@
       "if_broken": "A missing or misplaced glyph would make a constraint icon unclickable.",
       "gotchas": "Constraints in the skip list are excluded here on purpose, because they have their own callout boxes; if a new dimension-like variant is added it will be shown as a glyph unless the list is updated.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::sketch_dim_callout_hits_parts": {
       "id": "crates/calibr-app/src/state/sketch.rs:206",
@@ -13170,10 +13170,10 @@
       "if_broken": "A wrong box would make a click miss a dimension label or hit the wrong one.",
       "gotchas": "The label width is estimated from the character count (7.8 units per character), not measured from the font, so wide glyphs can fall outside the box.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::sketch_world_bounds": {
-      "id": "crates/calibr-app/src/state/sketch.rs:2563",
+      "id": "crates/calibr-app/src/state/sketch.rs:2564",
       "layer": 3,
       "file": "crates/calibr-app/src/state/sketch.rs",
       "character": "helper: world-space axis-aligned bounds of all sketch points and segments",
@@ -13184,7 +13184,7 @@
       "if_broken": "A wrong box would frame the camera on the wrong area after finishing a sketch.",
       "gotchas": "Slot bounds use the two end circles of radius r, not the true slot outline, so the box is slightly larger than the slot. Arcs and NURBS are sampled, so the box can miss a peak between samples. A NURBS whose eval fails is silently skipped.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::step_sketch_drag_solve_move": {
       "id": "crates/calibr-app/src/state/sketch.rs:137",
@@ -13198,7 +13198,7 @@
       "if_broken": "If the solve fails silently the handle stops following the cursor with no message. The solver error value is discarded by the is_ok check.",
       "gotchas": "A new CpuClient and CpuDevice are created on every pointer move. The solver is fixed to CpuRuntime and F64 rather than the generic numr runtime, which the workspace rules ask for unless strictly required. The return value is only true or false, so the caller cannot tell why a solve failed.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::sketch::step_sketch_pointer_move": {
       "id": "crates/calibr-app/src/state/sketch.rs:92",
@@ -13212,7 +13212,7 @@
       "if_broken": "A stale hover marker or a missing scribble point would change the displayed spline preview. The return value tells the caller whether to redraw.",
       "gotchas": "Scribble points are appended only when scribble_points is already non-empty, so this function never starts a scribble. Not verified: where the first scribble point is seeded.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "d115a6a155bd3119"
+      "file_sha16": "a3a414a0d09cd19c"
     },
     "calibr-app::state::start_hub::OnboardingTutorial::current_step_ref": {
       "id": "crates/calibr-app/src/state/start_hub.rs:83",
@@ -14582,7 +14582,7 @@
       "ux": "Not visible as such; the snapshot fills the review card shown in the assistant.",
       "when": "Resolved callers: 3 (see calls.csv): AssistantSurface, and two tests (inline_review_snapshot_includes_before_after_fea_comparison and inline_review_snapshot_extracts_feature_diff_legend_and_conflict in assistant_tests).",
       "if_broken": "A non-finite volume or mass delta adds no row. A patch with no target labels uses the title as the target line.",
-      "gotchas": "The geometry legend checks the volume delta sign whenever no material flag is set, before it checks the geometry flags. The volume row uses fixed one decimal, so a delta just above the 1e-4 threshold shows as +0.0 mm\u00b3. When converged is true and the goal summary is empty, the FEA status label is ' (N evals)' with a leading space, because the empty goal summary is still formatted.",
+      "gotchas": "The geometry legend checks the volume delta sign whenever no material flag is set, before it checks the geometry flags. The volume row uses fixed one decimal, so a delta just above the 1e-4 threshold shows as +0.0 mm³. When converged is true and the goal summary is empty, the FEA status label is ' (N evals)' with a leading space, because the empty goal summary is still formatted.",
       "cases": "Resolved callers: 3 in calls.csv (AssistantSurface and two tests in assistant_tests).",
       "file_sha16": "a389c02b65db7dd8"
     },
@@ -14745,7 +14745,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/assistant.rs",
       "character": "helper: formats a before and after value for the review diff as a readable change",
-      "what": "Trims the new value. With no old value (or an empty old value) it returns '+ new'. When old and new are equal it returns the new text. When both split into number and unit with the same unit it returns 'old_num \u2192 new_num unit'. When the new value has a unit and the old value parses as a plain number it returns 'old \u2192 new_num unit'. Otherwise it returns 'old \u2192 new'.",
+      "what": "Trims the new value. With no old value (or an empty old value) it returns '+ new'. When old and new are equal it returns the new text. When both split into number and unit with the same unit it returns 'old_num → new_num unit'. When the new value has a unit and the old value parses as a plain number it returns 'old → new_num unit'. Otherwise it returns 'old → new'.",
       "why": "Keeps the review diff short when only the number changes, and shows the unit once.",
       "ux": "Not visible. Its output is the value column of the review diff rows in the assistant review card.",
       "when": "Resolved callers: 1 (see calls.csv): collect_patch_op_diffs, called 12 times.",
@@ -14815,7 +14815,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/assistant.rs",
       "character": "helper: builds the masked preview for the API key field (write-only display)",
-      "what": "Trims the key. A non-empty key longer than 4 characters returns 12 bullets followed by its last 4 characters. A non-empty key of 4 characters or fewer returns only 12 bullets. An empty key returns '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (env)' when the key comes from the environment and '(not set)' otherwise.",
+      "what": "Trims the key. A non-empty key longer than 4 characters returns 12 bullets followed by its last 4 characters. A non-empty key of 4 characters or fewer returns only 12 bullets. An empty key returns '•••••••••••• (env)' when the key comes from the environment and '(not set)' otherwise.",
       "why": "Shows that a key exists without showing the key itself.",
       "ux": "The API Key row shows the masked text in the settings tab.",
       "when": "Resolved callers: 0 in calls.csv. Called from the API Key row in AssistantSurface in the source (not in calls.csv).",
@@ -15389,7 +15389,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/assembly_drawing.rs",
       "character": "component body: interference and clearance section of the inspector (broad-phase count, hits, clearance violations, grid, re-check button)",
-      "what": "Counts broad-phase pairs, interference hits and clearance violations from the last interference report (zeros when there is no report). Builds grid rows: a 'Clash' row per interference with the two instance ids and the overlap volume in mm\u00b3, and a 'Clearance' row per clearance violation with the minimum distance in mm. The grid appears only when there are rows, at most ten rows tall. A Re-check button calls assembly_check_interference and syncs the bridge.",
+      "what": "Counts broad-phase pairs, interference hits and clearance violations from the last interference report (zeros when there is no report). Builds grid rows: a 'Clash' row per interference with the two instance ids and the overlap volume in mm³, and a 'Clearance' row per clearance violation with the minimum distance in mm. The grid appears only when there are rows, at most ten rows tall. A Re-check button calls assembly_check_interference and syncs the bridge.",
       "why": "Lets the user see which assembly parts clash or come too close, and re-run the check.",
       "ux": "Visible section with three readout rows, an optional grid of clashes and clearances, and a Re-check button.",
       "when": "Resolved callers: 0 in calls.csv. Source call site is inspector/panel.rs (line 325) in the interference arm, which calls.csv does not record.",
@@ -15431,7 +15431,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/assembly_drawing.rs",
       "character": "component body: mold setup and tooling analysis section of the inspector (pull direction, minimum draft, readouts)",
-      "what": "Renders a 'Mold Setup' section with three pull direction buttons (+Z, +X, +Y; a button is active when the current pull direction is within 0.05 of it on each axis) and a Min Draft input in degrees. Pull direction dispatches MoldSetPullDir. Min Draft on commit converts the text to degrees, dispatches MoldSetMinDraftDeg when non-negative, and shows toasts for a negative value or an evaluation error. On input it does nothing. A 'Tooling Analysis' section shows READY or CHECK, the core, cavity, marginal and undercut areas in mm\u00b2, and the count of parting loops.",
+      "what": "Renders a 'Mold Setup' section with three pull direction buttons (+Z, +X, +Y; a button is active when the current pull direction is within 0.05 of it on each axis) and a Min Draft input in degrees. Pull direction dispatches MoldSetPullDir. Min Draft on commit converts the text to degrees, dispatches MoldSetMinDraftDeg when non-negative, and shows toasts for a negative value or an evaluation error. On input it does nothing. A 'Tooling Analysis' section shows READY or CHECK, the core, cavity, marginal and undercut areas in mm², and the count of parting loops.",
       "why": "Lets the user set the mold pull direction and minimum draft, and see the tooling readouts from the mold report.",
       "ux": "Visible inspector section with pull direction buttons, a Min Draft field and readout rows.",
       "when": "Resolved callers: 0 in calls.csv. Source call site is inspector/panel.rs (line 284) inside the mold arm, which calls.csv does not record.",
@@ -15517,7 +15517,7 @@
       "character": "component body: a multi-part picker row (label, one chip per picked entity with a remove button) that arms the viewport entity picker",
       "what": "Shows a collector row with the label, a placeholder when there are no entries, otherwise one chip per entry with its label and a remove button that calls on_remove with the index. Clicking the row toggles the active collector for this target; turning it on sets a toast to click entities in the 3D viewport. Each chip is keyed by the semantic id and index.",
       "why": "Some feature inputs take several bodies or faces, so the picker must list and remove each one.",
-      "ux": "Visible row with a label, a chip list or placeholder, and a \u00d7 on each chip.",
+      "ux": "Visible row with a label, a chip list or placeholder, and a × on each chip.",
       "when": "Resolved callers: 0 in calls.csv. Source call sites are in part.rs (render_feature_builder) and tool_setup.rs, which calls.csv does not record.",
       "if_broken": "Removing a chip calls on_remove with its index; if the index is stale after another edit, the wrong entry can be removed (not verified against the caller).",
       "gotchas": "The entries tuple has a first element that is ignored here (it is matched as _). Only the label is used, so two entries with the same label look identical and only the index tells them apart.",
@@ -15531,7 +15531,7 @@
       "character": "component body: a single-part picker row (label, chip for the chosen part, clear button) that arms the viewport part picker",
       "what": "Shows a collector row with the field label and either a placeholder or a chip with the chosen part's label and a remove button. Clicking the row toggles the active part collector for this target; turning it on sets a toast asking the user to click in the 3D viewport to pick the label. The chip remove button stops propagation and calls the on_clear callback. The row registers its mounted node under the semantic id.",
       "why": "One reusable row lets feature editors pick one body, face or sketch from the viewport.",
-      "ux": "Visible row with a label, a chip or placeholder, and an \u00d7 button. The row shows the active style while armed.",
+      "ux": "Visible row with a label, a chip or placeholder, and an × button. The row shows the active style while armed.",
       "when": "Resolved callers: 0 in calls.csv. Source call sites are many rsx! blocks in part.rs (render_feature_builder) and tool_setup.rs, which calls.csv does not record.",
       "if_broken": "If on_clear does nothing, the chip stays. If the viewport never delivers a pick, the row stays active until clicked again.",
       "gotchas": "The toast text is built from the label argument at render time, so it is correct only for the label of the row that was clicked. Turning the collector off does not clear any toast. Chip text is empty only when chip_label is empty, so the placeholder is shown in that case.",
@@ -15545,7 +15545,7 @@
       "character": "component body: the surface sketch list with an Add Sketch select and one row per sketch with a remove button",
       "what": "When there are sketch names, shows an Add Sketch PopoverSelect whose selected value is the last sketch already in the list. Choosing a sketch appends it to the tool setup's surface sketches when it is not already there. Each selected sketch gets a readout row (Sketch N and its name) with a remove button that removes it by index when the index is in range.",
       "why": "Lets a tool such as a surface operation take several sketches as input.",
-      "ux": "Visible Add Sketch select above a list of sketch rows, each with a remove \u00d7.",
+      "ux": "Visible Add Sketch select above a list of sketch rows, each with a remove ×.",
       "when": "Resolved callers: 0 in calls.csv. Source call sites are in tool_setup.rs (several arms), which calls.csv does not record.",
       "if_broken": "A sketch name that is already in the list is not added again. An empty sketch list shows no select.",
       "gotchas": "The Add Sketch select shows the last added sketch as its current value, which makes an add-only control look like it holds that value. Choosing an already-listed sketch does nothing and gives no message. The writes only happen when the inspector is the ToolSetup variant; in any other state the clicks are silently ignored.",
@@ -15571,12 +15571,12 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/diagnostics.rs",
       "character": "component body: the inspector detail view for diagnostic panels (direct edit, STEP heal report, measurement, CST diff, error detail, model store), chosen by the InspectorPanel variant",
-      "what": "Matches the InspectorPanel value. DirectEdit shows operation, delta and PTN health, with an Apply button that dispatches DirectEditApply. HealReport shows STEP healing counts and a warnings list. Measure shows minimum, centre and maximum distance, delta XYZ, angle, radii (with diameter), and lengths, and when a mass report is supplied it also shows volume in cm\u00b3, surface area in cm\u00b2, mass in g and kg, centre of gravity, principal moments, and inertia and product terms in kg\u00b7mm\u00b2. CstDiff shows the volume and mass deltas and up to six old and six new lines. ErrorDetail shows the code, detail and hint in an error box. ModelStoreDrawer shows the manifold check result, solid count, V/E/F counts, Euler characteristic, the BLAKE3 digest, undo ring usage and up to eight recent undo entries. Every other variant renders nothing.",
+      "what": "Matches the InspectorPanel value. DirectEdit shows operation, delta and PTN health, with an Apply button that dispatches DirectEditApply. HealReport shows STEP healing counts and a warnings list. Measure shows minimum, centre and maximum distance, delta XYZ, angle, radii (with diameter), and lengths, and when a mass report is supplied it also shows volume in cm³, surface area in cm², mass in g and kg, centre of gravity, principal moments, and inertia and product terms in kg·mm². CstDiff shows the volume and mass deltas and up to six old and six new lines. ErrorDetail shows the code, detail and hint in an error box. ModelStoreDrawer shows the manifold check result, solid count, V/E/F counts, Euler characteristic, the BLAKE3 digest, undo ring usage and up to eight recent undo entries. Every other variant renders nothing.",
       "why": "Gives each diagnostic inspector state a readout layout in one function.",
       "ux": "Visible inspector body for the selected diagnostic: readout rows, lists and an Apply button on the direct edit panel.",
       "when": "Resolved callers: 0 in calls.csv. Source call site is inspector/panel.rs (line 255), which calls.csv does not record.",
       "if_broken": "A variant not matched by the arms renders nothing, so an unknown diagnostic leaves the panel empty.",
-      "gotchas": "The catch-all arm (_) hides any new InspectorPanel variant without a message. The measurement mass block uses fixed unit scaling (mm\u00b3 to cm\u00b3 by 1000, mm\u00b2 to cm\u00b2 by 100, kg to g by 1000) that is written inline. Only the DirectEdit Apply button has an action; the other sections are read-only. DirectEdit Apply shows a toast on error and syncs the bridge either way.",
+      "gotchas": "The catch-all arm (_) hides any new InspectorPanel variant without a message. The measurement mass block uses fixed unit scaling (mm³ to cm³ by 1000, mm² to cm² by 100, kg to g by 1000) that is written inline. Only the DirectEdit Apply button has an action; the other sections are read-only. DirectEdit Apply shows a toast on error and syncs the bridge either way.",
       "cases": "Resolved callers: 0 in calls.csv.",
       "file_sha16": "7a724f12e7cc06dc"
     },
@@ -15711,7 +15711,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/part.rs",
       "character": "component body: the single body inspector (type, material, visibility, bounding box and volume and mass)",
-      "what": "Reads the body from the bodies list, the scene body and the last evaluation (the single evaluated body is used when the document has one body and the id is not found). Type is Hole, Surface, Mesh or Solid from the hole set, open surface flag, evaluation role and mesh set. Visibility comes from the body row, then the scene body, defaulting to visible. Bounding box uses the evaluated mass box, then the scene local box, then the welded mesh positions, each through valid_bounds. Volume is shown in cm\u00b3 and mass in g as volume times density divided by 1000 (the material density comes from the effective material). Renders Body properties (Type readout, Material select that dispatches MaterialAssign and applies the MATLR preset for the body, Visibility select that dispatches SidebarToggleBodyVisibility when the state differs), Bounding box (length, width, height in mm), and Physical properties (volume and mass).",
+      "what": "Reads the body from the bodies list, the scene body and the last evaluation (the single evaluated body is used when the document has one body and the id is not found). Type is Hole, Surface, Mesh or Solid from the hole set, open surface flag, evaluation role and mesh set. Visibility comes from the body row, then the scene body, defaulting to visible. Bounding box uses the evaluated mass box, then the scene local box, then the welded mesh positions, each through valid_bounds. Volume is shown in cm³ and mass in g as volume times density divided by 1000 (the material density comes from the effective material). Renders Body properties (Type readout, Material select that dispatches MaterialAssign and applies the MATLR preset for the body, Visibility select that dispatches SidebarToggleBodyVisibility when the state differs), Bounding box (length, width, height in mm), and Physical properties (volume and mass).",
       "why": "Shows what a selected body is, what it is made of, and its size and weight.",
       "ux": "Visible body inspector: readout rows, a Material select and a Visibility select.",
       "when": "Resolved callers: 0 in calls.csv. Source call site is inspector/panel.rs (line 235) in the contextual body branch, which calls.csv does not record.",
@@ -15893,7 +15893,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "helper: maps a target region to its entity type label",
-      "what": "Returns Faces, Circular Patch (\u00d8D), Rect Patch (W\u00d7H), Point, or Body for all bodies.",
+      "what": "Returns Faces, Circular Patch (ØD), Rect Patch (W×H), Point, or Body for all bodies.",
       "why": "Shows and selects the entity type of a load, support or mesh control.",
       "ux": "Not visible directly; the label appears in the Entity type select or readout.",
       "when": "Resolved callers: 0 in calls.csv. Source call sites are in render_load_inspector, render_support_inspector and render_mesh_control_inspector, which calls.csv does not record.",
@@ -15980,7 +15980,7 @@
       "what": "Formats each component with format_compact_scalar and joins them with comma and space.",
       "why": "Shows a moment vector in the equilibrium readouts.",
       "ux": "Not visible. Its output is the text of the moment readouts.",
-      "when": "Resolved callers: 0 in calls.csv. Called from render_results_inspector in the source (the \u03a3M and \u03a3M_R rows), which calls.csv does not record.",
+      "when": "Resolved callers: 0 in calls.csv. Called from render_results_inspector in the source (the ΣM and ΣM_R rows), which calls.csv does not record.",
       "if_broken": "Not applicable; the function has no failure path.",
       "gotchas": "Inherits the rounding of format_compact_scalar, so small moment components show as 0.",
       "cases": "Resolved callers: 0 in calls.csv.",
@@ -15994,7 +15994,7 @@
       "what": "Each component below 0.5 in absolute value becomes 0, then each is printed with no decimals and joined with comma and space.",
       "why": "Shows force sums and reaction sums in whole newtons.",
       "ux": "Not visible. Its output is the text of the force readouts in the equilibrium section.",
-      "when": "Resolved callers: 0 in calls.csv. Called from render_results_inspector in the source (the \u03a3F and \u03a3R rows), which calls.csv does not record.",
+      "when": "Resolved callers: 0 in calls.csv. Called from render_results_inspector in the source (the ΣF and ΣR rows), which calls.csv does not record.",
       "if_broken": "Not applicable; the function has no failure path.",
       "gotchas": "Forces between 0.5 and 1 N show as 1 N, and a residual smaller than 0.5 N always shows as 0, so the readout can hide a small imbalance.",
       "cases": "Resolved callers: 0 in calls.csv.",
@@ -16038,7 +16038,7 @@
       "ux": "Not visible. Its result is the unit used to parse the Magnitude input.",
       "when": "Resolved callers: 1 (see calls.csv): render_load_inspector.",
       "if_broken": "Not applicable; the match is exhaustive.",
-      "gotchas": "Torque, gravity and centrifugal are evaluated as dimensionless, so a typed unit such as N\u00b7m is not checked against the load kind.",
+      "gotchas": "Torque, gravity and centrifugal are evaluated as dimensionless, so a typed unit such as N·m is not checked against the load kind.",
       "cases": "Resolved callers: 1 in calls.csv (render_load_inspector).",
       "file_sha16": "586d453fee09583c"
     },
@@ -16061,7 +16061,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "component body: the geometry body participation section (body name, role, material name, volume, mass, surface area)",
-      "what": "Finds the body name in the body rows (Body N if missing) and reads the effective material. Takes the body's mass properties from the last evaluation, using the single evaluated body when there is one body row or fewer. When mass properties exist it shows volume in cm\u00b3, mass in g (or in kg with three decimals at 1000 g or more) computed as volume times density divided by 1000, and surface area in cm\u00b2. Otherwise each value is a dash. The rows are Body, Role (fixed text Included solid), Material, Volume, Mass and Surface area.",
+      "what": "Finds the body name in the body rows (Body N if missing) and reads the effective material. Takes the body's mass properties from the last evaluation, using the single evaluated body when there is one body row or fewer. When mass properties exist it shows volume in cm³, mass in g (or in kg with three decimals at 1000 g or more) computed as volume times density divided by 1000, and surface area in cm². Otherwise each value is a dash. The rows are Body, Role (fixed text Included solid), Material, Volume, Mass and Surface area.",
       "why": "Shows what a body contributes to the study: its size, weight and material.",
       "ux": "Visible Participation section with readouts.",
       "when": "Resolved callers: 1 (see calls.csv): render_sim_setup_inspector.",
@@ -16103,12 +16103,12 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "component body: the extra fields for the load kind (hydrostatic density and compressive flag, bearing profile, torque coupling, remote force moment and reference point, centrifugal alpha)",
-      "what": "Matches the load kind. Hydrostatic shows a Fluid density input in kg/m\u00b3 (applied on input only when non-negative) and a Compressive only toggle. Bearing shows a Profile select (Cosine or Parabolic). Torque shows a Coupling select (Consistent Couple, Rigid RBE2 or Distributing RBE3). Remote Force shows Moment Mx, My, Mz in N\u00b7m and Ref X, Y, Z in mm. Centrifugal shows Alpha in rad/s\u00b2. Other kinds render nothing.",
+      "what": "Matches the load kind. Hydrostatic shows a Fluid density input in kg/m³ (applied on input only when non-negative) and a Compressive only toggle. Bearing shows a Profile select (Cosine or Parabolic). Torque shows a Coupling select (Consistent Couple, Rigid RBE2 or Distributing RBE3). Remote Force shows Moment Mx, My, Mz in N·m and Ref X, Y, Z in mm. Centrifugal shows Alpha in rad/s². Other kinds render nothing.",
       "why": "Shows only the inputs that a load kind needs.",
       "ux": "Visible inputs below the load magnitude row, depending on the load type.",
       "when": "Resolved callers: 0 in calls.csv. Called from render_load_inspector in the source, which calls.csv does not record.",
       "if_broken": "An invalid density or alpha is ignored on input with no message.",
-      "gotchas": "The density and alpha inputs are evaluated as dimensionless, while their unit labels are kg/m\u00b3 and rad/s\u00b2; whether a typed unit is accepted is not verified. The Fluid density input applies a value only when it is non-negative.",
+      "gotchas": "The density and alpha inputs are evaluated as dimensionless, while their unit labels are kg/m³ and rad/s²; whether a typed unit is accepted is not verified. The Fluid density input applies a value only when it is non-negative.",
       "cases": "Resolved callers: 0 in calls.csv.",
       "file_sha16": "586d453fee09583c"
     },
@@ -16117,7 +16117,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "component body: the material assignment section for a body (material picker button, E, nu and yield inputs, read-only density, conductivity and CTE)",
-      "what": "Chooses the body at the index from the body rows (falling back to the first row, then to Body 1 with id 1) and reads its effective material. Renders an Assignment section with a Scope readout, a Material button that opens the material library modal for this body (clears the open popover, sets the target body, opens the modal on the all category with an empty search, and previews the current material), three material property inputs (Young's Modulus in MPa, Poisson's Ratio, Yield Strength in MPa), and read-only Density (kg/m\u00b3), Conductivity (W/m\u00b7K) and CTE (per K) readouts.",
+      "what": "Chooses the body at the index from the body rows (falling back to the first row, then to Body 1 with id 1) and reads its effective material. Renders an Assignment section with a Scope readout, a Material button that opens the material library modal for this body (clears the open popover, sets the target body, opens the modal on the all category with an empty search, and previews the current material), three material property inputs (Young's Modulus in MPa, Poisson's Ratio, Yield Strength in MPa), and read-only Density (kg/m³), Conductivity (W/m·K) and CTE (per K) readouts.",
       "why": "Lets the user pick a material for a body and tune its key properties.",
       "ux": "Visible Assignment section with a material button that opens the library, three inputs and three readouts.",
       "when": "Resolved callers: 1 (see calls.csv): render_sim_setup_inspector.",
@@ -16173,7 +16173,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "component body: the results inspector (field selection, FOS limit, iso clip, stress probe, equilibrium, buckling, modes, convergence, study result cards, return to setup)",
-      "what": "Derives the iso-clip unit and dimension from the plot mode (MPa for von Mises and principal stress, mm for displacement, ratio for FOS, density and plastic strain, and \u00b0C for temperature) and the active mode name. Renders a Field section: Quantity readout, a segment set (Von Mises, Disp., FOS) plus Temperature, Density and Plastic \u03b5p buttons only when those results exist, an FOS Limit input (positive, applied on input and synced; commit shows a toast for a non-positive value or an error), a Min FOS readout, and two toggles: ISO Clip (which reveals ISO Min with the iso unit) and Stress Probe (a toast says whether probe mode is on). Shows the probe readouts (VM, displacement, FOS) when a probe exists. Equilibrium shows the applied force sum (when present), the reaction sum, residuals, and the applied and reaction moments with residuals. It shows Buckling BLF, a Modes list of frequencies in Hz, a Convergence table of h-adaptive passes (pass, edge, DOFs, max von Mises, change), the study result cards from sim_study_results_cards, a hint when nothing has been computed, and a Return to setup button that switches to the setup tab and moves a Results selection to Study Settings.",
+      "what": "Derives the iso-clip unit and dimension from the plot mode (MPa for von Mises and principal stress, mm for displacement, ratio for FOS, density and plastic strain, and °C for temperature) and the active mode name. Renders a Field section: Quantity readout, a segment set (Von Mises, Disp., FOS) plus Temperature, Density and Plastic εp buttons only when those results exist, an FOS Limit input (positive, applied on input and synced; commit shows a toast for a non-positive value or an error), a Min FOS readout, and two toggles: ISO Clip (which reveals ISO Min with the iso unit) and Stress Probe (a toast says whether probe mode is on). Shows the probe readouts (VM, displacement, FOS) when a probe exists. Equilibrium shows the applied force sum (when present), the reaction sum, residuals, and the applied and reaction moments with residuals. It shows Buckling BLF, a Modes list of frequencies in Hz, a Convergence table of h-adaptive passes (pass, edge, DOFs, max von Mises, change), the study result cards from sim_study_results_cards, a hint when nothing has been computed, and a Return to setup button that switches to the setup tab and moves a Results selection to Study Settings.",
       "why": "Shows the outcome of the last simulation run and the post-processing controls for it.",
       "ux": "Visible results panel with segment buttons, inputs, toggles, readouts, tables and a Return to setup button.",
       "when": "Resolved callers: 1 (see calls.csv): render_sim_setup_inspector, which calls it from two arms.",
@@ -16189,7 +16189,7 @@
       "character": "component body: the Selection collector row for a load or support target (chip, placeholder, clear button and viewport pick toggle)",
       "what": "The row is active when the collector is armed or a selection exists. Clicking it selects the load or support item (Load or Fixed targets only), then toggles the viewport collector for that target; turning it on shows a toast asking the user to click a 3D face to assign a Support or a Load. When a selection exists, the chip shows the chip text and a clear button. Clear sets the item's primary face to blank (or clears the legacy load or fixed set when the list is empty), syncs items to legacy state, updates the overlay arrows, bumps the sketch revision, and syncs the bridge.",
       "why": "Lets the user pick the face or region for a load or support by clicking in the viewport.",
-      "ux": "Visible Selection row with a placeholder that says Click face in viewport, or a chip with a clear \u00d7.",
+      "ux": "Visible Selection row with a placeholder that says Click face in viewport, or a chip with a clear ×.",
       "when": "Resolved callers: 0 in calls.csv. Called from render_load_inspector and render_support_inspector in the source, which calls.csv does not record.",
       "if_broken": "Clearing when the list is empty clears only the legacy set, so the item shown in the chip may not match what is cleared.",
       "gotchas": "The toast names Support for the fixed collector and Load for everything else, based on the target kind. The row does not support other targets, so the match falls through for them without changes.",
@@ -16215,12 +16215,12 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "component body: the study settings section (study type selector, element order, boundary input counts, and study-specific parameter readouts or editors)",
-      "what": "Builds the element order label (three variants). Counts enabled supports and loads. Renders the Study section with the study type selector, Element order and Boundary inputs readouts. The Parameters section depends on the study kind: Static, Modal, Buckling, H-adaptive and Orthotropic show fixed text readouts (for example Sparse direct FP64, 4 lowest undamped, 3 lowest critical, 5.0% \u0394max, 3 passes \u00b7 0.72\u00d7 ratio, Tsai-Wu) and, for Modal, Free-free or Constrained from the support count. Thermal and ThermoMech delegate to sim_thermal_section, SIMP to sim_simp_section, Contact to sim_contact_section, Bolt Preload to sim_bolt_section and Elastoplastic to sim_elastoplastic_section, all in sim_sections.rs.",
+      "what": "Builds the element order label (three variants). Counts enabled supports and loads. Renders the Study section with the study type selector, Element order and Boundary inputs readouts. The Parameters section depends on the study kind: Static, Modal, Buckling, H-adaptive and Orthotropic show fixed text readouts (for example Sparse direct FP64, 4 lowest undamped, 3 lowest critical, 5.0% Δmax, 3 passes · 0.72× ratio, Tsai-Wu) and, for Modal, Free-free or Constrained from the support count. Thermal and ThermoMech delegate to sim_thermal_section, SIMP to sim_simp_section, Contact to sim_contact_section, Bolt Preload to sim_bolt_section and Elastoplastic to sim_elastoplastic_section, all in sim_sections.rs.",
       "why": "Shows the study settings and the parameters that matter for the chosen study kind.",
       "ux": "Visible study settings inspector with readouts and, for some studies, editors from sim_sections.rs.",
       "when": "Resolved callers: 1 (see calls.csv): render_sim_setup_inspector.",
       "if_broken": "A study kind with no matching arm would not compile, so every kind is covered.",
-      "gotchas": "Most parameter readouts are fixed text, not values read from the setup. The H-adaptive tolerance and refinement texts (5.0% \u0394max and 3 passes \u00b7 0.72\u00d7 ratio) are typed in the source and do not change with the run, so they can look like results. The Element order label has three variants, while the global mesh select shows only two.",
+      "gotchas": "Most parameter readouts are fixed text, not values read from the setup. The H-adaptive tolerance and refinement texts (5.0% Δmax and 3 passes · 0.72× ratio) are typed in the source and do not change with the run, so they can look like results. The Element order label has three variants, while the global mesh select shows only two.",
       "cases": "Resolved callers: 1 in calls.csv (render_sim_setup_inspector).",
       "file_sha16": "586d453fee09583c"
     },
@@ -16229,7 +16229,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "component body: the support editor for the support at the given index (scope, support type, degree-of-freedom controls, draft bar)",
-      "what": "Clamps the index to the last support and reads the kind and target, with defaults from the sim setup when no support exists. Scope shows an Entity type readout (with id sim.support.entity_type) and the Selection row (render_selection_collector_row, Fixed target). Definition has a Support type select (kind change through ensure_support_at and commit_sim_item_edit), a Constrained DOFs readout from support_dof_summary, and kind-specific controls: for Pin three toggles (Radial, Axial, Tangential), for Prescribed Displacement three Fix X, Y, Z toggles plus dx, dy, dz inputs in mm, and for Elastic Winkler two inputs k_n and k_t in N/mm\u00b3 (non-negative on input). Fixed, Roller, Symmetry and the rest show no extra controls. The footer is SimSupportDraftBar.",
+      "what": "Clamps the index to the last support and reads the kind and target, with defaults from the sim setup when no support exists. Scope shows an Entity type readout (with id sim.support.entity_type) and the Selection row (render_selection_collector_row, Fixed target). Definition has a Support type select (kind change through ensure_support_at and commit_sim_item_edit), a Constrained DOFs readout from support_dof_summary, and kind-specific controls: for Pin three toggles (Radial, Axial, Tangential), for Prescribed Displacement three Fix X, Y, Z toggles plus dx, dy, dz inputs in mm, and for Elastic Winkler two inputs k_n and k_t in N/mm³ (non-negative on input). Fixed, Roller, Symmetry and the rest show no extra controls. The footer is SimSupportDraftBar.",
       "why": "One editor for all support kinds, showing only the controls each kind needs.",
       "ux": "Visible support inspector with Scope and Definition sections and a draft bar.",
       "when": "Resolved callers: 1 (see calls.csv): render_sim_setup_inspector.",
@@ -16243,7 +16243,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "component body: the geometry inputs for a patch or point target (diameter, width and height, centre or position XYZ)",
-      "what": "Matches the target. A circular patch shows Patch \u00d8D and the centre X, Y, Z. A rectangular patch shows Width W, Height H and its centre X, Y, Z. A point shows its X, Y, Z. Other targets render nothing. Diameter, width and height apply only when positive, through the caller's on_edit callback with a mutating closure; the centre and point axes go through render_xyz_inputs.",
+      "what": "Matches the target. A circular patch shows Patch ØD and the centre X, Y, Z. A rectangular patch shows Width W, Height H and its centre X, Y, Z. A point shows its X, Y, Z. Other targets render nothing. Diameter, width and height apply only when positive, through the caller's on_edit callback with a mutating closure; the centre and point axes go through render_xyz_inputs.",
       "why": "Lets the user size and place a patch or point target after choosing its kind.",
       "ux": "Visible numeric inputs below the Scope section for patch and point targets.",
       "when": "Resolved callers: 0 in calls.csv. Called from render_load_inspector and render_mesh_control_inspector in the source, which calls.csv does not record.",
@@ -16285,7 +16285,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/inspector/sim.rs",
       "character": "helper: writes the one-line summary of the constrained degrees of freedom for a support",
-      "what": "With no support it returns 'UX, UY, UZ = 0'. Fixed returns the same. Roller returns 'U \u00b7 n = 0 (normal)' and Symmetry 'U \u00b7 n = 0 (symmetry)'. Pin lists Ur, Uz and U\u03b8 for the enabled flags followed by '= 0', or 'Free' when none is enabled. Prescribed Displacement lists UX, UY or UZ for each fixed axis with its value and appends ' mm', or 'Free'. Elastic Winkler shows the two stiffnesses in N/mm\u00b3.",
+      "what": "With no support it returns 'UX, UY, UZ = 0'. Fixed returns the same. Roller returns 'U · n = 0 (normal)' and Symmetry 'U · n = 0 (symmetry)'. Pin lists Ur, Uz and Uθ for the enabled flags followed by '= 0', or 'Free' when none is enabled. Prescribed Displacement lists UX, UY or UZ for each fixed axis with its value and appends ' mm', or 'Free'. Elastic Winkler shows the two stiffnesses in N/mm³.",
       "why": "Gives a quick text summary of the support constraints in the Constrained DOFs readout.",
       "ux": "Not visible directly; the text is the value of the Constrained DOFs readout.",
       "when": "Resolved callers: 1 (see calls.csv): render_support_inspector.",
@@ -18009,7 +18009,7 @@
       "character": "adds a driving expression to a dimension label",
       "what": "If expr is Some and trims to a non-empty string, it returns base followed by ' (expr)'. Otherwise it returns base unchanged.",
       "why": "Shows the expression behind a dimension next to its value.",
-      "ux": "A dimension row shows its expression in brackets, such as Distance \u00b7 10 mm (w/2).",
+      "ux": "A dimension row shows its expression in brackets, such as Distance · 10 mm (w/2).",
       "when": "Resolved callers: 1 (see calls.csv): components::sidebar::sketch_browser::build_sketch_constraint_item (6 calls).",
       "if_broken": "An empty or missing expression leaves the label unchanged.",
       "gotchas": "none found in code read.",
@@ -19393,7 +19393,7 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/top_bar.rs",
       "character": "builds the display label and tooltip for each document tab",
-      "what": "Counts how many tabs share each title. For each tab it picks the file path: the live state's path for the active tab or when no tabs are open, otherwise the saved session path of that open_tabs entry. A duplicated title gets ' \u2014 <parent folder name>' appended when the path has a parent folder name. Otherwise it keeps the title. The tooltip is the full path, or the display label when there is no path.",
+      "what": "Counts how many tabs share each title. For each tab it picks the file path: the live state's path for the active tab or when no tabs are open, otherwise the saved session path of that open_tabs entry. A duplicated title gets ' — <parent folder name>' appended when the path has a parent folder name. Otherwise it keeps the title. The tooltip is the full path, or the display label when there is no path.",
       "why": "Lets two tabs with the same title, such as two files called part.calibr in different folders, be told apart.",
       "ux": "Tab labels show the parent folder when two open tabs share a name. Hovering shows the full path.",
       "when": "Resolved callers: 1 (see calls.csv): components::top_bar::TopBar (1 call).",
@@ -19491,9 +19491,9 @@
       "layer": 4,
       "file": "crates/calibr-app/src/components/viewport.rs",
       "character": "label for the mode pill in the viewport HUD",
-      "what": "Checked in order: Drawing gives 'Drawing \u00b7 ISO A3'. Direct gives 'Direct \u00b7 B-Rep'. Maker gives 'Maker \u00b7 Shapes'. Realistic PBR shading gives 'Studio PBR \u00b7 ACES'. Assembly gives 'Assembly \u00b7 Explode' for the MoveFace tool and 'Assembly \u00b7 Mates' otherwise. SheetMetal gives 'Sheet Metal \u00b7 Bend'. Sim gives 'Sim FEA \u00b7 Von Mises'. Cam gives 'CAM \u00b7 Toolpaths'. Motion gives 'Motion \u00b7 MBD'. Anything else gives the tool's own label.",
+      "what": "Checked in order: Drawing gives 'Drawing · ISO A3'. Direct gives 'Direct · B-Rep'. Maker gives 'Maker · Shapes'. Realistic PBR shading gives 'Studio PBR · ACES'. Assembly gives 'Assembly · Explode' for the MoveFace tool and 'Assembly · Mates' otherwise. SheetMetal gives 'Sheet Metal · Bend'. Sim gives 'Sim FEA · Von Mises'. Cam gives 'CAM · Toolpaths'. Motion gives 'Motion · MBD'. Anything else gives the tool's own label.",
       "why": "Tells the user which modelling mode the viewport is in.",
-      "ux": "A pill in the viewport top-left shows the mode, for example 'Direct \u00b7 B-Rep' or 'Assembly \u00b7 Mates'.",
+      "ux": "A pill in the viewport top-left shows the mode, for example 'Direct · B-Rep' or 'Assembly · Mates'.",
       "when": "Resolved callers: 1 (see calls.csv): components::viewport::tests::mode_pill_label_uses_human_readable_cut_extrude_label (1 call).",
       "if_broken": "A workspace with no entry shows the active tool's label.",
       "gotchas": "The Sim label is always 'Von Mises', even when the scalar legend shows another quantity. Not verified against the legend code. The first two checks take precedence, so a Drawing or Direct workspace never reaches the Assembly branch.",
@@ -22811,7 +22811,7 @@
       "character": "method: stores a finished study result and updates the status and the inspector",
       "what": "Reads the total evaluations, the Pareto front size and the infeasible geometry count. It clears running, the cancel token and the error, sets the status and toast to 'Study complete: N evals, M Pareto, K infeasible', stores the result, switches the inspector to the Design Study panel and bumps the scene revision.",
       "why": "Shows the finished study results in the panel.",
-      "ux": "Shows the toast 'Study complete: N evals \u00b7 M Pareto \u00b7 K infeasible' and opens the Design Study panel.",
+      "ux": "Shows the toast 'Study complete: N evals · M Pareto · K infeasible' and opens the Design Study panel.",
       "when": "Resolved callers: 3 (see calls.csv). Listed callers: calibr-app::components::design_study_panel::dispatch_design_study, calibr-app::state::actions::dispatch_workbenches::StudioState::action_design_study_run, calibr-app::study::StudioState::try_apply_design_study_result.",
       "if_broken": "A wrong status would show the wrong counts. A stored result that does not match the document would show results for another model.",
       "gotchas": "This function does not check the job id or the document revision; try_apply_design_study_result does that before calling it.",

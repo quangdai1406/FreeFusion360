@@ -14,7 +14,7 @@
   },
   "nodes": {
     "calibr-sketch::constraints::CircleExpr::collect_vars": {
-      "id": "crates/calibr-sketch/src/constraints.rs:478",
+      "id": "crates/calibr-sketch/src/constraints.rs:552",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: adds the variable indices of a circle expression",
@@ -24,10 +24,10 @@
       "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "A missing radius or center variable hides a dependence in the Jacobian structure.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::LengthSqExpr::collect_vars": {
-      "id": "crates/calibr-sketch/src/constraints.rs:514",
+      "id": "crates/calibr-sketch/src/constraints.rs:588",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: adds the variable indices a squared-length term depends on",
@@ -37,10 +37,10 @@
       "when": "Resolved callers: 0 in calls.csv. Note: the graph shows 0 callers, but 3 functions share this name, so a text search could neither confirm nor rule out a caller. 0 does not mean unused.",
       "if_broken": "Missing variables make EqualLength drop dependencies from the Jacobian structure.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::LengthSqExpr::eval_and_grad": {
-      "id": "crates/calibr-sketch/src/constraints.rs:538",
+      "id": "crates/calibr-sketch/src/constraints.rs:612",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: evaluates a squared length and its gradient for one segment",
@@ -51,10 +51,10 @@
       "if_broken": "A wrong length gives a wrong EqualLength result or a wrong gradient for the solver.",
       "gotchas": "The Nurbs branch skips the gradient for a sample whose speed is 1e-15 or less, so a degenerate sample contributes no derivative. Covered by the finite-difference tests, not re-verified here.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::PointExpr::collect_vars": {
-      "id": "crates/calibr-sketch/src/constraints.rs:379",
+      "id": "crates/calibr-sketch/src/constraints.rs:453",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: adds the variable indices a point expression depends on",
@@ -65,10 +65,10 @@
       "if_broken": "A dropped variable hides a real dependence, so the Jacobian structure misses an entry.",
       "gotchas": "sweep is skipped when frac is zero. That matches eval, where sweep is multiplied by frac and so does not affect the point.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::PointExpr::eval": {
-      "id": "crates/calibr-sketch/src/constraints.rs:356",
+      "id": "crates/calibr-sketch/src/constraints.rs:430",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: evaluates a point expression to a 2D position",
@@ -79,10 +79,10 @@
       "if_broken": "A wrong point position gives wrong residuals for every constraint that uses that point.",
       "gotchas": "calls.csv records no callers. Not verified how often the solver calls it in practice.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::PointExpr::eval_and_grad": {
-      "id": "crates/calibr-sketch/src/constraints.rs:410",
+      "id": "crates/calibr-sketch/src/constraints.rs:484",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: evaluates a point and writes its gradient into a row",
@@ -93,10 +93,10 @@
       "if_broken": "A wrong derivative makes the Newton step poor or the solve fail to converge.",
       "gotchas": "The sweep derivative is skipped when frac is zero, matching collect_vars. Covered by the finite-difference tests in constraints.rs, not re-verified here.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ScalarExpr::add_grad": {
-      "id": "crates/calibr-sketch/src/constraints.rs:326",
+      "id": "crates/calibr-sketch/src/constraints.rs:400",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "helper: adds one partial-derivative entry for a variable term",
@@ -107,10 +107,10 @@
       "if_broken": "A missing entry makes the analytic Jacobian disagree with finite differences and slows or breaks the solver.",
       "gotchas": "Entries are pushed without merging, so a variable used twice in one row produces two entries. The dense assembly in CompiledSketchSystem::eval_residual_and_jacobian adds them with +=, so the total is correct.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ScalarExpr::eval": {
-      "id": "crates/calibr-sketch/src/constraints.rs:311",
+      "id": "crates/calibr-sketch/src/constraints.rs:385",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: evaluates one scalar term at a variable vector",
@@ -121,10 +121,10 @@
       "if_broken": "A wrong value here shifts every residual that uses the term.",
       "gotchas": "The index is used without a bounds check, so an index outside vars panics. Indices are produced by CompiledSketchSystem::compile; not verified that every index stays in range. calls.csv records no callers even though the other evaluators call this method in the source.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ScalarExpr::push_var": {
-      "id": "crates/calibr-sketch/src/constraints.rs:319",
+      "id": "crates/calibr-sketch/src/constraints.rs:393",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "helper: adds a term's variable index to a set",
@@ -134,10 +134,10 @@
       "when": "Resolved callers: 4 (see calls.csv): PointExpr::collect_vars, LengthSqExpr::collect_vars, CircleExpr::collect_vars and CompiledEquation::new.",
       "if_broken": "A missing index makes the structural variable list too small, so the equation's sparsity pattern is wrong.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::SketchConstraint::references_entity": {
-      "id": "crates/calibr-sketch/src/constraints.rs:62",
+      "id": "crates/calibr-sketch/src/constraints.rs:70",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: does this constraint name a given point or segment",
@@ -148,10 +148,10 @@
       "if_broken": "A constraint that still names a deleted entity stays in the sketch and fails on the next solve. A false match deletes an unrelated constraint.",
       "gotchas": "A point handle on a segment is compared through its entity_ref, so removing a point does not match segment-handle constraints. Not verified beyond the match arms.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::frac_nonzero": {
-      "id": "crates/calibr-sketch/src/constraints.rs:461",
+      "id": "crates/calibr-sketch/src/constraints.rs:535",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "helper: tells whether an arc point depends on sweep",
@@ -161,10 +161,10 @@
       "when": "Resolved callers: 1 (see calls.csv): PointExpr::collect_vars.",
       "if_broken": "A wrong answer drops or adds the sweep variable in the structural list.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::gauss_legendre_16": {
-      "id": "crates/calibr-sketch/src/constraints.rs:624",
+      "id": "crates/calibr-sketch/src/constraints.rs:698",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "helper: computes the 16-point Gauss-Legendre nodes and weights",
@@ -175,10 +175,10 @@
       "if_broken": "Wrong nodes or weights give a wrong NURBS length and so a wrong EqualLength result.",
       "gotchas": "The rule is recomputed on every call with no caching. Not verified against a reference table in this read.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::precompute_nurbs_length_samples": {
-      "id": "crates/calibr-sketch/src/constraints.rs:665",
+      "id": "crates/calibr-sketch/src/constraints.rs:739",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "helper: builds the quadrature samples used for a NURBS arc length",
@@ -189,10 +189,10 @@
       "if_broken": "A wrong sample set gives a wrong NURBS length and a wrong EqualLength gradient.",
       "gotchas": "Panels of width 1e-14 or less are skipped silently. The samples are fixed from the control points at compile time.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::validate_constraint": {
-      "id": "crates/calibr-sketch/src/constraints.rs:107",
+      "id": "crates/calibr-sketch/src/constraints.rs:117",
       "layer": 0,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public validator: checks a constraint's referenced entities, their kinds and its numeric values",
@@ -203,10 +203,10 @@
       "if_broken": "A missing check lets a wrong entity kind reach the compiler, where it fails later with a worse message or builds a wrong equation.",
       "gotchas": "Radius is checked against DEGEN_LEN_TOL but Diameter against twice that value, so the two thresholds differ. Not verified whether this difference is intended.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledEquation::eval_impl": {
-      "id": "crates/calibr-sketch/src/constraints.rs:897",
+      "id": "crates/calibr-sketch/src/constraints.rs:987",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: computes one equation residual and, when asked, its Jacobian row",
@@ -217,10 +217,10 @@
       "if_broken": "A wrong residual or derivative in any branch makes the solver converge to a wrong geometry or fail. The finite-difference tests exist to catch this.",
       "gotchas": "Entries are pushed in arrival order, and sorting happens later in eval_into. The Angle residual uses sin and cos computed once at compile time, so it is fixed to the target angle.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledEquation::eval_into": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1138",
+      "id": "crates/calibr-sketch/src/constraints.rs:1256",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: residual plus a sorted Jacobian row",
@@ -231,10 +231,10 @@
       "if_broken": "An unsorted or stale row would put derivative values in the wrong columns of the Jacobian.",
       "gotchas": "Duplicate column entries are kept and summed later by the caller, not here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledEquation::eval_residual": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1134",
+      "id": "crates/calibr-sketch/src/constraints.rs:1252",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: residual only for one equation, no Jacobian",
@@ -244,10 +244,10 @@
       "when": "Resolved callers: 2 (see calls.csv): CompiledSketchSystem::eval_finite_diff_jacobian and CompiledSketchSystem::eval_residuals.",
       "if_broken": "A residual-only path that disagrees with the Jacobian path would make the line search and the Newton step disagree.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledEquation::new": {
-      "id": "crates/calibr-sketch/src/constraints.rs:827",
+      "id": "crates/calibr-sketch/src/constraints.rs:912",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "constructor: wraps one equation kind and records the variables it depends on",
@@ -258,10 +258,10 @@
       "if_broken": "A missing variable in structural_vars leaves a Jacobian entry out of the sparsity pattern, which slows or breaks the solve.",
       "gotchas": "Not verified that every variant is covered by a test of structural_vars.",
       "cases": "Resolved callers: 41 (see calls.csv), all in ExprBuilder::compile_constraint.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::can_delegate_to_cadr": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1627",
+      "id": "crates/calibr-sketch/src/constraints.rs:1776",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public check: can this sketch be solved by the cadr constraint solver",
@@ -272,10 +272,10 @@
       "if_broken": "A wrong true answer sends a sketch with constraints cadr does not model to the wrong solver.",
       "gotchas": "Parallel, Perpendicular and Angle are accepted with no check of the entity kinds here. Point handles are accepted without checking that the point exists.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::compile": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1189",
+      "id": "crates/calibr-sketch/src/constraints.rs:1308",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public constructor: turns a sketch into the solver's variable vector and equation list",
@@ -286,10 +286,10 @@
       "if_broken": "A wrong slot layout makes every later read and write of the sketch use the wrong variables.",
       "gotchas": "A NURBS control point is stored as its weight-divided coordinates, so the solver works on unweighted positions. Driven and disabled constraints produce no equations. Not verified whether a segment's validate call catches every degenerate case before its slots are laid out.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::entity_var_indices": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1398",
+      "id": "crates/calibr-sketch/src/constraints.rs:1518",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public accessor: the variable indices that belong to one entity",
@@ -299,10 +299,10 @@
       "when": "Resolved callers: 1 (see calls.csv): diagnostics::classify_entity.",
       "if_broken": "A wrong index list makes the diagnostics classify an entity as free or fixed incorrectly.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::eval_finite_diff_jacobian": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1461",
+      "id": "crates/calibr-sketch/src/constraints.rs:1582",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public method: central-difference Jacobian over a chosen block",
@@ -313,10 +313,10 @@
       "if_broken": "A wrong check would hide a broken analytic Jacobian.",
       "gotchas": "eps has no default and no scaling is applied, so the caller must choose a size that suits the variable scale.",
       "cases": "Resolved callers: 3 (see calls.csv), all tests.",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::eval_handle_and_grad": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1496",
+      "id": "crates/calibr-sketch/src/constraints.rs:1617",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "crate method: position of one point handle and the x and y gradient rows",
@@ -327,10 +327,10 @@
       "if_broken": "A wrong gradient row makes the orientation guard decide on a wrong step.",
       "gotchas": "Builds a fresh ExprBuilder and point expression on each call, so the work is repeated for every handle.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::eval_residual_and_jacobian": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1429",
+      "id": "crates/calibr-sketch/src/constraints.rs:1549",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public method: residual and dense Jacobian for a chosen subset of equations and variables",
@@ -339,12 +339,12 @@
       "ux": "Not visible.",
       "when": "Resolved callers: 6 (see calls.csv): solve_hard_lm_block (2 call sites), eval_drag_augmented, evaluate_global_status and three test functions.",
       "if_broken": "A dropped or misplaced entry makes the block Jacobian wrong and the step direction wrong.",
-      "gotchas": "A variable index at or beyond the length of vars is skipped with a bounds check, so a wrong index is silently ignored rather than reported. Duplicate entries are summed with +=, which is correct.",
+      "gotchas": "Rows are multiplied by row_weights when level_rows set them. A variable index at or beyond the length of vars is skipped, so a wrong index is silently ignored. Duplicate entries are summed with +=.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::eval_residuals": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1421",
+      "id": "crates/calibr-sketch/src/constraints.rs:1541",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public method: every equation residual in order",
@@ -354,10 +354,10 @@
       "when": "Resolved callers: 4 (see calls.csv): drag_solve (2 call sites), analyze_sketch, solve_sketch and solve_if_immediate.",
       "if_broken": "A wrong residual vector makes the solver stop at a point that does not satisfy the constraints.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::num_equations": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1393",
+      "id": "crates/calibr-sketch/src/constraints.rs:1513",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public accessor: the number of compiled equations",
@@ -367,10 +367,10 @@
       "when": "Resolved callers: 7 (see calls.csv), including solve_sketch, drag_solve and analyze_sketch.",
       "if_broken": "A wrong count gives a wrong residual size and a misaligned solve.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::num_vars": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1387",
+      "id": "crates/calibr-sketch/src/constraints.rs:1507",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public accessor: the length of the variable vector",
@@ -380,10 +380,10 @@
       "when": "Resolved callers: 7 (see calls.csv), including solve_sketch, drag_solve and analyze_sketch.",
       "if_broken": "A wrong count gives wrong matrix sizes in the solver.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::CompiledSketchSystem::writeback": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1521",
+      "id": "crates/calibr-sketch/src/constraints.rs:1670",
       "layer": 1,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "public method: copies solved variables back into the sketch",
@@ -394,10 +394,10 @@
       "if_broken": "A wrong copy moves the wrong point or segment, or leaves a degenerate shape in the sketch.",
       "gotchas": "Points and segments are written in place before each degenerate check, so an error part way through leaves the sketch partly updated. Polygon sides fall back to 3 silently when the entry is missing (unwrap_or(3)). A segment id with no entry in the sketch is skipped with continue, silently.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::chord_endpoints": {
-      "id": "crates/calibr-sketch/src/constraints.rs:2001",
+      "id": "crates/calibr-sketch/src/constraints.rs:2152",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: two endpoints that define a segment's chord direction",
@@ -408,10 +408,10 @@
       "if_broken": "A wrong chord direction makes Horizontal or Vertical constrain the wrong direction.",
       "gotchas": "For a free ellipse the result is its center and major end, but the orientation check that makes the chord meaningful is not verified here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::circle_expr": {
-      "id": "crates/calibr-sketch/src/constraints.rs:2093",
+      "id": "crates/calibr-sketch/src/constraints.rs:2244",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: center and radius of a circle or arc as a circle expression",
@@ -421,10 +421,10 @@
       "when": "Resolved callers: 1 (see calls.csv): ExprBuilder::compile_constraint (9 call sites).",
       "if_broken": "A wrong center or radius moves every circle-based constraint to the wrong place.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::compile_constraint": {
-      "id": "crates/calibr-sketch/src/constraints.rs:2186",
+      "id": "crates/calibr-sketch/src/constraints.rs:2337",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: turns one sketch constraint into its equations",
@@ -435,10 +435,10 @@
       "if_broken": "A wrong equation for one constraint kind silently changes the geometry the solver produces.",
       "gotchas": "HorizontalDistance and VerticalDistance choose their sign from the geometry at compile time, so the sign is frozen until the next compile. The Tangent circle-circle branch picks external or internal from which of two distance tests is closer, a heuristic. Not verified how it behaves for near-concentric circles.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::length_sq_expr": {
-      "id": "crates/calibr-sketch/src/constraints.rs:2120",
+      "id": "crates/calibr-sketch/src/constraints.rs:2271",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: squared-length term for one segment",
@@ -449,10 +449,10 @@
       "if_broken": "A wrong length term makes EqualLength enforce the wrong equality.",
       "gotchas": "Arc length uses radius times sweep, so an arc whose sweep has the wrong sign contributes the same squared length as its reverse. Not verified whether this is intended.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::line_endpoints": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1988",
+      "id": "crates/calibr-sketch/src/constraints.rs:2139",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: start and end points of a line segment",
@@ -462,10 +462,10 @@
       "when": "Resolved callers: 2 (see calls.csv): ExprBuilder::compile_constraint (15 call sites) and ExprBuilder::length_sq_expr.",
       "if_broken": "A wrong or swapped endpoint pair reverses a line direction and flips the sign of a constraint.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::nurbs_endpoint_tangent_pair": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1932",
+      "id": "crates/calibr-sketch/src/constraints.rs:2083",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: the last two control points at one end of a NURBS as a tangent pair",
@@ -476,10 +476,10 @@
       "if_broken": "A wrong tangent direction gives a wrong tangency residual for NURBS constraints.",
       "gotchas": "The end direction is the first or last control-polygon edge, not the curve derivative. Not verified in this read whether every caller needs the exact tangent rather than the edge direction.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::point_handle": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1738",
+      "id": "crates/calibr-sketch/src/constraints.rs:1889",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: position expression for a point handle",
@@ -490,10 +490,10 @@
       "if_broken": "A wrong handle position gives wrong residuals for every constraint that names the handle.",
       "gotchas": "The Polygon center branch is used for both fixed and free polygons, so the polygon center stays correct after a solve.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::radius_expr": {
-      "id": "crates/calibr-sketch/src/constraints.rs:2068",
+      "id": "crates/calibr-sketch/src/constraints.rs:2219",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: radius term of a circle-like segment",
@@ -503,10 +503,10 @@
       "when": "Resolved callers: 1 (see calls.csv): ExprBuilder::compile_constraint (2 call sites).",
       "if_broken": "A wrong radius term makes Radius or Diameter drive the wrong value.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::ExprBuilder::segment_endpoint": {
-      "id": "crates/calibr-sketch/src/constraints.rs:1805",
+      "id": "crates/calibr-sketch/src/constraints.rs:1956",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "method: start or end point expression for a segment",
@@ -517,10 +517,10 @@
       "if_broken": "A wrong endpoint gives a wrong angle or tangency residual, and the solver converges to a wrong shape.",
       "gotchas": "Circle endpoints are fixed to angle 0 on the circle, so a point handle on a free circle moves only with its center and radius. Not verified against the UI meaning of that handle.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::closest_endpoint_pair": {
-      "id": "crates/calibr-sketch/src/constraints.rs:2627",
+      "id": "crates/calibr-sketch/src/constraints.rs:2791",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "helper: which endpoint of each segment is nearest the other",
@@ -531,10 +531,10 @@
       "if_broken": "A wrong end flag attaches the constraint to the far end of a curve.",
       "gotchas": "The distance used is dist2, which is the plain Euclidean distance, so the comparison is correct but the name suggests a squared distance. See geometry::dist2.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::constraints::point_to_line_seg_dist": {
-      "id": "crates/calibr-sketch/src/constraints.rs:2616",
+      "id": "crates/calibr-sketch/src/constraints.rs:2780",
       "layer": 2,
       "file": "crates/calibr-sketch/src/constraints.rs",
       "character": "helper: distance from a point to a line segment",
@@ -544,7 +544,7 @@
       "when": "Resolved callers: 1 (see calls.csv): ExprBuilder::compile_constraint (4 call sites).",
       "if_broken": "A wrong end choice gives a tangent to the wrong end of the NURBS.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0508f9c8ca99d1c3"
+      "file_sha16": "224e69ef1d20c5fb"
     },
     "calibr-sketch::geometry::SketchSegmentKind::center_point": {
       "id": "crates/calibr-sketch/src/geometry.rs:610",
@@ -2376,7 +2376,7 @@
       "file_sha16": "0014488acfe05d6c"
     },
     "calibr-sketch::solver::HandleUnionFind::find": {
-      "id": "crates/calibr-sketch/src/solver.rs:1067",
+      "id": "crates/calibr-sketch/src/solver.rs:1104",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "method: returns the root of a handle's set, compressing the path",
@@ -2387,10 +2387,10 @@
       "if_broken": "Two handles that are in one set report different roots, so their guards are split.",
       "gotchas": "Path compression only; there is no union by size, so one tree can grow deep before it is compressed.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::HandleUnionFind::intern": {
-      "id": "crates/calibr-sketch/src/solver.rs:1056",
+      "id": "crates/calibr-sketch/src/solver.rs:1093",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "method: returns the index of a handle, adding it as its own set if new",
@@ -2401,10 +2401,10 @@
       "if_broken": "Two handles share an index, or one handle gets two indices and is split across sets.",
       "gotchas": "Indices are assigned in insertion order, so the order in which the caller interns handles decides the index numbers.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::HandleUnionFind::new": {
-      "id": "crates/calibr-sketch/src/solver.rs:1048",
+      "id": "crates/calibr-sketch/src/solver.rs:1085",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "constructor: returns an empty union-find over point handles",
@@ -2415,10 +2415,10 @@
       "if_broken": "A handle is grouped with the wrong set, or a guard is misapplied.",
       "gotchas": "None beyond the empty start.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::HandleUnionFind::union": {
-      "id": "crates/calibr-sketch/src/solver.rs:1080",
+      "id": "crates/calibr-sketch/src/solver.rs:1117",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "method: merges the sets of two handles",
@@ -2429,10 +2429,10 @@
       "if_broken": "Handles that are coincident are not grouped, so a triangle guard is missed or a degenerate one is added.",
       "gotchas": "The root is picked by handle order, not by set size, so the tree shape is not balanced.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::OrientationGuard::capture": {
-      "id": "crates/calibr-sketch/src/solver.rs:1474",
+      "id": "crates/calibr-sketch/src/solver.rs:1511",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "method: records the orientations and directions of the sketch that the drag and solve steps must keep",
@@ -2443,10 +2443,10 @@
       "if_broken": "Steps are checked against the wrong reference, so flips are missed or valid steps are refused.",
       "gotchas": "Only lines are used for pairs and directions. An arc pair in an Angle or Perpendicular constraint is ignored. The sign uses signum, which gives plus one for a zero sweep. The triangle-side check uses only the first two distance neighbours in BTreeSet order, not all of them.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::OrientationGuard::is_step_valid": {
-      "id": "crates/calibr-sketch/src/solver.rs:1596",
+      "id": "crates/calibr-sketch/src/solver.rs:1633",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "method: checks a trial variable vector against the captured orientations, and rejects it if any flips",
@@ -2457,10 +2457,10 @@
       "if_broken": "A solve step flips geometry, or a good step is refused and the solve stalls.",
       "gotchas": "A full sketch and compiled system are cloned on every call, which is costly when the step is halved many times. A failed write-back returns false with no error, so the step is simply refused.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::OrientationGuard::update_prev_dirs": {
-      "id": "crates/calibr-sketch/src/solver.rs:1695",
+      "id": "crates/calibr-sketch/src/solver.rs:1732",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "method: updates the remembered line directions to the accepted state",
@@ -2471,10 +2471,10 @@
       "if_broken": "A line that has legitimately turned is refused on later steps, or a reversal is not caught.",
       "gotchas": "A full sketch clone is made on every accepted step. Only line directions are updated, so the arc, symmetric, triangle and captured horizontal and vertical references stay at their captured values.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::SketchSolverConfig::default": {
-      "id": "crates/calibr-sketch/src/solver.rs:48",
+      "id": "crates/calibr-sketch/src/solver.rs:56",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "default solver settings: 100 iterations, tight tolerances, damping 1e-3, drag weight 0.5, flip guards on",
@@ -2485,10 +2485,10 @@
       "if_broken": "A solve gives up too early, or runs too long, or the drag feels too stiff or too loose.",
       "gotchas": "The residual tolerance here is 1e-10. effective_consistency_tol uses at least 1e-7 for f64 and 1e-4 for f32, and effective_step_tolerances raises the residual and step tolerances for f32 only, so the values used can differ from these defaults.",
       "cases": "Resolved callers: 17 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::apply_guarded_step": {
-      "id": "crates/calibr-sketch/src/solver.rs:679",
+      "id": "crates/calibr-sketch/src/solver.rs:716",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: finds an accepted step for the drag solve by halving, checking the domain and the orientation guard",
@@ -2499,10 +2499,10 @@
       "if_broken": "A drag step is taken that flips geometry, or every step is rejected and the point stops following the cursor.",
       "gotchas": "Acceptance is a plain decrease test with no ratio, so a step that barely reduces the residual is accepted. The halving limit differs with and without the guard (20 and 8), which is not the limit solve_hard_lm_block uses.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::canonicalize_cycle": {
-      "id": "crates/calibr-sketch/src/solver.rs:1160",
+      "id": "crates/calibr-sketch/src/solver.rs:1197",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: rotates and orients a cycle into one fixed form so the same loop is only stored once",
@@ -2513,10 +2513,10 @@
       "if_broken": "The same loop is registered twice, or two different loops are treated as one.",
       "gotchas": "The function assumes the vertices are distinct. A repeated vertex would give a form that is not unique.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::classify_status": {
-      "id": "crates/calibr-sketch/src/solver.rs:1786",
+      "id": "crates/calibr-sketch/src/solver.rs:1947",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: maps the rank and residual of a system to a constraint status",
@@ -2527,7 +2527,7 @@
       "if_broken": "The sketch shows the wrong status: over-constrained when it is not, or under-constrained when it is well constrained.",
       "gotchas": "OverConstrained is checked before UnderConstrained, so a system with both redundant equations and free variables is reported only as over-constrained.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::commit_exit": {
       "id": "crates/calibr-sketch/src/solver.rs:129",
@@ -2541,10 +2541,10 @@
       "if_broken": "A deferred sketch is left unsolved on exit, or it is solved at the wrong time.",
       "gotchas": "The function is a thin wrapper, so it is the same as solve_sketch and ignores the recompute mode completely.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::download_float_vec": {
-      "id": "crates/calibr-sketch/src/solver.rs:1825",
+      "id": "crates/calibr-sketch/src/solver.rs:1986",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: copies a device tensor back to host values as f64",
@@ -2555,10 +2555,10 @@
       "if_broken": "The step or singular values are wrong, so the solve moves to the wrong place.",
       "gotchas": "For f32 the widened values carry only f32 precision.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::drag_solve": {
-      "id": "crates/calibr-sketch/src/solver.rs:278",
+      "id": "crates/calibr-sketch/src/solver.rs:296",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "public entry: moves dragged points toward the cursor while the constraints pull back, then re-solves the constraints exactly",
@@ -2567,12 +2567,12 @@
       "ux": "The dragged point follows the cursor softly while the constraints pull back. The hard constraints are then re-solved to tolerance if they are off.",
       "when": "Resolved callers: 2 (see calls.csv): StudioState step_sketch_drag_solve_move in calibr-app and a test (drag_solve_tracks_cursor_without_arc_flip).",
       "if_broken": "The dragged point jumps, lags, flips an arc, or leaves a constraint unsatisfied after the drag.",
-      "gotchas": "A non-finite augmented residual returns an error before any writeback, so the sketch is left as it was. With no drag targets the loop is skipped and only the hard polish runs. The orientation guard is checked by cloning the whole sketch for each trial step.",
+      "gotchas": "A frame that leaves a driving constraint unmet after the second pass is an error and the sketch is not changed (require_met). A non-finite augmented residual returns an error before any writeback. With no drag targets the loop is skipped and only the hard polish runs.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::effective_consistency_tol": {
-      "id": "crates/calibr-sketch/src/solver.rs:1776",
+      "id": "crates/calibr-sketch/src/solver.rs:1937",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: the residual threshold used to decide consistency, with a floor per precision",
@@ -2583,10 +2583,10 @@
       "if_broken": "A consistent sketch is reported as Inconsistent, or an inconsistent one is reported as consistent.",
       "gotchas": "A configured residual tolerance above the floor is used as the consistency threshold, so a loose setting makes conflicts harder to see.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::effective_step_tolerances": {
-      "id": "crates/calibr-sketch/src/solver.rs:1758",
+      "id": "crates/calibr-sketch/src/solver.rs:1795",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: the residual and step tolerances actually used, with a floor for f32",
@@ -2597,10 +2597,10 @@
       "if_broken": "The solve loops until the iteration limit, or stops with a residual that is too large.",
       "gotchas": "The floor is only applied to f32. A configured tolerance above the floor is kept.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::eval_arc_pt": {
-      "id": "crates/calibr-sketch/src/solver.rs:1715",
+      "id": "crates/calibr-sketch/src/solver.rs:1752",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: the point on a circle of the given radius at the given angle",
@@ -2611,10 +2611,10 @@
       "if_broken": "The arc's sample points are off the arc, so its orientation is wrong.",
       "gotchas": "None beyond the plain formula.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::eval_drag_augmented": {
-      "id": "crates/calibr-sketch/src/solver.rs:485",
+      "id": "crates/calibr-sketch/src/solver.rs:522",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: builds the augmented residual and dense Jacobian for a drag step",
@@ -2625,10 +2625,10 @@
       "if_broken": "The drag pulls the wrong way, or the step is computed from a wrong Jacobian and the point does not converge.",
       "gotchas": "The Jacobian is allocated as a full dense matrix on every call, so cost grows with the product of rows and variables. The row layout (hard rows, then drag rows, then stay rows) is what the step code assumes.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::evaluate_global_status": {
-      "id": "crates/calibr-sketch/src/solver.rs:763",
+      "id": "crates/calibr-sketch/src/solver.rs:800",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: computes the final constraint status of the whole system from its residual and Jacobian rank",
@@ -2639,10 +2639,10 @@
       "if_broken": "The sketch shows the wrong status: under-constrained when it is well constrained, or the reverse.",
       "gotchas": "The f32 and f64 rank tolerances are fixed.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::find_shortest_cycle_through_edge": {
-      "id": "crates/calibr-sketch/src/solver.rs:1096",
+      "id": "crates/calibr-sketch/src/solver.rs:1133",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: finds a short cycle through one edge of the line graph",
@@ -2653,10 +2653,10 @@
       "if_broken": "A closed loop of lines is not guarded, so it can flip.",
       "gotchas": "Cycles longer than about 64 vertices are never found. The search returns only one cycle per edge, the shortest one reached first.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::is_valid_var_value": {
-      "id": "crates/calibr-sketch/src/solver.rs:1769",
+      "id": "crates/calibr-sketch/src/solver.rs:1806",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: true when a trial value is allowed for its variable",
@@ -2667,10 +2667,10 @@
       "if_broken": "A radius goes to zero or negative, or an arc sweep goes out of range, and the geometry is invalid.",
       "gotchas": "The radius and sweep checks use the same absolute 1e-12 threshold, which is not scaled to the sketch.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::l2_norm": {
-      "id": "crates/calibr-sketch/src/solver.rs:1782",
+      "id": "crates/calibr-sketch/src/solver.rs:1943",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: Euclidean norm of a slice of values",
@@ -2681,10 +2681,10 @@
       "if_broken": "A residual or step is measured wrong, so a solve stops too early or too late.",
       "gotchas": "The sum of squares is not scaled, so very large or very small residuals can overflow or underflow.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::register_cadr_chirality_guards": {
-      "id": "crates/calibr-sketch/src/solver.rs:1242",
+      "id": "crates/calibr-sketch/src/solver.rs:1279",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: registers the chirality guards that stop a line-circle sketch from flipping, for the cadr path",
@@ -2695,10 +2695,10 @@
       "if_broken": "A triangle or polygon formed by the sketch can flip through itself during a solve.",
       "gotchas": "Only up to four handles per set are used, and only the first handle of each set is used for polygon loops, so a large coincident group is not fully guarded. The area tests use absolute 1e-12 thresholds. Constraints that are disabled or driven are skipped.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::register_triangle_guard_variants": {
-      "id": "crates/calibr-sketch/src/solver.rs:1186",
+      "id": "crates/calibr-sketch/src/solver.rs:1223",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: adds triangle chirality guards for the handle combinations of three point groups",
@@ -2709,10 +2709,10 @@
       "if_broken": "A triangle is allowed to flip, or a triangle that is not degenerate is left unguarded.",
       "gotchas": "The degeneracy test uses an absolute 1e-12 on the doubled area, so it is not scaled to the size of the sketch. The sorted key is only used to skip duplicates, and the guard is registered in the order the handles were given.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::solve_hard_lm_block": {
-      "id": "crates/calibr-sketch/src/solver.rs:530",
+      "id": "crates/calibr-sketch/src/solver.rs:567",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: Levenberg-Marquardt on one subset of hard equations and variables",
@@ -2723,10 +2723,10 @@
       "if_broken": "Constraints are not met, the geometry diverges, or an arc flips when prevent_flips is on.",
       "gotchas": "The guard is cloned, so direction updates made in this block are not passed back to the caller. Later blocks in the same solve use the guard captured before the solve started. Without the guard there are no halvings, so a rejected full step only raises the damping. This differs from apply_guarded_step, which halves 8 times without the guard.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::solve_if_immediate": {
-      "id": "crates/calibr-sketch/src/solver.rs:87",
+      "id": "crates/calibr-sketch/src/solver.rs:95",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "public entry: solves only when the sketch recomputes immediately, otherwise reports the state without moving geometry",
@@ -2737,21 +2737,21 @@
       "if_broken": "Geometry moves while the sketch is meant to be deferred, or the deferred status shown to the user is wrong.",
       "gotchas": "The deferred status comes from DOF counts and the residual, while solve_sketch classifies with an SVD rank. The two can disagree for the same sketch. The deferred path does not call clear_dirty.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::solve_lm_linear_step": {
-      "id": "crates/calibr-sketch/src/solver.rs:726",
+      "id": "crates/calibr-sketch/src/solver.rs:763",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: one damped least-squares step from a Jacobian and residual, on the compute device",
-      "what": "Uploads the Jacobian and residual as tensors at the chosen precision. Forms J\u1d40J, J\u1d40r and the negated gradient, and adds lambda times the identity to J\u1d40J. With the direct flag set it solves that square system, and on any error falls back to least squares with the library default cut-off. Without the flag it always uses least squares. Returns the step and J\u1d40r on the host.",
+      "what": "Uploads the Jacobian and residual as tensors at the chosen precision. Forms JᵀJ, Jᵀr and the negated gradient, and adds lambda times the identity to JᵀJ. With the direct flag set it solves that square system, and on any error falls back to least squares with the library default cut-off. Without the flag it always uses least squares. Returns the step and Jᵀr on the host.",
       "why": "The linear algebra core of every Levenberg-Marquardt iteration.",
       "ux": "Not visible.",
       "when": "Resolved callers: 2 (see calls.csv): drag_solve and solve_hard_lm_block.",
       "if_broken": "The step is wrong, which slows or stalls convergence or sends the solve to a bad point.",
-      "gotchas": "Damping is lambda times the identity, not scaled by the diagonal of J\u1d40J, so the effective damping depends on the units of the variables. The direct solve error is discarded and replaced silently by least squares. J\u1d40J is formed explicitly, which squares the condition number.",
+      "gotchas": "Damping is lambda times the identity, not scaled by the diagonal of JᵀJ, so the effective damping depends on the units of the variables. The direct solve error is discarded and replaced silently by least squares. JᵀJ is formed explicitly, which squares the condition number.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::solve_sketch": {
       "id": "crates/calibr-sketch/src/solver.rs:143",
@@ -2762,13 +2762,13 @@
       "why": "The main solve that runs after each edit and on exit from edit mode.",
       "ux": "After an edit, constrained geometry moves to satisfy its constraints. The returned report carries the status and the conflicts.",
       "when": "Resolved callers: 16 (see calls.csv); named ones include solve_via_cadr tests, commit_sketch_dim_edit and toggle_sketch_constraint_driven in calibr-app, and the sketch solve tests.",
-      "if_broken": "Constrained geometry does not move to satisfy its constraints, or moves to the wrong place, or the status reported does not match the geometry.",
-      "gotchas": "The function returns Ok with an Inconsistent status and still writes back and clears the dirty flag, so the caller must read the status. With prevent_flips off, no orientation guard is used. Each block gets its own copy of the guard (see solve_hard_lm_block).",
+      "if_broken": "Constrained geometry does not move to satisfy its constraints, or success is reported while a constraint is unmet.",
+      "gotchas": "Returns SketchError::Inconsistent and restores the sketch when a driving constraint is still unmet after the second pass (require_met). With prevent_flips off, no orientation guard is used. Each block gets its own copy of the guard (see solve_hard_lm_block).",
       "cases": "Resolved callers: 16 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::solve_via_cadr": {
-      "id": "crates/calibr-sketch/src/solver.rs:795",
+      "id": "crates/calibr-sketch/src/solver.rs:832",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: solves a line and circle sketch with the external constraint library and writes the result back",
@@ -2779,10 +2779,10 @@
       "if_broken": "Geometry is written back in an inconsistent state, or a supported constraint is rejected.",
       "gotchas": "The write-back happens even when the status is Inconsistent, so an inconsistent solve still changes the geometry. Tangent is only supported between a line and a circle, in either order. An unsupported constraint returns an error before any write-back.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::upload_float_tensor": {
-      "id": "crates/calibr-sketch/src/solver.rs:1807",
+      "id": "crates/calibr-sketch/src/solver.rs:1968",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: copies host values into a device tensor at the chosen precision",
@@ -2793,10 +2793,10 @@
       "if_broken": "The linear algebra sees the wrong values, or fails with a dtype error.",
       "gotchas": "For f32 the values lose precision before the solve.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::solver::validate_dtype_and_config": {
-      "id": "crates/calibr-sketch/src/solver.rs:1720",
+      "id": "crates/calibr-sketch/src/solver.rs:1757",
       "layer": 7,
       "file": "crates/calibr-sketch/src/solver.rs",
       "character": "helper: rejects an unsupported precision or invalid solver settings before any solve",
@@ -2807,7 +2807,7 @@
       "if_broken": "A bad setting reaches the solver and the result is wrong without an error.",
       "gotchas": "max_iterations of zero is accepted, which makes every block return at once with no iterations.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0a12b95458449d18"
+      "file_sha16": "27dd044b9f3d0113"
     },
     "calibr-sketch::diagnostics::analyze_sketch": {
       "id": "crates/calibr-sketch/src/diagnostics.rs:75",
@@ -3564,6 +3564,118 @@
       "gotchas": "Both tangent points are returned, so for arcs the caller filters them by angle. An anchor inside the circle gets no tangent snap.",
       "cases": "Resolved callers: 1 (see calls.csv).",
       "file_sha16": "e2f824119ed39516"
+    },
+    "calibr-sketch::solver::require_met": {
+      "id": "crates/calibr-sketch/src/solver.rs:1813",
+      "layer": 7,
+      "file": "crates/calibr-sketch/src/solver.rs",
+      "character": "gate: refuses a solve that leaves a driving constraint unmet",
+      "what": "Measures every constraint in millimetres. If one is over the solver tolerance it runs polish_solve once and measures again. If one is still over, it returns SketchError::Inconsistent. It also replaces an Inconsistent status from the raw residual with the status from the DOF counts.",
+      "why": "A report of success must agree with the constraint errors.",
+      "ux": "Not visible.",
+      "when": "Called by solve_sketch and drag_solve.",
+      "if_broken": "The app reports success while a constraint is unmet, or refuses a good solve.",
+      "gotchas": "The caller restores the sketch on error (keep_lines).",
+      "cases": "Called by solve_sketch and drag_solve.",
+      "file_sha16": "27dd044b9f3d0113"
+    },
+    "calibr-sketch::solver::polish_solve": {
+      "id": "crates/calibr-sketch/src/solver.rs:1852",
+      "layer": 7,
+      "file": "crates/calibr-sketch/src/solver.rs",
+      "character": "second pass: Levenberg-Marquardt over all equations with levelled rows",
+      "what": "Compiles the sketch, then four times scales each row by one over its gradient and runs solve_hard_lm_block on all equations. Then it applies the collinear and curvature refusals and writes back.",
+      "why": "A tangent row is in mm^4 and a joint row in mm, so the first pass can leave a tangent joint open.",
+      "ux": "Not visible.",
+      "when": "Called by require_met.",
+      "if_broken": "Sharp or large tangent sketches and tangent drags are refused.",
+      "gotchas": "Runs only when the first pass left a constraint unmet.",
+      "cases": "Called by require_met.",
+      "file_sha16": "27dd044b9f3d0113"
+    },
+    "calibr-sketch::solver::structural_status": {
+      "id": "crates/calibr-sketch/src/solver.rs:1897",
+      "layer": 7,
+      "file": "crates/calibr-sketch/src/solver.rs",
+      "character": "helper: constraint status from the DOF counts",
+      "what": "OverConstrained when any equation is redundant, else UnderConstrained when freedom remains, else WellConstrained.",
+      "why": "The deferred path and the gate use the same rule.",
+      "ux": "Not visible.",
+      "when": "Called by solve_if_immediate and require_met.",
+      "if_broken": "The report status does not match the sketch.",
+      "gotchas": "It does not look at residuals.",
+      "cases": "Called by solve_if_immediate and require_met.",
+      "file_sha16": "27dd044b9f3d0113"
+    },
+    "calibr-sketch::constraints::solved::span": {
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:10",
+      "layer": 1,
+      "file": "crates/calibr-sketch/src/constraints/solved.rs",
+      "character": "helper: length of a line expression",
+      "what": "Distance between the two evaluated end points.",
+      "why": "Used to turn cross and dot products into lengths.",
+      "ux": "Not visible.",
+      "when": "Called by CompiledEquation::miss.",
+      "if_broken": "Errors are measured in the wrong unit.",
+      "gotchas": "None known.",
+      "cases": "Called by CompiledEquation::miss.",
+      "file_sha16": "d6f1aadbc47e60fe"
+    },
+    "calibr-sketch::constraints::solved::centre_and_radius": {
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:14",
+      "layer": 1,
+      "file": "crates/calibr-sketch/src/constraints/solved.rs",
+      "character": "helper: evaluated centre and radius of a circle expression",
+      "what": "Evaluates the three scalars.",
+      "why": "Used by the circle cases of miss.",
+      "ux": "Not visible.",
+      "when": "Called by CompiledEquation::miss.",
+      "if_broken": "Circle errors are wrong.",
+      "gotchas": "None known.",
+      "cases": "Called by CompiledEquation::miss.",
+      "file_sha16": "d6f1aadbc47e60fe"
+    },
+    "calibr-sketch::constraints::solved::CompiledEquation::miss": {
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:22",
+      "layer": 1,
+      "file": "crates/calibr-sketch/src/constraints/solved.rs",
+      "character": "method: how far the variables miss one equation, in millimetres",
+      "what": "Per equation kind, turns the raw residual into a distance: tangent and point-on-circle compare distances with radii, cross and dot products are divided by a line length, squared distances and lengths are rooted. Linear equations keep their residual.",
+      "why": "One tolerance must hold for geometry of any size.",
+      "ux": "Not visible.",
+      "when": "Called by CompiledSketchSystem::reject_unmet.",
+      "if_broken": "Good solves are refused or bad ones accepted.",
+      "gotchas": "A new equation kind with a product residual needs its own case.",
+      "cases": "Called by CompiledSketchSystem::reject_unmet.",
+      "file_sha16": "d6f1aadbc47e60fe"
+    },
+    "calibr-sketch::constraints::solved::CompiledSketchSystem::reject_unmet": {
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:103",
+      "layer": 1,
+      "file": "crates/calibr-sketch/src/constraints/solved.rs",
+      "character": "method: error naming the newest unmet constraint",
+      "what": "Takes the highest constraint id whose miss is over tol or NaN and returns SketchError::Inconsistent.",
+      "why": "The newest one is normally the constraint just added.",
+      "ux": "Not visible.",
+      "when": "Called by require_met.",
+      "if_broken": "Unmet constraints pass.",
+      "gotchas": "Driven and disabled constraints have no equations, so they are not checked.",
+      "cases": "Called by require_met.",
+      "file_sha16": "d6f1aadbc47e60fe"
+    },
+    "calibr-sketch::constraints::solved::CompiledSketchSystem::level_rows": {
+      "id": "crates/calibr-sketch/src/constraints/solved.rs:84",
+      "layer": 1,
+      "file": "crates/calibr-sketch/src/constraints/solved.rs",
+      "character": "method: scales each row by one over its gradient",
+      "what": "Stores one weight per equation, used by eval_residual_and_jacobian.",
+      "why": "Levels rows of different units.",
+      "ux": "Not visible.",
+      "when": "Called by polish_solve.",
+      "if_broken": "The second pass stops converging.",
+      "gotchas": "Weights are fixed until it is called again.",
+      "cases": "Called by polish_solve.",
+      "file_sha16": "d6f1aadbc47e60fe"
     }
   }
 }
