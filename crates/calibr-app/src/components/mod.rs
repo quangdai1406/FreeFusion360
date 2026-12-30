@@ -7,6 +7,7 @@ pub(crate) mod control_tests;
 pub mod design_study_panel;
 mod elide;
 pub mod ergo_panel;
+pub mod feature_delete_dialog;
 pub mod icons;
 pub mod inspector;
 pub mod markdown;
