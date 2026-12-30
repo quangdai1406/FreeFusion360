@@ -9,7 +9,7 @@
   },
   "nodes": {
     "calibr-cli::commands::CliLod::to_tessellation_lod": {
-      "id": "crates/calibr-cli/src/commands.rs:330",
+      "id": "crates/calibr-cli/src/commands.rs:368",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private mapping: the CLI level-of-detail flag as the tessellation setting",
@@ -20,10 +20,10 @@
       "if_broken": "A coarse mesh is written for a fine request.",
       "gotchas": "Only mesh output uses this; STEP and IGES output ignore the LOD.",
       "cases": "2 callers (convert, export helper).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::CliUnit::to_model_unit": {
-      "id": "crates/calibr-cli/src/commands.rs:350",
+      "id": "crates/calibr-cli/src/commands.rs:388",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private mapping: the `new` unit flag as the document unit",
@@ -34,10 +34,10 @@
       "if_broken": "A document is created with the wrong unit.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_new).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::ConvertFormat::as_str": {
-      "id": "crates/calibr-cli/src/commands.rs:1152",
+      "id": "crates/calibr-cli/src/commands.rs:1240",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private name: the format's lowercase identifier",
@@ -48,10 +48,10 @@
       "if_broken": "A wrong name in messages.",
       "gotchas": "The name 'iges' is used for both .igs and .iges.",
       "cases": "No linked caller in the call graph; the calls are made inside formatted messages, which the resolver does not link.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::ConvertFormat::from_path": {
-      "id": "crates/calibr-cli/src/commands.rs:1123",
+      "id": "crates/calibr-cli/src/commands.rs:1211",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private classifier: the file format named by a path's extension",
@@ -62,10 +62,10 @@
       "if_broken": "A file is read or written in the wrong format.",
       "gotchas": "Only the extension decides the format; the file content is not sniffed.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::ConvertFormat::is_cad": {
-      "id": "crates/calibr-cli/src/commands.rs:1171",
+      "id": "crates/calibr-cli/src/commands.rs:1259",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private predicate: whether a format is an exact B-Rep CAD format",
@@ -76,10 +76,10 @@
       "if_broken": "A CAD output is refused.",
       "gotchas": "Only STEP and IGES count as CAD; .FCStd, .3dm and .f3d are not listed as CAD outputs.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::ConvertFormat::is_mesh": {
-      "id": "crates/calibr-cli/src/commands.rs:1167",
+      "id": "crates/calibr-cli/src/commands.rs:1255",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private predicate: whether a format is a triangle mesh",
@@ -90,10 +90,10 @@
       "if_broken": "A mesh conversion is refused, or a CAD format is treated as a mesh.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::cmd_check": {
-      "id": "crates/calibr-cli/src/commands.rs:1058",
+      "id": "crates/calibr-cli/src/commands.rs:1131",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public command: full validation of a document with a pass or fail result",
@@ -104,10 +104,10 @@
       "if_broken": "A broken document reports OK; or a valid one fails.",
       "gotchas": "'passed' is always true in the JSON when the function returns Ok, since failures return an error instead.",
       "cases": "Callers: dispatch and one command helper.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::cmd_diff": {
-      "id": "crates/calibr-cli/src/commands.rs:924",
+      "id": "crates/calibr-cli/src/commands.rs:989",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public command: compares two .calibr documents by parameters, features and body mass",
@@ -118,10 +118,10 @@
       "if_broken": "A real change is reported as unchanged, or a no-op edit is reported as a change.",
       "gotchas": "Body change uses a 1e-9 volume tolerance and an exact centroid comparison, so tiny numerical drift in the centroid counts as a change. Feature changes are compared by id only, so a re-created feature with a new id shows as removed and added.",
       "cases": "Callers: dispatch and one command helper.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::cmd_mass": {
-      "id": "crates/calibr-cli/src/commands.rs:836",
+      "id": "crates/calibr-cli/src/commands.rs:895",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public command: exact mass properties of each body and the combined part",
@@ -132,10 +132,10 @@
       "if_broken": "A wrong density or units gives a wrong mass in every report.",
       "gotchas": "The density is in kg/m^3 for the report but the internal density is kg/mm^3 (the summary field). Text output rounds to 6 decimals.",
       "cases": "Callers: dispatch and one command helper.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::cmd_new": {
-      "id": "crates/calibr-cli/src/commands.rs:728",
+      "id": "crates/calibr-cli/src/commands.rs:779",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public command: writes a starter document, as STEP when the path ends in .step or .stp and as .calibr text otherwise.",
@@ -146,10 +146,10 @@
       "if_broken": "A template that does not parse is caught before writing; a wrong unit would scale every dimension.",
       "gotchas": "The inch and metre dimensions are hard-coded text, so the template is only as good as those strings. The hole face reference 'cap_end' is fixed in the template.",
       "cases": "Callers: dispatch, engineering.rs 2202, and test calls at commands.rs 2320 and 2361.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::cmd_regen": {
-      "id": "crates/calibr-cli/src/commands.rs:801",
+      "id": "crates/calibr-cli/src/commands.rs:853",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public command: regenerates a document and reports each body",
@@ -160,21 +160,21 @@
       "if_broken": "A regen that silently skips a feature would show a smaller model without an error; skipped feature ids are in the JSON.",
       "gotchas": "The text output hides skipped features; only the JSON report lists them.",
       "cases": "Callers: dispatch and one command helper.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::dispatch": {
-      "id": "crates/calibr-cli/src/commands.rs:615",
+      "id": "crates/calibr-cli/src/commands.rs:634",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public router: sends a parsed command line to its handler",
-      "what": "Matches the command enum and calls the matching cmd_* function with the parsed arguments. It returns the rendered text, so each command's output goes to stdout in one place.",
+      "what": "Matches the command enum and calls the matching cmd_* function with the parsed arguments. It returns the rendered text, so each command's output goes to stdout in one place. Also routes `finish` to cmd_finish.",
       "why": "Keeps argument parsing and command execution separate, so each handler can be called and tested directly.",
       "ux": "Every `calibr <subcommand>` goes through here.",
       "when": "Called from main and from the engineering commands that re-enter the CLI.",
       "if_broken": "A subcommand runs with the wrong arguments or is silently skipped.",
       "gotchas": "The match is exhaustive over the enum, so a new subcommand that is not wired here fails to compile rather than running nothing.",
       "cases": "14 callers in the graph (test code and command helpers). main calls dispatch directly and that call is not linked.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::engineering::CliBackend::as_str": {
       "id": "crates/calibr-cli/src/engineering.rs:396",
@@ -457,7 +457,7 @@
       "file_sha16": "c14081d89b2f6685"
     },
     "calibr-cli::manufacturing::CliAccelKind::as_str": {
-      "id": "crates/calibr-cli/src/manufacturing.rs:81",
+      "id": "crates/calibr-cli/src/manufacturing.rs:86",
       "layer": 0,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "crate name: the accelerator calculator identifier",
@@ -468,10 +468,10 @@
       "if_broken": "A wrong kind in the report.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_accel).",
-      "file_sha16": "f9b591834349497e"
+      "file_sha16": "411fbf29e1917347"
     },
     "calibr-cli::manufacturing::CliPostDialect::as_str": {
-      "id": "crates/calibr-cli/src/manufacturing.rs:56",
+      "id": "crates/calibr-cli/src/manufacturing.rs:61",
       "layer": 0,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "crate name: the dialect identifier",
@@ -482,10 +482,10 @@
       "if_broken": "A wrong name in the report.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_cam).",
-      "file_sha16": "f9b591834349497e"
+      "file_sha16": "411fbf29e1917347"
     },
     "calibr-cli::manufacturing::CliPostDialect::to_post_dialect": {
-      "id": "crates/calibr-cli/src/manufacturing.rs:46",
+      "id": "crates/calibr-cli/src/manufacturing.rs:51",
       "layer": 0,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "private mapping: CLI controller flag to the post-processor dialect",
@@ -496,7 +496,7 @@
       "if_broken": "G-code is written for the wrong controller.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_cam).",
-      "file_sha16": "f9b591834349497e"
+      "file_sha16": "411fbf29e1917347"
     },
     "calibr-cli::physics::CliMbdPreset::as_str": {
       "id": "crates/calibr-cli/src/physics.rs:30",
@@ -527,9 +527,9 @@
       "file_sha16": "43c7ee6c531f11b5"
     },
     "calibr-cli::commands::cmd_convert": {
-      "id": "crates/calibr-cli/src/commands.rs:1179",
+      "id": "crates/calibr-cli/src/commands/convert.rs:64",
       "layer": 1,
-      "file": "crates/calibr-cli/src/commands.rs",
+      "file": "crates/calibr-cli/src/commands/convert.rs",
       "character": "public command: converts between calibr, STEP, IGES, FCStd, 3dm, F3D and mesh formats",
       "what": "Checks decimate ratio (0 to 1 exclusive of 0) and scale (positive). It picks the allowed pairs by input format, and refuses other pairs. Then it routes: a calibr document is evaluated and exported to STEP, IGES or tessellated mesh. A STEP or IGES input is imported; to CAD it is re-exported, to mesh it is tessellated (an open surface is refused). FCStd, 3dm and F3D are imported and exported as calibr text, B-Rep or mesh. Mesh input goes to CAD via scan reconstruction or to mesh with an optional scale. The report gives bodies, triangles and bytes.",
       "why": "One command covers every supported interchange path, so users do not chain tools.",
@@ -538,10 +538,10 @@
       "if_broken": "A file is written in the wrong format, or a body is dropped silently.",
       "gotchas": "Scale is applied to mesh positions for mesh output but passed to the scan reconstruction for CAD output. A .3dm to calibr conversion builds one solid per 3dm mesh from its welded triangles (see three_dm_to_calibr_cst); NURBS surfaces are refused.",
       "cases": "Callers: dispatch, and test calls at commands.rs 2361, 2458, 2816, 2913 (those are test code, not production).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "7f7fc658a9b34028"
     },
     "calibr-cli::commands::cmd_heal": {
-      "id": "crates/calibr-cli/src/commands.rs:1485",
+      "id": "crates/calibr-cli/src/commands.rs:1265",
       "layer": 1,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public command: imports a STEP file with healing and re-exports it as AP242, or keeps its Calibr history when the input has history.",
@@ -552,10 +552,10 @@
       "if_broken": "A repaired file still has open shells, or healing changes the shape beyond the tolerance.",
       "gotchas": "The default tolerance comes from the import configuration, not from this command. The report is flattened into the JSON.",
       "cases": "Callers: dispatch.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::convert_meshes_to_cad": {
-      "id": "crates/calibr-cli/src/commands.rs:1614",
+      "id": "crates/calibr-cli/src/commands.rs:1378",
       "layer": 1,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private scan-to-CAD route: turns triangle meshes into STEP or IGES B-Rep bodies",
@@ -566,12 +566,12 @@
       "if_broken": "A reconstructed body is an open surface when a closed solid was wanted.",
       "gotchas": "Decimation runs after scaling, and the target count is the face count times the ratio. A mesh that yields no body at all is an error; a mesh with only open shells is accepted as open surfaces.",
       "cases": "Callers: cmd_convert, 2 call sites.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::export_brep_solids": {
-      "id": "crates/calibr-cli/src/commands.rs:1876",
+      "id": "crates/calibr-cli/src/commands/convert.rs:448",
       "layer": 1,
-      "file": "crates/calibr-cli/src/commands.rs",
+      "file": "crates/calibr-cli/src/commands/convert.rs",
       "character": "private exporter: B-Rep solids from FCStd, F3D or IGES input to STEP, IGES or mesh",
       "what": "STEP and IGES are written directly with one body per solid, named Solid_1, Solid_2 and so on. Other outputs are tessellated with the LOD and exported as meshes.",
       "why": "The same route serves FCStd and F3D, which both produce B-Rep solids.",
@@ -580,10 +580,10 @@
       "if_broken": "Solids come out with generic names, so a downstream tool cannot tell them apart by the source name.",
       "gotchas": "The body names are generic (Solid_N) and the source names are lost.",
       "cases": "Callers: cmd_convert, 2 call sites.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "7f7fc658a9b34028"
     },
     "calibr-cli::commands::export_evaluation_to_iges": {
-      "id": "crates/calibr-cli/src/commands.rs:1595",
+      "id": "crates/calibr-cli/src/commands.rs:1359",
       "layer": 1,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private exporter: a whole evaluated part as IGES text",
@@ -594,10 +594,10 @@
       "if_broken": "Bodies are missing from the IGES file.",
       "gotchas": "The copied bodies share one model but each keeps its own solid; the return value of the copy is ignored.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::three_dm_to_calibr_cst": {
-      "id": "crates/calibr-cli/src/commands.rs:1997",
+      "id": "crates/calibr-cli/src/commands.rs:1710",
       "layer": 1,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private writer: .3dm geometry as a calibr document of bounding boxes",
@@ -608,7 +608,7 @@
       "if_broken": "A wrong conversion would give the user a solid that differs from the 3dm mesh.",
       "gotchas": "The conversion keeps each mesh's shape as one solid; the report's body count is the number of solids written.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::engineering::build_orthotropic_from_solid": {
       "id": "crates/calibr-cli/src/engineering.rs:295",
@@ -667,7 +667,7 @@
       "file_sha16": "c14081d89b2f6685"
     },
     "calibr-cli::manufacturing::cmd_accel": {
-      "id": "crates/calibr-cli/src/manufacturing.rs:477",
+      "id": "crates/calibr-cli/src/manufacturing.rs:670",
       "layer": 1,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "public command: textbook accelerator calculators with fixed example inputs",
@@ -678,10 +678,10 @@
       "if_broken": "A design check reports numbers for the example, not the user's part.",
       "gotchas": "The inputs are hard-coded examples. The command has no flags for dimensions, loads or materials, so the output does not depend on the user's design. Only the kind is chosen.",
       "cases": "1 caller (dispatch).",
-      "file_sha16": "f9b591834349497e"
+      "file_sha16": "411fbf29e1917347"
     },
     "calibr-cli::manufacturing::cmd_cam": {
-      "id": "crates/calibr-cli/src/manufacturing.rs:192",
+      "id": "crates/calibr-cli/src/manufacturing.rs:203",
       "layer": 1,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "public command: 2.5D or 3+2 indexed CNC toolpaths with dexel stock verification and G-code",
@@ -692,10 +692,10 @@
       "if_broken": "Toolpaths cut into the part, or G-code that the controller rejects.",
       "gotchas": "The outer contour is the part's bounding rectangle, not its real outline, so a non-rectangular part is machined as a box. A document with more than one body is refused with nothing written, so no body is silently dropped. Feeds (8000 rpm, 600 feed, 200 plunge), the stepdown, and the 0.05 mm gouge tolerance are fixed. The 2.5D pocket covers the whole stock, so the top face is cleared even where the part has no material.",
       "cases": "1 caller (dispatch).",
-      "file_sha16": "f9b591834349497e"
+      "file_sha16": "411fbf29e1917347"
     },
     "calibr-cli::manufacturing::verify_gouges_on_backend": {
-      "id": "crates/calibr-cli/src/manufacturing.rs:409",
+      "id": "crates/calibr-cli/src/manufacturing.rs:602",
       "layer": 1,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "private dispatch: gouge verification on the selected compute backend",
@@ -706,10 +706,10 @@
       "if_broken": "The gouge check reports a different result on GPU than CPU without warning.",
       "gotchas": "The precision is not in the CAM report.",
       "cases": "1 caller (cmd_cam).",
-      "file_sha16": "f9b591834349497e"
+      "file_sha16": "411fbf29e1917347"
     },
     "calibr-cli::commands::apply_placement_to_mesh": {
-      "id": "crates/calibr-cli/src/commands.rs:2178",
+      "id": "crates/calibr-cli/src/commands.rs:1826",
       "layer": 2,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: applies a STEP placement to a mesh's points and normals",
@@ -720,10 +720,10 @@
       "if_broken": "A mesh is placed in the wrong position or has skewed normals.",
       "gotchas": "The +z fallback for a degenerate normal is a guess, not from the source.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::copy_loop_coedges": {
-      "id": "crates/calibr-cli/src/commands.rs:1785",
+      "id": "crates/calibr-cli/src/commands.rs:1549",
       "layer": 2,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: copies one loop's coedges, creating edges on first use",
@@ -734,10 +734,10 @@
       "if_broken": "Edges are duplicated, so the copied solid is not closed.",
       "gotchas": "The edge is keyed by the source edge id alone, so the same edge used in two loops is shared as intended.",
       "cases": "Callers: copy_shell_faces.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::copy_shell_faces": {
-      "id": "crates/calibr-cli/src/commands.rs:1748",
+      "id": "crates/calibr-cli/src/commands.rs:1512",
       "layer": 2,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: copies every face of a shell, with its loops and surface",
@@ -748,10 +748,10 @@
       "if_broken": "A face has the wrong orientation or loses its exact plane.",
       "gotchas": "A missing face or shell returns an export error rather than skipping it.",
       "cases": "Callers: copy_solid_into_model and convert_meshes_to_cad.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::copy_solid_into_model": {
-      "id": "crates/calibr-cli/src/commands.rs:1717",
+      "id": "crates/calibr-cli/src/commands.rs:1481",
       "layer": 2,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "crate helper: copies one solid, with its voids, into another B-Rep model",
@@ -762,10 +762,10 @@
       "if_broken": "A body loses its inner shells, or shared edges are duplicated.",
       "gotchas": "A missing solid id returns an export error; the copy does not check the solid is closed.",
       "cases": "Callers: 4 (two export helpers, convert_meshes_to_cad, and one engineering call).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::copy_vertex": {
-      "id": "crates/calibr-cli/src/commands.rs:1817",
+      "id": "crates/calibr-cli/src/commands.rs:1581",
       "layer": 2,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: copies one vertex, reusing it when already copied",
@@ -776,10 +776,10 @@
       "if_broken": "A vertex is duplicated, so edges that should meet do not.",
       "gotchas": "A missing vertex returns an export error.",
       "cases": "1 caller (copy_loop_coedges).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::merge_io_meshes": {
-      "id": "crates/calibr-cli/src/commands.rs:2129",
+      "id": "crates/calibr-cli/src/commands.rs:1777",
       "layer": 2,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: joins several meshes into one with offset indices",
@@ -790,10 +790,10 @@
       "if_broken": "Triangles point at the wrong vertices after the merge.",
       "gotchas": "Index overflow is an error; normals from some but not all meshes are dropped.",
       "cases": "1 caller (export_meshes).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::step_rgb_to_rgba": {
-      "id": "crates/calibr-cli/src/commands.rs:2195",
+      "id": "crates/calibr-cli/src/commands.rs:1843",
       "layer": 2,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: converts a STEP colour to a mesh colour with alpha 1",
@@ -804,7 +804,7 @@
       "if_broken": "A body is drawn in the wrong colour.",
       "gotchas": "The cast from f64 to f32 drops precision, which is harmless for display only.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::engineering::build_axp_host_and_router": {
       "id": "crates/calibr-cli/src/engineering.rs:1408",
@@ -1059,9 +1059,9 @@
       "file_sha16": "43c7ee6c531f11b5"
     },
     "calibr-cli::commands::build_regen_report": {
-      "id": "crates/calibr-cli/src/commands.rs:2268",
+      "id": "src/regen.rs:50",
       "layer": 3,
-      "file": "crates/calibr-cli/src/commands.rs",
+      "file": "src/regen.rs",
       "character": "private builder: the regen report from an evaluation",
       "what": "Builds one summary per body (ids, name, vertex, edge and face counts, volume) and the document hash, configuration, digest and skipped features.",
       "why": "The regen and check commands share one report shape.",
@@ -1070,10 +1070,10 @@
       "if_broken": "A wrong topology count is shown to the user.",
       "gotchas": "Skipped features are listed by id only.",
       "cases": "2 callers (cmd_regen, cmd_check).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "70e46bade7e24c54"
     },
     "calibr-cli::commands::evaluate_with_threads": {
-      "id": "crates/calibr-cli/src/commands.rs:2246",
+      "id": "crates/calibr-cli/src/commands.rs:1919",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: evaluates a document in a thread pool of a given size",
@@ -1084,10 +1084,10 @@
       "if_broken": "A pool that fails to build becomes a thread-pool error.",
       "gotchas": "The pool is built per call, so repeated calls pay the setup cost.",
       "cases": "1 caller (cmd_regen).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::export_meshes": {
-      "id": "crates/calibr-cli/src/commands.rs:2088",
+      "id": "crates/calibr-cli/src/commands.rs:1736",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private writer: triangle meshes to STL, OBJ, GLB or 3MF bytes",
@@ -1098,10 +1098,10 @@
       "if_broken": "A mesh file is written with the wrong content.",
       "gotchas": "STL is binary only; the number of bodies in the report counts meshes, not triangles.",
       "cases": "Callers: cmd_convert, export_brep_solids.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::import_meshes": {
-      "id": "crates/calibr-cli/src/commands.rs:1835",
+      "id": "crates/calibr-cli/src/commands.rs:1599",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private reader: triangle mesh input by format",
@@ -1112,24 +1112,10 @@
       "if_broken": "A 3MF in inches comes in at the wrong size if the unit is wrong.",
       "gotchas": "Only 3MF is rescaled here; STL, OBJ and GLB are taken as millimetres with no unit check.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
-    },
-    "calibr-cli::commands::points_bbox": {
-      "id": "crates/calibr-cli/src/commands.rs:2071",
-      "layer": 3,
-      "file": "crates/calibr-cli/src/commands.rs",
-      "character": "private helper: axis-aligned bounding box of finite points",
-      "what": "Returns the minimum and maximum of each axis over the finite points, or None when there are none.",
-      "why": "Used for the box size of .3dm objects.",
-      "ux": "Invisible.",
-      "when": "Called from three_dm_to_calibr_cst.",
-      "if_broken": "A box is too large or too small when non-finite points are present.",
-      "gotchas": "Non-finite points are skipped silently.",
-      "cases": "1 caller (three_dm_to_calibr_cst).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::read_and_parse": {
-      "id": "crates/calibr-cli/src/commands.rs:2238",
+      "id": "crates/calibr-cli/src/commands.rs:1889",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "crate helper: reads and parses a .calibr document",
@@ -1140,10 +1126,10 @@
       "if_broken": "A broken document is accepted.",
       "gotchas": "Parsing is done once per call; commands that take two documents call it twice.",
       "cases": "11 callers.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::read_bytes": {
-      "id": "crates/calibr-cli/src/commands.rs:2215",
+      "id": "crates/calibr-cli/src/commands.rs:1863",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: reads a whole file as bytes",
@@ -1154,10 +1140,10 @@
       "if_broken": "A read error is reported without a path.",
       "gotchas": "The whole file is read into memory.",
       "cases": "2 callers.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::read_text": {
-      "id": "crates/calibr-cli/src/commands.rs:2208",
+      "id": "crates/calibr-cli/src/commands.rs:1856",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private helper: reads a file as UTF-8 text",
@@ -1168,10 +1154,10 @@
       "if_broken": "A binary file is refused with a UTF-8 error.",
       "gotchas": "Non-UTF-8 files fail the read.",
       "cases": "3 callers.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::stem_or_default": {
-      "id": "crates/calibr-cli/src/commands.rs:2199",
+      "id": "crates/calibr-cli/src/commands.rs:1847",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "crate helper: a file's stem, or 'calibr_model' when none",
@@ -1182,10 +1168,10 @@
       "if_broken": "An export is named generically.",
       "gotchas": "Only the stem is used; the directory is dropped.",
       "cases": "Callers: 8 (export helpers and cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::three_dm_to_meshes": {
-      "id": "crates/calibr-cli/src/commands.rs:1927",
+      "id": "crates/calibr-cli/src/commands.rs:1640",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "private reader: .3dm geometry as triangle meshes",
@@ -1196,10 +1182,10 @@
       "if_broken": "A surface model is shown as a coarse grid.",
       "gotchas": "The grid is fixed at 16 steps and does not follow curvature, so thin or curved features can be missed.",
       "cases": "1 caller (cmd_convert).",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::commands::write_output_bytes": {
-      "id": "crates/calibr-cli/src/commands.rs:2222",
+      "id": "crates/calibr-cli/src/commands.rs:1870",
       "layer": 3,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "crate helper: writes bytes to an output path, creating its folder",
@@ -1210,10 +1196,10 @@
       "if_broken": "A failed write leaves no file, but the error is reported.",
       "gotchas": "Overwrites an existing file without asking.",
       "cases": "8 callers.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::main": {
-      "id": "crates/calibr-cli/src/main.rs:14",
+      "id": "crates/calibr-cli/src/main.rs:20",
       "layer": 3,
       "file": "crates/calibr-cli/src/main.rs",
       "character": "binary entry point: parses the command line, runs it, and prints the result",
@@ -1224,7 +1210,7 @@
       "if_broken": "Errors are not shown to the user, or the exit code is wrong for scripts.",
       "gotchas": "Output is printed with print! (no newline added), so a command that returns no trailing newline leaves the prompt on the same line.",
       "cases": "Entry point; not called from code.",
-      "file_sha16": "62738eeb64bba373"
+      "file_sha16": "954fba11e5502c93"
     },
     "calibr-cli::physics::add3": {
       "id": "crates/calibr-cli/src/physics.rs:614",
@@ -1281,6 +1267,118 @@
       "gotchas": "None.",
       "cases": "1 caller (build_coin_sorter_scene).",
       "file_sha16": "43c7ee6c531f11b5"
+    },
+    "calibr-cli::finish_cmd::cmd_finish": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:94",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "crate entry: the finish subcommands",
+      "what": "Runs the chosen finishing subcommand.",
+      "why": "One place for later finishing strategies.",
+      "ux": "calibr finish.",
+      "when": "Called from dispatch.",
+      "if_broken": "The command does nothing or the wrong strategy.",
+      "gotchas": "Only raster today.",
+      "cases": "1 caller (dispatch).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::cmd_raster": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:100",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private handler: finish raster",
+      "what": "Loads the tool and the one-body part, builds the program, writes it through the gates and renders the report.",
+      "why": "Makes the library raster finish usable.",
+      "ux": "calibr finish raster.",
+      "when": "Called from cmd_finish.",
+      "if_broken": "A wrong or unchecked NC file.",
+      "gotchas": "No machining value has a default.",
+      "cases": "1 caller (cmd_finish).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::check_args": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:162",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private guard: argument limits",
+      "what": "Refuses a part file name as output, a gouge limit outside 0 to 0.05 mm, and a rapid height that does not post above the stock top.",
+      "why": "A large gouge limit would switch off the gouge gate.",
+      "ux": "Error before any work.",
+      "when": "Called first in cmd_raster.",
+      "if_broken": "A gate can be made useless.",
+      "gotchas": "Other numbers are checked by the finishing library.",
+      "cases": "1 caller (cmd_raster).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::library_tool": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:193",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private loader: one library tool",
+      "what": "Returns the tool with the given id from a tool library file.",
+      "why": "There is no default tool.",
+      "ux": "The --tools and --tool-id flags.",
+      "when": "Called from cmd_raster.",
+      "if_broken": "The wrong cutter is programmed.",
+      "gotchas": "Tool kind is checked by the library strategy.",
+      "cases": "1 caller (cmd_raster).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::raster_program": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:204",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private builder: program and gate limits",
+      "what": "Makes the raster operation, the box stock and the gate settings.",
+      "why": "Keeps what is checked and what is written the same.",
+      "ux": "Refuses a stock top below the part.",
+      "when": "Called from cmd_raster and tests.",
+      "if_broken": "Gates judge the wrong stock.",
+      "gotchas": "Stock is a solid block grown by the tool radius in X and Y.",
+      "cases": "1 caller and 2 tests.",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::check_and_write": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:253",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private gate: the only writer of a finishing program",
+      "what": "Runs the safety gates and the depth rule, adds header notes and writes the file.",
+      "why": "A failed gate must write nothing.",
+      "ux": "Refusal text or the NC file.",
+      "when": "Called from cmd_raster and tests.",
+      "if_broken": "An unsafe NC file is written.",
+      "gotchas": "Uncut material only adds a note.",
+      "cases": "1 caller and 1 test.",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::below_reach": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:299",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private gate: depth below the stock top",
+      "what": "Refuses a cutting tip deeper below the stock top than the flute length or stickout.",
+      "why": "The sampled dexel flute check misses thin and sloped cuts.",
+      "ux": "A flute length refusal.",
+      "when": "Called from check_and_write.",
+      "if_broken": "Shank or holder can hit the block.",
+      "gotchas": "Judges the stock as a solid block, so a tall part needs a long tool.",
+      "cases": "1 caller (check_and_write).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::refusals": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:324",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private policy: which gate results stop the write",
+      "what": "Lists every failed or unchecked gate except uncut material.",
+      "why": "One policy for the command.",
+      "ux": "Refusal text.",
+      "when": "Called from check_and_write and a test.",
+      "if_broken": "A failed gate is ignored.",
+      "gotchas": "Uncut material cannot be judged on curved molds.",
+      "cases": "1 caller and 1 test.",
+      "file_sha16": "48a9e7251f67ce83"
     }
   }
 }

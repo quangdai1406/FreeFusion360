@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use cadr::brep::TessellationLod;
 use calibr::features::{BodyRole, EvaluatorConfig, RegenCacheStats, evaluate_document_with_store};
-use calibr::model::BodyId;
+use calibr::model::{BodyId, CstDocument};
 use calibr::sketch::Sketch2d;
 
 use super::palette::icon_for_feature_kind;
@@ -14,41 +14,52 @@ use super::{BodyTreeRow, FeatureTreeRow, StudioState};
 use crate::document::default_material_for_index;
 use crate::error::AppError;
 
+/// Sketches of `doc` keyed by feature name and alias, plus the live `active` sketch.
+pub(crate) fn sketches_for_doc(
+    doc: &CstDocument,
+    active: Option<&Sketch2d>,
+) -> BTreeMap<String, Sketch2d> {
+    let mut map = BTreeMap::new();
+    for feat in doc.features() {
+        if feat.kind.eq_ignore_ascii_case("sketch")
+            && let Some(raw) = feat.params.get("sketch_json")
+            && let Some(json) = unquote_cst_string(raw)
+            && let Ok(sk) = serde_json::from_str::<Sketch2d>(&json)
+        {
+            map.insert(feat.name.clone(), sk.clone());
+            if let Some(alias) = feat.params.get("name")
+                && let Some(clean_alias) = unquote_cst_string(alias)
+                && !clean_alias.is_empty()
+            {
+                map.insert(clean_alias, sk);
+            }
+        }
+    }
+    if let Some(sketch) = active
+        && !sketch.segments.is_empty()
+    {
+        map.insert("active_sketch".to_string(), sketch.clone());
+        for feat in doc.features() {
+            if feat.kind.eq_ignore_ascii_case("sketch") && !map.contains_key(&feat.name) {
+                map.insert(feat.name.clone(), sketch.clone());
+            }
+            if let Some(sk_name) = feat.params.get("sketch") {
+                let clean = sk_name.trim().trim_matches('"');
+                if !clean.is_empty() && !map.contains_key(clean) {
+                    map.insert(clean.to_string(), sketch.clone());
+                }
+            }
+        }
+    }
+    map
+}
+
 impl StudioState {
     pub(crate) fn active_sketches_map(&self) -> BTreeMap<String, Sketch2d> {
-        let mut map = BTreeMap::new();
-        for feat in self.history.doc.features() {
-            if feat.kind.eq_ignore_ascii_case("sketch")
-                && let Some(raw) = feat.params.get("sketch_json")
-                && let Some(json) = unquote_cst_string(raw)
-                && let Ok(sk) = serde_json::from_str::<Sketch2d>(&json)
-            {
-                map.insert(feat.name.clone(), sk.clone());
-                if let Some(alias) = feat.params.get("name")
-                    && let Some(clean_alias) = unquote_cst_string(alias)
-                    && !clean_alias.is_empty()
-                {
-                    map.insert(clean_alias, sk);
-                }
-            }
-        }
-        if let Some((ref sketch, _)) = self.active_sketch
-            && !sketch.segments.is_empty()
-        {
-            map.insert("active_sketch".to_string(), sketch.clone());
-            for feat in self.history.doc.features() {
-                if feat.kind.eq_ignore_ascii_case("sketch") && !map.contains_key(&feat.name) {
-                    map.insert(feat.name.clone(), sketch.clone());
-                }
-                if let Some(sk_name) = feat.params.get("sketch") {
-                    let clean = sk_name.trim().trim_matches('"');
-                    if !clean.is_empty() && !map.contains_key(clean) {
-                        map.insert(clean.to_string(), sketch.clone());
-                    }
-                }
-            }
-        }
-        map
+        sketches_for_doc(
+            &self.history.doc,
+            self.active_sketch.as_ref().map(|(sk, _)| sk),
+        )
     }
 
     /// Evaluates `self.history.doc` incrementally through `evaluate_document_with_store`,
