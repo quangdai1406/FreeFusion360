@@ -7,8 +7,9 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use calibr::cam::{
-    CamProgram, MachiningPlane, PostDialect, PostTemplate, ToolLibrary, check_program_rapids,
-    gate_resolution_mm, lint_gcode_safety, post_process_with_template, rapid_refusal_lines,
+    CamProgram, MachiningPlane, PostDialect, PostTemplate, ToolLibrary, add_header_note,
+    check_program_rapids, gate_resolution_mm, lint_gcode_safety, post_process_with_template,
+    rapid_refusal_lines,
 };
 use calibr::features::{EvaluatorConfig, Opened, evaluate_document, open_step};
 use calibr::model::CstDocument;
@@ -95,6 +96,11 @@ fn post_json(
         return Err(format!("safety lint failed: {}", lint.warnings.join("; ")));
     }
     refuse_unchecked_or_struck_stock(&program)?;
+    let gcode = add_header_note(
+        &gcode,
+        base,
+        "NOT CHECKED: gouge, collision, uncut material, flute length",
+    );
     Ok(serde_json::json!({ "gcode": gcode, "lint": lint }).to_string())
 }
 

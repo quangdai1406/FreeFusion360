@@ -182,6 +182,14 @@ fn a_straight_pocket_still_generates() -> Result<(), AppError> {
     let mut state = cam_state(&part, &[CamOpKind::AdaptivePocket])?;
     state.generate_cam_workbench_program()?;
     assert!(state.cam.program.is_some());
+    assert!(
+        state
+            .cam
+            .gcode_text
+            .contains("(NOTE: low rapids stay inside the stock"),
+        "{}",
+        state.cam.gcode_text
+    );
     Ok(())
 }
 

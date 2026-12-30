@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- CAM posting in the app now runs the safety gates (lint, gouge, collision, flute length, rapids into stock) before any G-code is shown; a failed gate gives an error and no G-code. Uncut material is not refused: the G-code header and the status carry a warning. Rapids below the stock top that keep the whole tool over the stock and hit no stock are posted with a note; vises and clamps are not checked. A gate that could not run is marked `NOT CHECKED`. Indexed (3+2) output and Python `post` output now carry a `NOT CHECKED` header line.
+
 ### Added
 
 - Motion study contact set: choose body pairs in the Motion setup or with the `motion_set_contact_pair` action. The study ends at the last frame before a chosen pair touches, and the message names the two bodies and the time. The check uses the triangle meshes of the bodies (made with 0.002 mm chord tolerance): a mesh gap under 0.005 mm always counts as contact, a gap from 0.005 to 0.01 mm can count, and a larger gap does not. Between two frames the bodies are taken to move on one screw path against each other. The study is refused when a chosen pair touches or overlaps at the start, when a chosen body is missing, in the exploded view, and when the check cannot decide (too much turn in one time step, or bodies that move close together for long). Pairs outside the set are not checked. Bounce, resting contact and sliding contact are not supported.

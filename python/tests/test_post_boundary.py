@@ -52,6 +52,7 @@ def test_post_returns_gcode_and_lint_report():
 
     assert result.keys() == {"gcode", "lint"}
     assert "M05" in result["gcode"]
+    assert "(NOT CHECKED: " in result["gcode"]
     assert result["lint"]["passed"], result["lint"]["warnings"]
 
 
