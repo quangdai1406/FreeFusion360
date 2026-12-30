@@ -8173,7 +8173,7 @@
       "file_sha16": "5f96e36186679eb0"
     },
     "calibr-features::spec::solid::ProfileSource::inline_plane": {
-      "id": "crates/calibr-features/src/spec/solid.rs:208",
+      "id": "crates/calibr-features/src/spec/solid.rs:212",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: plane of an inline profile source",
@@ -8184,24 +8184,24 @@
       "if_broken": "Inline profiles with holes would fail to find their plane.",
       "gotchas": "A WithHoles whose outer is a named sketch has no plane, which to_profile reports as an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::ProfileSource::to_profile": {
-      "id": "crates/calibr-features/src/spec/solid.rs:219",
+      "id": "crates/calibr-features/src/spec/solid.rs:223",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: extracts one closed 2D profile from a profile source",
-      "what": "For a named sketch it looks up the sketch, extracts its profiles, and returns the profile at region_index, failing when the index is out of range or the sketch is missing. For an inline source it finds the plane, builds a sketch on it, adds the outer geometry and holes, and returns the first extracted profile.",
+      "what": "For a named sketch it looks up the sketch, refuses a self-crossing chain or a hole that touches, extracts its profiles and returns the profile at region_index, failing when the index is out of range or the sketch is missing. For an inline source it refuses crossing or touching loops, finds the plane, builds a sketch on it and returns the first extracted profile.",
       "why": "Produces the Profile2d used by extrusion and revolution.",
       "ux": "Not visible.",
       "when": "Resolved callers: 1 (see calls.csv).",
       "if_broken": "Extrusions and revolutions would use the wrong or no profile.",
       "gotchas": "For inline sources only the first extracted region is returned; any other regions are dropped without an error. Region order for named sketches depends on extract_profiles being deterministic.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::SketchPlaneSpec::default": {
-      "id": "crates/calibr-features/src/spec/solid.rs:87",
+      "id": "crates/calibr-features/src/spec/solid.rs:91",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec default: inline sketch plane at the global XY plane with zero offset",
@@ -8212,10 +8212,10 @@
       "if_broken": "Inline profiles without a plane would sit on the wrong plane.",
       "gotchas": "Resolved callers: 0 in calls.csv. Not verified whether any caller relies on this Default impl.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::SketchPlaneSpec::to_sketch_plane": {
-      "id": "crates/calibr-features/src/spec/solid.rs:94",
+      "id": "crates/calibr-features/src/spec/solid.rs:98",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: converts a sketch plane spec into a validated sketch plane",
@@ -8226,10 +8226,10 @@
       "if_broken": "Profiles would be drawn on the wrong plane or fail to extract.",
       "gotchas": "Custom axes are not normalised or checked here; validation depends entirely on SketchPlane::from_origin_axes. A Datum plane cannot be converted directly, so every caller must resolve datums first.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::ThreadClearancePreset::clearances_mm": {
-      "id": "crates/calibr-features/src/spec/solid.rs:1139",
+      "id": "crates/calibr-features/src/spec/solid.rs:1159",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: radial and axial clearance values for a 3D print thread preset",
@@ -8240,10 +8240,10 @@
       "if_broken": "Printed threads would have the wrong clearance.",
       "gotchas": "The preset values are hard-coded in this function, not read from a table or setting. Only Custom is clamped; the named presets are already non-negative.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::default_tangent_angle_tol_deg": {
-      "id": "crates/calibr-features/src/spec/solid.rs:23",
+      "id": "crates/calibr-features/src/spec/solid.rs:27",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec default: tangent angle tolerance of 5 degrees",
@@ -8254,10 +8254,10 @@
       "if_broken": "Tangent chain selection would use a different tolerance when the field is omitted.",
       "gotchas": "The calls.csv resolver records no callers, but the function is used as a serde default on three spec fields in this file and as a fallback in spec/parse.rs (grep verified).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::extract_single_profile": {
-      "id": "crates/calibr-features/src/spec/solid.rs:350",
+      "id": "crates/calibr-features/src/spec/solid.rs:357",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: first closed profile from a sketch",
@@ -8268,10 +8268,10 @@
       "if_broken": "Inline profiles would fail or use a stray region.",
       "gotchas": "Additional closed regions in the same sketch are ignored silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::solid::populate_inline_profile_sketch": {
-      "id": "crates/calibr-features/src/spec/solid.rs:258",
+      "id": "crates/calibr-features/src/spec/solid.rs:265",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/solid.rs",
       "character": "spec: adds inline profile geometry to a sketch",
@@ -8282,7 +8282,7 @@
       "if_broken": "Inline profiles would be incomplete or fail extraction.",
       "gotchas": "The doc says polygons need at least three distinct vertices, but only the count is checked here, so repeated points are not rejected in this function. Hole polygons are not checked to lie inside the outer profile.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "3a1fc0974a1bb3e5"
+      "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::surface::default_surface_tol_mm": {
       "id": "crates/calibr-features/src/spec/surface.rs:215",

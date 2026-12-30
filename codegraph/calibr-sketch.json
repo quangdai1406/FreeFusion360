@@ -1499,7 +1499,7 @@
       "file_sha16": "5d287d2cdab9a7aa"
     },
     "calibr-sketch::profile::VertexSpatialGrid::cell_coords": {
-      "id": "crates/calibr-sketch/src/profile.rs:619",
+      "id": "crates/calibr-sketch/src/profile.rs:710",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "method: grid cell of a point",
@@ -1510,10 +1510,10 @@
       "if_broken": "A wrong cell key puts a vertex where the search will not find it.",
       "gotchas": "The conversion to i64 uses an as cast, which saturates for huge coordinates, so very distant points can share a cell.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::VertexSpatialGrid::intern": {
-      "id": "crates/calibr-sketch/src/profile.rs:626",
+      "id": "crates/calibr-sketch/src/profile.rs:717",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "method: returns the vertex index for a point, creating one if needed",
@@ -1524,10 +1524,10 @@
       "if_broken": "Two endpoints that should meet can stay separate, so no loop closes.",
       "gotchas": "Picks the smallest matching index, so the result depends on insertion order, which is fixed by the segment id order. This keeps the result deterministic.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::VertexSpatialGrid::new": {
-      "id": "crates/calibr-sketch/src/profile.rs:611",
+      "id": "crates/calibr-sketch/src/profile.rs:702",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "constructor: empty spatial grid for snapping vertices",
@@ -1537,10 +1537,10 @@
       "when": "Resolved callers: 1 (see calls.csv): extract_profiles_with_sources.",
       "if_broken": "A cell size smaller than the tolerance would miss matching vertices.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::aabb_overlaps_2d": {
-      "id": "crates/calibr-sketch/src/profile.rs:829",
+      "id": "crates/calibr-sketch/src/profile.rs:920",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: whether two 2D boxes overlap within a padding",
@@ -1550,7 +1550,7 @@
       "when": "Resolved callers: 1 (see calls.csv): collect_spatial_grid_pairs (2 call sites).",
       "if_broken": "A false negative drops an intersection, and a false positive only costs time.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::apply_profile_boolean_to_sketch": {
       "id": "crates/calibr-sketch/src/profile.rs:46",
@@ -1564,10 +1564,10 @@
       "if_broken": "A wrong removal deletes geometry the user still needs. A wrong insert leaves an incorrect outline.",
       "gotchas": "The source segments are removed before the new ones are added, so an error in the add step leaves the sketch without the old outline. Removing a segment also removes the constraints that reference it. Not verified whether lhs_region equal to rhs_region is rejected.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::arc_aabb": {
-      "id": "crates/calibr-sketch/src/profile.rs:650",
+      "id": "crates/calibr-sketch/src/profile.rs:741",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: bounding box of an arc",
@@ -1577,10 +1577,10 @@
       "when": "Resolved callers: 2 (see calls.csv): segment_aabb and profile_segment_aabb.",
       "if_broken": "A box that is too small misses intersections, so regions are not split at the right points.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::as_circle_arc": {
-      "id": "crates/calibr-sketch/src/profile.rs:1524",
+      "id": "crates/calibr-sketch/src/profile.rs:1617",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: view of an arc or circle as a circle spec",
@@ -1590,7 +1590,7 @@
       "when": "Resolved callers: 1 (see calls.csv): segment_intersections (2 call sites).",
       "if_broken": "A wrong spec makes a full circle look like an arc or the reverse.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::boolean_sketch_profiles": {
       "id": "crates/calibr-sketch/src/profile.rs:35",
@@ -1604,10 +1604,10 @@
       "if_broken": "A wrong Boolean gives a wrong area or a wrong outline for the combined region.",
       "gotchas": "Does not check that the two profiles are on the same plane; the doc comment says they must be coplanar. Not verified whether the caller ensures this.",
       "cases": "Resolved callers: 1 (see calls.csv), a test.",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::build_deduped_profile_loop": {
-      "id": "crates/calibr-sketch/src/profile.rs:1248",
+      "id": "crates/calibr-sketch/src/profile.rs:1341",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: builds a loop with unique segment ids",
@@ -1618,10 +1618,10 @@
       "if_broken": "Duplicate ids would confuse the region's source tracking.",
       "gotchas": "If ProfileLoop2d::new fails, the loop is dropped without an error (the error is discarded with a wildcard match).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::cmp_area_then_start": {
-      "id": "crates/calibr-sketch/src/profile.rs:1363",
+      "id": "crates/calibr-sketch/src/profile.rs:1456",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: orders regions by area, largest first, then by start point",
@@ -1632,10 +1632,10 @@
       "if_broken": "A changed order changes which loop is taken as the direct parent.",
       "gotchas": "The start point error is swallowed with unwrap_or, so a bad segment sorts as if it started at the origin.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::cmp_half_edges_ccw": {
-      "id": "crates/calibr-sketch/src/profile.rs:1112",
+      "id": "crates/calibr-sketch/src/profile.rs:1205",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: counter-clockwise comparator for two outgoing half-edges",
@@ -1646,10 +1646,10 @@
       "if_broken": "A wrong order traces faces in the wrong direction and misclassifies holes.",
       "gotchas": "The first predicate error is stored and the comparison carries on with index order, so the error surfaces only after the fan sort finishes.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::coalesce_loop_segments": {
-      "id": "crates/calibr-sketch/src/profile.rs:1143",
+      "id": "crates/calibr-sketch/src/profile.rs:1236",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: merges adjacent pieces of one source segment inside a loop",
@@ -1660,10 +1660,10 @@
       "if_broken": "Unmerged pieces give extra vertices, which is harmless for area but makes the outline noisier.",
       "gotchas": "The loop restarts from the beginning after each merge, so a long loop of pieces takes repeated passes.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::collect_spatial_grid_pairs": {
-      "id": "crates/calibr-sketch/src/profile.rs:836",
+      "id": "crates/calibr-sketch/src/profile.rs:927",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: candidate segment pairs from a uniform grid",
@@ -1674,10 +1674,10 @@
       "if_broken": "Missed pairs leave intersections unsplit, so regions do not close.",
       "gotchas": "Overflow boxes are compared with every other box, so a sketch with many large segments does quadratic work.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::dedup_circle_params": {
-      "id": "crates/calibr-sketch/src/profile.rs:1406",
+      "id": "crates/calibr-sketch/src/profile.rs:1499",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: sorted split parameters on a full circle, wrapped into one turn",
@@ -1687,10 +1687,10 @@
       "when": "Resolved callers: 2 (see calls.csv): ops::trim_segment and extract_profiles_with_sources.",
       "if_broken": "A duplicated seam point makes a zero-length arc.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::dedup_sorted_params": {
-      "id": "crates/calibr-sketch/src/profile.rs:1373",
+      "id": "crates/calibr-sketch/src/profile.rs:1466",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: removes parameters that are within a tolerance of the previous one",
@@ -1700,10 +1700,10 @@
       "when": "Resolved callers: 3 (see calls.csv): ops::interior_sorted_params, dedup_unit_params and dedup_circle_params.",
       "if_broken": "Too much dedup drops a real split point. Too little leaves tiny pieces.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::dedup_unit_params": {
-      "id": "crates/calibr-sketch/src/profile.rs:1386",
+      "id": "crates/calibr-sketch/src/profile.rs:1479",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: sorted split parameters on a segment, with 0 and 1 always included",
@@ -1713,7 +1713,7 @@
       "when": "Resolved callers: 3 (see calls.csv): extract_profiles_with_sources (3 call sites).",
       "if_broken": "A missing split leaves a piece that crosses another segment.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::extract_profiles": {
       "id": "crates/calibr-sketch/src/profile.rs:164",
@@ -1726,24 +1726,24 @@
       "when": "Resolved callers: 21 (see calls.csv), including profile tests and calibr-app StudioState::apply_feature_builder and apply_sketch_region_boolean.",
       "if_broken": "A missing or wrong region changes what the user can extrude or combine.",
       "cases": "Resolved callers: 21 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::extract_profiles_with_sources": {
-      "id": "crates/calibr-sketch/src/profile.rs:171",
+      "id": "crates/calibr-sketch/src/profile.rs:469",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "core: closed regions with nested holes, each with the segment ids that form it",
-      "what": "Walks these stages. Construction segments are skipped. Each segment is validated, ellipses become NURBS, slots and polygons become their boundary pieces. Candidate pairs are found with a spatial grid and split at every exact intersection. Pieces are interned as vertices with snap tolerance, and duplicate edges are merged while their source ids are recorded. Dangling tails are pruned, faces are traced, and collinear or co-circular pieces are coalesced into loops. Loops with positive area are nested: odd depth means a hole of the smallest enclosing loop, even depth with positive net area means a region. Region ids come from the outer source ids, and the regions are sorted by area, largest first. NoClosedProfile is returned when nothing closes.",
+      "what": "Takes the loops from planar_loops, coalesces collinear or co-circular pieces and nests the loops with positive area: odd depth means a hole of the smallest enclosing loop, even depth with positive net area means a region. Region ids come from the outer source ids, and the regions are sorted by area, largest first. NoClosedProfile is returned when nothing closes.",
       "why": "Turns a messy set of drawn segments into clean closed regions that the user can pick and that have exact areas.",
       "ux": "Shows the closed regions as pick targets. Open sketches show no region.",
       "when": "Resolved callers: 2 (see calls.csv): extract_profiles and apply_profile_boolean_to_sketch.",
       "if_broken": "A wrong region outline or hole nesting gives a wrong solid or a wrong area downstream.",
       "gotchas": "Only Line pieces take the snapped endpoints (snap_segment_endpoints), so arc and NURBS pieces keep their own endpoints and can sit up to snap tolerance away from the vertex they share. A loop that fails ProfileLoop2d::new is dropped silently by build_deduped_profile_loop. A region with net area at or below MIN_FACE_AREA is dropped without a message.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::f64_order_key": {
-      "id": "crates/calibr-sketch/src/profile.rs:774",
+      "id": "crates/calibr-sketch/src/profile.rs:865",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: order-preserving integer key for a float",
@@ -1753,10 +1753,10 @@
       "when": "Resolved callers: 1 (see calls.csv): extract_profiles_with_sources.",
       "if_broken": "A wrong order makes the loop nesting sweep drop or keep the wrong candidate parents.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::intersect_circle_circle": {
-      "id": "crates/calibr-sketch/src/profile.rs:1656",
+      "id": "crates/calibr-sketch/src/profile.rs:1749",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: intersection parameters of two circles or arcs",
@@ -1767,10 +1767,10 @@
       "if_broken": "A missed point leaves two curves crossing without a split.",
       "gotchas": "Near-tangent circles give a single point through a height tolerance, so it is not tested separately for tangency.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::intersect_line_circle_or_arc": {
-      "id": "crates/calibr-sketch/src/profile.rs:1612",
+      "id": "crates/calibr-sketch/src/profile.rs:1705",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: intersection parameters of a line segment with a circle or arc",
@@ -1781,10 +1781,10 @@
       "if_broken": "A missed root leaves a gap. A false root splits a curve at a point off it.",
       "gotchas": "The discriminant tolerance scales with the radius, so a larger radius widens the band of near-tangent lines that count as touching (one root).",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::intersect_line_line": {
-      "id": "crates/calibr-sketch/src/profile.rs:1545",
+      "id": "crates/calibr-sketch/src/profile.rs:1638",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: intersection parameters of two line segments",
@@ -1795,10 +1795,10 @@
       "if_broken": "A missed touch leaves a gap in the outline. A false hit splits a line at a point that is not on it.",
       "gotchas": "Parallel segments that overlap along a stretch report only the endpoints that lie on the other segment, not the whole overlap.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::intersect_sampled_curves": {
-      "id": "crates/calibr-sketch/src/profile.rs:1745",
+      "id": "crates/calibr-sketch/src/profile.rs:1838",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: intersections of two general curves by sampling",
@@ -1809,10 +1809,10 @@
       "if_broken": "A missed crossing leaves the curves unsplit.",
       "gotchas": "Two curves that cross twice inside one 32-step interval can give one hit or none. A tangent contact is not found unless a sampled chord crosses.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::is_upper_half_plane": {
-      "id": "crates/calibr-sketch/src/profile.rs:1100",
+      "id": "crates/calibr-sketch/src/profile.rs:1193",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: which half-plane a direction lies in, for the fan sort",
@@ -1823,10 +1823,10 @@
       "if_broken": "An error here reorders the fan at the horizontal directions.",
       "gotchas": "Directions along the x axis are split by curvature sign, which is a tie-break rule. Not verified against a worked example in this read.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::loop_interior_probe": {
-      "id": "crates/calibr-sketch/src/profile.rs:1279",
+      "id": "crates/calibr-sketch/src/profile.rs:1372",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: a point just inside a loop, used to decide nesting",
@@ -1837,10 +1837,10 @@
       "if_broken": "A probe on the wrong side or on the boundary gives a wrong parent and wrong hole nesting.",
       "gotchas": "Indexes lp.segments[0] without a check, so an empty loop would panic. The caller only passes loops built from non-empty pieces. If no candidate is strictly inside, the boundary midpoint is returned.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::mid_param": {
-      "id": "crates/calibr-sketch/src/profile.rs:909",
+      "id": "crates/calibr-sketch/src/profile.rs:1002",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: parameter at the middle of a profile segment's domain",
@@ -1850,10 +1850,10 @@
       "when": "Resolved callers: 1 (see calls.csv): extract_profiles_with_sources.",
       "if_broken": "A poor probe makes two different edges look like duplicates, or misses a real duplicate.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::nurbs_aabb": {
-      "id": "crates/calibr-sketch/src/profile.rs:685",
+      "id": "crates/calibr-sketch/src/profile.rs:776",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: bounding box of a NURBS curve's control points",
@@ -1864,10 +1864,10 @@
       "if_broken": "A box that is too small misses intersections.",
       "gotchas": "The box is larger than the curve itself, so more candidate pairs are tested. A non-finite curve gives a zero box, which places it at the origin for the grid.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::outgoing_tangent_and_curvature": {
-      "id": "crates/calibr-sketch/src/profile.rs:1064",
+      "id": "crates/calibr-sketch/src/profile.rs:1157",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: unit tangent and signed curvature at one end of a segment",
@@ -1878,7 +1878,7 @@
       "if_broken": "A wrong direction or curvature reorders the fan and traces the wrong face.",
       "gotchas": "NURBS curvature is always reported as zero, so two NURBS edges leaving a vertex in the same direction are tied on curvature and fall back to index order.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::persistent_region_id": {
       "id": "crates/calibr-sketch/src/profile.rs:128",
@@ -1892,10 +1892,10 @@
       "if_broken": "Changing ids would break region references the user already made.",
       "gotchas": "The suffix loop has no upper bound, so a fully used 32-bit id space would loop forever. Not reachable in practice.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::point_in_loop_strict": {
-      "id": "crates/calibr-sketch/src/profile.rs:1307",
+      "id": "crates/calibr-sketch/src/profile.rs:1400",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: whether a point is strictly inside a loop",
@@ -1906,10 +1906,10 @@
       "if_broken": "A wrong answer puts a hole at the wrong depth or makes a region disappear.",
       "gotchas": "Curves are tested as chord polylines (NURBS with 32 chords), so a point near a curved boundary can be misclassified. Not verified how much the chord error matters at the default settings.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::point_on_circle_arc_param": {
-      "id": "crates/calibr-sketch/src/profile.rs:1719",
+      "id": "crates/calibr-sketch/src/profile.rs:1812",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: parameter of a point on a circle or arc, if it lies on it",
@@ -1920,10 +1920,10 @@
       "if_broken": "A wrong parameter splits the arc at the wrong place.",
       "gotchas": "For an arc the parameter is divided by the absolute sweep, so a zero sweep would divide by zero. Validated arcs never have a zero sweep, but this function does not check it.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::point_to_segment_dist": {
-      "id": "crates/calibr-sketch/src/profile.rs:1352",
+      "id": "crates/calibr-sketch/src/profile.rs:1445",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: distance from a point to a line segment",
@@ -1933,10 +1933,10 @@
       "when": "Resolved callers: 1 (see calls.csv): point_in_loop_strict.",
       "if_broken": "A wrong distance lets a boundary point count as inside.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::profile_loop_aabb": {
-      "id": "crates/calibr-sketch/src/profile.rs:809",
+      "id": "crates/calibr-sketch/src/profile.rs:900",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: bounding box of a loop",
@@ -1947,10 +1947,10 @@
       "if_broken": "A wrong loop box makes nesting miss a hole or a container.",
       "gotchas": "A non-finite loop returns a zero box at the origin rather than an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::profile_segment_aabb": {
-      "id": "crates/calibr-sketch/src/profile.rs:787",
+      "id": "crates/calibr-sketch/src/profile.rs:878",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: bounding box of a profile segment",
@@ -1960,7 +1960,7 @@
       "when": "Resolved callers: 1 (see calls.csv): profile_loop_aabb.",
       "if_broken": "A wrong box puts a loop in the wrong nesting candidates.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::profile_segment_to_sketch_kind": {
       "id": "crates/calibr-sketch/src/profile.rs:101",
@@ -1970,13 +1970,13 @@
       "what": "Maps Line, Arc and NURBS directly. Maps a profile Circle to a sketch Circle and drops its ccw flag, since sketch circles have no direction.",
       "why": "Lets Boolean results be stored as ordinary sketch segments.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv): apply_profile_boolean_to_sketch (2 call sites).",
+      "when": "Callers: apply_profile_boolean_to_sketch and faces_without.",
       "if_broken": "A wrong kind gives a wrong outline or a segment that fails validation.",
-      "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "cases": "Callers: apply_profile_boolean_to_sketch and faces_without.",
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::prune_dangling_tails": {
-      "id": "crates/calibr-sketch/src/profile.rs:914",
+      "id": "crates/calibr-sketch/src/profile.rs:1007",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: removes dead-end edges from the graph",
@@ -1986,10 +1986,10 @@
       "when": "Resolved callers: 1 (see calls.csv): extract_profiles_with_sources.",
       "if_broken": "A surviving tail would be traced as part of a face and would make the outline wrong.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::refine_pair_intersection": {
-      "id": "crates/calibr-sketch/src/profile.rs:1776",
+      "id": "crates/calibr-sketch/src/profile.rs:1869",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: refines a crossing of two sampled curves",
@@ -2000,10 +2000,10 @@
       "if_broken": "A poor refinement leaves the split point off the true crossing.",
       "gotchas": "A local search, so it can settle on a nearby minimum rather than the true crossing if the sample is coarse.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::sample_loop_chords": {
-      "id": "crates/calibr-sketch/src/profile.rs:1333",
+      "id": "crates/calibr-sketch/src/profile.rs:1426",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: chord points that approximate one loop segment",
@@ -2014,10 +2014,10 @@
       "if_broken": "Too few chords misclassify points near a curve.",
       "gotchas": "NURBS are always sampled at 32 chords regardless of their size or curvature.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::segment_aabb": {
-      "id": "crates/calibr-sketch/src/profile.rs:709",
+      "id": "crates/calibr-sketch/src/profile.rs:800",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: bounding box of a sketch segment",
@@ -2028,10 +2028,10 @@
       "if_broken": "A box that is too small misses intersections between segments.",
       "gotchas": "Ellipses use the larger of their two radii for the square, so the box is larger than the ellipse. Still a safe bound.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::segment_intersections": {
-      "id": "crates/calibr-sketch/src/profile.rs:1451",
+      "id": "crates/calibr-sketch/src/profile.rs:1544",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "dispatcher: intersection parameters of two sketch segments",
@@ -2042,10 +2042,10 @@
       "if_broken": "A missed intersection leaves a region unclosed. A wrong parameter splits the curve in the wrong place.",
       "gotchas": "The swapped-order arms swap the parameters back so that the first value always belongs to the first segment. Not verified for every pair kind in this read.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::slice_nurbs_2d": {
-      "id": "crates/calibr-sketch/src/profile.rs:1424",
+      "id": "crates/calibr-sketch/src/profile.rs:1517",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: the part of a NURBS between two normalized parameters",
@@ -2056,10 +2056,10 @@
       "if_broken": "A wrong slice keeps the wrong part of the curve, which breaks the outline.",
       "gotchas": "Split errors are returned as DegenerateGeometry with the kernel's text.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::snap_segment_endpoints": {
-      "id": "crates/calibr-sketch/src/profile.rs:902",
+      "id": "crates/calibr-sketch/src/profile.rs:995",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: moves a line piece's endpoints onto snapped vertices",
@@ -2070,10 +2070,10 @@
       "if_broken": "Lines that do not share exact endpoints would not form closed loops.",
       "gotchas": "Arc and NURBS pieces are not moved, so their own endpoints can differ from the vertex by up to snap tolerance.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::trace_planar_faces": {
-      "id": "crates/calibr-sketch/src/profile.rs:951",
+      "id": "crates/calibr-sketch/src/profile.rs:1044",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "core: traces closed faces through the planar edge graph",
@@ -2084,10 +2084,10 @@
       "if_broken": "A missed face hides a region. An extra face adds a false region.",
       "gotchas": "Open chains that do not return to their start are dropped, and their half-edges stay marked as visited, so they are never used again. A predicate error during the fan sort is stored and returned only after that fan is sorted. Not verified whether dropping a chain can hide a real face.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::profile::try_merge_pair": {
-      "id": "crates/calibr-sketch/src/profile.rs:1175",
+      "id": "crates/calibr-sketch/src/profile.rs:1268",
       "layer": 5,
       "file": "crates/calibr-sketch/src/profile.rs",
       "character": "helper: merges two consecutive profile pieces into one when they are the same curve",
@@ -2098,7 +2098,7 @@
       "if_broken": "A bad merge changes the outline shape.",
       "gotchas": "Line merging uses a relative cross-product tolerance of 1e-8 and arc merging an absolute angle tolerance of 1e-7 radians. Not verified against the tests.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a5164de6fbc18ebe"
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::ops::extend_segment": {
       "id": "crates/calibr-sketch/src/ops.rs:208",
@@ -3564,6 +3564,62 @@
       "gotchas": "Both tangent points are returned, so for arcs the caller filters them by angle. An anchor inside the circle gets no tangent snap.",
       "cases": "Resolved callers: 1 (see calls.csv).",
       "file_sha16": "e2f824119ed39516"
+    },
+    "calibr-sketch::profile::planar_loops": {
+      "id": "crates/calibr-sketch/src/profile.rs:246",
+      "layer": 5,
+      "file": "crates/calibr-sketch/src/profile.rs",
+      "character": "core: split, snap and trace drawn segments into loops",
+      "what": "Splits the segments that are not construction and not skipped at every intersection, snaps them to shared vertices, drops duplicate edges, prunes dangling tails and traces the loops.",
+      "why": "Gives profile extraction and the touching-hole check the same loops.",
+      "ux": "Not visible.",
+      "when": "Callers: extract_profiles_with_sources, has_pinched_face, faces_without.",
+      "if_broken": "Wrong regions and a wrong touching-hole answer.",
+      "gotchas": "Returns NoClosedProfile when no segment is left.",
+      "cases": "Callers: extract_profiles_with_sources, has_pinched_face, faces_without.",
+      "file_sha16": "d346f6e3a470f332"
+    },
+    "calibr-sketch::profile::has_pinched_face": {
+      "id": "crates/calibr-sketch/src/profile.rs:172",
+      "layer": 5,
+      "file": "crates/calibr-sketch/src/profile.rs",
+      "character": "check: a traced face touches itself",
+      "what": "Returns true when a face with positive area passes twice through one point.",
+      "why": "Finds a one-point touch in any draw order.",
+      "ux": "Not visible.",
+      "when": "Callers: simple.rs sketch_has_touching_hole.",
+      "if_broken": "A touching hole builds a wrong volume, or a good sketch is refused.",
+      "gotchas": "Compares points with the snap tolerance.",
+      "cases": "Callers: simple.rs sketch_has_touching_hole.",
+      "file_sha16": "d346f6e3a470f332"
+    },
+    "calibr-sketch::profile::faces_without": {
+      "id": "crates/calibr-sketch/src/profile.rs:209",
+      "layer": 5,
+      "file": "crates/calibr-sketch/src/profile.rs",
+      "character": "helper: faces formed without some drawn segments",
+      "what": "Returns the area and boundary of every face traced from the other segments.",
+      "why": "Lets the touching-hole check find the face that surrounds a drawn shape.",
+      "ux": "Not visible.",
+      "when": "Callers: simple.rs touches_surrounding_face.",
+      "if_broken": "A hole that touches its surroundings is missed.",
+      "gotchas": "A shape with no other segments gives an empty list.",
+      "cases": "Callers: simple.rs touches_surrounding_face.",
+      "file_sha16": "d346f6e3a470f332"
+    },
+    "calibr-sketch::profile::sampled_area": {
+      "id": "crates/calibr-sketch/src/profile.rs:195",
+      "layer": 5,
+      "file": "crates/calibr-sketch/src/profile.rs",
+      "character": "helper: signed area of a traced loop",
+      "what": "Samples each segment into chords and applies the shoelace sum.",
+      "why": "Tells a face from an outer loop, also when the loop touches itself.",
+      "ux": "Not visible.",
+      "when": "Callers: has_pinched_face, faces_without.",
+      "if_broken": "Faces are missed in the touching-hole check.",
+      "gotchas": "Approximate for curves; only the sign and size order are used.",
+      "cases": "Callers: has_pinched_face, faces_without.",
+      "file_sha16": "d346f6e3a470f332"
     },
     "calibr-sketch::solver::require_met": {
       "id": "crates/calibr-sketch/src/solver.rs:1813",
