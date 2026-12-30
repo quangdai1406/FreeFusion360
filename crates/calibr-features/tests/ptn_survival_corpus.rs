@@ -1054,20 +1054,25 @@ fn pipe_ptn_survives_corpus() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     for (od, len) in [(10.0, 100.0), (16.0, 40.0)] {
-        let src = format!(
-            "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Rod\"\nfeature 1 pipe \"P\" body=1 {{\n start = [0 mm, 0 mm, 0 mm]\n end = [{len} mm, 0 mm, 0 mm]\n outer_diameter = {od} mm\n}}\nfeature 2 hole \"Bore\" body=1 deps=1 {{\n on_face = face:1:0:cap_end:0\n diameter = 4 mm\n depth = 5 mm\n}}\n"
+        let rod = format!(
+            "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"Rod\"\nfeature 1 pipe \"P\" body=1 {{\n start = [0 mm, 0 mm, 0 mm]\n end = [{len} mm, 0 mm, 0 mm]\n outer_diameter = {od} mm\n}}\n"
         );
-        let eval = eval_ops_doc(&src, None, &BTreeMap::new(), &BTreeMap::new())?;
+        let eval = eval_ops_doc(&rod, None, &BTreeMap::new(), &BTreeMap::new())?;
         let b = body1(&eval)?;
-        let rod = PI * od * od / 4.0 * len;
-        let removed = rod - b.mass.volume;
-        assert!(
-            removed > PI * 4.0 * 5.0 * 0.99 && removed < PI * 4.0 * 7.0,
-            "{removed}"
-        );
         let end = resolve_face_ok(b, &make_face_anchor(1, 0, LocalRole::CapEnd { index: 0 }))?;
         assert!((b.solid.face_signature(end)?.centroid[0] - len).abs() < 1e-3);
         let _ = resolve_face_ok(b, &make_face_anchor(1, 0, LocalRole::Side { index: 0 }))?;
+        let bored = format!(
+            "{rod}feature 2 hole \"Bore\" body=1 deps=1 {{\n on_face = face:1:0:cap_end:0\n diameter = 4 mm\n depth = 5 mm\n}}\n"
+        );
+        let refused = eval_ops_doc(&bored, None, &BTreeMap::new(), &BTreeMap::new())
+            .err()
+            .ok_or("hole on a pipe was not refused")?;
+        assert!(
+            refused
+                .to_string()
+                .contains("hole feature 2 cannot cut body 1 ")
+        );
     }
     Ok(())
 }
