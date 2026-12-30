@@ -54,6 +54,28 @@ fn assert_generates_at(state: &mut StudioState, safe_z: f64) -> Result<(), AppEr
     Ok(())
 }
 
+fn assert_gates_refuse_at(
+    state: &mut StudioState,
+    safe_z: f64,
+    gate: &str,
+) -> Result<(), AppError> {
+    let Err(err) = state.generate_cam_workbench_program() else {
+        return Err(AppError::Cli("the gates should have refused".to_owned()));
+    };
+    assert!(err.to_string().contains(gate), "{err}");
+    assert_eq!(state.cam.safe_z_mm, safe_z);
+    let operations = state
+        .cam
+        .program
+        .as_ref()
+        .map(|program| program.operations.as_slice())
+        .unwrap_or_default();
+    assert!(!operations.is_empty());
+    assert!(operations.iter().all(|op| op.safe_z_mm == safe_z));
+    assert!(state.cam.gcode_text.is_empty());
+    Ok(())
+}
+
 fn assert_refusal(
     state: &mut StudioState,
     result: Result<(), AppError>,
@@ -169,7 +191,7 @@ fn the_floor_generates_and_just_below_refuses_until_retyped() -> Result<(), AppE
     edit(&mut low_stock, CamEdit::SafeZ(11.99))?;
     refuses(&mut low_stock, 11.99, 12.0)?;
     edit(&mut low_stock, CamEdit::SafeZ(12.0))?;
-    assert_generates_at(&mut low_stock, 12.0)
+    assert_gates_refuse_at(&mut low_stock, 12.0, "gouge")
 }
 
 #[test]
@@ -194,9 +216,9 @@ fn untyped_safe_z_follows_the_part_and_clears_the_stock() -> Result<(), AppError
     assert_generates_at(&mut state, 24.0)?;
     edit(&mut state, CamEdit::StockMax(2, 40.0))?;
     assert_eq!(state.cam.safe_z_mm, 42.0);
-    assert_generates_at(&mut state, 42.0)?;
+    assert_gates_refuse_at(&mut state, 42.0, "flute length")?;
     apply_part(&mut state, 50.0, "")?;
-    assert_generates_at(&mut state, 60.0)
+    assert_gates_refuse_at(&mut state, 60.0, "gouge")
 }
 
 #[test]

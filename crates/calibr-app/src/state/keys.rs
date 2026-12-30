@@ -149,6 +149,8 @@ impl StudioState {
                 Ok(())
             }
             KeyAction::Group => self.group_maker_selection().map(|_| ()),
+            KeyAction::DeleteFeature => self.delete_selected_feature_command(),
+            KeyAction::DeleteAllFeatures => self.request_delete_all_features(),
             KeyAction::Standard(view) => self
                 .dispatch_human_action(&calibr_axp::StudioAction::ViewStandard {
                     view: view.to_owned(),

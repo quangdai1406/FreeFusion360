@@ -48,7 +48,7 @@ pub enum CliPostDialect {
 }
 
 impl CliPostDialect {
-    const fn to_post_dialect(self) -> PostDialect {
+    pub(crate) const fn to_post_dialect(self) -> PostDialect {
         match self {
             Self::Fanuc => PostDialect::Fanuc,
             Self::Haas => PostDialect::Haas,
@@ -1325,6 +1325,40 @@ mod tests {
             let (result, written) = run_cam_with_tool("cam_shank", tool)?;
             assert!(result.is_ok(), "shank {shank}: {result:?}");
             assert!(written);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn indexed_output_says_not_checked() -> Result<(), Box<dyn std::error::Error>> {
+        let guard = make_temp_dir("cam_indexed_notice")?;
+        let part_path = guard.0.join("block.calibr");
+        cmd_new(&part_path, CliUnit::Mm, "Block")?;
+        for (dialect, notice) in [
+            ("fanuc", "(NOT CHECKED: "),
+            ("haas", "(NOT CHECKED: "),
+            ("siemens", "; NOT CHECKED: "),
+            ("grbl", "(NOT CHECKED: "),
+            ("linux-cnc", "(NOT CHECKED: "),
+        ] {
+            let nc = guard.0.join(format!("{dialect}.nc"));
+            dispatch(Cli::try_parse_from([
+                "calibr",
+                "cam",
+                &part_path.display().to_string(),
+                "--output",
+                &nc.display().to_string(),
+                "--dialect",
+                dialect,
+                "--indexed",
+                "--backend",
+                "cpu",
+            ])?)?;
+            let text = fs::read_to_string(&nc)?;
+            assert!(
+                text.lines().take(2).any(|l| l.starts_with(notice)),
+                "{dialect}: {text}"
+            );
         }
         Ok(())
     }

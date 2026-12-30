@@ -678,6 +678,7 @@ impl StudioState {
             || self.open_popover_id.is_some()
             || self.tooltip.is_some()
             || self.cascade_dialog.is_some()
+            || self.pending_feature_delete.is_some()
             || self.toast.is_some()
             || self.context_menu.is_some()
             || self.dim_hud.is_some()
@@ -715,6 +716,7 @@ impl StudioState {
         self.tooltip = None;
         self.cascade_dialog = None;
         self.cascade_blocked_feature = None;
+        self.pending_feature_delete = None;
         self.toast = None;
         self.context_menu = None;
         self.dim_hud = None;

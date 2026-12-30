@@ -997,3 +997,28 @@ fn every_toolbar_command_sits_on_a_button() {
     }
     assert!(orphans.is_empty(), "on no toolbar: {}", orphans.join(", "));
 }
+
+#[test]
+fn search_lists_and_runs_both_feature_delete_commands() -> Result<(), AppError> {
+    let mut state = StudioState::default();
+    state.filter_command_palette("delete");
+    let found: Vec<String> = state
+        .command_palette
+        .iter()
+        .flat_map(|(_, items)| items.iter().map(|item| item.0.clone()))
+        .collect();
+    assert!(found.iter().any(|label| label == "Delete Selected Feature"));
+    assert!(found.iter().any(|label| label == "Delete All Features"));
+    state.execute_palette_command("Delete All Features")?;
+    assert!(state.pending_feature_delete.is_some());
+    state.cancel_feature_delete();
+    for row in &mut state.features {
+        row.is_selected = false;
+    }
+    assert!(
+        state
+            .execute_palette_command("Delete Selected Feature")
+            .is_err()
+    );
+    Ok(())
+}

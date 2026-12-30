@@ -2967,3 +2967,27 @@ fn redraw_digest_changes_with_key_capture_and_conflict() {
     let conflict = state_render_digests(&state, rect);
     assert_ne!(capturing, conflict);
 }
+
+#[test]
+fn delete_dialog_lists_dependent_names_and_count_digest() -> Result<(), String> {
+    let mut state = StudioState::default();
+    state
+        .append_maker_shape(crate::state::MakerShapeKind::Box)
+        .map_err(|e| e.to_string())?;
+    state
+        .append_maker_shape(crate::state::MakerShapeKind::Box)
+        .map_err(|e| e.to_string())?;
+    let vp = [0, 0, 1280, 720];
+    let before = state_render_digests(&state, vp).0;
+    state
+        .request_delete_all_features()
+        .map_err(|e| e.to_string())?;
+    let pending = state
+        .pending_feature_delete
+        .clone()
+        .ok_or("expected a pending delete")?;
+    assert_eq!(pending.ids.len(), state.history.doc.features().len());
+    let open = state_render_digests(&state, vp).0;
+    assert_ne!(before, open, "pending delete dialog must invalidate dom_h");
+    Ok(())
+}

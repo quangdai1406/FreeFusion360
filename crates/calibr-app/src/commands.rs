@@ -45,6 +45,10 @@ pub enum KeyAction {
     DirectOffsetFace,
     /// Groups the selected maker bodies.
     Group,
+    /// Deletes the selected feature, listing its dependents first.
+    DeleteFeature,
+    /// Asks to delete every feature.
+    DeleteAllFeatures,
     /// Sets the standard camera view with this name.
     Standard(&'static str),
 }
@@ -561,6 +565,24 @@ pub const COMMANDS: &[Command] = &[
         keys: &[],
         words: &["perspective", "orthographic", "ortho"],
         action: KeyAction::Palette,
+    },
+    Command {
+        id: "delete_feature",
+        label: "Delete Selected Feature",
+        icon: CadIcon::DeleteFace,
+        profiles: ALL,
+        keys: &[],
+        words: &["delete", "remove", "feature"],
+        action: KeyAction::DeleteFeature,
+    },
+    Command {
+        id: "delete_all_features",
+        label: "Delete All Features",
+        icon: CadIcon::DeleteFace,
+        profiles: ALL,
+        keys: &[],
+        words: &["delete", "remove", "feature"],
+        action: KeyAction::DeleteAllFeatures,
     },
     Command {
         id: "undo",

@@ -989,6 +989,13 @@ fn feature_more_callback(
                     id: fid,
                 });
         }
+        "delete" => {
+            let mut app = state.write();
+            if let Err(err) = app.request_feature_delete(FeatureId(fid)) {
+                app.toast = Some((true, format!("{err}")));
+            }
+            sync_bridge(&bridge.read(), &app);
+        }
         _ => {}
     })
 }
@@ -1185,6 +1192,7 @@ fn render_features_section(
                 },
             ),
             SelectOption::new("mention", "Reference in Assistant (@)"),
+            SelectOption::new("delete", "Delete"),
         ];
         feat_more_opts_map.insert(more_id.clone(), opts.clone());
         let on_feat_more =
@@ -1218,7 +1226,26 @@ fn render_features_section(
     let rb_top_down = ordered_root_fids.clone();
     let open_popover_snap = open_popover_id.clone();
     let anchors_feat_mount = mounted_anchors.clone();
+    let anchors_heading_mount = mounted_anchors.clone();
+    let anchors_heading_click = mounted_anchors.clone();
     let anchors_feat_click = mounted_anchors;
+    let heading_opts = vec![SelectOption::new("delete_all", "Delete All Features")];
+    let heading_select = Callback::new(move |value: String| {
+        if value == "delete_all" {
+            let mut app = state.write();
+            if let Err(err) = app.request_delete_all_features() {
+                app.toast = Some((true, format!("{err}")));
+            }
+            sync_bridge(&bridge.read(), &app);
+        }
+    });
+    register_sidebar_popover(
+        &mut popover_registry,
+        "model.features.more",
+        heading_opts.clone(),
+        188.0,
+        heading_select,
+    );
 
     rsx! {
         div {
@@ -1252,6 +1279,33 @@ fn render_features_section(
                         dispatch_sketch_start(state, bridge, portal, "xy");
                     },
                     CadIconSvg { icon: CadIcon::Plus, size: 14 }
+                }
+                button {
+                    id: "model.features.more",
+                    class: "browser-icon-btn",
+                    title: "Feature list actions",
+                    onmounted: move |evt| {
+                        anchors_heading_mount
+                            .borrow_mut()
+                            .insert("model.features.more".to_owned(), evt.data());
+                    },
+                    onclick: move |evt| {
+                        evt.stop_propagation();
+                        let handle = anchors_heading_click
+                            .borrow()
+                            .get("model.features.more")
+                            .cloned();
+                        open_sidebar_popover(
+                            state,
+                            portal,
+                            "model.features.more",
+                            handle,
+                            heading_opts.clone(),
+                            188.0,
+                            heading_select,
+                        );
+                    },
+                    CadIconSvg { icon: CadIcon::MoreHorizontal, size: 13 }
                 }
             }
         }

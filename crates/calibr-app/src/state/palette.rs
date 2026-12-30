@@ -155,6 +155,14 @@ impl StudioState {
                     }
                     return Ok(cmd.label.to_owned());
                 }
+                KeyAction::DeleteFeature => {
+                    self.delete_selected_feature_command()?;
+                    return Ok(cmd.label.to_owned());
+                }
+                KeyAction::DeleteAllFeatures => {
+                    self.request_delete_all_features()?;
+                    return Ok(cmd.label.to_owned());
+                }
                 _ => {}
             }
         }

@@ -50,6 +50,7 @@ use super::patterns::{
     resolve_edge_selector, resolve_profile,
 };
 use super::split::eval_split_body_feature;
+use super::swept_cut::{refuse_swept_cut, track_swept_bodies};
 use super::types::{
     BodyState, BodyTouch, DagEvalState, DatumRegistry, EvalOutput, EvaluatorConfig,
     FinalizedBodies, KG_M3_TO_KG_MM3, LiveBodySlot, PartEvaluation, RegenCacheStats,
@@ -567,6 +568,7 @@ fn evaluate_dag_waves(
     let mut feature_keys: BTreeMap<FeatureId, ContentHash> = BTreeMap::new();
     let mut body_keys: BTreeMap<BodyId, ContentHash> = BTreeMap::new();
     let mut warnings = Vec::new();
+    let mut swept_bodies: BTreeSet<BodyId> = BTreeSet::new();
 
     let mut remaining: Vec<FeatureId> = active_order.to_vec();
     let mut completed: BTreeSet<FeatureId> = BTreeSet::new();
@@ -629,6 +631,11 @@ fn evaluate_dag_waves(
         let mut wave_cp_keys: BTreeMap<FeatureId, CheckpointKey> = BTreeMap::new();
         let mut cached_outputs: BTreeMap<FeatureId, EvalOutput> = BTreeMap::new();
         let mut miss_wave: Vec<FeatureId> = Vec::with_capacity(wave.len());
+
+        for &fid in &wave {
+            let op = ops.get(&fid).ok_or(FeatureError::MissingFeature(fid))?;
+            refuse_swept_cut(fid, op, ops, &slots, &swept_bodies)?;
+        }
 
         if let Some(st) = store {
             for &fid in &wave {
@@ -733,6 +740,7 @@ fn evaluate_dag_waves(
             let fid = out.feature_id;
             let op = ops.get(&fid).ok_or(FeatureError::MissingFeature(fid))?;
             refuse_body_loss(op, &out, &slots, &body_names)?;
+            track_swept_bodies(op, &out, &mut swept_bodies);
             warnings.extend(out.warnings);
             let key_hash = wave_cp_keys
                 .get(&fid)
