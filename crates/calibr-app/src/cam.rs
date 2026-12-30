@@ -13,8 +13,7 @@ use calibr::cam::{
     WorkCoordinateSystem, WorkOffset, check_program_rapids, check_toolpath_collisions,
     extract_brep_machining_features, generate_adaptive_pocket, generate_contour_2d,
     generate_drill_cycles, generate_face, generate_parallel_surface_finish, is_flat_and_straight,
-    lint_gcode_safety, outline_milling, post_process_gcode, rapid_refusal_lines, validate_gcode,
-    verify_toolpath_gouges,
+    outline_milling, rapid_refusal_lines, validate_gcode, verify_toolpath_gouges,
 };
 use calibr::view::{OverlayLine3d, OverlayMesh3d, ToolpathMoveKind, ToolpathSegment3d};
 use serde::{Deserialize, Serialize};
@@ -22,6 +21,9 @@ use serde::{Deserialize, Serialize};
 use crate::document::replace_output_file;
 use crate::error::AppError;
 use crate::state::{InspectorPanel, StudioState, WorkspaceMode};
+
+mod post_gate;
+use post_gate::{GatedPost, gated_post};
 
 mod advice;
 pub use advice::{AdviceInputs, AdviceReadout, CuttingRow, open_cutting_data_dialog};
@@ -171,6 +173,9 @@ pub struct CamWorkbenchState {
     pub gcode_summary: Option<GcodeSummary>,
     /// Safety lint report for `gcode_text`.
     pub gcode_lint: Option<GcodeLintReport>,
+    /// Why the safety gates refused the last post, if they did.
+    #[serde(default)]
+    pub gate_refusal: Option<String>,
     /// Dexel gouge check report against target B-Rep surface.
     pub gouge_report: Option<GougeReport>,
     /// Holder/shank/rapid collision report against target B-Rep surface.
@@ -202,6 +207,7 @@ impl CamWorkbenchState {
         self.gcode_text.clear();
         self.gcode_summary = None;
         self.gcode_lint = None;
+        self.gate_refusal = None;
         self.dexel_grid = None;
         self.gouge_report = None;
         self.collision_report = None;
@@ -223,7 +229,7 @@ impl CamWorkbenchState {
     pub fn post_block_reason(&self) -> Option<String> {
         let not_run = || Some(CAM_POST_VERIFY_GATE_MSG.to_owned());
         if self.dexel_grid.is_none() {
-            return not_run();
+            return self.gate_refusal.clone().or_else(not_run);
         }
         if let Some(error) = &self.verification_error {
             return Some(format!("Posting blocked: {error}"));
@@ -240,13 +246,16 @@ impl CamWorkbenchState {
         let Some(collision) = &self.collision_report else {
             return not_run();
         };
-        (!collision.passed).then(|| {
+        if !collision.passed {
             let hits = collision
                 .shank_collision_count
                 .saturating_add(collision.holder_collision_count)
                 .saturating_add(collision.rapid_collision_count);
-            format!("Posting blocked: collision check found {hits} hits")
-        })
+            return Some(format!(
+                "Posting blocked: collision check found {hits} hits"
+            ));
+        }
+        self.gate_refusal.clone()
     }
 }
 
@@ -334,6 +343,7 @@ impl CamWorkbenchState {
         self.gcode_text.clear();
         self.gcode_summary = None;
         self.gcode_lint = None;
+        self.gate_refusal = None;
         self.toolpath_length_mm = 0.0;
         self.cycle_time_min = 0.0;
         self.status = None;
@@ -459,6 +469,7 @@ impl Default for CamWorkbenchState {
             gcode_text: String::new(),
             gcode_summary: None,
             gcode_lint: None,
+            gate_refusal: None,
             gouge_report: None,
             collision_report: None,
             verification_error: None,
@@ -1722,18 +1733,7 @@ impl StudioState {
             return Err(AppError::Render(reason));
         }
         let (length_mm, cycle_min) = calibr_axp::compute_toolpath_metrics(&program);
-        let gcode = post_process_gcode(&program, self.cam.dialect)
-            .map_err(|e| AppError::Render(e.to_string()))?;
-        let summary = validate_gcode(&gcode).map_err(|e| AppError::Render(e.to_string()))?;
-        let min_rapid_z = self
-            .cam
-            .stock
-            .bounds_mm()
-            .map(|(_, bmax)| bmax[2])
-            .map_err(|e| AppError::Render(e.to_string()))?;
-        let lint = lint_gcode_safety(&gcode, min_rapid_z, false)
-            .map_err(|e| AppError::Render(e.to_string()))?;
-
+        let posted = gated_post(&program, &surface, self.cam.dialect);
         let not_machined = features.not_machined.clone();
         self.cam.extracted_features = Some(features);
         self.cam.program = Some(program);
@@ -1741,13 +1741,18 @@ impl StudioState {
         self.cam.gouge_report = None;
         self.cam.collision_report = None;
         self.cam.verification_error = None;
-        self.cam.gcode_text = gcode;
-        self.cam.gcode_summary = Some(summary);
-        self.cam.gcode_lint = Some(lint);
         self.cam.toolpath_length_mm = length_mm;
         self.cam.cycle_time_min = cycle_min;
         self.cam.error = None;
-        let warn = !not_machined.is_empty();
+        let notice = match posted.and_then(|post| self.store_gated_post(post)) {
+            Ok((_, notice)) => notice,
+            Err(reason) => {
+                self.refuse_post(reason.clone());
+                self.refresh_cam_overlays();
+                return Err(AppError::Render(reason));
+            }
+        };
+        let warn = !not_machined.is_empty() || notice.is_some();
         let mut msg = format!(
             "Generated {} CAM ops ({:.1} mm, {:.2} min)",
             self.cam.program.as_ref().map_or(0, |p| p.operations.len()),
@@ -1755,7 +1760,12 @@ impl StudioState {
             cycle_min
         );
         if warn {
-            msg = format!("{msg}. Not machined: {}", not_machined.join("; "));
+            if !not_machined.is_empty() {
+                msg = format!("{msg}. Not machined: {}", not_machined.join("; "));
+            }
+            if let Some(notice) = notice {
+                msg = format!("{msg}. {notice}");
+            }
         }
         self.cam.status = Some(msg.clone());
         self.toast = Some((warn, msg));
@@ -1770,64 +1780,88 @@ impl StudioState {
     /// G-code output and sets a warning toast.
     pub fn post_process_cam_dialect(&mut self, dialect: PostDialect) -> Result<(), AppError> {
         self.cam.dialect = dialect;
+        self.cam.gcode_text.clear();
+        self.cam.gcode_summary = None;
+        self.cam.gcode_lint = None;
+        self.cam.gate_refusal = None;
         if let Some(reason) = self.cam.post_block_reason() {
-            self.cam.gcode_text.clear();
-            self.cam.gcode_summary = None;
-            self.cam.gcode_lint = None;
             self.cam.status = Some(reason.clone());
             self.toast = Some((true, reason));
             return Ok(());
         }
         let Some(ref prog) = self.cam.program else {
-            self.cam.gcode_text.clear();
-            self.cam.gcode_summary = None;
-            self.cam.gcode_lint = None;
             self.cam.status = Some(CAM_POST_VERIFY_GATE_MSG.to_owned());
             self.toast = Some((true, CAM_POST_VERIFY_GATE_MSG.to_owned()));
             return Ok(());
         };
-        let gcode =
-            post_process_gcode(prog, dialect).map_err(|e| AppError::Render(e.to_string()))?;
-        let summary = validate_gcode(&gcode).map_err(|e| AppError::Render(e.to_string()))?;
-        let min_rapid_z = self
-            .cam
-            .stock
-            .bounds_mm()
-            .map(|(_, bmax)| bmax[2])
-            .map_err(|e| AppError::Render(e.to_string()))?;
-        let lint = lint_gcode_safety(&gcode, min_rapid_z, false)
-            .map_err(|e| AppError::Render(e.to_string()))?;
-        let line_count = summary.line_count;
-        self.cam.gcode_text = gcode;
-        self.cam.gcode_summary = Some(summary);
-        self.cam.gcode_lint = Some(lint);
+        let surface = self.cam_target_surface()?;
+        let posted = gated_post(prog, &surface, dialect);
+        let (line_count, notice) = match posted.and_then(|post| self.store_gated_post(post)) {
+            Ok(stored) => stored,
+            Err(reason) => {
+                self.refuse_post(reason);
+                return Ok(());
+            }
+        };
         self.cam.error = None;
-        let msg = format!(
+        let mut msg = format!(
             "Posted {} G-code ({line_count} lines)",
             post_dialect_label(dialect)
         );
+        let warn = notice.is_some();
+        if let Some(notice) = notice {
+            msg = format!("{msg}. {notice}");
+        }
         self.cam.status = Some(msg.clone());
-        self.toast = Some((false, msg));
+        self.toast = Some((warn, msg));
         Ok(())
     }
 
-    /// Runs dexel stock removal simulation, gouge verification, and holder collision checks.
-    pub fn simulate_cam_stock(&mut self) -> Result<(), AppError> {
-        if self.cam.program.is_none() {
-            self.generate_cam_workbench_program()?;
-        }
-        let eval = self.last_eval.as_deref().ok_or_else(|| {
-            AppError::Render("no evaluated 3D bodies available for dexel simulation".to_owned())
-        })?;
-        let body_state = eval.bodies.values().next().ok_or_else(|| {
-            AppError::Render("no evaluated 3D bodies available for dexel simulation".to_owned())
-        })?;
-        let surface = TriangleSurface::from_brep_solid(
+    /// Keeps the gated G-code and returns its line count and its warning notice.
+    fn store_gated_post(&mut self, post: GatedPost) -> Result<(usize, Option<String>), String> {
+        let summary = validate_gcode(&post.gcode).map_err(|e| e.to_string())?;
+        let line_count = summary.line_count;
+        self.cam.gcode_text = post.gcode;
+        self.cam.gcode_summary = Some(summary);
+        self.cam.gcode_lint = Some(post.report.lint);
+        let notice = (!post.notes.is_empty()).then(|| post.notes.join(". "));
+        Ok((line_count, notice))
+    }
+
+    /// Records why no G-code was posted.
+    fn refuse_post(&mut self, reason: String) {
+        self.cam.gate_refusal = Some(reason.clone());
+        self.cam.error = Some(reason.clone());
+        self.cam.status = Some(reason.clone());
+        self.toast = Some((true, reason));
+    }
+
+    /// Triangle surface of the evaluated body, the target of every gate and check.
+    fn cam_target_surface(&self) -> Result<TriangleSurface, AppError> {
+        let body_state = self
+            .last_eval
+            .as_deref()
+            .and_then(|eval| eval.bodies.values().next())
+            .ok_or_else(|| {
+                AppError::Render("no evaluated 3D bodies available for dexel simulation".to_owned())
+            })?;
+        TriangleSurface::from_brep_solid(
             &body_state.solid.model,
             body_state.solid.solid,
             TessellationLod::Fine,
         )
-        .map_err(|e| AppError::Render(e.to_string()))?;
+        .map_err(|e| AppError::Render(e.to_string()))
+    }
+
+    /// Runs dexel stock removal simulation, gouge verification, and holder collision checks.
+    pub fn simulate_cam_stock(&mut self) -> Result<(), AppError> {
+        if self.cam.program.is_none()
+            && let Err(err) = self.generate_cam_workbench_program()
+            && self.cam.program.is_none()
+        {
+            return Err(err);
+        }
+        let surface = self.cam_target_surface()?;
         let program = self
             .cam
             .program
@@ -1930,6 +1964,8 @@ impl StudioState {
 mod advice_tests;
 #[cfg(test)]
 mod body_tests;
+#[cfg(test)]
+mod gate_tests;
 #[cfg(test)]
 mod outline_tests;
 #[cfg(test)]

@@ -2175,7 +2175,12 @@ fn drill_sized_to_a_hole_takes_a_flat_tool_without_a_library() -> Result<(), App
     state.cam.operations.clear();
     state.add_cam_operation(CamOpKind::Drill);
     state.cam.pick_operation_tool(0, 1);
-    state.generate_cam_workbench_program()?;
+    let refusal = state.generate_cam_workbench_program().err();
+    let message = refusal.map(|e| e.to_string()).unwrap_or_default();
+    assert!(
+        message.contains("flute length in 'Drill Cycle"),
+        "{message}"
+    );
     let program = state
         .cam
         .program

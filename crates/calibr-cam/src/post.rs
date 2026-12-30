@@ -151,6 +151,22 @@ pub fn post_process_with_template(
     Ok(out)
 }
 
+/// Adds one comment line with `note` after the `%` line, or at the start.
+pub fn add_header_note(gcode: &str, dialect: PostDialect, note: &str) -> String {
+    let note = sanitize_comment(note);
+    let line = match dialect {
+        PostDialect::Siemens => format!("; {note}\n"),
+        _ => format!("({note})\n"),
+    };
+    let start = if gcode.starts_with('%') {
+        gcode.find('\n').map_or(0, |end| end + 1)
+    } else {
+        0
+    };
+    let (head, tail) = gcode.split_at(start);
+    format!("{head}{line}{tail}")
+}
+
 /// Post-processes 3+2 [`IndexedOperation`]s into G-code; tilted workplanes are refused for every dialect.
 pub fn post_process_indexed_gcode(
     program_number: u32,
@@ -210,7 +226,11 @@ pub fn post_process_indexed_gcode(
 
     emit_program_footer(&mut out, template)?;
 
-    Ok(out)
+    Ok(add_header_note(
+        &out,
+        dialect,
+        "NOT CHECKED: no full safety gate run for indexed output",
+    ))
 }
 
 /// Parses generated G-code text, verifying zero `NaN`/`inf` literals, valid word syntax, framing,

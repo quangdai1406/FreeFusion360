@@ -48,7 +48,8 @@ pub use outline_milling::{
     CURVED_REFUSAL, OutlineMilling, gate_resolution_mm, is_flat_and_straight, outline_milling,
 };
 pub use post::{
-    GcodeLintReport, GcodeSummary, PostDialect, lint_gcode_safety, post_process_gcode,
+    GcodeLintReport, GcodeSummary, PostDialect, add_header_note, lint_gcode_safety,
+    post_process_gcode,
     post_process_indexed_gcode, post_process_with_template, validate_gcode,
 };
 pub use post_template::PostTemplate;
