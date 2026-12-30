@@ -577,6 +577,7 @@ Generated from commit 7020daa; the files of the CAM safety gate change were refr
 - `python/calibr/thickness_compare.py` — CompareError:35, read_rows:39, number:77, positive:84, vector:91, read_parts:98, read_points:117, find_program:137, check_out:145, estimate:154, compare:176, write_table:192, format_table:209, main:218
 - `python/tests/test_calibr_py.py` — test_regen_returns_digest_for_starter_part:10, test_regen_opens_a_step_file:25, test_regen_reports_why_a_step_file_opened_as_geometry:39, test_regen_raises_for_missing_file:55
 - `python/tests/test_check_codegraph.py` — write_graph:12, sha16:18, test_matching_hash_passes:22, test_stale_hash_fails:32, test_missing_file_fails:42
+- `python/tests/test_check_codegraph_changed.py` — git:21, write:29, graph:34, index:42, repo:47, problems:59, update:65, test_updated_change_passes_despite_old_backlog:70, test_stale_graph_hash_fails:76, test_wrong_index_line_fails:82, test_new_source_file_needs_index_and_node:88, test_new_test_file_needs_only_index:95, test_deleted_file_left_in_graph_and_index_fails:101, test_main_returns_one_on_problem:108
 - `python/tests/test_cutting_data.py` — endmill:4, test_advice_uses_formula_for_row_inside_range:31, test_advice_is_none_outside_the_table:41, test_advice_is_limited_to_the_spindle:48
 - `python/tests/test_dimensions.py` — part:14, bore:20, test_anchored_points_keep_model_distance_at_the_view_scale:25, test_anchor_at_rejects_a_point_with_no_face:40, test_anchor_at_rejects_a_tolerance_that_matches_two_faces:47, test_removed_face_gives_a_dangling_anchor_error:54
 - `python/tests/test_post_boundary.py` — program:9, test_post_returns_gcode_and_lint_report:48, test_post_refuses_a_template_without_spindle_stop:59, test_post_refuses_a_rapid_below_the_minimum_height:68, test_post_refuses_a_rapid_into_stock:75, test_post_refuses_a_tilted_tool_axis:85, test_post_refuses_a_plane_the_stock_check_cannot_judge:96, test_post_doc_names_what_is_checked:106, test_post_rejects_an_unknown_dialect:113, test_post_refuses_a_rapid_from_the_deep_end_of_the_previous_operation:120
@@ -585,6 +586,7 @@ Generated from commit 7020daa; the files of the CAM safety gate change were refr
 - `python/tests/test_tool_library.py` — test_tool_library_round_trips_text_byte_for_byte:26, test_tool_library_rejects_a_future_format:36, test_cam_generate_accepts_tool_id_from_library:43
 - `scripts/ci/check_cases.py` — read:15, recognised:20, read_cases:24, read_rows:36, problems:56, main:72
 - `scripts/ci/check_codegraph.py` — find_mismatches:10, main:28
+- `scripts/ci/check_codegraph_changed.py` — changed_files:16, graph_hashes:26, index_entries:34, is_test:43, wrong_entries:48, find_problems:59, main:86
 - `scripts/ci/check_no_comments.py` — git:13, changed_lines:17, rust_findings:27, python_findings:33, main:46
 - `scripts/ci/check_ui_tokens.py` — text_allowed:68, space_allowed:76, off_scale:85, colours:96, File:115, __init__:116, line:121, add:124, css:135, literal:145, rust:156, script:180, html:185, is_test:208, scan:212, load_baseline:234, main:244
 - `scripts/ci/check_unsafe_scope.py` — inherits_workspace_lints:9, main:13
