@@ -1785,7 +1785,7 @@ fn viewport_live_60hz_hover_orbit_sketch_and_gizmo_zero_undo_and_atomic_commit()
         let py = f64::from(h) * (0.35 + f64::from(i % 15) * 0.02);
         let _ = live.hover_at_live(&bridge, px, py);
         live.orbit_by_live(1.5, 0.5);
-        let _ = sync_bridge_live(&bridge, &live);
+        let _ = sync_bridge_live(&bridge, &live, &blitz_traits::shell::DummyShellProvider);
     }
     let avg_ms = t0.elapsed().as_secs_f64() * 1000.0 / 60.0;
     assert!(
@@ -1815,7 +1815,7 @@ fn viewport_live_60hz_hover_orbit_sketch_and_gizmo_zero_undo_and_atomic_commit()
         let px = f64::from(w) * 0.4 + f64::from(i) * 2.0;
         let py = f64::from(h) * 0.5 + f64::from(i % 7) * 1.5;
         let _ = live.sketch_pointer_move_live(px, py);
-        let _ = sync_bridge_live(&bridge, &live);
+        let _ = sync_bridge_live(&bridge, &live, &blitz_traits::shell::DummyShellProvider);
     }
     assert_eq!(state.history.undo_labels.len(), undo_before_sketch);
     assert_eq!(state.layout_revision, layout_before_sketch);
@@ -1830,7 +1830,7 @@ fn viewport_live_60hz_hover_orbit_sketch_and_gizmo_zero_undo_and_atomic_commit()
 
     for i in 1..=60_u32 {
         let _ = live.update_gizmo_drag_live(400.0, 300.0 - f64::from(i) * 0.5);
-        let _ = sync_bridge_live(&bridge, &live);
+        let _ = sync_bridge_live(&bridge, &live, &blitz_traits::shell::DummyShellProvider);
     }
     assert_eq!(state.history.undo_labels.len(), undo_before_gizmo);
     assert_eq!(state.layout_revision, layout_before_gizmo);
@@ -1882,7 +1882,7 @@ fn document_tab_switching_isolates_per_document_fields_and_clears_stale_live_sli
     let bridge = new_shared_bridge(&state);
     let live = ViewportLiveSlice::new(&state);
     live.orbit_by_live(40.0, 15.0);
-    let _ = sync_bridge_live(&bridge, &live);
+    let _ = sync_bridge_live(&bridge, &live, &blitz_traits::shell::DummyShellProvider);
     let tab_a_eye = state.scene.camera.eye;
 
     // Opening a new tab must give clean defaults rather than leaking Tab A fields.
@@ -2471,7 +2471,11 @@ fn feature_builder_3d_handles_drag_and_chamfer_lifecycle() -> Result<(), AppErro
     live.reset_from_state(&state);
     live.seed_gizmo_context_from_state(&state);
     assert!(live.update_gizmo_drag_live(400.0, 460.0));
-    assert!(sync_bridge_live(&bridge, &live));
+    assert!(sync_bridge_live(
+        &bridge,
+        &live,
+        &blitz_traits::shell::DummyShellProvider
+    ));
     let live_dir2_z = {
         let guard = bridge
             .lock()
@@ -2713,7 +2717,11 @@ fn live_overrides_update_gizmo_revision_without_cloning_snapshot() -> Result<(),
 
     // Camera-only orbit must neither clone latest nor bump sketch/gizmo overlay revisions.
     live.orbit_by_live(18.0, -9.0);
-    assert!(sync_bridge_live(&bridge, &live));
+    assert!(sync_bridge_live(
+        &bridge,
+        &live,
+        &blitz_traits::shell::DummyShellProvider
+    ));
     {
         let guard = bridge
             .lock()
@@ -2725,7 +2733,11 @@ fn live_overrides_update_gizmo_revision_without_cloning_snapshot() -> Result<(),
 
     // ViewCube hover transitions go through LiveOverridesOwned without cloning ViewportSnapshot.
     assert!(live.set_viewcube_hovered_live(true));
-    assert!(sync_bridge_live(&bridge, &live));
+    assert!(sync_bridge_live(
+        &bridge,
+        &live,
+        &blitz_traits::shell::DummyShellProvider
+    ));
     {
         let guard = bridge
             .lock()
@@ -2747,7 +2759,11 @@ fn live_overrides_update_gizmo_revision_without_cloning_snapshot() -> Result<(),
         dim_label.ends_with(" cm"),
         "expected live readout formatted in cm, got {dim_label}"
     );
-    assert!(sync_bridge_live(&bridge, &live));
+    assert!(sync_bridge_live(
+        &bridge,
+        &live,
+        &blitz_traits::shell::DummyShellProvider
+    ));
     {
         let guard = bridge
             .lock()

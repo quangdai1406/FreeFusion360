@@ -1145,7 +1145,11 @@ mod tests {
         assert!(live.is_gizmo_or_sketch_active(true));
 
         assert!(live.sketch_pointer_move_live(g_pos[0], g_pos[1]));
-        assert!(sync_bridge_live(&bridge, &live));
+        assert!(sync_bridge_live(
+            &bridge,
+            &live,
+            &blitz_traits::shell::DummyShellProvider
+        ));
         let hovered_on_bridge = bridge
             .lock()
             .map_err(|e| crate::error::AppError::Render(e.to_string()))?
@@ -1158,7 +1162,11 @@ mod tests {
 
         // Moving away clears hovered_sketch_constraint and flushes cleanly to StudioState.
         assert!(live.sketch_pointer_move_live(2.0, 2.0));
-        assert!(sync_bridge_live(&bridge, &live));
+        assert!(sync_bridge_live(
+            &bridge,
+            &live,
+            &blitz_traits::shell::DummyShellProvider
+        ));
         let cleared_on_bridge = bridge
             .lock()
             .map_err(|e| crate::error::AppError::Render(e.to_string()))?

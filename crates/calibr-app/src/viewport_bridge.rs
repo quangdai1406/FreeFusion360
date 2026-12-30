@@ -1,6 +1,7 @@
 //! Custom `dioxus-native` 3D CAD viewport bridge supporting zero-readback `wgpu` rendering
 //! and headless CPU compositing via `VelloCpuImageRenderer`.
 
+use blitz_traits::shell::ShellProvider;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
@@ -580,9 +581,12 @@ pub fn sync_bridge(bridge: &SharedViewportBridge, state: &StudioState) {
 
 /// Applies off-VDOM live camera, hover, sketch, and gizmo overrides from `live` onto `bridge`
 /// without reading or writing reactive `Signal<StudioState>`.
+///
+/// Asks `redraw` for one new frame when the bridge changed, after the bridge lock is released.
 pub fn sync_bridge_live(
     bridge: &SharedViewportBridge,
     live: &crate::state::ViewportLiveSlice,
+    redraw: &dyn ShellProvider,
 ) -> bool {
     let Some(delta) = live.snapshot_delta_for_bridge() else {
         return false;
@@ -661,6 +665,8 @@ pub fn sync_bridge_live(
         }
     }
     guard.dirty = true;
+    drop(guard);
+    redraw.request_redraw();
     true
 }
 
@@ -2095,6 +2101,21 @@ impl CalibrViewportWidget {
         )
     }
 
+    /// Paints the CPU frame for the bridge's current snapshot and clears its dirty flag, as the
+    /// widget's paint does, so tests can check the redraw state after one paint.
+    #[cfg(test)]
+    pub(crate) fn paint_cpu_for_test(&mut self, width: u32, height: u32, scale: f32) -> bool {
+        let Ok(mut guard) = self.bridge.lock() else {
+            return false;
+        };
+        guard.dirty = false;
+        let snap = Arc::clone(&guard.latest);
+        let overrides = Arc::clone(&guard.live_overrides);
+        drop(guard);
+        self.render_cpu_frame_with_overrides(&snap, &overrides, width, height, scale)
+            .is_some()
+    }
+
     fn render_cpu_frame_with_overrides(
         &mut self,
         snap: &ViewportSnapshot,
@@ -2728,7 +2749,11 @@ mod tests {
         let bridge = new_shared_bridge(&state);
         let live = crate::state::ViewportLiveSlice::new(&state);
         live.orbit_by_live(15.0, -5.0);
-        assert!(sync_bridge_live(&bridge, &live));
+        assert!(sync_bridge_live(
+            &bridge,
+            &live,
+            &blitz_traits::shell::DummyShellProvider
+        ));
         let cleared = bridge
             .lock()
             .ok()
@@ -2820,7 +2845,11 @@ mod tests {
 
         let live = crate::state::ViewportLiveSlice::new(&state);
         live.orbit_by_live(12.0, -4.0);
-        assert!(sync_bridge_live(&bridge, &live));
+        assert!(sync_bridge_live(
+            &bridge,
+            &live,
+            &blitz_traits::shell::DummyShellProvider
+        ));
 
         let (scene_after, has_cam_override, live_rev) = {
             let g = bridge.lock().map_err(|e| e.to_string())?;
@@ -2868,7 +2897,11 @@ mod tests {
             let py = f64::from(h) * (0.42 + f64::from(i) * 0.015);
             let _ = live.hover_at_live(&bridge, px, py);
             live.orbit_by_live(4.0, -2.0);
-            assert!(sync_bridge_live(&bridge, &live));
+            assert!(sync_bridge_live(
+                &bridge,
+                &live,
+                &blitz_traits::shell::DummyShellProvider
+            ));
         }
 
         let (snap_after, live_ov) = bridge
@@ -2910,7 +2943,11 @@ mod tests {
         live.reset_from_state(&state);
         live.seed_gizmo_context_from_state(&state);
         assert!(live.update_gizmo_drag_live(400.0, 340.0));
-        assert!(sync_bridge_live(&bridge, &live));
+        assert!(sync_bridge_live(
+            &bridge,
+            &live,
+            &blitz_traits::shell::DummyShellProvider
+        ));
         let (snap_gizmo, ov_gizmo_source) = bridge
             .lock()
             .map_err(|e| e.to_string())

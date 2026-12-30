@@ -7,7 +7,7 @@ use blitz_traits::events::{
     BlitzImeEvent, BlitzKeyEvent, BlitzPointerEvent, BlitzPointerId, KeyState, MouseEventButton,
     MouseEventButtons, Point, PointerCoords, PointerDetails, UiEvent,
 };
-use blitz_traits::shell::{ColorScheme, Viewport};
+use blitz_traits::shell::{ColorScheme, ShellProvider, Viewport};
 use calibr::view::ThemeMode;
 use dioxus_native::DioxusDocument;
 use dioxus_native::DocumentConfig;
@@ -110,6 +110,21 @@ impl PersistentStudioRenderer {
         height: u32,
         scale: f32,
     ) -> Result<Self, String> {
+        Self::new_with_redraw_hook(initial_state, width, height, scale, None)
+    }
+
+    /// Builds like [`Self::new`], with `hook` provided as the redraw handle in context, as the app window provides it.
+    ///
+    /// # Errors
+    ///
+    /// Same as [`Self::new`].
+    pub(super) fn new_with_redraw_hook(
+        initial_state: &StudioState,
+        width: u32,
+        height: u32,
+        scale: f32,
+        hook: Option<Arc<dyn ShellProvider>>,
+    ) -> Result<Self, String> {
         if width == 0 || height == 0 || !scale.is_finite() || scale <= 0.0 {
             return Err(format!(
                 "studio renderer dimensions and scale must be positive, got {width}x{height}@{scale}"
@@ -134,12 +149,15 @@ impl PersistentStudioRenderer {
         let (initial_dom_digest, _initial_base_digest) =
             state_render_digests(initial_state, metrics.viewport_rect);
 
-        let vdom = VirtualDom::new_with_props(
+        let mut vdom = VirtualDom::new_with_props(
             StudioRoot,
             StudioRootProps {
                 initial_state: InitialStudioState(Arc::new(owned)),
             },
         );
+        if let Some(hook) = hook {
+            vdom.insert_any_root_context(Box::new(hook));
+        }
         let color_scheme = match initial_state.theme {
             ThemeMode::Dark => ColorScheme::Dark,
             ThemeMode::Light => ColorScheme::Light,
@@ -550,6 +568,77 @@ impl PersistentStudioRenderer {
             element: Point { x, y },
             active_pointers: Default::default(),
         }
+    }
+
+    /// Paints the mounted document as it is now, as the window would on a redraw.
+    #[cfg(test)]
+    pub(super) fn paint_now(&mut self) -> Vec<u8> {
+        self.doc.resolve_and_settle(0.0, None);
+        let (width, height, scale) = (self.phys_width, self.phys_height, f64::from(self.scale));
+        let mut rgba = Vec::new();
+        let mut inner = self.doc.inner.borrow_mut();
+        self.renderer.render_to_vec(
+            |painter| {
+                blitz_paint::paint_scene(painter, &mut inner, scale, width, height, 0, 0);
+            },
+            &mut rgba,
+        );
+        rgba
+    }
+
+    /// Sends a real mouse move to logical `(lx, ly)` with `buttons` held.
+    #[cfg(test)]
+    pub(super) fn send_mouse_move(&mut self, lx: f32, ly: f32, buttons: MouseEventButtons) {
+        self.doc
+            .handle_ui_event(UiEvent::PointerMove(Self::make_mouse_pointer_event(
+                lx,
+                ly,
+                MouseEventButton::Main,
+                buttons,
+            )));
+    }
+
+    /// Sends a real press of `button` at logical `(lx, ly)` with keyboard modifiers `mods`.
+    #[cfg(test)]
+    pub(super) fn send_mouse_down(
+        &mut self,
+        lx: f32,
+        ly: f32,
+        button: MouseEventButton,
+        mods: Modifiers,
+    ) {
+        let held = match button {
+            MouseEventButton::Secondary => MouseEventButtons::Secondary,
+            MouseEventButton::Auxiliary => MouseEventButtons::Auxiliary,
+            _ => MouseEventButtons::Primary,
+        };
+        let mut event = Self::make_mouse_pointer_event(lx, ly, button, held);
+        event.mods = mods;
+        self.doc.handle_ui_event(UiEvent::PointerDown(event));
+    }
+
+    /// Sends a real pointer-leave at logical `(lx, ly)`.
+    #[cfg(test)]
+    pub(super) fn send_mouse_leave(&mut self, lx: f32, ly: f32) {
+        self.doc
+            .handle_ui_event(UiEvent::PointerLeave(Self::make_mouse_pointer_event(
+                lx,
+                ly,
+                MouseEventButton::Main,
+                MouseEventButtons::None,
+            )));
+    }
+
+    /// Sends a real release of `button` at logical `(lx, ly)`.
+    #[cfg(test)]
+    pub(super) fn send_mouse_up(&mut self, lx: f32, ly: f32, button: MouseEventButton) {
+        self.doc
+            .handle_ui_event(UiEvent::PointerUp(Self::make_mouse_pointer_event(
+                lx,
+                ly,
+                button,
+                MouseEventButtons::None,
+            )));
     }
 
     fn dispatch_click_at_logical(&mut self, cx: f32, cy: f32) {

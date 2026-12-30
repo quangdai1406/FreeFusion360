@@ -5,6 +5,10 @@ mod control_state_tests;
 mod digests;
 #[cfg(test)]
 mod dim_hud_tests;
+#[cfg(test)]
+mod live_redraw_sketch_tests;
+#[cfg(test)]
+mod live_redraw_tests;
 mod pointer;
 mod renderer;
 #[cfg(test)]
