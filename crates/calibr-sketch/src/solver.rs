@@ -16,7 +16,7 @@ use numr::tensor::Tensor;
 use serde::{Deserialize, Serialize};
 
 use crate::constraints::{CompiledSketchSystem, SketchConstraint};
-use crate::diagnostics::{SketchDiagnostics, analyze_sketch};
+use crate::diagnostics::{SketchDiagnostics, SketchDof, analyze_sketch};
 use crate::error::SketchError;
 use crate::geometry::{DEGEN_LEN_TOL, RecomputeMode, Sketch2d, SketchSegmentKind, dist2};
 use crate::ids::{PointHandle, SketchEntityRef, SketchSegmentId};
@@ -24,6 +24,11 @@ use crate::ids::{PointHandle, SketchEntityRef, SketchSegmentId};
 const MAX_DAMPING: f64 = 1e16;
 const MIN_DAMPING: f64 = 1e-15;
 const MAX_FLIP_HALVINGS: usize = 20;
+
+/// Start damping of the second pass, low enough not to swamp a flat tangent or a small sketch.
+const POLISH_DAMPING: f64 = 1e-12;
+/// How often the second pass re-levels its rows.
+const POLISH_ROUNDS: usize = 4;
 
 /// A solved line no longer than this has collapsed.
 const COLLAPSED_LINE_MM: f64 = 1e-6;
@@ -105,16 +110,8 @@ where
         let diagnostics = analyze_sketch(sketch, consistency_tol)?;
         let status = if !residual_norm.is_finite() || residual_norm > consistency_tol {
             ConstraintStatus::Inconsistent
-        } else if diagnostics.dof.over_constrained > 0 {
-            ConstraintStatus::OverConstrained {
-                redundant: diagnostics.dof.over_constrained,
-            }
-        } else if diagnostics.dof.remaining > 0 {
-            ConstraintStatus::UnderConstrained {
-                dof: diagnostics.dof.remaining,
-            }
         } else {
-            ConstraintStatus::WellConstrained
+            structural_status(&diagnostics.dof)
         };
         return Ok(SketchSolveReport {
             status,
@@ -154,6 +151,7 @@ where
 {
     let before = sketch.clone();
     let report = solve_sketch_unchecked::<R>(sketch, client, dtype, cfg);
+    let report = require_met::<R>(sketch, &before, report, client, dtype, cfg);
     keep_lines(sketch, before, report)
 }
 
@@ -307,6 +305,7 @@ where
 {
     let before = sketch.clone();
     let report = drag_solve_unchecked::<R>(sketch, drag, client, dtype, cfg);
+    let report = require_met::<R>(sketch, &before, report, client, dtype, cfg);
     keep_lines(sketch, before, report)
 }
 
@@ -1810,6 +1809,111 @@ fn is_valid_var_value(compiled: &CompiledSketchSystem, col: usize, val: f64) -> 
         && (!compiled.is_sweep_var[col] || (val.abs() > DEGEN_LEN_TOL && val.abs() <= TAU + 1e-12))
 }
 
+/// Refuses a solve that leaves a driving constraint unmet, after one tighter second pass.
+fn require_met<R: Runtime<DType = DType>>(
+    sketch: &mut Sketch2d,
+    before: &Sketch2d,
+    report: Result<SketchSolveReport, SketchError>,
+    client: &R::Client,
+    dtype: DType,
+    cfg: &SketchSolverConfig,
+) -> Result<SketchSolveReport, SketchError>
+where
+    R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
+{
+    let mut report = report?;
+    let tol = effective_consistency_tol(cfg, dtype);
+    let original = CompiledSketchSystem::compile(before)?;
+    let met = |sk: &Sketch2d| {
+        let mut solved = CompiledSketchSystem::compile(sk)?;
+        solved.hold_fixed_from(&original);
+        solved.reject_unmet(sk, tol)
+    };
+    if met(sketch).is_err() {
+        let polish = SketchSolverConfig {
+            max_iterations: cfg
+                .max_iterations
+                .max(SketchSolverConfig::default().max_iterations),
+            residual_tol: 0.0,
+            step_tol: 0.0,
+            initial_damping: POLISH_DAMPING,
+            ..*cfg
+        };
+        polish_solve::<R>(sketch, &original, client, dtype, &polish, tol)?;
+        met(sketch)?;
+        report.diagnostics = analyze_sketch(sketch, tol)?;
+        report.residual_norm = {
+            let compiled = CompiledSketchSystem::compile(sketch)?;
+            l2_norm(&compiled.eval_residuals(&compiled.vars))
+        };
+        report.status = structural_status(&report.diagnostics.dof);
+    }
+    if report.status == ConstraintStatus::Inconsistent {
+        report.status = structural_status(&report.diagnostics.dof);
+    }
+    Ok(report)
+}
+
+/// A second pass over every equation at once, with the rows levelled.
+fn polish_solve<R: Runtime<DType = DType>>(
+    sketch: &mut Sketch2d,
+    original: &CompiledSketchSystem,
+    client: &R::Client,
+    dtype: DType,
+    cfg: &SketchSolverConfig,
+    tol: f64,
+) -> Result<(), SketchError>
+where
+    R::Client: TensorOps<R> + ScalarOps<R> + LinearAlgebraAlgorithms<R>,
+{
+    let mut compiled = CompiledSketchSystem::compile(sketch)?;
+    compiled.hold_fixed_from(original);
+    let (m, n) = (compiled.num_equations(), compiled.num_vars());
+    if m == 0 || n == 0 {
+        return Ok(());
+    }
+    let guard = if cfg.prevent_flips {
+        Some(OrientationGuard::capture(sketch, &compiled)?)
+    } else {
+        None
+    };
+    let all_eqs: Vec<usize> = (0..m).collect();
+    let all_vars: Vec<usize> = (0..n).collect();
+    let all = LmSubproblem {
+        eq_indices: &all_eqs,
+        var_indices: &all_vars,
+        use_direct_solve: false,
+    };
+    for _ in 0..POLISH_ROUNDS {
+        compiled.level_rows();
+        solve_hard_lm_block::<R>(
+            client,
+            sketch,
+            &mut compiled,
+            &all,
+            dtype,
+            cfg,
+            guard.as_ref(),
+        )?;
+    }
+    compiled.reject_collapsed_collinear(sketch, tol)?;
+    compiled.reject_bad_curvature(sketch, &ConstraintStatus::WellConstrained)?;
+    compiled.writeback(sketch)?;
+    sketch.update_driven_constraint_values()
+}
+
+fn structural_status(dof: &SketchDof) -> ConstraintStatus {
+    if dof.over_constrained > 0 {
+        ConstraintStatus::OverConstrained {
+            redundant: dof.over_constrained,
+        }
+    } else if dof.remaining > 0 {
+        ConstraintStatus::UnderConstrained { dof: dof.remaining }
+    } else {
+        ConstraintStatus::WellConstrained
+    }
+}
+
 /// Restores the sketch when a solve failed or shrank a line to nothing.
 fn keep_lines(
     sketch: &mut Sketch2d,
@@ -1916,7 +2020,7 @@ mod tests {
 
     use super::{
         DragTarget, SketchSolveReport, SketchSolverConfig, commit_exit, drag_solve,
-        solve_if_immediate, solve_sketch,
+        solve_if_immediate, solve_sketch, solve_sketch_unchecked,
     };
     use crate::constraints::{CompiledSketchSystem, SketchConstraint};
     use crate::diagnostics::{ConflictKind, analyze_sketch};
@@ -2319,7 +2423,12 @@ mod tests {
             prevent_flips: false,
             ..SketchSolverConfig::default()
         };
-        let _ = solve_sketch::<CpuRuntime>(&mut sk_unguarded, &client, DType::F64, &unguarded_cfg)?;
+        let _ = solve_sketch_unchecked::<CpuRuntime>(
+            &mut sk_unguarded,
+            &client,
+            DType::F64,
+            &unguarded_cfg,
+        )?;
         assert!(
             sk_unguarded.get_point(p2_u)?.xy[1] < 0.0,
             "expected unguarded aggressive drag to flip across baseline"
@@ -2329,7 +2438,12 @@ mod tests {
         let (mut sk_guarded, p0, p1, p2) = build_dragged_point_triangle()?;
         let guarded_cfg = SketchSolverConfig::default();
         assert!(guarded_cfg.prevent_flips);
-        let _ = solve_sketch::<CpuRuntime>(&mut sk_guarded, &client, DType::F64, &guarded_cfg)?;
+        let _ = solve_sketch_unchecked::<CpuRuntime>(
+            &mut sk_guarded,
+            &client,
+            DType::F64,
+            &guarded_cfg,
+        )?;
         let a = sk_guarded.get_point(p0)?.xy;
         let b = sk_guarded.get_point(p1)?.xy;
         let c = sk_guarded.get_point(p2)?.xy;
@@ -2374,7 +2488,8 @@ mod tests {
             0.0,
         ))?;
         assert!(CompiledSketchSystem::compile(&sk_lines)?.can_delegate_to_cadr(&sk_lines));
-        let _ = solve_sketch::<CpuRuntime>(&mut sk_lines, &client, DType::F64, &guarded_cfg)?;
+        let _ =
+            solve_sketch_unchecked::<CpuRuntime>(&mut sk_lines, &client, DType::F64, &guarded_cfg)?;
         let apex = sk_lines.resolve_point_handle(PointHandle::SegmentEnd(l1))?;
         assert!(apex[1] > 0.0);
         assert_eq!(
@@ -2397,7 +2512,8 @@ mod tests {
             PointHandle::Point(wc),
             8.0,
         ))?;
-        let rep = solve_sketch::<CpuRuntime>(&mut sk_well, &client, DType::F64, &guarded_cfg)?;
+        let rep =
+            solve_sketch_unchecked::<CpuRuntime>(&mut sk_well, &client, DType::F64, &guarded_cfg)?;
         assert_eq!(rep.status, ConstraintStatus::WellConstrained);
         assert!(dist2(sk_well.get_point(wc)?.xy, [3.6, 4.8]) < 1e-9);
         Ok(())
@@ -2617,11 +2733,12 @@ mod tests {
         let (mut sk, a, b) = two_lines(true, true, ([0.0, 5.0], [10.0, 5.0]))?;
         let id = sk.add_constraint(SketchConstraint::Collinear(a, b))?;
         let before = sk.segments.clone();
-        let rep = solve_f64(&mut sk)?;
-        assert_eq!(rep.status, ConstraintStatus::Inconsistent);
-        assert!(rep.residual_norm > 1.0);
+        assert!(matches!(
+            solve_f64(&mut sk),
+            Err(SketchError::Inconsistent(_))
+        ));
         assert!(
-            rep.diagnostics
+            analyze_sketch(&sk, 1e-7)?
                 .conflicts
                 .iter()
                 .any(|d| d.id == id && d.kind == ConflictKind::Inconsistent)

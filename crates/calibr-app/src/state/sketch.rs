@@ -1217,7 +1217,7 @@ impl StudioState {
         };
         self.push_sketch_undo();
         let prev_snapshot = self.active_sketch.as_ref().map(|(sk, _)| sk.clone());
-        let apply_res: Result<(), AppError> = {
+        let apply_res: Result<(), AppError> = (|| {
             let Some((sketch, _)) = &mut self.active_sketch else {
                 return Err(AppError::Sketch(SketchError::InvalidOperation(
                     "no active sketch".to_owned(),
@@ -1238,7 +1238,7 @@ impl StudioState {
                 sketch.update_driven_constraint_values()?;
             }
             Ok(())
-        };
+        })();
         if let Err(err) = apply_res {
             if let (Some(prev), Some((sk, _))) = (prev_snapshot, &mut self.active_sketch) {
                 *sk = prev;
@@ -1283,12 +1283,16 @@ impl StudioState {
             sketch.set_constraint_driven(cid, next_driven)?;
             if !next_driven {
                 let cpu = CpuClient::new(CpuDevice::new());
-                let _ = solve_sketch::<CpuRuntime>(
+                if let Err(error) = solve_sketch::<CpuRuntime>(
                     sketch,
                     &cpu,
                     DType::F64,
                     &SketchSolverConfig::default(),
-                )?;
+                ) {
+                    sketch.set_constraint_driven(cid, !next_driven)?;
+                    let _ = self.sketch_undo_stack.pop();
+                    return Err(error.into());
+                }
             }
         }
         if let Some(ref mut edit) = self.sketch_dim_edit
@@ -1515,6 +1519,7 @@ impl StudioState {
                 solve_sketch::<CpuRuntime>(sketch, &cpu, DType::F64, &SketchSolverConfig::default())
             {
                 sketch.remove_constraint(id)?;
+                let _ = self.sketch_undo_stack.pop();
                 return Err(error.into());
             }
             sketch.constraints.len()
@@ -2480,6 +2485,18 @@ impl StudioState {
     pub fn sketch_finish(&mut self, discard: bool) -> Result<usize, AppError> {
         self.pending_sketch_plane_pick = false;
         self.inspector_dismissed = false;
+        if !discard
+            && let Some((sketch, _)) = &mut self.active_sketch
+            && !sketch.constraints.is_empty()
+        {
+            let cpu = CpuClient::new(CpuDevice::new());
+            let _ = solve_sketch::<CpuRuntime>(
+                sketch,
+                &cpu,
+                DType::F64,
+                &SketchSolverConfig::default(),
+            )?;
+        }
         let return_ws = self
             .sketch_session
             .take()
@@ -2516,15 +2533,6 @@ impl StudioState {
                     "no active sketch to finish".to_owned(),
                 )));
             };
-            if !sketch.constraints.is_empty() {
-                let cpu = CpuClient::new(CpuDevice::new());
-                let _ = solve_sketch::<CpuRuntime>(
-                    sketch,
-                    &cpu,
-                    DType::F64,
-                    &SketchSolverConfig::default(),
-                )?;
-            }
             let count = extract_profiles(sketch).map_or(0, |p| p.len());
             let bbox = sketch_world_bounds(sketch);
             (count, bbox)
