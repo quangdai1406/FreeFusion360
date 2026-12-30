@@ -14,6 +14,7 @@ use crate::document::compute_scene_mass_props;
 use crate::scenes::default_launch_state;
 use crate::state::StudioState;
 use crate::state::gizmo_preview::{HOLD_PREVIEW_JOBS, rebuilds_on_current_thread};
+use crate::viewport_bridge::sync_bridge;
 
 const WIN_W: u32 = 1440;
 const WIN_H: u32 = 1800;
@@ -350,6 +351,405 @@ fn presspull_failed_release_clears_the_last_good_preview() -> Result<(), String>
         assert!(
             after.is_none(),
             "a failed release must clear the last good preview from the bridge, still {after:?}"
+        );
+        return Ok(());
+    }
+    Err(format!(
+        "no tried distance failed the commit: {}",
+        tried.join("; ")
+    ))
+}
+
+/// Preview distance (px, up from the handle) that builds, and the failing distances tried after it.
+const GOOD_PX: f32 = -30.0;
+const FAILING_PX: [f32; 3] = [-400.0, -4000.0, -20000.0];
+
+/// Physical crop of the middle of the viewport: clear of the toast along the bottom edge.
+fn view_crop(renderer: &PersistentStudioRenderer) -> Result<[u32; 4], String> {
+    let [x, y, w, h] = renderer
+        .element_rect_physical("viewport.surface")
+        .ok_or("viewport.surface is not laid out")?;
+    Ok([
+        (x + w * 0.2) as u32,
+        (y + h * 0.2) as u32,
+        (w * 0.6) as u32,
+        (h * 0.5) as u32,
+    ])
+}
+
+fn crop_of(frame: &[u8], frame_width: u32, rect: [u32; 4]) -> Vec<u8> {
+    let [x, y, w, h] = rect;
+    let stride = frame_width as usize * 4;
+    let mut out = Vec::with_capacity(w as usize * h as usize * 4);
+    for row in y..y + h {
+        let start = row as usize * stride + x as usize * 4;
+        if let Some(bytes) = frame.get(start..start + w as usize * 4) {
+            out.extend_from_slice(bytes);
+        }
+    }
+    out
+}
+
+/// What the viewport shows: a fresh paint of the whole document, cropped.
+fn painted_crop(renderer: &mut PersistentStudioRenderer, rect: [u32; 4]) -> Vec<u8> {
+    let (width, _) = renderer.physical_dimensions();
+    crop_of(&renderer.paint_now(), width, rect)
+}
+
+fn centre_of(renderer: &PersistentStudioRenderer, id: &str) -> Result<[f32; 2], String> {
+    let [x, y, w, h] = renderer
+        .element_rect_logical(id)
+        .ok_or_else(|| format!("{id} is not laid out"))?;
+    Ok([x + w * 0.5, y + h * 0.5])
+}
+
+#[derive(Clone, Copy)]
+enum Ending {
+    /// Release over the viewport at the failing distance.
+    Viewport,
+    /// Release over a side panel, outside the viewport.
+    Panel,
+    /// Pointer cancel at the failing distance, then release over the top bar.
+    CancelThenTopBar,
+}
+
+struct Release {
+    dy: f32,
+    failed: bool,
+    base: Vec<u8>,
+    shown: Vec<u8>,
+    after: Vec<u8>,
+    stray_preview: bool,
+}
+
+/// Selects the body, paints the base, previews a buildable drag, then ends at `dy` as `ending`.
+fn release_after_preview(ending: Ending, dy: f32) -> Result<Release, String> {
+    let mut state = default_launch_state();
+    let (hook, _count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let crop = view_crop(&renderer)?;
+    let base = painted_crop(&mut renderer, crop);
+    renderer.send_mouse_down(
+        handle[0],
+        handle[1],
+        MouseEventButton::Main,
+        Modifiers::empty(),
+    );
+    renderer.poll_and_settle();
+    renderer.send_mouse_move(handle[0], handle[1] + GOOD_PX, MouseEventButtons::Primary);
+    settle_until(&mut renderer, |r| {
+        preview_volume(r).is_ok_and(|v| v.is_some())
+    })?;
+    settle_for(&mut renderer, Duration::from_millis(100));
+    let shown = painted_crop(&mut renderer, crop);
+    let [fx, fy] = [handle[0], handle[1] + dy];
+    renderer.send_mouse_move(fx, fy, MouseEventButtons::Primary);
+    settle_for(&mut renderer, Duration::from_millis(100));
+    match ending {
+        Ending::Viewport => renderer.send_mouse_up(fx, fy, MouseEventButton::Main),
+        Ending::Panel => {
+            let [px, py] = centre_of(&renderer, "rail.workspaces")?;
+            renderer.send_mouse_up(px, py, MouseEventButton::Main);
+        }
+        Ending::CancelThenTopBar => {
+            renderer.send_pointer_cancel(fx, fy);
+            let [tx, ty] = centre_of(&renderer, "topbar.doc-tabs")?;
+            renderer.send_mouse_up(tx, ty, MouseEventButton::Main);
+        }
+    }
+    settle_for(&mut renderer, Duration::from_millis(300));
+    renderer.sync_state_from_mounted(&mut state);
+    let failed = state.toast.as_ref().is_some_and(|(error, _)| *error);
+    let after = painted_crop(&mut renderer, crop);
+    let stray_preview = preview_volume(&renderer)?.is_some();
+    Ok(Release {
+        dy,
+        failed,
+        base,
+        shown,
+        after,
+        stray_preview,
+    })
+}
+
+/// The first tried failing distance whose release fails the commit.
+fn failed_release(ending: Ending) -> Result<Release, String> {
+    let mut tried = Vec::new();
+    for dy in FAILING_PX {
+        let run = release_after_preview(ending, dy)?;
+        if run.failed {
+            return Ok(run);
+        }
+        tried.push(format!("dy={dy} failed={}", run.failed));
+    }
+    Err(format!(
+        "no tried distance failed the commit: {}",
+        tried.join("; ")
+    ))
+}
+
+fn assert_failed_release_shows_base(run: &Release, ending: &str) {
+    assert!(
+        run.shown != run.base,
+        "{ending}: the good preview must change the picture (dy={})",
+        run.dy
+    );
+    assert!(
+        !run.stray_preview,
+        "{ending}: a failed release must leave no preview in the bridge (dy={})",
+        run.dy
+    );
+    assert!(
+        run.after == run.base,
+        "{ending}: a failed release must paint the base shape with no other action (dy={})",
+        run.dy
+    );
+}
+
+#[test]
+fn presspull_failed_release_repaints_the_base_frame() -> Result<(), String> {
+    let _serial = serial();
+    let run = failed_release(Ending::Viewport)?;
+    assert_failed_release_shows_base(&run, "release over the viewport");
+    Ok(())
+}
+
+#[test]
+fn presspull_failed_release_over_a_panel_repaints_the_base_frame() -> Result<(), String> {
+    let _serial = serial();
+    let run = failed_release(Ending::Panel)?;
+    assert_failed_release_shows_base(&run, "release over a panel");
+    Ok(())
+}
+
+#[test]
+fn presspull_cancel_then_top_bar_release_repaints_the_base_frame() -> Result<(), String> {
+    let _serial = serial();
+    let run = failed_release(Ending::CancelThenTopBar)?;
+    assert_failed_release_shows_base(&run, "pointer cancel then top bar release");
+    Ok(())
+}
+
+#[test]
+fn presspull_release_back_at_the_press_point_adds_nothing() -> Result<(), String> {
+    let _serial = serial();
+    let mut state = default_launch_state();
+    let (hook, _count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let crop = view_crop(&renderer)?;
+    let base = painted_crop(&mut renderer, crop);
+    let base_volume = committed_volume(&renderer)?;
+    let undo_before = state.history.undo_stack.undo_len();
+    renderer.send_mouse_down(
+        handle[0],
+        handle[1],
+        MouseEventButton::Main,
+        Modifiers::empty(),
+    );
+    renderer.poll_and_settle();
+    renderer.send_mouse_move(handle[0], handle[1] + GOOD_PX, MouseEventButtons::Primary);
+    settle_until(&mut renderer, |r| {
+        preview_volume(r).is_ok_and(|v| v.is_some())
+    })?;
+    renderer.send_mouse_move(handle[0], handle[1], MouseEventButtons::Primary);
+    settle_for(&mut renderer, Duration::from_millis(100));
+    renderer.send_mouse_up(handle[0], handle[1], MouseEventButton::Main);
+    settle_for(&mut renderer, Duration::from_millis(300));
+    renderer.sync_state_from_mounted(&mut state);
+    assert!(
+        preview_volume(&renderer)?.is_none(),
+        "a release at the press point must leave no preview"
+    );
+    assert_eq!(
+        state.history.undo_stack.undo_len(),
+        undo_before,
+        "a release at the press point must add no undo step"
+    );
+    assert!(
+        (committed_volume(&renderer)? - base_volume).abs() <= 1e-9 * base_volume.abs().max(1.0),
+        "a release at the press point must not change the shape"
+    );
+    assert!(
+        painted_crop(&mut renderer, crop) == base,
+        "a release at the press point must paint the base shape"
+    );
+    Ok(())
+}
+
+#[test]
+fn presspull_good_release_commits_the_preview_and_one_undo_restores_the_shape() -> Result<(), String>
+{
+    let _serial = serial();
+    let mut state = default_launch_state();
+    let (hook, _count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let crop = view_crop(&renderer)?;
+    let base = painted_crop(&mut renderer, crop);
+    let base_volume = committed_volume(&renderer)?;
+    renderer.send_mouse_down(
+        handle[0],
+        handle[1],
+        MouseEventButton::Main,
+        Modifiers::empty(),
+    );
+    renderer.poll_and_settle();
+    renderer.send_mouse_move(handle[0], handle[1] + GOOD_PX, MouseEventButtons::Primary);
+    settle_until(&mut renderer, |r| {
+        preview_volume(r).is_ok_and(|v| v.is_some())
+    })?;
+    settle_for(&mut renderer, Duration::from_millis(100));
+    let preview = preview_volume(&renderer)?.ok_or("no preview before the release")? / 1000.0;
+    let shown = painted_crop(&mut renderer, crop);
+    assert!(shown != base, "the good preview must change the picture");
+    renderer.send_mouse_up(handle[0], handle[1] + GOOD_PX, MouseEventButton::Main);
+    settle_for(&mut renderer, Duration::from_millis(300));
+    renderer.sync_state_from_mounted(&mut state);
+    assert!(
+        preview_volume(&renderer)?.is_none(),
+        "a committed release must drop the preview"
+    );
+    let committed = committed_volume(&renderer)?;
+    assert!(
+        (committed - preview).abs() <= 0.02 * preview.abs().max(1.0),
+        "preview {preview} cm3 must match the committed shape {committed} cm3"
+    );
+    let committed_frame = painted_crop(&mut renderer, crop);
+    assert!(
+        committed_frame != base,
+        "the committed shape must be painted"
+    );
+    if !state.undo().map_err(|e| e.to_string())? {
+        return Err("the release must leave one undo step".to_owned());
+    }
+    renderer.sync_mounted_from_state(&state);
+    settle_for(&mut renderer, Duration::from_millis(50));
+    assert!(
+        (committed_volume(&renderer)? - base_volume).abs() <= 1e-9 * base_volume.abs().max(1.0),
+        "one undo must restore the base volume"
+    );
+    assert!(
+        painted_crop(&mut renderer, crop) != committed_frame,
+        "the undo frame must differ from the committed frame"
+    );
+    Ok(())
+}
+
+#[test]
+fn presspull_cancel_after_a_preview_paints_the_base_and_a_later_release_changes_nothing()
+-> Result<(), String> {
+    let _serial = serial();
+    let mut state = default_launch_state();
+    let (hook, _count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let crop = view_crop(&renderer)?;
+    let base = painted_crop(&mut renderer, crop);
+    let base_volume = committed_volume(&renderer)?;
+    let undo_before = state.history.undo_stack.undo_len();
+    renderer.send_mouse_down(
+        handle[0],
+        handle[1],
+        MouseEventButton::Main,
+        Modifiers::empty(),
+    );
+    renderer.poll_and_settle();
+    renderer.send_mouse_move(handle[0], handle[1] + GOOD_PX, MouseEventButtons::Primary);
+    settle_until(&mut renderer, |r| {
+        preview_volume(r).is_ok_and(|v| v.is_some())
+    })?;
+    renderer.sync_state_from_mounted(&mut state);
+    state.dismiss_overlays();
+    sync_bridge(&renderer.bridge, &state);
+    settle_for(&mut renderer, Duration::from_millis(300));
+    assert!(
+        preview_volume(&renderer)?.is_none(),
+        "the Escape handler's cancel must drop the preview"
+    );
+    assert!(
+        painted_crop(&mut renderer, crop) == base,
+        "the cancel must paint the base shape"
+    );
+    renderer.send_mouse_up(handle[0], handle[1] + GOOD_PX, MouseEventButton::Main);
+    settle_for(&mut renderer, Duration::from_millis(300));
+    renderer.sync_state_from_mounted(&mut state);
+    assert!(
+        (committed_volume(&renderer)? - base_volume).abs() <= 1e-9 * base_volume.abs().max(1.0),
+        "a release after the cancel must not change the document"
+    );
+    assert_eq!(
+        state.history.undo_stack.undo_len(),
+        undo_before,
+        "a release after the cancel must add no undo step"
+    );
+    assert!(
+        painted_crop(&mut renderer, crop) == base,
+        "a release after the cancel must not change the frame"
+    );
+    Ok(())
+}
+
+#[test]
+fn presspull_failed_commit_raises_the_revision_and_clears_the_preview() -> Result<(), String> {
+    let _serial = serial();
+    let mut tried = Vec::new();
+    for dy in FAILING_PX {
+        let mut state = default_launch_state();
+        let (hook, _count) = counting_hook();
+        let mut renderer =
+            PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+        let handle = grab_handle(&mut renderer, &mut state)?;
+        let mut widget = crate::viewport_bridge::CalibrViewportWidget::new(std::sync::Arc::clone(
+            &renderer.bridge,
+        ));
+        renderer.send_mouse_down(
+            handle[0],
+            handle[1],
+            MouseEventButton::Main,
+            Modifiers::empty(),
+        );
+        renderer.poll_and_settle();
+        renderer.send_mouse_move(handle[0], handle[1] + GOOD_PX, MouseEventButtons::Primary);
+        settle_until(&mut renderer, |r| {
+            preview_volume(r).is_ok_and(|v| v.is_some())
+        })?;
+        settle_for(&mut renderer, Duration::from_millis(100));
+        renderer.sync_state_from_mounted(&mut state);
+        let revision_before = state.scene_revision;
+        let features_before = state.history.doc.features().len();
+        let undo_before = state.history.undo_stack.undo_len();
+        assert!(widget.paint_cpu_for_test(160, 120, 1.0), "earlier paint");
+        let [fx, fy] = [handle[0], handle[1] + dy];
+        renderer.send_mouse_move(fx, fy, MouseEventButtons::Primary);
+        settle_for(&mut renderer, Duration::from_millis(100));
+        renderer.send_mouse_up(fx, fy, MouseEventButton::Main);
+        settle_for(&mut renderer, Duration::from_millis(300));
+        renderer.sync_state_from_mounted(&mut state);
+        let failed = state.toast.as_ref().is_some_and(|(error, _)| *error);
+        tried.push(format!("dy={dy} failed={failed}"));
+        if !failed {
+            continue;
+        }
+        assert!(
+            state.scene_revision > revision_before,
+            "a failed commit must raise the scene revision"
+        );
+        assert_eq!(state.history.doc.features().len(), features_before);
+        assert_eq!(state.history.undo_stack.undo_len(), undo_before);
+        crate::viewport_bridge::sync_bridge(&renderer.bridge, &state);
+        assert!(
+            preview_volume(&renderer)?.is_none(),
+            "the bridge must hold no preview after a failed commit"
+        );
+        assert!(
+            dioxus_native::Widget::requires_redraw(&widget),
+            "the widget must ask for a repaint after a failed commit"
         );
         return Ok(());
     }

@@ -36,8 +36,7 @@ use crate::state::{
     PopupDragState, StudioState, ViewportLiveSlice, WorkspaceMode, WorkspaceProfile,
 };
 use crate::viewport_bridge::{
-    CalibrViewportWidget, SharedViewportBridge, bridge_size, clear_bridge_live_preview,
-    sync_bridge, sync_bridge_live,
+    CalibrViewportWidget, SharedViewportBridge, bridge_size, sync_bridge, sync_bridge_live,
 };
 
 const RIGHT_CLICK_DRAG_DEADZONE_PX: f64 = 4.0;
@@ -498,7 +497,6 @@ pub fn Viewport() -> Element {
     let live_down = viewport_live.clone();
     let live_move = viewport_live.clone();
     let live_up = viewport_live.clone();
-    let redraw_up = redraw_leave.clone();
     let live_cancel = viewport_live.clone();
     let live_leave = viewport_live.clone();
     let live_wheel = viewport_live.clone();
@@ -866,7 +864,6 @@ pub fn Viewport() -> Element {
                         if app.active_gizmo_drag.is_some() {
                             if let Err(err) = app.commit_gizmo_drag() {
                                 app.toast = Some((true, format!("{err}")));
-                                clear_bridge_live_preview(&bridge.read(), redraw_up.as_ref());
                             }
                             sync_bridge(&bridge.read(), &app);
                             live_up.reset_from_state(&app);

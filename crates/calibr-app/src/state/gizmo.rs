@@ -1338,13 +1338,17 @@ impl StudioState {
         }
         self.history.doc = drag.base_cst.clone();
         let Some((patch, label)) = self.build_gizmo_patch(&drag) else {
+            self.bump_scene_revision();
             self.last_eval_digest = None;
             if !self.history.doc.features().is_empty() {
                 let _ = self.evaluate_and_sync_scene()?;
             }
             return Ok(false);
         };
-        self.check_gizmo_patch_evaluates(&patch)?;
+        if let Err(err) = self.check_gizmo_patch_evaluates(&patch) {
+            self.bump_scene_revision();
+            return Err(err);
+        }
         self.apply_cst_patch(patch, label.clone())?;
         self.refresh_gizmo_handles();
         self.toast = Some((false, format!("Committed {label}")));
