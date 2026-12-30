@@ -173,7 +173,7 @@ pub(crate) fn has_pinched_face(sketch: &Sketch2d) -> Result<bool, SketchError> {
     if sketch.segments.values().all(|s| s.is_construction) {
         return Ok(false);
     }
-    for face in planar_loops(sketch)?.traced {
+    for face in planar_loops(sketch, &BTreeSet::new())?.traced {
         let mut starts = Vec::with_capacity(face.len());
         for (seg, _) in &face {
             starts.push(seg.start_point()?);
@@ -205,6 +205,35 @@ fn sampled_area(face: &SourcedLoop) -> Result<f64, SketchError> {
     Ok(0.5 * twice)
 }
 
+/// Outer boundary and area of every face traced from the segments that are not in `skip`.
+pub(crate) fn faces_without(
+    sketch: &Sketch2d,
+    skip: &BTreeSet<SketchSegmentId>,
+) -> Result<Vec<(f64, Vec<SketchSegmentKind>)>, SketchError> {
+    let loops = match planar_loops(sketch, skip) {
+        Ok(loops) => loops,
+        Err(SketchError::NoClosedProfile) => return Ok(Vec::new()),
+        Err(e) => return Err(e),
+    };
+    let isolated = loops.isolated.into_iter().map(|l| (l, true));
+    let traced = loops.traced.into_iter().map(|l| (l, false));
+    let mut faces = Vec::new();
+    for (face, alone) in isolated.chain(traced) {
+        let mut area = sampled_area(&face)?;
+        if alone {
+            area = area.abs();
+        }
+        if area > MIN_FACE_AREA {
+            let boundary = face
+                .iter()
+                .map(|(seg, _)| profile_segment_to_sketch_kind(seg))
+                .collect::<Result<Vec<_>, _>>()?;
+            faces.push((area, boundary));
+        }
+    }
+    Ok(faces)
+}
+
 type SourcedLoop = Vec<(ProfileSegment2d, SketchSegmentId)>;
 
 struct PlanarLoops {
@@ -214,13 +243,16 @@ struct PlanarLoops {
     dup_sources: BTreeMap<SketchSegmentId, Vec<SketchSegmentId>>,
 }
 
-fn planar_loops(sketch: &Sketch2d) -> Result<PlanarLoops, SketchError> {
+fn planar_loops(
+    sketch: &Sketch2d,
+    skip: &BTreeSet<SketchSegmentId>,
+) -> Result<PlanarLoops, SketchError> {
     let mut active_segs: Vec<(SketchSegmentId, SketchSegmentKind)> = Vec::new();
     let mut max_seg_id: u32 = 0;
 
     for (&sid, seg) in &sketch.segments {
         max_seg_id = max_seg_id.max(sid.0);
-        if seg.is_construction {
+        if seg.is_construction || skip.contains(&sid) {
             continue;
         }
         seg.kind.validate()?;
@@ -442,7 +474,7 @@ fn extract_profiles_with_sources(
         traced,
         max_seg_id,
         dup_sources,
-    } = planar_loops(sketch)?;
+    } = planar_loops(sketch, &BTreeSet::new())?;
     raw_loops.extend(traced);
 
     let mut next_fresh_id = max_seg_id.saturating_add(1);

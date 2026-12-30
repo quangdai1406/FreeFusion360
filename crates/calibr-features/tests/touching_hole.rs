@@ -398,3 +398,41 @@ fn outline_with_a_very_short_edge_still_builds() -> TestResult {
     ]);
     assert_volume(&drawn_extrude(), &map(drawn(&lines, &[])?), 24_000.0)
 }
+
+#[test]
+fn hole_in_an_outline_that_overshoots_onto_another_shape_is_refused() -> TestResult {
+    let outline = vec![
+        ([0.0, 0.0], [60.0, 0.0]),
+        ([40.0, 0.0], [40.0, 40.0]),
+        ([40.0, 40.0], [0.0, 40.0]),
+        ([0.0, 40.0], [0.0, 0.0]),
+    ];
+    let beyond = drawn(&outline, &[([20.0, 20.0], 20.0), ([65.0, 0.0], 5.0)])?;
+    assert_touch_refused(&drawn_extrude(), &map(beyond))?;
+    let mut long = outline.clone();
+    long[0] = ([-5.0, 0.0], [75.0, 0.0]);
+    long.extend([
+        ([60.0, 0.0], [60.0, 10.0]),
+        ([60.0, 10.0], [70.0, 10.0]),
+        ([70.0, 10.0], [70.0, 0.0]),
+    ]);
+    assert_touch_refused(
+        &drawn_extrude(),
+        &map(drawn(&long, &[([20.0, 20.0], 20.0)])?),
+    )?;
+    let midpoints = ring(&[[20.0, 0.0], [40.0, 20.0], [20.0, 40.0], [0.0, 20.0]]);
+    let with_square = [outline, midpoints].concat();
+    assert_touch_refused(
+        &drawn_extrude(),
+        &map(drawn(&with_square, &[([65.0, 0.0], 5.0)])?),
+    )
+}
+
+#[test]
+fn a_hole_drawn_twice_still_builds() -> TestResult {
+    let hole = square(10.0, 10.0, 10.0);
+    let twice = [rect60(), hole.clone(), hole.clone()].concat();
+    assert_volume(&drawn_extrude(), &map(drawn(&twice, &[])?), 23_000.0)?;
+    let both_twice = [rect60(), rect60(), hole.clone(), hole].concat();
+    assert_volume(&drawn_extrude(), &map(drawn(&both_twice, &[])?), 23_000.0)
+}
