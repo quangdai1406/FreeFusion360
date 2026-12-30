@@ -73,6 +73,7 @@ pub(super) fn eval_group_feature(
         solid: KernelSolid,
         bbox: ([f64; 3], [f64; 3]),
         history: Vec<EvolutionHistory>,
+        members: Vec<BodyId>,
     }
 
     let mut clusters: Vec<GroupCluster> = Vec::with_capacity(solid_slots.len());
@@ -85,6 +86,7 @@ pub(super) fn eval_group_feature(
         let mut cur_bbox = cur_solid.bounding_box()?;
         let mut cur_history = s_slot.history.clone();
         let mut merged_into_primary = false;
+        let mut cur_members = vec![bid];
 
         let mut next_clusters: Vec<GroupCluster> = Vec::with_capacity(clusters.len() + 1);
         for (c_idx, cl) in clusters.into_iter().enumerate() {
@@ -128,6 +130,7 @@ pub(super) fn eval_group_feature(
                 cur_solid = merged_solid;
                 cur_bbox = cur_solid.bounding_box()?;
                 cur_history = combined_hist;
+                cur_members.extend(cl.members);
             } else {
                 next_clusters.push(cl);
             }
@@ -138,6 +141,7 @@ pub(super) fn eval_group_feature(
             solid: cur_solid,
             bbox: cur_bbox,
             history: cur_history,
+            members: cur_members,
         };
         if merged_into_primary {
             next_clusters.insert(0, cluster);
@@ -179,6 +183,7 @@ pub(super) fn eval_group_feature(
     let group_name = (!g.name.trim().is_empty()).then(|| g.name.clone());
     let mut updated_bodies = Vec::with_capacity(clusters.len());
     let mut kept_ids = BTreeSet::new();
+    let mut group_members = Vec::new();
     for (idx, cl) in clusters.into_iter().enumerate() {
         let (id, name) = if idx == primary_idx {
             (g.body, group_name.clone())
@@ -186,6 +191,7 @@ pub(super) fn eval_group_feature(
             (cl.body_id, None)
         };
         kept_ids.insert(id);
+        group_members.extend(cl.members.iter().map(|&member| (id, member)));
         updated_bodies.push(UpdatedBody {
             id,
             name,
@@ -203,6 +209,7 @@ pub(super) fn eval_group_feature(
     Ok(EvalOutput {
         updated_bodies,
         removed_bodies,
+        group_members,
         emitted_histories,
         ..EvalOutput::empty(fid)
     })

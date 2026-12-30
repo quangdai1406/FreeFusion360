@@ -23,7 +23,7 @@ pub(super) fn refuse_swept_cut(
             .contains(&hole.target_body)
             .then_some(("hole", hole.target_body)),
         _ => pattern_view(op)
-            .and_then(|(kind, view)| view.cut_body(ops, swept).map(|body| (kind, body))),
+            .and_then(|(kind, view)| view.cut_body(ops, slots, swept).map(|body| (kind, body))),
     };
     let Some((kind, body)) = cut else {
         return Ok(());
@@ -49,11 +49,21 @@ pub(super) fn track_swept_bodies(
         FeatureOp::Boolean(b) if b.op != BooleanKind::Difference && any(&[b.tool_body]) => {
             vec![b.target_body]
         }
-        FeatureOp::Group(group) if any(&group.target_bodies) => vec![group.body],
+        FeatureOp::Group(_) => out
+            .group_members
+            .iter()
+            .filter(|(_, member)| swept.contains(member))
+            .map(|&(body, _)| body)
+            .collect(),
         FeatureOp::SurfaceKnit(knit) if any(&knit.source_bodies) => vec![knit.body],
         FeatureOp::SplitBody(split) if any(&[split.target_body]) => vec![split.new_body],
         _ => pattern_view(op).map_or_else(Vec::new, |(_, view)| view.marked(out, slots, swept)),
     };
+    if let FeatureOp::Group(group) = op {
+        for body in &group.target_bodies {
+            swept.remove(body);
+        }
+    }
     for body in &out.removed_bodies {
         swept.remove(body);
     }
@@ -113,25 +123,34 @@ impl PatternView<'_> {
             .chain(self.extra_bodies.iter().copied())
     }
 
+    fn merges(&self) -> bool {
+        matches!(self.target, FeatureTargetBody::MergeInto(_))
+    }
+
     fn cut_body(
         &self,
         ops: &BTreeMap<FeatureId, FeatureOp>,
+        slots: &BTreeMap<BodyId, LiveBodySlot>,
         swept: &BTreeSet<BodyId>,
     ) -> Option<BodyId> {
         let target = extrude_target_body_id(self.target);
-        if !swept.contains(&target) {
-            return None;
+        let subtracts = self.subtract && self.merges();
+        if slots.contains_key(&target) {
+            let cuts_features = self.source_features.iter().any(|id| match ops.get(id) {
+                Some(FeatureOp::Extrude(extrude)) => extrude.cut,
+                Some(FeatureOp::Revolve(revolve)) => revolve.cut,
+                Some(FeatureOp::Hole(_)) => true,
+                _ => false,
+            });
+            let cuts_bodies = subtracts && self.copied_bodies().any(|body| body != target);
+            (swept.contains(&target) && (cuts_features || cuts_bodies)).then_some(target)
+        } else {
+            let cuts_new_copy = subtracts
+                && self.source_features.is_empty()
+                && swept.contains(&self.source_body)
+                && self.extra_bodies.iter().any(|&body| body != target);
+            cuts_new_copy.then_some(target)
         }
-        let cuts_features = self.source_features.iter().any(|id| match ops.get(id) {
-            Some(FeatureOp::Extrude(extrude)) => extrude.cut,
-            Some(FeatureOp::Revolve(revolve)) => revolve.cut,
-            Some(FeatureOp::Hole(_)) => true,
-            _ => false,
-        });
-        let cuts_bodies = self.subtract
-            && matches!(self.target, FeatureTargetBody::MergeInto(_))
-            && self.copied_bodies().any(|body| body != target);
-        (cuts_features || cuts_bodies).then_some(target)
     }
 
     fn marked(
@@ -140,32 +159,32 @@ impl PatternView<'_> {
         slots: &BTreeMap<BodyId, LiveBodySlot>,
         swept: &BTreeSet<BodyId>,
     ) -> Vec<BodyId> {
-        let names: BTreeSet<&str> = self
-            .copied_bodies()
-            .filter(|body| swept.contains(body))
-            .filter_map(|body| slots.get(&body))
-            .map(|slot| slot.name.as_str())
-            .collect();
-        if names.is_empty() {
-            return Vec::new();
-        }
         let target = extrude_target_body_id(self.target);
-        let target_takes_copy = match self.target {
-            FeatureTargetBody::MergeInto(_) => !self.subtract,
-            FeatureTargetBody::NewBody(_) | FeatureTargetBody::Auto(_) => {
-                self.copied_bodies().next() == Some(self.source_body)
-                    && swept.contains(&self.source_body)
+        let merges_into_live =
+            self.merges() && target != self.source_body && slots.contains_key(&target);
+        let source_lands_on_target = self.source_features.is_empty() && !merges_into_live;
+        let mut from_swept = false;
+        let mut marked = Vec::new();
+        for body in &out.updated_bodies {
+            if body.name.is_none() {
+                from_swept = if body.id == target && source_lands_on_target {
+                    swept.contains(&self.source_body)
+                } else {
+                    swept.contains(&body.id)
+                };
             }
-        };
-        out.updated_bodies
-            .iter()
-            .filter(|body| match &body.name {
-                Some(name) => name
-                    .rsplit_once('#')
-                    .is_some_and(|(source, _)| names.contains(source)),
-                None => body.id == target && target_takes_copy,
-            })
-            .map(|body| body.id)
-            .collect()
+            if from_swept {
+                marked.push(body.id);
+            }
+        }
+        if self.merges()
+            && !self.subtract
+            && self
+                .copied_bodies()
+                .any(|body| body != target && swept.contains(&body))
+        {
+            marked.push(target);
+        }
+        marked
     }
 }

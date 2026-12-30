@@ -146,11 +146,51 @@ fn a_body_that_takes_in_a_pipe_is_refused() -> TestResult {
     assert_refused(&union, "hole", 4, 1)?;
     let merged = block.clone() + &feature(2, "pipe", 1, PIPE) + &feature(3, "hole", 1, BOX_HOLE);
     assert_refused(&merged, "hole", 3, 1)?;
-    let grouped = block
+    let grouped = block.clone()
+        + &feature(2, "pipe", 2, PIPE)
+        + &feature(3, "group", 3, "bodies = [1, 2]")
+        + &feature(4, "hole", 3, BOX_HOLE);
+    assert_refused(&grouped, "hole", 4, 3)?;
+    let apart = block
         + &feature(2, "pipe", 2, FAR_PIPE)
         + &feature(3, "group", 3, "bodies = [1, 2]")
         + &feature(4, "hole", 3, BOX_HOLE);
-    assert_refused(&grouped, "hole", 4, 3)
+    evaluate(&apart)?;
+    let second = feature(
+        1,
+        "box",
+        1,
+        "origin = [200 mm, 0 mm, 0 mm]\nwidth = 5 mm\ndepth = 5 mm\nheight = 5 mm",
+    ) + &feature(2, "box", 2, BOX)
+        + &feature(3, "pipe", 3, PIPE)
+        + &feature(4, "group", 4, "bodies = [1, 2, 3]")
+        + &feature(5, "hole", 2, BOX_HOLE);
+    assert_refused(&second, "hole", 5, 2)
+}
+
+#[test]
+fn subtract_copies_are_judged_by_what_they_copy() -> TestResult {
+    let pipe = feature(1, "pipe", 1, FAR_PIPE);
+    for (kind, params) in &COPIES[..2] {
+        let params = format!("source = 1\nsubtract = true\nmerge = true\ntarget = 2\n{params}");
+        let features =
+            pipe.clone() + &feature(2, kind, 2, &params) + &feature(3, "hole", 2, BOX_HOLE);
+        assert_refused(&features, "hole", 3, 2)?;
+    }
+    let same_name = "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"P\"\nbody 2 \"P\"\n"
+        .to_string()
+        + &feature(1, "box", 1, BOX)
+        + &feature(2, "pipe", 2, FAR_PIPE)
+        + &feature(
+            3,
+            "linear_pattern",
+            1,
+            "source = 1\nextra_bodies = 2\ndirection = [0, 1, 0]\nspacing = 60 mm\ncount = 2\nseparate_bodies = true",
+        )
+        + &feature(4, "hole", 1, BOX_HOLE);
+    let doc = CstDocument::parse(&same_name)?;
+    evaluate_document(&doc, None, &BTreeMap::new(), &EvaluatorConfig::default())?;
+    Ok(())
 }
 
 #[test]
@@ -253,5 +293,59 @@ fn a_reused_body_id_and_an_earlier_hole_still_work() -> TestResult {
     let hole_first =
         feature(1, "box", 1, BOX) + &feature(2, "hole", 1, BOX_HOLE) + &feature(3, "pipe", 1, PIPE);
     evaluate(&hole_first)?;
+    Ok(())
+}
+
+#[test]
+fn a_mirrored_pipe_and_a_mixed_subtract_pattern_are_refused() -> TestResult {
+    let mirrored = feature(1, "pipe", 1, FAR_PIPE)
+        + &feature(
+            2,
+            "mirror",
+            2,
+            "source = 1\nmerge = false\nplane_origin = [0 mm, 250 mm, 0 mm]\nplane_normal = [0, 1, 0]",
+        )
+        + &feature(3, "hole", 2, BOX_HOLE);
+    assert_refused(&mirrored, "hole", 3, 2)?;
+    let boss =
+        "plane = xy@10 mm\ncenter = [30 mm, 30 mm]\nradius = 2 mm\ndistance = 3 mm\nmode = merge";
+    let mixed = feature(1, "box", 1, BOX)
+        + &feature(2, "pipe", 2, FAR_PIPE)
+        + &feature(3, "extrude", 1, boss)
+        + &feature(
+            4,
+            "linear_pattern",
+            2,
+            "source_features = 3\ntarget = 2\nextra_bodies = 1\nsubtract = true\nmerge = true\ndirection = [1, 0, 0]\nspacing = 10 mm\ncount = 2",
+        );
+    assert_refused(&mixed, "linear_pattern", 4, 2)
+}
+
+#[test]
+fn a_pipe_as_tool_or_copied_extra_body_does_not_block_a_box() -> TestResult {
+    let base = feature(1, "box", 1, BOX) + &feature(2, "pipe", 2, PIPE);
+    let tool = base.clone()
+        + &feature(
+            3,
+            "linear_pattern",
+            1,
+            "source = 2\ntarget = 1\nsubtract = true\nmerge = true\ndirection = [0, 1, 0]\nspacing = 10 mm\ncount = 1",
+        );
+    assert!(volume(&evaluate(&tool)?, 1)? < 40.0 * 40.0 * 10.0);
+    let extra = base
+        + &feature(3, "hole", 1, BOX_HOLE)
+        + &feature(
+            4,
+            "linear_pattern",
+            1,
+            "source_features = 3\ntarget = 1\nextra_bodies = 2\ndirection = [0, 1, 0]\nspacing = 10 mm\ncount = 2",
+        )
+        + &feature(
+            5,
+            "hole",
+            1,
+            "entry_point = [8 mm, 32 mm, 10 mm]\ndirection = [0, 0, -1]\ndiameter = 3 mm\ndepth = 4 mm",
+        );
+    evaluate(&extra)?;
     Ok(())
 }
