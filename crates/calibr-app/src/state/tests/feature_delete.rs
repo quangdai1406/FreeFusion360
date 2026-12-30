@@ -10,7 +10,7 @@ use calibr::model::{
 
 use crate::document::{CommandHistory, DEFAULT_UNDO_CAPACITY};
 use crate::error::AppError;
-use crate::state::{FeatureDeleteScope, StudioState, WorkspaceMode};
+use crate::state::{FeatureDeleteScope, InspectorPanel, StudioState, WorkspaceMode};
 
 const BLOCK_HOLES: &str = concat!(
     "calibr 1\n",
@@ -514,5 +514,48 @@ fn deleted_feature_leaves_no_tree_row_selection_or_body() -> Result<(), AppError
     state.request_feature_delete(FeatureId(1))?;
     assert!(state.features.is_empty());
     assert!(state.rollback_index.is_none());
+    Ok(())
+}
+
+#[test]
+fn delete_closes_edit_feature_inspector_only_for_deleted_feature() -> Result<(), AppError> {
+    let mut state = doc_state(TWO_BOXES)?;
+    select_row(&mut state, 2);
+    state.open_feature_inspector();
+    assert!(matches!(
+        state.inspector,
+        InspectorPanel::FeatureEdit { .. }
+    ));
+
+    state.request_feature_delete(FeatureId(2))?;
+    assert_eq!(state.inspector, InspectorPanel::Hidden);
+
+    state.undo()?;
+    select_row(&mut state, 1);
+    state.open_feature_inspector();
+    assert!(matches!(
+        state.inspector,
+        InspectorPanel::FeatureEdit { .. }
+    ));
+    state.request_feature_delete(FeatureId(2))?;
+    assert!(matches!(
+        state.inspector,
+        InspectorPanel::FeatureEdit { .. }
+    ));
+    Ok(())
+}
+
+#[test]
+fn delete_undo_label_names_the_deleted_feature() -> Result<(), AppError> {
+    let mut state = doc_state(BLOCK_HOLES)?;
+    state.request_feature_delete(FeatureId(1))?;
+    state.confirm_feature_delete()?;
+    assert!(state.undo()?);
+    let toast = state
+        .toast
+        .clone()
+        .map(|(_, text)| text)
+        .unwrap_or_default();
+    assert!(toast.starts_with("Undo: Delete Block"), "{toast}");
     Ok(())
 }

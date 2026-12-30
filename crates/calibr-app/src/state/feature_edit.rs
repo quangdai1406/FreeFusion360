@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use calibr::features::{EvaluatorConfig, evaluate_document, evaluate_document_with_store};
 use calibr::model::{Configuration, CstDocument, CstPatch, FeatureId, ModelError, PatchOp};
 
-use super::StudioState;
 use super::evaluate::sketches_for_doc;
+use super::{InspectorPanel, StudioState};
 use crate::error::AppError;
 
 /// What a confirmed delete removes.
@@ -159,6 +159,14 @@ impl StudioState {
             .features
             .iter()
             .any(|row| row.is_selected && ids.iter().any(|id| id.0 == row.id));
+        let inspector_target = self
+            .features
+            .iter()
+            .find(|row| row.is_selected)
+            .map(|row| row.id)
+            .or_else(|| self.history.doc.features().last().map(|feat| feat.id.0));
+        let inspector_removed =
+            inspector_target.is_some_and(|target| ids.iter().any(|id| id.0 == target));
         self.history.replace_document_undoable(next, label);
         self.copilot.preview_ghost_bodies.clear();
         if let Some(pending) = self.copilot.pending_patch.as_mut() {
@@ -177,6 +185,9 @@ impl StudioState {
         self.pending_feature_delete = None;
         if selected_removed {
             self.selection_label.clear();
+        }
+        if inspector_removed && matches!(self.inspector, InspectorPanel::FeatureEdit { .. }) {
+            self.inspector = InspectorPanel::Hidden;
         }
         Ok(())
     }
@@ -260,7 +271,11 @@ impl StudioState {
             return Ok(());
         };
         let count = pending.ids.len();
-        self.apply_feature_delete(&pending.ids, pending.title.clone())?;
+        let label = match pending.scope {
+            FeatureDeleteScope::Feature(_) => format!("Delete {}", pending.title),
+            FeatureDeleteScope::All => pending.title.clone(),
+        };
+        self.apply_feature_delete(&pending.ids, label)?;
         self.toast = Some((false, format!("Deleted {count} feature(s)")));
         Ok(())
     }
