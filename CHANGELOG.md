@@ -9,7 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- CAM posting in the app now runs the safety gates (lint, gouge, collision, flute length, rapids into stock) before any G-code is shown; a failed gate gives an error and no G-code. Uncut material is not refused: the G-code header and the status carry a warning. A gate that could not run is marked `NOT CHECKED`. Indexed (3+2) output and Python `post` output now carry a `NOT CHECKED` header line.
+- CAM posting in the app now runs the safety gates (lint, gouge, collision, flute length, rapids into stock) before any G-code is shown; a failed gate gives an error and no G-code. Uncut material is not refused: the G-code header and the status carry a warning. Rapids below the stock top that keep the whole tool over the stock and hit no stock are posted with a note; vises and clamps are not checked. A gate that could not run is marked `NOT CHECKED`. Indexed (3+2) output and Python `post` output now carry a `NOT CHECKED` header line.
 
 ### Added
 

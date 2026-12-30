@@ -49,8 +49,7 @@ pub use outline_milling::{
 };
 pub use post::{
     GcodeLintReport, GcodeSummary, PostDialect, add_header_note, lint_gcode_safety,
-    post_process_gcode,
-    post_process_indexed_gcode, post_process_with_template, validate_gcode,
+    post_process_gcode, post_process_indexed_gcode, post_process_with_template, validate_gcode,
 };
 pub use post_template::PostTemplate;
 pub use rapid::{RapidCheck, RapidHit, check_program_rapids, rapid_refusal_lines};
