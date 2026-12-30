@@ -74,6 +74,7 @@ def refused(result, *expect):
 
 def test_compare_reports_each_point(work):
     measured(work, GOOD)
+    (work.parent / "block.calibr").write_text(CUBE)
     out = work / "diff.csv"
 
     result = run(work, "--out", str(out))
@@ -125,6 +126,7 @@ def test_each_sheet_thickness_gets_its_own_estimate(work):
         ("block,male,3,a,0", "measured_mm"),
         ("block,male,3,a,-1.9", "measured_mm"),
         ("block,male,3,a,1_9", "measured_mm"),
+        ("block,male,3,a,\uff11.9", "measured_mm"),
         ('block,male,3,a,"1,9"', "measured_mm"),
         ("block,male,3,a,1.9 mm", "measured_mm"),
         ("block,male,0,a,1.9", "sheet_mm"),
@@ -171,20 +173,25 @@ def test_file_that_is_not_utf8_is_refused(work):
 
 
 def test_excel_bom_line_ends_and_column_order_are_read(work):
-    lines = ["measured_mm,point,sheet_mm,tool_type,part", "1.9,góc,3,Male,block"]
+    lines = ["measured_mm,point,sheet_mm,tool_type,part", '1.9,"góc, ""A""",3,Male,block', "2.0,b,3,male,block", "2.1,b,3,male,block"]
     measured(work, lines, newline="\r\n", encoding="utf-8-sig")
     out = work / "diff.csv"
 
     result = run(work, "--out", str(out))
 
     assert result.returncode == 0, result.stderr
-    assert [(r["part"], r["point"], r["measured_mm"]) for r in table(out)] == [("block", "góc", "1.9")]
+    assert [(r["part"], r["point"], r["measured_mm"]) for r in table(out)] == [
+        ("block", 'góc, "A"', "1.9"),
+        ("block", "b", "2.0"),
+        ("block", "b", "2.1"),
+    ]
 
 
 @pytest.mark.parametrize(
     "old, new, expect",
     [
         ('"25, 25, 0"', '"25,25"', "frame_centre"),
+        ('"25, 25, 0"', '"25,25,0,0"', "frame_centre"),
         ('"25, 25, 0"', '"25,25,nan"', "frame_centre"),
         ('"25, 25, 0"', "25,25,0", "line 3"),
         ('200,150\ntwo', '0,150\ntwo', "frame_width_mm"),
@@ -212,10 +219,13 @@ def test_negative_vector_value_reaches_the_cli_as_a_value(work):
     [
         ("block,female,3,z,1.9", "female tools are not estimated"),
         ("two,male,3,z,1.9", "thickness takes one body"),
+        ("cube,male,3,z,1.9", "cube.calibr"),
     ],
 )
 def test_cli_refusal_reaches_the_user_and_writes_nothing(work, row, expect):
     measured(work, GOOD + [row])
+    if "cube.calibr" in expect:
+        (work / "cube.calibr").unlink()
     out = work / "diff.csv"
     out.write_text("old table")
 
@@ -267,3 +277,16 @@ def test_unusable_program_is_a_plain_error(work, program):
     measured(work, GOOD)
 
     refused(run(work, calibr=program), "calibr")
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["{}", '{"average_thickness_mm": null}', '{"average_thickness_mm": NaN}', '{"average_thickness_mm": "2"}', "[1]"],
+)
+def test_answer_without_a_usable_estimate_is_refused(work, answer):
+    measured(work, GOOD)
+    fake = work / "fake"
+    fake.write_text(f"#!{sys.executable}\nprint({answer!r})\n")
+    fake.chmod(0o755)
+
+    refused(run(work, calibr=str(fake)), "no average thickness")
