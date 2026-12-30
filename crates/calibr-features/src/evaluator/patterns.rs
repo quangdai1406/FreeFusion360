@@ -1,6 +1,6 @@
 //! Linear, circular, and mirror pattern evaluation and selector resolution.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use cadr::brep::{BooleanOp, EvolutionHistory, HoleKind, HoleSpec, OriginFeature};
 use calibr_model::{BodyId, FeatureId};
@@ -362,6 +362,13 @@ fn apply_pattern_bodies(
     cursor_next_id: &mut u64,
     make_pat: impl Fn(&LiveBodySlot, bool, OriginFeature) -> Result<PatternResult, FeatureError>,
 ) -> Result<(), FeatureError> {
+    let mut holds: BTreeMap<BodyId, BTreeSet<BodyId>> = BTreeMap::new();
+    let held = |holds: &BTreeMap<BodyId, BTreeSet<BodyId>>, body: BodyId| {
+        holds
+            .get(&body)
+            .cloned()
+            .unwrap_or_else(|| BTreeSet::from([body]))
+    };
     for (b_idx, &bid) in body_ids.iter().enumerate() {
         let source = working_slots
             .get(&bid)
@@ -374,6 +381,12 @@ fn apply_pattern_bodies(
             _ => FeatureTargetBody::NewBody(bid),
         };
         let merging_into_other = is_merging_into_other(target, bid, working_slots);
+        let merged_into = match target {
+            FeatureTargetBody::MergeInto(tb) if tb != bid && working_slots.contains_key(&tb) => {
+                Some(tb)
+            }
+            _ => None,
+        };
         let step_origin = OriginFeature::new(
             origin.feature_id,
             step_base.saturating_add((b_idx as u32) * 1000),
@@ -395,6 +408,18 @@ fn apply_pattern_bodies(
             pat,
             working_slots,
         )?;
+        let copied = held(&holds, bid);
+        if let Some(tb) = merged_into {
+            let mut merged = held(&holds, tb);
+            if !subtract {
+                merged.extend(copied);
+            }
+            holds.insert(tb, merged);
+        } else {
+            for ub in &out.updated_bodies {
+                holds.insert(ub.id, copied.clone());
+            }
+        }
         for rem_id in &out.removed_bodies {
             working_slots.remove(rem_id);
             combined.updated_bodies.retain(|ub| ub.id != *rem_id);
@@ -435,6 +460,15 @@ fn apply_pattern_bodies(
         }
         combined.emitted_histories.extend(out.emitted_histories);
     }
+    combined.body_sources = combined
+        .updated_bodies
+        .iter()
+        .flat_map(|ub| {
+            held(&holds, ub.id)
+                .into_iter()
+                .map(move |input| (ub.id, input))
+        })
+        .collect();
     Ok(())
 }
 

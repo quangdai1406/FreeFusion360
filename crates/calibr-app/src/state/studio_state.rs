@@ -112,6 +112,8 @@ pub struct StudioState {
     pub cascade_dialog: Option<(String, Vec<String>)>,
     /// Blocked feature ID and active dependent IDs paired with `cascade_dialog` for `Suppress Dependents`.
     pub cascade_blocked_feature: Option<(u64, Vec<u64>)>,
+    /// Feature delete waiting for confirmation in the delete dialog.
+    pub pending_feature_delete: Option<super::PendingFeatureDelete>,
     /// Bottom notification pill `(is_error, message)`.
     pub toast: Option<(bool, String)>,
     /// Zero-based index inside `features` after which the orange `RollbackCursor` bar is drawn.
@@ -444,6 +446,7 @@ impl Default for StudioState {
             startup_modal: false,
             cascade_dialog: None,
             cascade_blocked_feature: None,
+            pending_feature_delete: None,
             toast: None,
             rollback_index: None,
             features: Vec::new(),
