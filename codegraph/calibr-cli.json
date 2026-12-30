@@ -163,18 +163,18 @@
       "file_sha16": "069ba13a16df7b68"
     },
     "calibr-cli::commands::dispatch": {
-      "id": "crates/calibr-cli/src/commands.rs:615",
+      "id": "crates/calibr-cli/src/commands.rs:634",
       "layer": 0,
       "file": "crates/calibr-cli/src/commands.rs",
       "character": "public router: sends a parsed command line to its handler",
-      "what": "Matches the command enum and calls the matching cmd_* function with the parsed arguments. It returns the rendered text, so each command's output goes to stdout in one place.",
+      "what": "Matches the command enum and calls the matching cmd_* function with the parsed arguments. It returns the rendered text, so each command's output goes to stdout in one place. Also routes `finish` to cmd_finish.",
       "why": "Keeps argument parsing and command execution separate, so each handler can be called and tested directly.",
       "ux": "Every `calibr <subcommand>` goes through here.",
       "when": "Called from main and from the engineering commands that re-enter the CLI.",
       "if_broken": "A subcommand runs with the wrong arguments or is silently skipped.",
       "gotchas": "The match is exhaustive over the enum, so a new subcommand that is not wired here fails to compile rather than running nothing.",
       "cases": "14 callers in the graph (test code and command helpers). main calls dispatch directly and that call is not linked.",
-      "file_sha16": "069ba13a16df7b68"
+      "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::engineering::CliBackend::as_str": {
       "id": "crates/calibr-cli/src/engineering.rs:396",
@@ -485,7 +485,7 @@
       "file_sha16": "f9b591834349497e"
     },
     "calibr-cli::manufacturing::CliPostDialect::to_post_dialect": {
-      "id": "crates/calibr-cli/src/manufacturing.rs:46",
+      "id": "crates/calibr-cli/src/manufacturing.rs:51",
       "layer": 0,
       "file": "crates/calibr-cli/src/manufacturing.rs",
       "character": "private mapping: CLI controller flag to the post-processor dialect",
@@ -496,7 +496,7 @@
       "if_broken": "G-code is written for the wrong controller.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_cam).",
-      "file_sha16": "f9b591834349497e"
+      "file_sha16": "411fbf29e1917347"
     },
     "calibr-cli::physics::CliMbdPreset::as_str": {
       "id": "crates/calibr-cli/src/physics.rs:30",
@@ -1281,6 +1281,118 @@
       "gotchas": "None.",
       "cases": "1 caller (build_coin_sorter_scene).",
       "file_sha16": "43c7ee6c531f11b5"
+    },
+    "calibr-cli::finish_cmd::cmd_finish": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:94",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "crate entry: the finish subcommands",
+      "what": "Runs the chosen finishing subcommand.",
+      "why": "One place for later finishing strategies.",
+      "ux": "calibr finish.",
+      "when": "Called from dispatch.",
+      "if_broken": "The command does nothing or the wrong strategy.",
+      "gotchas": "Only raster today.",
+      "cases": "1 caller (dispatch).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::cmd_raster": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:100",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private handler: finish raster",
+      "what": "Loads the tool and the one-body part, builds the program, writes it through the gates and renders the report.",
+      "why": "Makes the library raster finish usable.",
+      "ux": "calibr finish raster.",
+      "when": "Called from cmd_finish.",
+      "if_broken": "A wrong or unchecked NC file.",
+      "gotchas": "No machining value has a default.",
+      "cases": "1 caller (cmd_finish).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::check_args": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:162",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private guard: argument limits",
+      "what": "Refuses a part file name as output, a gouge limit outside 0 to 0.05 mm, and a rapid height that does not post above the stock top.",
+      "why": "A large gouge limit would switch off the gouge gate.",
+      "ux": "Error before any work.",
+      "when": "Called first in cmd_raster.",
+      "if_broken": "A gate can be made useless.",
+      "gotchas": "Other numbers are checked by the finishing library.",
+      "cases": "1 caller (cmd_raster).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::library_tool": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:193",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private loader: one library tool",
+      "what": "Returns the tool with the given id from a tool library file.",
+      "why": "There is no default tool.",
+      "ux": "The --tools and --tool-id flags.",
+      "when": "Called from cmd_raster.",
+      "if_broken": "The wrong cutter is programmed.",
+      "gotchas": "Tool kind is checked by the library strategy.",
+      "cases": "1 caller (cmd_raster).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::raster_program": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:204",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private builder: program and gate limits",
+      "what": "Makes the raster operation, the box stock and the gate settings.",
+      "why": "Keeps what is checked and what is written the same.",
+      "ux": "Refuses a stock top below the part.",
+      "when": "Called from cmd_raster and tests.",
+      "if_broken": "Gates judge the wrong stock.",
+      "gotchas": "Stock is a solid block grown by the tool radius in X and Y.",
+      "cases": "1 caller and 2 tests.",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::check_and_write": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:253",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private gate: the only writer of a finishing program",
+      "what": "Runs the safety gates and the depth rule, adds header notes and writes the file.",
+      "why": "A failed gate must write nothing.",
+      "ux": "Refusal text or the NC file.",
+      "when": "Called from cmd_raster and tests.",
+      "if_broken": "An unsafe NC file is written.",
+      "gotchas": "Uncut material only adds a note.",
+      "cases": "1 caller and 1 test.",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::below_reach": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:299",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private gate: depth below the stock top",
+      "what": "Refuses a cutting tip deeper below the stock top than the flute length or stickout.",
+      "why": "The sampled dexel flute check misses thin and sloped cuts.",
+      "ux": "A flute length refusal.",
+      "when": "Called from check_and_write.",
+      "if_broken": "Shank or holder can hit the block.",
+      "gotchas": "Judges the stock as a solid block, so a tall part needs a long tool.",
+      "cases": "1 caller (check_and_write).",
+      "file_sha16": "48a9e7251f67ce83"
+    },
+    "calibr-cli::finish_cmd::refusals": {
+      "id": "crates/calibr-cli/src/finish_cmd.rs:324",
+      "layer": 2,
+      "file": "crates/calibr-cli/src/finish_cmd.rs",
+      "character": "private policy: which gate results stop the write",
+      "what": "Lists every failed or unchecked gate except uncut material.",
+      "why": "One policy for the command.",
+      "ux": "Refusal text.",
+      "when": "Called from check_and_write and a test.",
+      "if_broken": "A failed gate is ignored.",
+      "gotchas": "Uncut material cannot be judged on curved molds.",
+      "cases": "1 caller and 1 test.",
+      "file_sha16": "48a9e7251f67ce83"
     }
   }
 }
