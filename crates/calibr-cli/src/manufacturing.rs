@@ -48,7 +48,7 @@ pub enum CliPostDialect {
 }
 
 impl CliPostDialect {
-    const fn to_post_dialect(self) -> PostDialect {
+    pub(crate) const fn to_post_dialect(self) -> PostDialect {
         match self {
             Self::Fanuc => PostDialect::Fanuc,
             Self::Haas => PostDialect::Haas,

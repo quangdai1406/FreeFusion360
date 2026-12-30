@@ -173,7 +173,7 @@ pub(crate) fn cmd_forming(command: FormingCommand) -> Result<String, CliError> {
 }
 
 /// Evaluates a `.calibr`, `.step` or `.stp` part that has at least one body and no open surface.
-fn solid_bodies(input: &Path) -> Result<PartEvaluation, CliError> {
+pub(crate) fn solid_bodies(input: &Path) -> Result<PartEvaluation, CliError> {
     if !step_io::is_step_path(input) && !step_io::is_calibr_path(input) {
         return Err(CliError::InvalidArgs(format!(
             "input `{}` must end in .calibr, .step or .stp",
