@@ -13,6 +13,7 @@ use crate::ids::{
 };
 
 mod curvature;
+mod solved;
 use curvature::{CurvatureExpr, curvature_joint, spline_end};
 
 /// Geometric or dimensional constraint applied within a [`Sketch2d`].
@@ -1299,6 +1300,7 @@ pub struct CompiledSketchSystem {
     seg_spans: BTreeMap<SketchSegmentId, SegmentVarSpan>,
     nurbs_templates: BTreeMap<SketchSegmentId, NurbsWritebackTemplate>,
     polygon_sides: BTreeMap<SketchSegmentId, u32>,
+    row_weights: Vec<f64>,
 }
 
 impl CompiledSketchSystem {
@@ -1496,6 +1498,7 @@ impl CompiledSketchSystem {
             seg_spans,
             nurbs_templates,
             polygon_sides,
+            row_weights: Vec::new(),
         })
     }
 
@@ -1563,11 +1566,12 @@ impl CompiledSketchSystem {
 
         for (local_row, &eq_idx) in eq_indices.iter().enumerate() {
             let res = self.equations[eq_idx].eval_into(vars, &mut row_buf);
-            r_vec.push(res);
+            let weight = self.row_weights.get(eq_idx).copied().unwrap_or(1.0);
+            r_vec.push(res * weight);
             let row_offset = local_row * n_sub;
             for &(global_col, coeff) in &row_buf {
                 if let Some(local_col) = global_to_local.get(global_col).copied().flatten() {
-                    j_flat[row_offset + local_col] += coeff;
+                    j_flat[row_offset + local_col] += coeff * weight;
                 }
             }
         }
