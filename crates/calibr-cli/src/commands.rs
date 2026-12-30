@@ -38,6 +38,7 @@ use crate::engineering::{
     CliBackend, CliBoundaryAxis, CliBuildAxis, CliDrawingStandard, CliFeaStudy, CliLoadDir,
     CliPreconditioner, cmd_dfm, cmd_draw, cmd_fea, cmd_mcp,
 };
+use crate::finish_cmd::{FinishCommand, cmd_finish};
 use crate::forming_cmd::{FormingCommand, cmd_forming};
 use crate::manufacturing::{CliAccelKind, CliPostDialect, cmd_accel, cmd_cam};
 use crate::physics::{CliCfdMode, CliMbdPreset, CliMbdSolver, cmd_cfd, cmd_mbd};
@@ -68,6 +69,12 @@ pub enum Command {
         input: PathBuf,
         /// Output `.step` or `.stp` file.
         output: PathBuf,
+    },
+    /// Surface finishing programs, written only after the safety gates.
+    Finish {
+        /// Finishing subcommand.
+        #[command(subcommand)]
+        command: FinishCommand,
     },
     /// Forming tool scaling, draft check and average sheet thickness estimate.
     Forming {
@@ -627,6 +634,7 @@ pub struct HealReport {
 pub fn dispatch(cli: Cli) -> Result<String, CliError> {
     step_io::refuse_output_is_input(&cli.command)?;
     match cli.command {
+        Command::Finish { command } => cmd_finish(command),
         Command::Forming { command } => cmd_forming(command),
         Command::New { path, units, name } => cmd_new(&path, units, &name),
         Command::Regen {
