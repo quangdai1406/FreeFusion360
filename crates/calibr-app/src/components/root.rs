@@ -17,6 +17,7 @@ use dioxus_native::winit::keyboard::{Key, ModifiersState, NamedKey};
 use dioxus_native::winit::monitor::MonitorHandle;
 use dioxus_native::winit::window::{Theme as WinitTheme, Window};
 
+use crate::components::feature_delete_dialog::FeatureDeleteDialog;
 use crate::components::icons::CadIcon;
 use crate::components::inspector::Inspector;
 use crate::components::modals::AppModals;
@@ -1763,6 +1764,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                 StatusBar {}
             }
             AppModals {}
+            FeatureDeleteDialog {}
             ShellOverlayPortal {}
             if show_start_hub {
                 StartHub {}
@@ -2153,6 +2155,7 @@ fn GlobalShortcutsHost() -> Element {
                         || app.material_library_modal.open
                         || app.design_table_modal.open
                         || app.cascade_dialog.is_some()
+                        || app.pending_feature_delete.is_some()
                         || app.startup_modal
                         || matches!(
                             app.inspector,
@@ -2191,6 +2194,7 @@ fn GlobalShortcutsHost() -> Element {
                             || app.material_library_modal.open
                             || app.design_table_modal.open
                             || app.cascade_dialog.is_some()
+                            || app.pending_feature_delete.is_some()
                             || matches!(
                                 app.inspector,
                                 crate::state::InspectorPanel::ExportModal { .. }
@@ -2212,6 +2216,14 @@ fn GlobalShortcutsHost() -> Element {
                     {
                         let mut app = state.write();
                         if app.in_sketch_session() && app.delete_selected_sketch_items() {
+                            sync_bridge(&bridge.read(), &app);
+                            if let Some(ref slice) = viewport_live {
+                                slice.reset_from_state(&app);
+                            }
+                        } else if matches!(key_event.logical_key, Key::Named(NamedKey::Delete)) {
+                            if let Err(err) = app.delete_selected_feature_key() {
+                                app.toast = Some((true, format!("{err}")));
+                            }
                             sync_bridge(&bridge.read(), &app);
                             if let Some(ref slice) = viewport_live {
                                 slice.reset_from_state(&app);
