@@ -52,7 +52,8 @@ pub(super) fn gated_post(
     notes.extend(uncut_warning(&report));
     if low_rapids_cleared {
         notes.push(
-            "NOTE: rapids below the stock top stay over the stock and hit nothing".to_owned(),
+            "NOTE: low rapids stay inside the stock and hit no stock. Vise and clamps not checked"
+                .to_owned(),
         );
     }
     let not_checked = unchecked_gates(&report);
@@ -85,18 +86,24 @@ fn only_low_rapids(report: &SafetyGateReport) -> bool {
         && !report.rapids_unchecked
 }
 
-/// `true` when every rapid that ends below the stock top starts and ends over the stock, so it
-/// cannot cross a vise or clamp beside the stock.
+/// `true` when every rapid that ends below the stock top starts and ends over the stock with the
+/// whole tool, and every drilled hole is over the stock, so none can reach beside it.
 fn rapids_stay_over_stock(program: &CamProgram) -> Result<bool, String> {
     let (smin, smax) = program.stock.bounds_mm().map_err(|e| e.to_string())?;
-    let over = |p: [f64; 3]| (0..2).all(|i| p[i] >= smin[i] - 1.0e-6 && p[i] <= smax[i] + 1.0e-6);
     Ok(program.operations.iter().all(|op| {
+        let radius = op.tool.diameter_mm / 2.0 - 1.0e-6;
+        let over =
+            |p: [f64; 3]| (0..2).all(|i| p[i] - radius >= smin[i] && p[i] + radius <= smax[i]);
         let mut last: Option<[f64; 3]> = None;
         op.moves.iter().all(|step| {
             let target = step.target();
-            let clear = !matches!(step, ToolMove::Rapid { .. })
-                || target[2] >= smax[2] - 1.0e-6
-                || (over(target) && last.is_some_and(over));
+            let clear = match step {
+                ToolMove::Rapid { .. } => {
+                    target[2] >= smax[2] - 1.0e-6 || (over(target) && last.is_some_and(over))
+                }
+                ToolMove::DrillCycle { .. } => over(target),
+                ToolMove::Linear { .. } | ToolMove::ArcCw { .. } | ToolMove::ArcCcw { .. } => true,
+            };
             last = Some(target);
             clear
         })

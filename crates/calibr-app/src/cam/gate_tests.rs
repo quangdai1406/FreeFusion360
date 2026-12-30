@@ -116,6 +116,18 @@ fn app_post_warns_when_material_is_left() -> Result<(), AppError> {
 }
 
 #[test]
+fn a_dialect_change_after_a_refusal_keeps_the_reason() -> Result<(), AppError> {
+    let mut state = plate_with(&[CamOpKind::Contour2d])?;
+    state.generate_cam_workbench_program()?;
+    state.cam.gate_refusal = Some("Safety gates failed, no G-code: test".to_owned());
+    state.post_process_cam_dialect(PostDialect::Haas)?;
+    assert_no_gcode(&state);
+    let reason = state.cam.post_block_reason().unwrap_or_default();
+    assert!(reason.contains("Safety gates failed"), "{reason}");
+    Ok(())
+}
+
+#[test]
 fn app_post_marks_a_gate_that_did_not_run() -> Result<(), AppError> {
     let mut state = clean_plate()?;
     let target = surface(&state)?;

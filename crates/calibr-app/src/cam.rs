@@ -1783,8 +1783,12 @@ impl StudioState {
         self.cam.gcode_text.clear();
         self.cam.gcode_summary = None;
         self.cam.gcode_lint = None;
-        self.cam.gate_refusal = None;
+        let earlier = self.cam.gate_refusal.take();
         if let Some(reason) = self.cam.post_block_reason() {
+            if self.cam.dexel_grid.is_none() {
+                self.cam.gate_refusal = earlier;
+            }
+            let reason = self.cam.post_block_reason().unwrap_or(reason);
             self.cam.status = Some(reason.clone());
             self.toast = Some((true, reason));
             return Ok(());
