@@ -10,7 +10,6 @@ use calibr_axp::{ActivityPhase, ActorKind};
 use super::{
     DocumentSessionSnapshot, DocumentTabEntry, DocumentTabSummary, InspectorPanel,
     PendingCloseAction, SketchSessionState, StudioState, WorkspaceMode, WorkspaceProfile,
-    palette_items_for_profile,
 };
 use crate::document::CommandHistory;
 use crate::error::AppError;
@@ -658,13 +657,12 @@ impl StudioState {
 
     /// Toggles the `Ctrl+K` command palette overlay with commands prioritized for `active_profile`.
     pub fn toggle_command_palette(&mut self) {
+        self.key_capture = None;
+        self.key_conflict = None;
         if self.command_palette.is_some() {
             self.command_palette = None;
         } else {
-            self.command_palette = Some((
-                String::new(),
-                palette_items_for_profile(self.active_profile),
-            ));
+            self.command_palette = Some((String::new(), self.palette_items()));
         }
     }
 

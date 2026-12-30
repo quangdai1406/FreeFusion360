@@ -14,6 +14,7 @@ mod empty_import;
 #[cfg(not(target_arch = "wasm32"))]
 mod export_check;
 mod io;
+mod keys;
 mod mesh_open;
 mod motion_contacts;
 mod motion_limits;

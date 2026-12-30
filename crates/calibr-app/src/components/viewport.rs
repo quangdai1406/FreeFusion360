@@ -20,10 +20,12 @@ use dioxus_native::prelude::*;
 use dioxus_native::winit::window::Window;
 use dioxus_native::{CustomWidgetAttr, NodeHandle};
 
+use crate::commands;
 use crate::components::assistant::CopilotDrawer;
 use crate::components::icons::{BrandMark, CadIcon, CadIconSvg};
 use crate::components::root::{
-    LiveMountedNodes, ViewportInputFocus, finish_save_and_pending_close, register_mounted_node,
+    LiveMountedNodes, LowerPanelOpenSignal, PreferencesOpenSignal, ViewportInputFocus,
+    finish_save_and_pending_close, register_mounted_node, run_pending_window_action,
     trigger_save_document,
 };
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
@@ -238,6 +240,10 @@ pub fn Viewport() -> Element {
     let mut popup_drag: Signal<Option<PopupDragState>> = use_context_provider(|| Signal::new(None));
     let vp_focus = try_consume_context::<Signal<Option<ViewportInputFocus>>>();
     let window_ctx = try_consume_context::<Arc<dyn Window>>();
+    let prefs_ctx = try_consume_context::<PreferencesOpenSignal>();
+    let lower_ctx = try_consume_context::<LowerPanelOpenSignal>();
+    let palette_window = window_ctx.clone();
+    let palette_live = viewport_live.clone();
     let has_window = window_ctx.is_some();
     let mut live_gizmo_dim_label: Signal<Option<String>> = use_signal(|| None);
 
@@ -246,6 +252,24 @@ pub fn Viewport() -> Element {
         CustomWidgetAttr::new(widget)
     });
 
+    let fit_title = state.read().command_title("fit_view", "Fit View");
+    let (capture_label, conflict_text) = {
+        let app = state.read();
+        let capture = if app.key_capture_pending() {
+            app.key_capture
+                .as_deref()
+                .and_then(commands::find_by_id)
+                .map(|cmd| cmd.label.to_owned())
+        } else {
+            None
+        };
+        let conflict = app.key_conflict.as_ref().map(|conflict| {
+            let target = commands::find_by_id(&conflict.command).map_or("", |cmd| cmd.label);
+            let other = commands::find_by_id(&conflict.other).map_or("", |cmd| cmd.label);
+            (conflict.chord.clone(), target.to_owned(), other.to_owned())
+        });
+        (capture, conflict)
+    };
     let (
         shading,
         projection,
@@ -961,7 +985,7 @@ pub fn Viewport() -> Element {
                                 button {
                                     id: "hud.fit",
                                     class: "viewport-hud-icon-btn",
-                                    title: "Fit View (F)",
+                                    title: fit_title.clone(),
                                     onmounted: move |evt| {
                                         register_mounted_node(
                                             mounted_nodes,
@@ -1682,6 +1706,7 @@ pub fn Viewport() -> Element {
                             r#type: "text",
                             placeholder: "Type a CAD command...",
                             value: "{query}",
+                            readonly: capture_label.is_some(),
                             onfocus: move |_| {
                                 state.write().text_input_focused = true;
                                 if let Some(mut focus) = vp_focus {
@@ -1700,6 +1725,10 @@ pub fn Viewport() -> Element {
                                 state.write().filter_command_palette(&evt.value());
                             },
                             onkeydown: move |evt: KeyboardEvent| {
+                                if state.peek().key_capture_pending() {
+                                    evt.prevent_default();
+                                    return;
+                                }
                                 if has_window {
                                     return;
                                 }
@@ -1725,6 +1754,14 @@ pub fn Viewport() -> Element {
                                             }
                                             sync_bridge(&bridge.read(), &app);
                                         }
+                                        run_pending_window_action(
+                                            state,
+                                            bridge,
+                                            Some(&palette_live),
+                                            palette_window.as_ref(),
+                                            prefs_ctx,
+                                            lower_ctx,
+                                        );
                                     }
                                     KbKey::Named(KbNamedKey::Escape) => {
                                         evt.prevent_default();
@@ -1741,23 +1778,61 @@ pub fn Viewport() -> Element {
                         }
                         span { class: "kbd-chip", "Esc" }
                     }
+                    if let Some(label) = capture_label.clone() {
+                        div { class: "palette-capture",
+                            "Press a key for {label}…  (Esc cancels, Delete clears)"
+                        }
+                    }
+                    if let Some((chord, target, other)) = conflict_text.clone() {
+                        div { class: "palette-conflict",
+                            span { "{chord} runs {other} now. Move {chord} to {target}?" }
+                            button {
+                                class: "palette-conflict-move",
+                                onclick: move |_| {
+                                    state.write().move_key_conflict();
+                                },
+                                "Move"
+                            }
+                            button {
+                                class: "palette-conflict-cancel",
+                                onclick: move |_| {
+                                    state.write().cancel_key_capture();
+                                },
+                                "Cancel"
+                            }
+                        }
+                    }
                     div { class: "palette-list",
                         for (idx, (label, shortcut, icon)) in items.iter().enumerate() {
-                            button {
+                            div {
                                 key: "pal-{idx}-{label}",
+                                class: "palette-row",
+                            button {
                                 class: if idx == 0 { "palette-item first" } else { "palette-item" },
                                 onclick: {
                                     let cmd_label = label.clone();
+                                    let live = palette_live.clone();
+                                    let win = palette_window.clone();
                                     move |_| {
-                                        let mut app = state.write();
-                                        if let Err(err) = app.dispatch_human_action(
-                                            &calibr_axp::StudioAction::PaletteExecute {
-                                                label: cmd_label.clone(),
-                                            },
-                                        ) {
-                                            app.toast = Some((true, format!("{err}")));
+                                        {
+                                            let mut app = state.write();
+                                            if let Err(err) = app.dispatch_human_action(
+                                                &calibr_axp::StudioAction::PaletteExecute {
+                                                    label: cmd_label.clone(),
+                                                },
+                                            ) {
+                                                app.toast = Some((true, format!("{err}")));
+                                            }
+                                            sync_bridge(&bridge.read(), &app);
                                         }
-                                        sync_bridge(&bridge.read(), &app);
+                                        run_pending_window_action(
+                                            state,
+                                            bridge,
+                                            Some(&live),
+                                            win.as_ref(),
+                                            prefs_ctx,
+                                            lower_ctx,
+                                        );
                                     }
                                 },
                                 div { class: "palette-item-left",
@@ -1768,7 +1843,29 @@ pub fn Viewport() -> Element {
                                     span { class: "kbd-chip", "{shortcut}" }
                                 }
                             }
+                            button {
+                                class: "palette-assign",
+                                title: "Assign a key to this command",
+                                onclick: {
+                                    let assign_label = label.clone();
+                                    move |evt| {
+                                        evt.stop_propagation();
+                                        if let Some(cmd) = commands::find_by_label(&assign_label) {
+                                            state.write().begin_key_capture(cmd.id);
+                                        }
+                                    }
+                                },
+                                "⌨"
+                            }
+                            }
                         }
+                    }
+                    button {
+                        class: "palette-reset-keys",
+                        onclick: move |_| {
+                            state.write().reset_command_keys();
+                        },
+                        "Reset all keys"
                     }
                 }
                 }

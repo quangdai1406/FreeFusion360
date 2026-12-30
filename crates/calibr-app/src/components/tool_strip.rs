@@ -335,6 +335,32 @@ const VIZ_TOOLS: &[&[ToolSpec]] = &[
 
 /// Returns the profile-filtered tool groups for `profile` and `mode`.
 ///
+/// Every toolbar button descriptor in every profile and workspace, in table order.
+#[must_use]
+pub fn all_toolbar_specs() -> Vec<ToolSpec> {
+    let mut out: Vec<ToolSpec> = Vec::new();
+    for groups in [
+        MESH_TOOLS,
+        DIRECT_TOOLS,
+        MAKER_TOOLS,
+        DRAFTING_2D_TOOLS,
+        SIM_CAM_TOOLS,
+        VIZ_TOOLS,
+    ] {
+        out.extend(groups.iter().flat_map(|g| g.iter()).copied());
+    }
+    out.extend(EXTRA_COMPAT_TOOLS.iter().copied());
+    for mode in WorkspaceMode::ALL {
+        out.extend(
+            tools_for_workspace(mode)
+                .iter()
+                .flat_map(|g| g.iter())
+                .copied(),
+        );
+    }
+    out
+}
+
 /// Non-`Part` workspace tabs always take precedence over non-MCAD profiles so switching to
 /// `Sketch`, `Surface`, `Assembly`, `Drawing`, `SheetMetal`, `Sim`, `Inspect`, or `Render`
 /// displays that workspace's dedicated tools.

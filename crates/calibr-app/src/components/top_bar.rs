@@ -12,6 +12,7 @@ use calibr_axp::StudioAction;
 use dioxus_native::prelude::*;
 use dioxus_native::winit::window::{Theme as WinitTheme, Window};
 
+use crate::commands::{self, FILE_MENU};
 use crate::components::icons::{BrandMark, CadIcon, CadIconSvg};
 use crate::components::root::{
     LiveMountedNodes, PreferencesOpenSignal, register_mounted_node, trigger_close_document_tab,
@@ -24,11 +25,6 @@ use crate::components::widgets::{
 use crate::settings::{ThemePreference, UI_ZOOM_PRESETS, nav_preset_slug, parse_nav_preset};
 use crate::state::{DocumentTabSummary, StudioState, ViewportLiveSlice};
 use crate::viewport_bridge::{SharedViewportBridge, sync_bridge};
-
-#[cfg(target_os = "macos")]
-const SEARCH_SHORTCUT_CHIP: &str = "⌃K";
-#[cfg(not(target_os = "macos"))]
-const SEARCH_SHORTCUT_CHIP: &str = "Ctrl K";
 
 const FILE_MENU_FALLBACK_RECT: [f32; 4] = [12.0, 8.0, 92.0, 32.0];
 
@@ -154,17 +150,23 @@ pub fn TopBar() -> Element {
         LifecycleState::Obsolete => ("OBSOLETE", "lifecycle-badge lifecycle-obsolete"),
     };
 
-    let mut file_menu_options = vec![
-        SelectOption::new("home", "Home / Start Hub").with_semantic_id("topbar.home"),
-        SelectOption::new("new", "New Document").with_hint("Ctrl+N"),
-        SelectOption::new("open", "Open...").with_hint("Ctrl+O"),
-        SelectOption::new("save", "Save").with_hint("Ctrl+S"),
-        SelectOption::new("save_as", "Save As...").with_hint("Ctrl+Shift+S"),
-        SelectOption::new("import", "Import...").with_hint("Ctrl+I"),
-        SelectOption::new("export", "Export...").with_hint("Ctrl+Shift+E"),
-        SelectOption::new("close", "Close").with_hint("Ctrl+W"),
-        SelectOption::new("__recent_header", "Recent").with_disabled(true),
-    ];
+    let mut file_menu_options: Vec<SelectOption> = FILE_MENU
+        .iter()
+        .map(|(choice, text, command_id)| {
+            let mut opt = SelectOption::new(*choice, *text);
+            let hint = state.read().key_hint(command_id);
+            if !hint.is_empty() {
+                opt = opt.with_hint(hint);
+            }
+            match *choice {
+                "home" => opt.with_semantic_id("topbar.home"),
+                "preferences" => opt.with_semantic_id("topbar.preferences"),
+                _ => opt,
+            }
+        })
+        .collect();
+    file_menu_options.push(SelectOption::new("__recent_header", "Recent").with_disabled(true));
+    let search_chip = commands::chip_text(&state.read().key_hint("search"));
     if recent_files.is_empty() {
         file_menu_options
             .push(SelectOption::new("__recent_empty", "No recent files").with_disabled(true));
@@ -180,12 +182,6 @@ pub fn TopBar() -> Element {
             file_menu_options.push(opt);
         }
     }
-    file_menu_options.push(
-        SelectOption::new("preferences", "Preferences...")
-            .with_semantic_id("topbar.preferences")
-            .with_hint("Ctrl+,"),
-    );
-
     let file_menu_select = {
         let live = viewport_live.clone();
         let win = os_window.clone();
@@ -553,7 +549,7 @@ pub fn TopBar() -> Element {
                     },
                     CadIconSvg { icon: CadIcon::Search, size: 12 }
                     span { class: "cmd-trigger-label", "Search commands" }
-                    span { class: "kbd-chip", "{SEARCH_SHORTCUT_CHIP}" }
+                    span { class: "kbd-chip", "{search_chip}" }
                 }
                 button {
                     id: "topbar.assistant",

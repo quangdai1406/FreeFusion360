@@ -1911,6 +1911,41 @@
   gap: 8px;
 }
 
+.palette-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.palette-row > .palette-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.palette-assign,
+.palette-reset-keys,
+.palette-conflict-move,
+.palette-conflict-cancel {
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  font-size: var(--text-13);
+  background-color: transparent;
+  border: 1px solid var(--border-strong);
+}
+
+.palette-capture,
+.palette-conflict {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--text-13);
+  color: var(--text-secondary);
+}
+
 .tooltip-card {
   position: absolute;
   top: 58px;
@@ -7295,6 +7330,10 @@
 .assistant-hdr-btn,
 .assistant-composer-icon,
 .browser-cancel-btn,
+.palette-assign,
+.palette-conflict-cancel,
+.palette-conflict-move,
+.palette-reset-keys,
 .tool-btn.tool-cancel-sketch,
 .tool-strip .tool-btn.tool-cancel-sketch,
 .tool-strip.sketch-ribbon .tool-btn.tool-cancel-sketch {
@@ -7526,6 +7565,10 @@
 .icon-btn:focus,
 .material-list-row:focus,
 .palette-item:focus,
+.palette-assign:focus,
+.palette-conflict-cancel:focus,
+.palette-conflict-move:focus,
+.palette-reset-keys:focus,
 .rail-item:focus,
 .seg-btn:focus,
 .shell-overlay-item:focus,

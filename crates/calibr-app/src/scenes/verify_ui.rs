@@ -84,7 +84,7 @@ pub(super) fn shot_b03_palette_tooltip(
     state.tooltip = Some((
         CadIcon::Fillet,
         CadIcon::Fillet.label().to_string(),
-        CadIcon::Fillet.shortcut().to_string(),
+        state.icon_shortcut(CadIcon::Fillet),
         CadIcon::Fillet.description().to_string(),
     ));
 

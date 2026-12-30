@@ -161,6 +161,14 @@ pub(super) fn state_render_digests(
     let _ = serde_json::to_writer(&mut w, &state.inspector);
     let _ = serde_json::to_writer(&mut w, &state.toast);
     let _ = serde_json::to_writer(&mut w, &state.command_palette);
+    let _ = serde_json::to_writer(&mut w, &state.key_capture);
+    let _ = serde_json::to_writer(
+        &mut w,
+        &state
+            .key_conflict
+            .as_ref()
+            .map(|c| (&c.command, &c.chord, &c.other)),
+    );
     let _ = serde_json::to_writer(&mut w, &state.cascade_dialog);
     let _ = serde_json::to_writer(&mut w, &state.cascade_blocked_feature);
     let _ = serde_json::to_writer(&mut w, &state.rollback_index);

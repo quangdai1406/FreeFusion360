@@ -2950,3 +2950,20 @@ fn ui_insert_part_renders_fastener_2d_3d_catalog_preview() -> Result<(), Box<dyn
 
     Ok(())
 }
+
+#[test]
+fn redraw_digest_changes_with_key_capture_and_conflict() {
+    let mut state = StudioState {
+        automation_enabled: true,
+        ..StudioState::blank()
+    };
+    let rect = [0, 0, 800, 600];
+    state.toggle_command_palette();
+    let idle = state_render_digests(&state, rect);
+    state.begin_key_capture("fit_view");
+    let capturing = state_render_digests(&state, rect);
+    assert_ne!(idle, capturing);
+    state.capture_key("F");
+    let conflict = state_render_digests(&state, rect);
+    assert_ne!(capturing, conflict);
+}

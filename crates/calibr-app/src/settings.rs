@@ -636,6 +636,8 @@ pub struct StudioPreferences {
     pub ui_zoom_percent: u16,
     /// Inverts scroll-wheel zoom direction when `true` (default `false`: scroll up zooms in).
     pub invert_scroll_zoom: bool,
+    /// Keys chosen by the user per command id; an empty list means the command has no key.
+    pub command_keys: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -658,6 +660,8 @@ struct StudioPreferencesSerde {
     ui_zoom_percent: u16,
     #[serde(default)]
     invert_scroll_zoom: bool,
+    #[serde(default)]
+    command_keys: serde_json::Value,
 }
 
 impl<'de> Deserialize<'de> for StudioPreferences {
@@ -681,6 +685,7 @@ impl<'de> Deserialize<'de> for StudioPreferences {
             window: raw.window,
             ui_zoom_percent: raw.ui_zoom_percent,
             invert_scroll_zoom: raw.invert_scroll_zoom,
+            command_keys: crate::commands::parse_saved_bindings(&raw.command_keys),
         })
     }
 }
@@ -696,6 +701,7 @@ impl Default for StudioPreferences {
             window: None,
             ui_zoom_percent: default_ui_zoom_percent(),
             invert_scroll_zoom: false,
+            command_keys: BTreeMap::new(),
         }
     }
 }

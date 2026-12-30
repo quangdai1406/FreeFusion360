@@ -1,14 +1,20 @@
 //! `StudioState` command palette actions and palette item tables.
 
+use std::collections::BTreeMap;
+
 use cadr::brep::{Profile2d, ProfileSegment2d};
 use calibr::view::FeaPlotMode;
+use calibr_axp::StudioAction;
 
 use super::{
     CommandPaletteItem, FeatureBuilderKind, InspectorPanel, SimBrowserSelection,
     SimCollectorTarget, SimSetupTab, StudioState, ToolSetupKind, WorkspaceMode, WorkspaceProfile,
 };
+use crate::commands::{self, KeyAction};
 use crate::components::icons::CadIcon;
 use crate::error::AppError;
+
+const ZOOM_STEP: f64 = 120.0;
 
 fn palette_aliases_for_label(label: &str) -> &'static [&'static str] {
     match label {
@@ -58,17 +64,55 @@ impl StudioState {
 
     /// Filters the open `Ctrl+K` command palette list by `query`.
     pub fn filter_command_palette(&mut self, query: &str) {
-        let ranked = palette_items_for_profile(self.active_profile);
+        let ranked = self.palette_items();
         let q = query.trim().to_ascii_lowercase();
         let filtered = if q.is_empty() {
             ranked
         } else {
             ranked
                 .into_iter()
-                .filter(|(label, shortcut, _)| palette_item_matches_query(label, shortcut, &q))
+                .filter(|(label, shortcut, _)| {
+                    palette_item_matches_query(label, shortcut, &q)
+                        || commands::find_by_label(label).is_some_and(|cmd| {
+                            cmd.words.iter().any(|word| word.contains(q.as_str()))
+                        })
+                })
                 .collect()
         };
         self.command_palette = Some((query.to_string(), filtered));
+    }
+
+    /// Command palette entries for the active profile with the saved key overrides applied.
+    #[must_use]
+    pub fn palette_items(&self) -> Vec<CommandPaletteItem> {
+        palette_items_with(
+            self.active_profile,
+            &self.copilot.settings.studio.command_keys,
+        )
+    }
+
+    /// Runs a toolbar button by label when it is shown in the current workspace.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AppError`] when the button is hidden here or its action fails.
+    pub fn run_toolbar_entry(
+        &mut self,
+        label: &'static str,
+        icon: CadIcon,
+    ) -> Result<(), AppError> {
+        if !crate::components::tool_strip::visible_tool_labels_for_state(self).contains(&label) {
+            return Err(AppError::Cli(format!(
+                "'{label}' is not available in the {} workspace",
+                self.workspace.label()
+            )));
+        }
+        crate::components::tool_strip::execute_toolbar_action(self, label, icon)
+    }
+
+    /// Takes the window-layer command that search or a key asked for, if any.
+    pub fn take_window_action(&mut self) -> Option<commands::WindowAction> {
+        self.pending_window.take()
     }
 
     /// Executes a `Ctrl+K` palette command by label or canonical ID, closing the palette.
@@ -79,7 +123,82 @@ impl StudioState {
     pub fn execute_palette_command(&mut self, cmd_id: &str) -> Result<String, AppError> {
         let key = cmd_id.trim().to_ascii_lowercase();
         self.command_palette = None;
+        if let Some(cmd) = commands::find_by_label_in(cmd_id, self.active_profile) {
+            match cmd.action {
+                KeyAction::Window(action) => {
+                    self.pending_window = Some(action);
+                    return Ok(cmd.label.to_owned());
+                }
+                KeyAction::Standard(view) => {
+                    self.dispatch_human_action(&StudioAction::ViewStandard {
+                        view: view.to_owned(),
+                    })?;
+                    return Ok(cmd.label.to_owned());
+                }
+                KeyAction::Workspace(digit) => {
+                    if let Some(mode) = WorkspaceMode::from_digit(digit) {
+                        self.set_workspace(mode);
+                    }
+                    return Ok(cmd.label.to_owned());
+                }
+                _ => {}
+            }
+        }
         match key.as_str() {
+            "start hub" => {
+                let action = if self.show_start_hub {
+                    StudioAction::HubDismiss
+                } else {
+                    StudioAction::HubOpen
+                };
+                self.dispatch_human_action(&action)?;
+                Ok("Start Hub".to_string())
+            }
+            "export document" => {
+                self.open_export_modal();
+                Ok("Export Document".to_string())
+            }
+            "zoom in" => {
+                self.zoom_wheel(ZOOM_STEP, 0.0, 0.0);
+                Ok("Zoom In".to_string())
+            }
+            "zoom out" => {
+                self.zoom_wheel(-ZOOM_STEP, 0.0, 0.0);
+                Ok("Zoom Out".to_string())
+            }
+            "fit view" | "fit" => {
+                let _ = self.dispatch_human_action(&StudioAction::ViewFit);
+                Ok("Fit View".to_string())
+            }
+            "toggle projection" | "projection" => {
+                self.dispatch_human_action(&StudioAction::ViewProjectionToggle)?;
+                Ok("Toggle Projection".to_string())
+            }
+            "undo" => {
+                let _ = self.undo()?;
+                Ok("Undo".to_string())
+            }
+            "redo" => {
+                let _ = self.redo()?;
+                Ok("Redo".to_string())
+            }
+            "command search" => {
+                self.toggle_command_palette();
+                Ok("Command Search".to_string())
+            }
+            "toggle feature inspector" => {
+                self.toggle_feature_inspector();
+                Ok("Toggle Feature Inspector".to_string())
+            }
+            "toggle assistant" => {
+                self.toggle_copilot();
+                self.assistant_save_popup_geometry();
+                Ok("Toggle Assistant".to_string())
+            }
+            "dimension box" => {
+                self.open_dim_hud();
+                Ok("Dimension Box".to_string())
+            }
             "extrude boss" | "extrude" => {
                 self.open_feature_builder(FeatureBuilderKind::Extrude);
                 Ok("Extrude Boss".to_string())
@@ -275,7 +394,16 @@ impl StudioState {
                 self.open_export_modal();
                 Ok("Export STEP / Mesh".to_string())
             }
-            _ => Err(AppError::Cli(format!("unknown palette command '{cmd_id}'"))),
+            _ => match commands::find_by_label_in(cmd_id, self.active_profile) {
+                Some(cmd) => match cmd.action {
+                    KeyAction::Toolbar(label) => {
+                        self.run_toolbar_entry(label, cmd.icon)?;
+                        Ok(cmd.label.to_owned())
+                    }
+                    _ => Err(AppError::Cli(format!("unknown palette command '{cmd_id}'"))),
+                },
+                None => Err(AppError::Cli(format!("unknown palette command '{cmd_id}'"))),
+            },
         }
     }
 }
@@ -349,200 +477,30 @@ pub fn default_palette_items() -> Vec<CommandPaletteItem> {
     palette_items_for_profile(WorkspaceProfile::Mcad)
 }
 
-/// Returns `Ctrl+K` command palette entries prioritized for `profile`.
+/// Returns `Ctrl+K` command palette entries for `profile` with the default keys.
 #[must_use]
 pub fn palette_items_for_profile(profile: WorkspaceProfile) -> Vec<CommandPaletteItem> {
-    let mut items = match profile {
-        WorkspaceProfile::Mcad => vec![
-            (
-                "Extrude Boss".to_string(),
-                "E".to_string(),
-                CadIcon::Extrude,
-            ),
-            (
-                "Cut Extrude".to_string(),
-                "Shift+E".to_string(),
-                CadIcon::CutExtrude,
-            ),
-            ("Fillet Edges".to_string(), "F".to_string(), CadIcon::Fillet),
-            (
-                "Chamfer Edges".to_string(),
-                "C".to_string(),
-                CadIcon::Chamfer,
-            ),
-            (
-                "Measure Distance".to_string(),
-                "M".to_string(),
-                CadIcon::Measure,
-            ),
-            (
-                "Section Plane".to_string(),
-                "X".to_string(),
-                CadIcon::Section,
-            ),
-        ],
-        WorkspaceProfile::Direct => vec![
-            ("Extrude".to_string(), "E".to_string(), CadIcon::Extrude),
-            (
-                "Bevel / Fillet".to_string(),
-                "B".to_string(),
-                CadIcon::Fillet,
-            ),
-            ("Chamfer".to_string(), "C".to_string(), CadIcon::Chamfer),
-            (
-                "Offset Face".to_string(),
-                "O".to_string(),
-                CadIcon::OffsetFace,
-            ),
-            ("Boolean".to_string(), "Q".to_string(), CadIcon::CutExtrude),
-            ("Knife Imprint".to_string(), "K".to_string(), CadIcon::Trim),
-            (
-                "Replace Face".to_string(),
-                "".to_string(),
-                CadIcon::MoveFace,
-            ),
-            (
-                "Delete Face + Heal".to_string(),
-                "X".to_string(),
-                CadIcon::DeleteFace,
-            ),
-            (
-                "Move / Draft Face".to_string(),
-                "".to_string(),
-                CadIcon::MoveFace,
-            ),
-        ],
-        WorkspaceProfile::Maker => vec![
-            (
-                "Add Box Primitive".to_string(),
-                "".to_string(),
-                CadIcon::Cube,
-            ),
-            (
-                "Toggle Solid / Hole".to_string(),
-                "H".to_string(),
-                CadIcon::CutExtrude,
-            ),
-            (
-                "Group Selection".to_string(),
-                "Ctrl+G".to_string(),
-                CadIcon::Layers,
-            ),
-            (
-                "Drop to Workplane".to_string(),
-                "D".to_string(),
-                CadIcon::MoveFace,
-            ),
-            (
-                "Quick Dimensions HUD".to_string(),
-                "N".to_string(),
-                CadIcon::Measure,
-            ),
-        ],
-        WorkspaceProfile::Drafting2d => vec![
-            ("2D Line".to_string(), "LINE".to_string(), CadIcon::Line),
-            (
-                "2D Circle".to_string(),
-                "CIRCLE".to_string(),
-                CadIcon::Circle,
-            ),
-            (
-                "2D Offset".to_string(),
-                "OFFSET".to_string(),
-                CadIcon::Offset2d,
-            ),
-            ("2D Trim".to_string(), "TRIM".to_string(), CadIcon::Trim),
-            (
-                "Toggle OSNAP".to_string(),
-                "F3".to_string(),
-                CadIcon::Constraint,
-            ),
-            (
-                "Toggle ORTHO".to_string(),
-                "F8".to_string(),
-                CadIcon::Measure,
-            ),
-        ],
-        WorkspaceProfile::SimCam => vec![
-            (
-                "Generate FEA Mesh".to_string(),
-                "".to_string(),
-                CadIcon::Sim,
-            ),
-            (
-                "Simulation Supports".to_string(),
-                "".to_string(),
-                CadIcon::Support,
-            ),
-            (
-                "Apply Structural Load".to_string(),
-                "".to_string(),
-                CadIcon::Load,
-            ),
-            (
-                "Simulation Run Study".to_string(),
-                "".to_string(),
-                CadIcon::Play,
-            ),
-            (
-                "Simulation Results".to_string(),
-                "".to_string(),
-                CadIcon::Chart,
-            ),
-            (
-                "Simulation Design Study".to_string(),
-                "".to_string(),
-                CadIcon::Sim,
-            ),
-        ],
-        WorkspaceProfile::Viz => vec![
-            (
-                "Zebra Stripes".to_string(),
-                "".to_string(),
-                CadIcon::Inspect,
-            ),
-            (
-                "Section Plane".to_string(),
-                "X".to_string(),
-                CadIcon::Section,
-            ),
-            ("Toggle Theme".to_string(), "".to_string(), CadIcon::Sun),
-        ],
-    };
+    palette_items_with(profile, &BTreeMap::new())
+}
 
-    items.push(("Toggle Zen Mode".to_string(), "Z".to_string(), CadIcon::Zen));
-    items.push((
-        "Export STEP / Mesh".to_string(),
-        "Ctrl+Shift+E".to_string(),
-        CadIcon::Export,
-    ));
-    items.push((
-        "Cycle Interface Size".to_string(),
-        "".to_string(),
-        CadIcon::Zen,
-    ));
-    for pct in crate::settings::UI_ZOOM_PRESETS {
-        items.push((
-            format!("Interface Size: {pct}%"),
-            "".to_string(),
-            CadIcon::Zen,
-        ));
-    }
-    for (label, icon) in [
-        ("Simulation Supports", CadIcon::Support),
-        ("Simulation Run Study", CadIcon::Play),
-        ("Simulation Results", CadIcon::Chart),
-        ("Simulation Design Study", CadIcon::Sim),
-        ("Inspect Ergonomics", CadIcon::Inspect),
-        ("Manufacturing Additive Preflight", CadIcon::Manufacturing),
-        ("Motion Sync Mates", CadIcon::Motion),
-        ("Manufacturing NC Program", CadIcon::Code),
-    ] {
-        if !items.iter().any(|(existing, _, _)| existing == label) {
-            items.push((label.to_string(), String::new(), icon));
-        }
-    }
-    items
+/// Returns `Ctrl+K` command palette entries for `profile` with saved key overrides applied.
+#[must_use]
+pub fn palette_items_with(
+    profile: WorkspaceProfile,
+    overrides: &BTreeMap<String, Vec<String>>,
+) -> Vec<CommandPaletteItem> {
+    let bindings = commands::resolve_bindings(overrides);
+    commands::all()
+        .iter()
+        .filter(|cmd| commands::valid_in(cmd, profile))
+        .map(|cmd| {
+            let keys = bindings
+                .get(cmd.id)
+                .map(|keys| keys.join(" / "))
+                .unwrap_or_default();
+            (cmd.label.to_owned(), keys, cmd.icon)
+        })
+        .collect()
 }
 
 #[cfg(test)]
