@@ -1,8 +1,8 @@
-//! Refusals for profiles whose outline crosses itself or another loop.
+//! Refusals for profiles whose outline crosses itself or whose loops cross or touch.
 
 use calibr_sketch::{
-    SimpleLoop, Sketch2d, loops_cross, polygon_crosses_itself, polygon_touches_itself,
-    sketch_has_crossing_chain,
+    SimpleLoop, Sketch2d, loops_cross, loops_touch, polygon_crosses_itself, polygon_touches_itself,
+    sketch_has_crossing_chain, sketch_has_touching_hole,
 };
 
 use crate::error::FeatureError;
@@ -18,6 +18,16 @@ pub(crate) fn refuse_crossing_sketch(name: &str, sketch: &Sketch2d) -> Result<()
     if sketch_has_crossing_chain(sketch)? {
         return Err(invalid(format!(
             "sketch `{name}` has a self-intersecting closed chain"
+        )));
+    }
+    Ok(())
+}
+
+/// Refuses a drawn sketch holding a hole that touches its outline or another hole.
+pub(super) fn refuse_touching_sketch(name: &str, sketch: &Sketch2d) -> Result<(), FeatureError> {
+    if sketch_has_touching_hole(sketch)? {
+        return Err(invalid(format!(
+            "sketch `{name}` has a hole that touches the outline or another hole"
         )));
     }
     Ok(())
@@ -52,7 +62,7 @@ fn inline_loop(source: &ProfileSource) -> Option<SimpleLoop> {
     }
 }
 
-/// Refuses inline outlines that touch themselves and hole loops that cross another loop.
+/// Refuses inline outlines that touch themselves and hole loops that cross or touch another loop.
 pub(super) fn refuse_crossing_inline(source: &ProfileSource) -> Result<(), FeatureError> {
     match source {
         ProfileSource::Polygon { points_uv_mm, .. } => {
@@ -82,15 +92,18 @@ pub(super) fn refuse_crossing_inline(source: &ProfileSource) -> Result<(), Featu
                     }
                 };
                 for (index, other) in loops.iter().enumerate() {
+                    let what = if index == 0 {
+                        "the outer boundary"
+                    } else {
+                        "another hole"
+                    };
                     if loops_cross(other, &next)? {
-                        let what = if index == 0 {
-                            "the outer boundary"
-                        } else {
-                            "another hole"
-                        };
                         return Err(invalid(format!(
                             "profile hole is self-intersecting: it crosses {what}"
                         )));
+                    }
+                    if loops_touch(other, &next)? {
+                        return Err(invalid(format!("profile hole touches {what}")));
                     }
                 }
                 loops.push(next);

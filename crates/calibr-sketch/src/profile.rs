@@ -168,15 +168,91 @@ pub fn extract_profiles(sketch: &Sketch2d) -> Result<Vec<ExtractedProfile>, Sket
         .collect())
 }
 
-fn extract_profiles_with_sources(
+/// Reports whether a traced face passes twice through one point, so that its boundary touches itself.
+pub(crate) fn has_pinched_face(sketch: &Sketch2d) -> Result<bool, SketchError> {
+    if sketch.segments.values().all(|s| s.is_construction) {
+        return Ok(false);
+    }
+    for face in planar_loops(sketch, &BTreeSet::new())?.traced {
+        let mut starts = Vec::with_capacity(face.len());
+        for (seg, _) in &face {
+            starts.push(seg.start_point()?);
+        }
+        starts.sort_by(|a, b| a[0].total_cmp(&b[0]).then_with(|| a[1].total_cmp(&b[1])));
+        let repeated = starts.iter().enumerate().any(|(i, &p)| {
+            starts[i + 1..]
+                .iter()
+                .take_while(|q| q[0] - p[0] <= SNAP_TOL)
+                .any(|&q| dist2(p, q) <= SNAP_TOL)
+        });
+        if repeated && sampled_area(&face)? > MIN_FACE_AREA {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn sampled_area(face: &SourcedLoop) -> Result<f64, SketchError> {
+    let mut points = Vec::new();
+    for (seg, _) in face {
+        points.extend(sample_loop_chords(seg)?);
+    }
+    let twice = points
+        .iter()
+        .zip(points.iter().cycle().skip(1))
+        .map(|(a, b)| a[0] * b[1] - a[1] * b[0])
+        .sum::<f64>();
+    Ok(0.5 * twice)
+}
+
+/// Outer boundary and area of every face traced from the segments that are not in `skip`.
+pub(crate) fn faces_without(
     sketch: &Sketch2d,
-) -> Result<Vec<(ExtractedProfile, BTreeSet<SketchSegmentId>)>, SketchError> {
+    skip: &BTreeSet<SketchSegmentId>,
+) -> Result<Vec<(f64, Vec<SketchSegmentKind>)>, SketchError> {
+    let loops = match planar_loops(sketch, skip) {
+        Ok(loops) => loops,
+        Err(SketchError::NoClosedProfile) => return Ok(Vec::new()),
+        Err(e) => return Err(e),
+    };
+    let isolated = loops.isolated.into_iter().map(|l| (l, true));
+    let traced = loops.traced.into_iter().map(|l| (l, false));
+    let mut faces = Vec::new();
+    for (face, alone) in isolated.chain(traced) {
+        let mut area = sampled_area(&face)?;
+        if alone {
+            area = area.abs();
+        }
+        if area > MIN_FACE_AREA {
+            let boundary = face
+                .iter()
+                .map(|(seg, _)| profile_segment_to_sketch_kind(seg))
+                .collect::<Result<Vec<_>, _>>()?;
+            faces.push((area, boundary));
+        }
+    }
+    Ok(faces)
+}
+
+type SourcedLoop = Vec<(ProfileSegment2d, SketchSegmentId)>;
+
+struct PlanarLoops {
+    isolated: Vec<SourcedLoop>,
+    traced: Vec<SourcedLoop>,
+    max_seg_id: u32,
+    dup_sources: BTreeMap<SketchSegmentId, Vec<SketchSegmentId>>,
+}
+
+fn planar_loops(
+    sketch: &Sketch2d,
+    skip: &BTreeSet<SketchSegmentId>,
+) -> Result<PlanarLoops, SketchError> {
     let mut active_segs: Vec<(SketchSegmentId, SketchSegmentKind)> = Vec::new();
     let mut max_seg_id: u32 = 0;
 
     for (&sid, seg) in &sketch.segments {
         max_seg_id = max_seg_id.max(sid.0);
-        if seg.is_construction {
+        if seg.is_construction || skip.contains(&sid) {
             continue;
         }
         seg.kind.validate()?;
@@ -382,8 +458,23 @@ fn extract_profiles_with_sources(
 
     prune_dangling_tails(vertices.len(), &mut undirected_edges);
 
-    let mut raw_loops = isolated_loops;
-    let traced = trace_planar_faces(&vertices, &undirected_edges)?;
+    Ok(PlanarLoops {
+        isolated: isolated_loops,
+        traced: trace_planar_faces(&vertices, &undirected_edges)?,
+        max_seg_id,
+        dup_sources,
+    })
+}
+
+fn extract_profiles_with_sources(
+    sketch: &Sketch2d,
+) -> Result<Vec<(ExtractedProfile, BTreeSet<SketchSegmentId>)>, SketchError> {
+    let PlanarLoops {
+        isolated: mut raw_loops,
+        traced,
+        max_seg_id,
+        dup_sources,
+    } = planar_loops(sketch, &BTreeSet::new())?;
     raw_loops.extend(traced);
 
     let mut next_fresh_id = max_seg_id.saturating_add(1);
@@ -706,7 +797,7 @@ fn nurbs_aabb(nc: &NurbsCurve2d) -> [f64; 4] {
     }
 }
 
-fn segment_aabb(kind: &SketchSegmentKind) -> ([f64; 2], [f64; 2]) {
+pub(crate) fn segment_aabb(kind: &SketchSegmentKind) -> ([f64; 2], [f64; 2]) {
     match kind {
         SketchSegmentKind::Line { start, end } => (
             [start[0].min(end[0]), start[1].min(end[1])],
@@ -833,7 +924,9 @@ fn aabb_overlaps_2d(a: ([f64; 2], [f64; 2]), b: ([f64; 2], [f64; 2]), pad: f64) 
         && b.0[1] <= a.1[1] + pad
 }
 
-fn collect_spatial_grid_pairs(aabbs: &[([f64; 2], [f64; 2])]) -> BTreeSet<(usize, usize)> {
+pub(crate) fn collect_spatial_grid_pairs(
+    aabbs: &[([f64; 2], [f64; 2])],
+) -> BTreeSet<(usize, usize)> {
     let n = aabbs.len();
     let mut pairs = BTreeSet::new();
     if n < 2 {

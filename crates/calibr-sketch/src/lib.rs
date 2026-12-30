@@ -40,8 +40,8 @@ pub use profile::{
 pub use projection::{ProjectedEdgeRef, project_brep_edge, update_projected_edges};
 pub use scribble::fit_scribble_nurbs;
 pub use simple::{
-    SimpleLoop, loops_cross, polygon_crosses_itself, polygon_touches_itself,
-    sketch_has_crossing_chain,
+    SimpleLoop, loops_cross, loops_touch, polygon_crosses_itself, polygon_touches_itself,
+    sketch_has_crossing_chain, sketch_has_touching_hole,
 };
 pub use snap::{OsnapConfig, OsnapKind, SnapCandidate, snap_cursor_2d};
 pub use solver::{
