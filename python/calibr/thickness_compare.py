@@ -24,9 +24,12 @@ OUTPUT_COLUMNS = MEASURED_COLUMNS + ("estimate_mm", "difference_mm")
 NUMBER = re.compile(r"[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?")
 NOTE = (
     "The estimate is one average for the whole part, not the thickness at the point. "
-    "It is not compared with real parts. difference_mm = measured_mm - estimate_mm. "
+    "The estimate method itself is not yet validated. difference_mm = measured_mm - estimate_mm. "
     "All values are in mm."
 )
+
+
+CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 
 
 class CompareError(Exception):
@@ -63,6 +66,8 @@ def read_rows(path, columns):
         for name in columns:
             if not values[name]:
                 raise CompareError(f"{where}: {name} is missing")
+            if CONTROL.search(values[name]):
+                raise CompareError(f"{where}: {name} has a line break or control character")
         rows.append((where, values))
     if not rows:
         raise CompareError(f"{path} has no data rows")

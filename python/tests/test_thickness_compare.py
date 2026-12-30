@@ -94,6 +94,7 @@ def test_compare_reports_each_point(work):
         )
     assert "largest difference: 0.297196 mm at part 'block', point 'b'" in result.stdout
     assert "average for the whole part" in result.stdout
+    assert "not compared with real parts" not in result.stdout
 
 
 def test_largest_difference_keeps_its_sign(work):
@@ -158,6 +159,7 @@ def test_compare_refuses_a_bad_value(work, row, column):
         ([line.replace(",", ";") for line in GOOD], "columns"),
         (GOOD + ['block,male,3,"a,1.9'], "line"),
         (GOOD + ["Block,male,3,a,1.9"], "'Block'"),
+        (GOOD + ['block,male,3,"a,1.9', 'x",2.0'], "line break"),
     ],
 )
 def test_bad_measured_file_is_refused(work, lines, expect):
@@ -196,6 +198,7 @@ def test_excel_bom_line_ends_and_column_order_are_read(work):
         ('"25, 25, 0"', "25,25,0", "line 3"),
         ('200,150\ntwo', '0,150\ntwo', "frame_width_mm"),
         ("two,two.calibr", "cube,two.calibr", "'cube'"),
+        ("cube.calibr", "cu\x00be.calibr", "control character"),
     ],
 )
 def test_bad_parts_file_is_refused(work, old, new, expect):
