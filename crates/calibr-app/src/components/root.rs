@@ -18,13 +18,13 @@ use dioxus_native::winit::monitor::MonitorHandle;
 use dioxus_native::winit::window::{Theme as WinitTheme, Window};
 
 use crate::components::feature_delete_dialog::FeatureDeleteDialog;
-use crate::components::icons::CadIcon;
 use crate::components::inspector::Inspector;
+use crate::components::key_dispatch::{KeyEffect, KeyFocus, Shortcut, run_shortcut, shortcut_for};
 use crate::components::modals::AppModals;
 use crate::components::sidebar::Sidebar;
 use crate::components::start_hub::StartHub;
 use crate::components::status_bar::StatusBar;
-use crate::components::tool_strip::{ToolStrip, execute_toolbar_action};
+use crate::components::tool_strip::ToolStrip;
 use crate::components::top_bar::TopBar;
 use crate::components::viewport::{Viewport, dispatch_open_file};
 use crate::components::widgets::{
@@ -2143,8 +2143,6 @@ fn GlobalShortcutsHost() -> Element {
                     return;
                 }
                 let mods = *modifiers.read();
-                let ctrl = mods.control_key() || mods.meta_key();
-                let alt = mods.alt_key();
                 let shift = mods.shift_key();
                 let (input_focused, has_blocking_modal, palette_open) = {
                     let app = state.read();
@@ -2316,274 +2314,70 @@ fn GlobalShortcutsHost() -> Element {
                             sync_bridge(&bridge.read(), &app);
                         }
                     }
-                    Key::Character(ch)
-                        if !input_focused
-                            && !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && ch.eq_ignore_ascii_case("z") =>
-                    {
-                        let mut app = state.write();
-                        if let Err(err) = app.undo() {
-                            app.toast = Some((true, format!("Undo failed: {err}")));
-                        }
-                        sync_bridge(&bridge.read(), &app);
-                        if let Some(ref slice) = viewport_live {
-                            slice.reset_from_state(&app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !input_focused
-                            && !has_blocking_modal
-                            && ((ctrl && ch.eq_ignore_ascii_case("y"))
-                                || (ctrl && shift && ch.eq_ignore_ascii_case("z"))) =>
-                    {
-                        let mut app = state.write();
-                        if let Err(err) = app.redo() {
-                            app.toast = Some((true, format!("Redo failed: {err}")));
-                        }
-                        sync_bridge(&bridge.read(), &app);
-                        if let Some(ref slice) = viewport_live {
-                            slice.reset_from_state(&app);
-                        }
-                    }
-                    Key::Character(ch) if !has_blocking_modal && ctrl && ch == "1" => {
-                        let mut app = state.write();
-                        app.toggle_feature_inspector();
-                        sync_bridge(&bridge.read(), &app);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && ch.eq_ignore_ascii_case("o") =>
-                    {
-                        trigger_open_file(state, bridge);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && !shift && !alt && ch == "," =>
-                    {
-                        if let Some(mut prefs) = prefs_open {
-                            let next = !*prefs.0.read();
-                            prefs.0.set(next);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("n") =>
-                    {
-                        trigger_new_document_tab(state, bridge, viewport_live.as_ref());
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("s") =>
-                    {
-                        trigger_save_document(
-                            state,
-                            bridge,
-                            viewport_live.as_ref(),
-                            win_for_events.as_ref(),
-                            false,
-                        );
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("s") =>
-                    {
-                        trigger_save_document(
-                            state,
-                            bridge,
-                            viewport_live.as_ref(),
-                            win_for_events.as_ref(),
-                            true,
-                        );
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("i") =>
-                    {
-                        trigger_import_file(state, bridge);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("w") =>
-                    {
-                        trigger_close_document_tab(state, bridge, viewport_live.as_ref(), None);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && shift && ch.eq_ignore_ascii_case("e") =>
-                    {
-                        state.write().open_export_modal();
-                    }
-                    Key::Named(NamedKey::F3) if !input_focused && !has_blocking_modal => {
-                        state.write().toggle_osnap();
-                    }
-                    Key::Named(NamedKey::F8) if !input_focused && !has_blocking_modal => {
-                        state.write().toggle_ortho();
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && ch.eq_ignore_ascii_case("g") =>
-                    {
-                        let mut app = state.write();
-                        if let Err(err) = app.group_maker_selection() {
-                            app.toast = Some((true, format!("Group failed: {err}")));
-                        }
-                        sync_bridge(&bridge.read(), &app);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && shift && ch.eq_ignore_ascii_case("a") =>
-                    {
-                        let mut app = state.write();
-                        app.toggle_copilot();
-                        app.assistant_save_popup_geometry();
-                    }
-                    Key::Character(ch)
-                        if (!has_blocking_modal || palette_open)
-                            && ctrl
-                            && ch.eq_ignore_ascii_case("k") =>
-                    {
-                        state.write().toggle_command_palette();
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && ch.eq_ignore_ascii_case("j") =>
-                    {
-                        if let Some(mut lp) = lower_panel_toggle {
-                            let job_key = active_background_job_key(&state.peek());
-                            lp.toggle_for_job(job_key);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !alt
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("o") =>
-                    {
-                        let mut app = state.write();
-                        if app.active_profile == WorkspaceProfile::Direct {
-                            app.active_tool = Some(CadIcon::OffsetFace);
-                            app.start_direct_edit();
-                            sync_bridge(&bridge.read(), &app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !alt
-                            && !input_focused
-                            && !has_blocking_modal
-                            && matches!(
-                                ch.as_bytes(),
-                                [b'e'
-                                    | b'E'
-                                    | b'b'
-                                    | b'B'
-                                    | b'f'
-                                    | b'F'
-                                    | b'c'
-                                    | b'C'
-                                    | b'q'
-                                    | b'Q'
-                                    | b'x'
-                                    | b'X'
-                                    | b'k'
-                                    | b'K']
-                            ) =>
-                    {
-                        let mut app = state.write();
-                        if let Some((label, icon)) =
-                            match_toolbar_shortcut(ch.as_str(), app.active_profile)
-                        {
-                            if let Err(err) = execute_toolbar_action(&mut app, label, icon) {
-                                app.toast = Some((true, format!("{err}")));
-                            }
-                            sync_bridge(&bridge.read(), &app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("h") =>
-                    {
-                        let mut app = state.write();
-                        if app.active_profile == WorkspaceProfile::Maker {
-                            if let Err(err) = app.toggle_active_body_hole_role() {
-                                app.toast = Some((true, format!("Role toggle failed: {err}")));
-                            }
-                            sync_bridge(&bridge.read(), &app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("d") =>
-                    {
-                        let mut app = state.write();
-                        if app.active_profile == WorkspaceProfile::Maker {
-                            if let Err(err) = app.drop_to_workplane() {
-                                app.toast = Some((true, format!("Drop failed: {err}")));
-                            }
-                            sync_bridge(&bridge.read(), &app);
-                        } else {
-                            app.open_dim_hud();
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("n") =>
-                    {
-                        state.write().open_dim_hud();
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("z") =>
-                    {
-                        let mut app = state.write();
-                        app.toggle_zen_mode();
-                        sync_bridge(&bridge.read(), &app);
-                        if let Some(ref slice) = viewport_live {
-                            slice.reset_from_state(&app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl && !input_focused && !has_blocking_modal && ch.len() == 1 =>
-                    {
-                        if let Some(byte) = ch.bytes().next()
-                            && (b'1'..=b'9').contains(&byte)
-                            && let Some(mode) = WorkspaceMode::from_digit(byte - b'0')
-                        {
-                            let mut app = state.write();
-                            app.set_workspace(mode);
-                            sync_bridge(&bridge.read(), &app);
-                            if let Some(ref slice) = viewport_live {
-                                slice.reset_from_state(&app);
+                    _ => {
+                        let focus = KeyFocus {
+                            input_focused,
+                            blocking_modal: has_blocking_modal,
+                            palette_open,
+                        };
+                        if let Some(shortcut) = shortcut_for(&key_event.logical_key, mods, focus) {
+                            let shell = {
+                                let mut app = state.write();
+                                match run_shortcut(&mut app, shortcut) {
+                                    KeyEffect::None => None,
+                                    KeyEffect::Sync => {
+                                        sync_bridge(&bridge.read(), &app);
+                                        None
+                                    }
+                                    KeyEffect::SyncLive => {
+                                        sync_bridge(&bridge.read(), &app);
+                                        if let Some(ref slice) = viewport_live {
+                                            slice.reset_from_state(&app);
+                                        }
+                                        None
+                                    }
+                                    KeyEffect::Shell(shell) => Some(shell),
+                                }
+                            };
+                            match shell {
+                                Some(Shortcut::OpenFile) => trigger_open_file(state, bridge),
+                                Some(Shortcut::Preferences) => {
+                                    if let Some(mut prefs) = prefs_open {
+                                        let next = !*prefs.0.read();
+                                        prefs.0.set(next);
+                                    }
+                                }
+                                Some(Shortcut::NewTab) => {
+                                    trigger_new_document_tab(state, bridge, viewport_live.as_ref());
+                                }
+                                Some(Shortcut::Save { save_as }) => {
+                                    trigger_save_document(
+                                        state,
+                                        bridge,
+                                        viewport_live.as_ref(),
+                                        win_for_events.as_ref(),
+                                        save_as,
+                                    );
+                                }
+                                Some(Shortcut::Import) => trigger_import_file(state, bridge),
+                                Some(Shortcut::CloseTab) => {
+                                    trigger_close_document_tab(
+                                        state,
+                                        bridge,
+                                        viewport_live.as_ref(),
+                                        None,
+                                    );
+                                }
+                                Some(Shortcut::LowerPanel) => {
+                                    if let Some(mut lp) = lower_panel_toggle {
+                                        let job_key = active_background_job_key(&state.peek());
+                                        lp.toggle_for_job(job_key);
+                                    }
+                                }
+                                _ => {}
                             }
                         }
                     }
-                    _ => {}
                 }
             }
             _ => {}
@@ -2597,23 +2391,6 @@ const fn winit_theme_to_mode(theme: WinitTheme) -> ThemeMode {
     match theme {
         WinitTheme::Light => ThemeMode::Light,
         WinitTheme::Dark => ThemeMode::Dark,
-    }
-}
-
-fn match_toolbar_shortcut(ch: &str, profile: WorkspaceProfile) -> Option<(&'static str, CadIcon)> {
-    match (ch.as_bytes(), profile) {
-        ([b'e' | b'E'], WorkspaceProfile::Direct | WorkspaceProfile::Mcad) => {
-            Some(("Extrude", CadIcon::Extrude))
-        }
-        ([b'b' | b'B'], WorkspaceProfile::Direct) => Some(("Bevel", CadIcon::Fillet)),
-        ([b'f' | b'F'], WorkspaceProfile::Mcad) => Some(("Fillet", CadIcon::Fillet)),
-        ([b'c' | b'C'], WorkspaceProfile::Direct | WorkspaceProfile::Mcad) => {
-            Some(("Chamfer", CadIcon::Chamfer))
-        }
-        ([b'q' | b'Q'], WorkspaceProfile::Direct) => Some(("Boolean", CadIcon::CutExtrude)),
-        ([b'x' | b'X'], WorkspaceProfile::Direct) => Some(("Delete + Heal", CadIcon::DeleteFace)),
-        ([b'k' | b'K'], WorkspaceProfile::Direct) => Some(("Knife", CadIcon::Trim)),
-        _ => None,
     }
 }
 
