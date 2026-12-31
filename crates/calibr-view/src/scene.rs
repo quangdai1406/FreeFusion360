@@ -966,6 +966,28 @@ impl CadScene {
         self.add_mesh(id, name, mesh, material, false)
     }
 
+    /// Inserts closed solid `solid_id` as body `id`, falling back to a rough preview of its faces.
+    ///
+    /// Returns the warning that names the mesh error when only the preview could be shown.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ViewError`] when neither the exact mesh nor the preview can be built.
+    pub fn add_solid_or_preview(
+        &mut self,
+        id: BodyId,
+        name: impl Into<String>,
+        model: &BrepModel,
+        solid_id: SolidId,
+        lod: TessellationLod,
+        material: DisplayMaterial,
+    ) -> Result<Option<String>, ViewError> {
+        let name = name.into();
+        let (mesh, warning) = tessellate_solid_or_preview(model, solid_id, lod, &name)?;
+        self.add_mesh(id, name, mesh, material, false)?;
+        Ok(warning)
+    }
+
     /// Tessellates an open B-Rep `shell_id` inside `model` at `lod`, extracts all boundary edges
     /// with `incident_tris == 1` into `open_boundary_edges`, and marks `is_open_surface: true`.
     pub fn add_shell(
@@ -1097,6 +1119,39 @@ fn detect_open_boundary_edges(mesh: &TessellatedMesh) -> Vec<([f64; 3], [f64; 3]
         }
     }
     out
+}
+
+/// Tessellates closed solid `solid_id`, or previews its outer shell face by face when that fails.
+///
+/// The second value is `None` for an exact mesh. For a preview it is a warning that names
+/// `body_name` and the mesh error, so a caller never shows the preview without saying so.
+///
+/// # Errors
+///
+/// Returns the exact mesh error when the solid has no outer shell or the preview also fails.
+pub fn tessellate_solid_or_preview(
+    model: &BrepModel,
+    solid_id: SolidId,
+    lod: TessellationLod,
+    body_name: &str,
+) -> Result<(TessellatedMesh, Option<String>), ViewError> {
+    let err = match model.tessellate_solid(solid_id, lod) {
+        Ok(mesh) => return Ok((mesh, None)),
+        Err(err) => err,
+    };
+    let preview = model
+        .solids
+        .get(solid_id)
+        .map(|solid| tessellate_open_shell(model, solid.outer_shell, lod));
+    match preview {
+        Some(Ok(mesh)) if !mesh.welded_triangles.is_empty() => Ok((
+            mesh,
+            Some(format!(
+                "body '{body_name}' could not be meshed ({err}); a rough preview of its faces is shown"
+            )),
+        )),
+        _ => Err(err.into()),
+    }
 }
 
 fn tessellate_open_shell(

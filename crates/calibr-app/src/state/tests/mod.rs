@@ -32,4 +32,5 @@ mod step;
 #[cfg(not(target_arch = "wasm32"))]
 mod step_warnings;
 mod support;
+mod unmeshed_step;
 mod volume_warning;

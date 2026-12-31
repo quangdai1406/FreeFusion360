@@ -21,6 +21,7 @@ use crate::outline::outer_loop_position;
 use crate::p21::{P21Entity, P21File, P21Value, parse_p21};
 
 mod mapped;
+mod pole_frame;
 use mapped::{MappedUse, instance_counts};
 
 /// Imports an ISO 10303-21 STEP AP214/AP242 string into a [`StepDocument`].
@@ -272,6 +273,8 @@ impl<'a> Importer<'a> {
                 let to_mm = prefix_mul * 1000.0;
                 let kind = if (to_mm - 1000.0).abs() <= 1e-9 {
                     StepLengthUnit::Metre
+                } else if (to_mm - 10.0).abs() <= 1e-9 {
+                    StepLengthUnit::Centimetre
                 } else {
                     StepLengthUnit::Millimetre
                 };
@@ -936,6 +939,19 @@ impl<'a> Importer<'a> {
             });
         }
 
+        let surface = match pole_frame::reframe_pole_sphere(&self.model, &surface, &decoded_bounds)
+        {
+            Some(reframed) => {
+                for ce in decoded_bounds
+                    .iter_mut()
+                    .flat_map(|(_, ces)| ces.iter_mut())
+                {
+                    ce.2 = None;
+                }
+                reframed
+            }
+            None => surface,
+        };
         let outer_pos = outer_loop_position(&self.model, &surface, &decoded_bounds);
 
         let outer_edges = decoded_bounds.swap_remove(outer_pos).1;
