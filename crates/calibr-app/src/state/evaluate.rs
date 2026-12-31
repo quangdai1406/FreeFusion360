@@ -167,15 +167,24 @@ impl StudioState {
                     TessellationLod::Fine,
                     mat,
                 )?;
-            } else if let Some(warning) = self.scene.add_solid_or_preview(
-                bid,
-                body_state.name.clone(),
-                &body_state.solid.model,
-                body_state.solid.solid,
-                TessellationLod::Fine,
-                mat,
-            )? {
-                mesh_warnings.push(warning);
+            } else if imported_only(&self.history.doc, bid) {
+                mesh_warnings.extend(self.scene.add_solid_or_preview(
+                    bid,
+                    body_state.name.clone(),
+                    &body_state.solid.model,
+                    body_state.solid.solid,
+                    TessellationLod::Fine,
+                    mat,
+                )?);
+            } else {
+                self.scene.add_solid(
+                    bid,
+                    body_state.name.clone(),
+                    &body_state.solid.model,
+                    body_state.solid.solid,
+                    TessellationLod::Fine,
+                    mat,
+                )?;
             }
             if let Some(sb) = self.scene.bodies.get_mut(&bid) {
                 sb.visible = visible;
@@ -296,6 +305,16 @@ impl StudioState {
         }
         Ok(stats)
     }
+}
+
+/// Whether every feature of body `bid` in `doc` is a file import, so a failed mesh may be previewed.
+///
+/// A body changed by any modeling feature keeps the mesh error, so an edit never turns into a
+/// silent preview.
+pub(super) fn imported_only(doc: &CstDocument, bid: BodyId) -> bool {
+    let features = doc.features();
+    let mut own = features.iter().filter(|f| f.body == Some(bid)).peekable();
+    own.peek().is_some() && own.all(|f| f.kind == "import")
 }
 
 pub(crate) fn quote_cst_string(s: &str) -> String {

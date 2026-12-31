@@ -180,3 +180,24 @@ fn imports_never_skip_a_failed_mesh_without_a_warning() {
         "only the DXF, SVG and IGES paths may skip a failed mesh"
     );
 }
+
+#[test]
+fn only_a_body_made_by_an_import_alone_may_be_previewed() -> Result<(), AppError> {
+    use calibr::features::step_file::{Opened, open_step};
+    use calibr::model::{BodyId, CstDocument};
+
+    use crate::state::evaluate::imported_only;
+
+    let Opened::GeometryOnly { doc, .. } = open_step(BLOCK)? else {
+        return Err(AppError::Cli(
+            "block must open as geometry only".to_string(),
+        ));
+    };
+    assert!(imported_only(&doc, BodyId(1)));
+    assert!(!imported_only(&doc, BodyId(2)));
+    let modeled = CstDocument::parse(
+        "calibr 1\nunits mm\nlifecycle in_work\nbody 1 \"A\"\nfeature 1 cylinder \"Cyl\" body=1 {\n    plane = xy\n    center = [0 mm, 0 mm]\n    radius = 5 mm\n    height = 10 mm\n}\n",
+    )?;
+    assert!(!imported_only(&modeled, BodyId(1)));
+    Ok(())
+}
