@@ -273,6 +273,8 @@ impl<'a> Importer<'a> {
                 let to_mm = prefix_mul * 1000.0;
                 let kind = if (to_mm - 1000.0).abs() <= 1e-9 {
                     StepLengthUnit::Metre
+                } else if (to_mm - 10.0).abs() <= 1e-9 {
+                    StepLengthUnit::Centimetre
                 } else {
                     StepLengthUnit::Millimetre
                 };

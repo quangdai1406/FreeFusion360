@@ -31,6 +31,8 @@ pub enum StepLengthUnit {
     Metre,
     /// International inches (`25.4 mm`).
     Inch,
+    /// Centimetres (`10.0 mm`).
+    Centimetre,
 }
 
 impl StepLengthUnit {
@@ -41,6 +43,7 @@ impl StepLengthUnit {
             Self::Millimetre => 1.0,
             Self::Metre => 1000.0,
             Self::Inch => 25.4,
+            Self::Centimetre => 10.0,
         }
     }
 
@@ -51,6 +54,7 @@ impl StepLengthUnit {
             Self::Millimetre => 1.0,
             Self::Metre => 0.001,
             Self::Inch => 1.0 / 25.4,
+            Self::Centimetre => 0.1,
         }
     }
 
