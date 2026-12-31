@@ -608,6 +608,7 @@ impl StudioState {
         self.mass_summary = None;
         self.active_gizmo_handles.clear();
         self.active_gizmo_drag = None;
+        self.bump_drag_generation();
         self.sketch_draw_anchor = None;
         self.sketch_hover_point = None;
         self.sketch_scribble_points.clear();

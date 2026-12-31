@@ -74,6 +74,7 @@ impl StudioState {
         self.world_triad_anchor = None;
         self.active_gizmo_handles.clear();
         self.active_gizmo_drag = None;
+        self.bump_drag_generation();
         self.witness_lines.clear();
         self.dim_hud = None;
         self.inspector = InspectorPanel::Hidden;

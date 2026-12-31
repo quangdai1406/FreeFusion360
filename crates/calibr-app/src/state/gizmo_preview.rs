@@ -36,6 +36,15 @@ pub(crate) struct PreviewStore {
     pub(crate) guard: Arc<SessionCacheFileGuard>,
 }
 
+/// Fast preview shape of one move, kept with a kernel rebuild that checks it.
+#[derive(Clone)]
+pub(crate) struct FastShape {
+    /// Body moved by the fast path.
+    pub(crate) body: SceneBody,
+    /// Whether the moved face is planar, which also fixes its volume change.
+    pub(crate) planar: bool,
+}
+
 /// Drag snapshot captured on a pointer move, with the drag session token it belongs to.
 #[derive(Clone)]
 pub(crate) struct PreviewRequest {
@@ -45,6 +54,8 @@ pub(crate) struct PreviewRequest {
     pub(crate) drag: ActiveGizmoDrag,
     /// Invariant evaluation context captured when the drag started.
     pub(crate) ctx: LiveGizmoContext,
+    /// Fast shape to check against this kernel rebuild, when the drag has no verdict yet.
+    pub(crate) expect: Option<FastShape>,
 }
 
 /// Job handed to the worker: its slot id, the request, and the preview store to evaluate through.
@@ -80,6 +91,8 @@ pub(crate) struct PressPullState {
     pub(crate) next_job: u64,
     /// Lazily opened preview store.
     pub(crate) store: Option<PreviewStore>,
+    /// Whether this drag's fast preview matched the kernel: `None` until the first check.
+    pub(crate) verified: Option<bool>,
 }
 
 impl std::fmt::Debug for PressPullState {

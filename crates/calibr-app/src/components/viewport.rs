@@ -29,7 +29,10 @@ use crate::components::root::{
 };
 use crate::components::widgets::{PopoverSelect, SelectOption, UnitExprInput};
 use crate::document::{export_file_dialog, has_native_file_dialog, open_file_dialog};
+use crate::error::AppError;
 use crate::state::gizmo_preview::{PreviewJob, PreviewRequest, PreviewStep, rebuild_drag_preview};
+use crate::state::gizmo_release::{GizmoRelease, GizmoReleaseJob};
+use crate::state::request_verdict;
 use crate::state::{
     ContextMenuState, DraftingCommand, FilePromptMode, FilePromptState, GizmoMove, InspectorPanel,
     PendingCloseAction, PendingViewCubeClick, PointerButtonKind, PointerDragState, PopupDragMode,
@@ -80,6 +83,9 @@ fn dispatch_gizmo_preview(
         let mut next = Some(first);
         while let Some(job) = next.take() {
             let PreviewJob { id, request, store } = job;
+            let token = request.token;
+            let expect = request.expect.clone();
+            let target = request.drag.target_body;
             let guard = PreviewJobGuard {
                 live: live.clone(),
                 id,
@@ -92,7 +98,8 @@ fn dispatch_gizmo_preview(
                 let _ = tx.send(bodies);
             });
             let bodies = rx.await.ok().flatten();
-            let step = live.finish_preview_job(id, bodies);
+            let verdict = request_verdict(&expect, target, bodies.as_ref());
+            let step = live.finish_preview_job(id, token, verdict, bodies);
             drop(guard);
             sync_bridge_live(&bridge, &live, redraw.as_ref());
             next = match step {
@@ -113,6 +120,78 @@ fn dispatch_gizmo_preview(
 ) {
     live.rebuild_preview_sync(request);
     sync_bridge_live(&bridge, &live, redraw.as_ref());
+}
+
+/// Evaluates a face release on the shared worker and lands its result in the UI when it returns.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn dispatch_gizmo_release(
+    state: Signal<StudioState>,
+    bridge: SharedViewportBridge,
+    live: ViewportLiveSlice,
+    redraw: Arc<dyn ShellProvider>,
+    job: GizmoReleaseJob,
+) {
+    let id = job.id();
+    let rt = match crate::state::shared_axp_tokio_rt() {
+        Ok(rt) => rt,
+        Err(_) => {
+            let result = job.evaluate();
+            land_gizmo_release(state, &bridge, &live, redraw.as_ref(), job, result);
+            return;
+        }
+    };
+    dioxus_native::prelude::spawn(async move {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        rt.spawn_blocking(move || {
+            let result = job.evaluate();
+            let _ = tx.send((job, result));
+        });
+        match rx.await {
+            Ok((job, result)) => {
+                land_gizmo_release(state, &bridge, &live, redraw.as_ref(), job, result);
+            }
+            Err(_) => {
+                let mut app = state;
+                app.write().abort_gizmo_release(id);
+                sync_bridge(&bridge, &app.read());
+                live.reset_from_state(&app.read());
+                redraw.request_redraw();
+            }
+        }
+    });
+}
+
+/// Evaluates a face release inline on `wasm32`, which has no worker pool.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn dispatch_gizmo_release(
+    state: Signal<StudioState>,
+    bridge: SharedViewportBridge,
+    live: ViewportLiveSlice,
+    redraw: Arc<dyn ShellProvider>,
+    job: GizmoReleaseJob,
+) {
+    let result = job.evaluate();
+    land_gizmo_release(state, &bridge, &live, redraw.as_ref(), job, result);
+}
+
+/// Finishes a face release in the UI, then repaints the bridge and the live slice.
+fn land_gizmo_release(
+    mut state: Signal<StudioState>,
+    bridge: &SharedViewportBridge,
+    live: &ViewportLiveSlice,
+    redraw: &dyn ShellProvider,
+    job: GizmoReleaseJob,
+    result: Result<(), AppError>,
+) {
+    let mut app = state.write();
+    if let Err(err) = app.finish_gizmo_release(job, result) {
+        app.toast = Some((true, format!("{err}")));
+    }
+    live.flush_to_state(&mut app);
+    sync_bridge(bridge, &app);
+    live.reset_from_state(&app);
+    drop(app);
+    redraw.request_redraw();
 }
 
 fn map_mouse_button(btn: Option<MouseButton>) -> Option<PointerButtonKind> {
@@ -497,6 +576,7 @@ pub fn Viewport() -> Element {
     let live_down = viewport_live.clone();
     let live_move = viewport_live.clone();
     let live_up = viewport_live.clone();
+    let redraw_up = redraw_leave.clone();
     let live_cancel = viewport_live.clone();
     let live_leave = viewport_live.clone();
     let live_wheel = viewport_live.clone();
@@ -858,15 +938,31 @@ pub fn Viewport() -> Element {
                         live_up.reset_from_state(&app);
                         return;
                     }
+                    let last_preview = live_up.last_preview_bodies();
                     {
                         let mut app = state.write();
                         live_up.flush_to_state(&mut app);
                         if app.active_gizmo_drag.is_some() {
-                            if let Err(err) = app.commit_gizmo_drag() {
-                                app.toast = Some((true, format!("{err}")));
-                            }
+                            let job = match app.begin_gizmo_release_keeping(last_preview) {
+                                Ok(GizmoRelease::Pending(job)) => Some(job),
+                                Ok(GizmoRelease::Done) => None,
+                                Err(err) => {
+                                    app.toast = Some((true, format!("{err}")));
+                                    None
+                                }
+                            };
                             sync_bridge(&bridge.read(), &app);
                             live_up.reset_from_state(&app);
+                            drop(app);
+                            if let Some(job) = job {
+                                dispatch_gizmo_release(
+                                    state,
+                                    bridge.read().clone(),
+                                    live_up.clone(),
+                                    Arc::clone(&redraw_up),
+                                    *job,
+                                );
+                            }
                             return;
                         }
                         if app.sketch_pointer_up() {

@@ -826,6 +826,10 @@ impl StudioState {
         else {
             return false;
         };
+        if self.gizmo_release_blocks() {
+            self.toast = Some((false, "Computing…".to_owned()));
+            return true;
+        }
         self.start_gizmo_drag_for_handle(handle_id, kind, [screen_x, screen_y]);
         true
     }
@@ -926,6 +930,7 @@ impl StudioState {
         let explode_base_draft_axis = self.explode_draft_axis.clone();
         let explode_base_draft_distance_mm = self.explode_draft_distance_mm;
         let explode_base_draft_distance_text = self.explode_draft_distance_text.clone();
+        self.bump_drag_generation();
         self.active_gizmo_drag = Some(ActiveGizmoDrag {
             handle_id,
             kind,
@@ -1249,6 +1254,7 @@ impl StudioState {
         let Some(drag) = self.active_gizmo_drag.take() else {
             return false;
         };
+        self.bump_drag_generation();
         for h in &mut self.active_gizmo_handles {
             h.active = false;
         }
@@ -1296,6 +1302,7 @@ impl StudioState {
         let Some(drag) = self.active_gizmo_drag.take() else {
             return Ok(false);
         };
+        self.bump_drag_generation();
         for h in &mut self.active_gizmo_handles {
             h.active = false;
         }
@@ -1398,6 +1405,11 @@ impl StudioState {
     /// Returns [`AppError`] if no active direct edit exists, no target face anchor can be resolved,
     /// or CST patching/evaluation fails.
     pub fn apply_pending_direct_edit(&mut self) -> Result<(String, bool), AppError> {
+        if self.gizmo_release_blocks() {
+            return Err(AppError::Cli(
+                "a face release is still computing: wait for Committed before applying".to_owned(),
+            ));
+        }
         if self.commit_gizmo_drag()? {
             let op_name = match &self.inspector {
                 InspectorPanel::DirectEdit { op_name, .. } => op_name.clone(),

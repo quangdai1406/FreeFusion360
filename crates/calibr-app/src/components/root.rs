@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use blitz_traits::shell::{DummyShellProvider, ShellProvider};
 use calibr::view::ThemeMode;
 use dioxus_native::prelude::dioxus_html::input_data::keyboard_types::{
     Key as KbKey, NamedKey as KbNamedKey,
@@ -25,7 +26,7 @@ use crate::components::start_hub::StartHub;
 use crate::components::status_bar::StatusBar;
 use crate::components::tool_strip::{ToolStrip, execute_toolbar_action};
 use crate::components::top_bar::TopBar;
-use crate::components::viewport::{Viewport, dispatch_open_file};
+use crate::components::viewport::{Viewport, dispatch_gizmo_release, dispatch_open_file};
 use crate::components::widgets::{
     NumericSlider, OverlayPortalState, PopoverRegistry, ShellOverlayPortal,
 };
@@ -37,13 +38,14 @@ use crate::settings::{
     MonitorRect, ThemePreference, WindowGeometry, resolve_startup_window_geometry,
     update_window_geometry_from_state,
 };
+#[cfg(not(target_arch = "wasm32"))]
+use crate::state::gizmo_release::GizmoRelease;
 use crate::state::{
     DockResizeTarget, FilePromptMode, FilePromptState, InitialStudioState, LEFT_DOCK_MAX_PX,
     LEFT_DOCK_MIN_PX, RIGHT_INSPECTOR_MAX_PX, RIGHT_INSPECTOR_MIN_PX, StudioState,
     ViewportLiveSlice, WorkspaceMode, WorkspaceProfile, compute_layout, responsive_dock_widths,
     scale_chrome_px,
 };
-#[cfg(not(target_arch = "wasm32"))]
 use crate::viewport_bridge::sanitize_scale;
 use crate::viewport_bridge::{SharedViewportBridge, new_shared_bridge, sync_bridge};
 
@@ -1165,6 +1167,8 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
     let ui_zoom_css = crate::settings::ui_zoom_root_font_size_css(ui_zoom_percent);
 
     let live_shell_up = viewport_live.clone();
+    let redraw_shell: Arc<dyn ShellProvider> = try_consume_context::<Arc<dyn ShellProvider>>()
+        .unwrap_or_else(|| Arc::new(DummyShellProvider));
     let live_body_move = viewport_live.clone();
     let win_body_move = window_ctx.clone();
     let win_left_down = window_ctx.clone();
@@ -1212,13 +1216,17 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                 };
                 if has_sidebar || has_gizmo || has_sketch_drag || has_pointer || has_dock_resize {
                     let _ = live_shell_up.take_pointer_drag();
+                    let last_preview = live_shell_up.last_preview_bodies();
                     let mut app = state.write();
                     live_shell_up.flush_to_state(&mut app);
                     app.sidebar_drag_item = None;
                     app.active_dock_resize = None;
+                    let mut release_job = None;
                     if app.active_gizmo_drag.is_some() {
-                        if let Err(err) = app.commit_gizmo_drag() {
-                            app.toast = Some((true, format!("{err}")));
+                        match app.begin_gizmo_release_keeping(last_preview) {
+                            Ok(GizmoRelease::Pending(job)) => release_job = Some(job),
+                            Ok(GizmoRelease::Done) => {}
+                            Err(err) => app.toast = Some((true, format!("{err}"))),
                         }
                         #[cfg(not(target_arch = "wasm32"))]
                         app.sync_live_axp_engine();
@@ -1226,6 +1234,16 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                     let _ = app.sketch_pointer_up();
                     sync_bridge(&bridge.read(), &app);
                     live_shell_up.reset_from_state(&app);
+                    drop(app);
+                    if let Some(job) = release_job {
+                        dispatch_gizmo_release(
+                            state,
+                            bridge.read().clone(),
+                            live_shell_up.clone(),
+                            Arc::clone(&redraw_shell),
+                            *job,
+                        );
+                    }
                 }
             },
             onmouseleave: move |_| {
