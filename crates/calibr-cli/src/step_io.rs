@@ -6,7 +6,6 @@ use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 
 use crate::commands::Command;
-use crate::finish_cmd::FinishCommand;
 use crate::forming_cmd::FormingCommand;
 use calibr::features::{
     EvaluatorConfig, FeatureError, Opened, carry_retired_history, evaluate_document,
@@ -115,12 +114,7 @@ pub(crate) fn refuse_output_is_input(command: &Command) -> Result<(), CliError> 
         | Command::Forming {
             command: FormingCommand::Tool { input, output, .. },
         } => vec![(input.as_path(), output.as_path())],
-        Command::Finish {
-            command: FinishCommand::Raster(args),
-        } => vec![
-            (args.input.as_path(), args.output.as_path()),
-            (args.tools.as_path(), args.output.as_path()),
-        ],
+        Command::Finish { command } => command.input_output_pairs().to_vec(),
         Command::Fea {
             input,
             export_msh,

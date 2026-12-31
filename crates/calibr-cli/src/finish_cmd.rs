@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 
 use cadr::brep::TessellationLod;
 use calibr::cam::{
-    CamProgram, GateResult, GougeReport, RasterFinishConfig, SafetyGateConfig, SafetyGateReport,
-    StockSpec, ToolLibrary, ToolMove, ToolSpec, TriangleSurface, WorkCoordinateSystem,
-    add_header_note, gate_resolution_mm, generate_raster_finish, rapid_refusal_lines,
-    run_safety_gates,
+    CamProgram, GateResult, GougeReport, OperationKind, RasterFinishConfig, SafetyGateConfig,
+    SafetyGateReport, StockSpec, ToolLibrary, ToolMove, ToolSpec, ToolpathOperation,
+    TriangleSurface, WaterlineConfig, WorkCoordinateSystem, add_header_note, gate_resolution_mm,
+    generate_raster_finish, generate_waterline, rapid_refusal_lines, run_safety_gates,
 };
 use clap::{Args, Subcommand};
 use serde::Serialize;
@@ -21,12 +21,26 @@ const MAX_GOUGE_TOL_MM: f64 = 0.05;
 const POSTED_STEP_MM: f64 = 0.001;
 const SLACK_MM: f64 = 1.0e-6;
 const SETUP_NOTE: &str = "NOTE: finishing pass only, needs roughed stock. Vise, clamps and table not checked. Start the machine high for the first G0";
+const WATERLINE_NOTE: &str = "NOTE: waterline cuts walls only. Flat tops are not finished, and the wall is not fully finished up to one tool radius above the bottom Z";
 
 /// Subcommands of `calibr finish`.
 #[derive(Debug, Subcommand)]
 pub enum FinishCommand {
     /// X raster finishing of roughed stock with a ball or flat end mill; there are no default machining values.
     Raster(RasterArgs),
+    /// Constant-Z wall finishing of one convex boss with a ball end mill; there are no default machining values.
+    Waterline(WaterlineArgs),
+}
+
+impl FinishCommand {
+    /// Each file the command reads, paired with the file it writes.
+    pub(crate) fn input_output_pairs(&self) -> [(&Path, &Path); 2] {
+        let (input, tools, output) = match self {
+            Self::Raster(args) => (&args.input, &args.tools, &args.output),
+            Self::Waterline(args) => (&args.input, &args.tools, &args.output),
+        };
+        [(input, output), (tools, output)]
+    }
 }
 
 /// Arguments of `calibr finish raster`; lengths are in mm in part coordinates.
@@ -69,8 +83,48 @@ pub struct RasterArgs {
     pub json: bool,
 }
 
+/// Arguments of `calibr finish waterline`; lengths are in mm in part coordinates.
+#[derive(Debug, Args)]
+pub struct WaterlineArgs {
+    /// Input `.calibr`, `.step` or `.stp` part with one convex body.
+    pub input: PathBuf,
+    /// Output G-code file.
+    #[arg(short, long)]
+    pub output: PathBuf,
+    /// Tool library file (`*.calibr-tools`).
+    #[arg(long)]
+    pub tools: PathBuf,
+    /// Id of the ball end mill in the library.
+    #[arg(long)]
+    pub tool_id: u32,
+    /// Distance between tool tip levels.
+    #[arg(long, allow_hyphen_values = true)]
+    pub stepdown: f64,
+    /// Largest distance the path may stray outward from the true offset curve.
+    #[arg(long, allow_hyphen_values = true)]
+    pub chord_tol: f64,
+    /// Largest gouge depth that the check accepts, above 0 and at most 0.05.
+    #[arg(long, allow_hyphen_values = true)]
+    pub tolerance: f64,
+    /// Lowest tool tip Z, not below the part bottom.
+    #[arg(long, allow_hyphen_values = true)]
+    pub bottom_z: f64,
+    /// Top Z of the stock on the machine, not below the part top; no tool tip may go more than the flute length below it.
+    #[arg(long, allow_hyphen_values = true)]
+    pub stock_top_z: f64,
+    /// Rapid height, at least 0.001 above the stock top.
+    #[arg(long, allow_hyphen_values = true)]
+    pub safe_z: f64,
+    /// Controller dialect of the posted program.
+    #[arg(long, value_enum)]
+    pub dialect: CliPostDialect,
+    /// Emit machine-readable JSON output.
+    #[arg(long)]
+    pub json: bool,
+}
+
 #[derive(Serialize)]
-struct RasterReport {
+struct FinishReport {
     input: String,
     output: String,
     tool_id: u32,
@@ -94,13 +148,32 @@ struct Written {
 pub(crate) fn cmd_finish(command: FinishCommand) -> Result<String, CliError> {
     match command {
         FinishCommand::Raster(args) => cmd_raster(&args),
+        FinishCommand::Waterline(args) => cmd_waterline(&args),
     }
 }
 
 fn cmd_raster(args: &RasterArgs) -> Result<String, CliError> {
-    check_args(args)?;
+    check_args(&args.output, args.tolerance, args.stock_top_z, args.safe_z)?;
     let tool = library_tool(&args.tools, args.tool_id)?;
-    let eval = solid_bodies(&args.input)?;
+    let (surface, name) = load_part(&args.input)?;
+    let (program, cfg) = raster_program(args, &tool, &surface, name)?;
+    let written = check_and_write(&program, &surface, &cfg, &args.output)?;
+    let report = finish_report(&args.input, &args.output, &tool, &program, &cfg, written);
+    report_text("raster", report, &program, args.json)
+}
+
+fn cmd_waterline(args: &WaterlineArgs) -> Result<String, CliError> {
+    check_args(&args.output, args.tolerance, args.stock_top_z, args.safe_z)?;
+    let tool = library_tool(&args.tools, args.tool_id)?;
+    let (surface, name) = load_part(&args.input)?;
+    let (program, cfg) = waterline_program(args, &tool, &surface, name)?;
+    let written = check_and_write(&program, &surface, &cfg, &args.output)?;
+    let report = finish_report(&args.input, &args.output, &tool, &program, &cfg, written);
+    report_text("waterline", report, &program, args.json)
+}
+
+fn load_part(input: &Path) -> Result<(TriangleSurface, String), CliError> {
+    let eval = solid_bodies(input)?;
     if let Some(reason) = calibr_axp::cam_body_count_refusal(eval.bodies.len()) {
         return Err(CliError::CheckFailed(reason));
     }
@@ -115,16 +188,24 @@ fn cmd_raster(args: &RasterArgs) -> Result<String, CliError> {
         TessellationLod::Fine,
     )?;
     let name = if body.name.trim().is_empty() {
-        stem_or_default(&args.input)
+        stem_or_default(input)
     } else {
         body.name.clone()
     };
-    let (program, cfg) = raster_program(args, &tool, &surface, name)?;
-    let written = check_and_write(&program, &surface, &cfg, &args.output)?;
+    Ok((surface, name))
+}
 
-    let report = RasterReport {
-        input: args.input.display().to_string(),
-        output: args.output.display().to_string(),
+fn finish_report(
+    input: &Path,
+    output: &Path,
+    tool: &ToolSpec,
+    program: &CamProgram,
+    cfg: &SafetyGateConfig,
+    written: Written,
+) -> FinishReport {
+    FinishReport {
+        input: input.display().to_string(),
+        output: output.display().to_string(),
         tool_id: tool.id,
         tool_diameter_mm: tool.diameter_mm,
         total_moves: program.total_move_count(),
@@ -134,18 +215,31 @@ fn cmd_raster(args: &RasterArgs) -> Result<String, CliError> {
         uncut_material: written.report.uncut_summary(),
         gouge: written.report.gouge,
         notes: written.notes,
-    };
-    if args.json {
+    }
+}
+
+fn report_text(
+    kind: &str,
+    report: FinishReport,
+    program: &CamProgram,
+    json: bool,
+) -> Result<String, CliError> {
+    if json {
         return Ok(format!("{}\n", serde_json::to_string_pretty(&report)?));
     }
+    let limits: String = limit_notes(program)
+        .iter()
+        .map(|note| format!("  {note}\n"))
+        .collect();
     Ok(format!(
         concat!(
-            "finish raster {} -> {}: tool {} ({:.3} mm), moves={}, bytes={}\n",
+            "finish {} {} -> {}: tool {} ({:.3} mm), moves={}, bytes={}\n",
             "  safety gates: {}\n",
             "  gouge checked against the part mesh on cells of {:.3} mm\n",
             "  uncut material: {}\n",
-            "  {}\n"
+            "{}"
         ),
+        kind,
         report.input,
         report.output,
         report.tool_id,
@@ -155,36 +249,49 @@ fn cmd_raster(args: &RasterArgs) -> Result<String, CliError> {
         report.safety_gates,
         report.gouge_cell_mm,
         report.uncut_material,
-        SETUP_NOTE,
+        limits,
     ))
 }
 
-fn check_args(args: &RasterArgs) -> Result<(), CliError> {
+/// What the gates do not cover, for the program header and the output.
+fn limit_notes(program: &CamProgram) -> Vec<&'static str> {
+    let mut notes = vec![SETUP_NOTE];
+    if program
+        .operations
+        .iter()
+        .any(|op| op.kind == OperationKind::Waterline)
+    {
+        notes.push(WATERLINE_NOTE);
+    }
+    notes
+}
+
+fn check_args(
+    output: &Path,
+    tolerance: f64,
+    stock_top_z: f64,
+    safe_z: f64,
+) -> Result<(), CliError> {
     let invalid = |why: String| Err(CliError::InvalidArgs(why));
-    if step_io::is_step_path(&args.output) || step_io::is_calibr_path(&args.output) {
+    if step_io::is_step_path(output) || step_io::is_calibr_path(output) {
         return invalid(format!(
             "output `{}` is a part file name; give an NC program name",
-            args.output.display()
+            output.display()
         ));
     }
-    if !(args.tolerance > 0.0 && args.tolerance <= MAX_GOUGE_TOL_MM) {
+    if !(tolerance > 0.0 && tolerance <= MAX_GOUGE_TOL_MM) {
         return invalid(format!(
-            "--tolerance must be above 0 and at most {MAX_GOUGE_TOL_MM} mm, got {}",
-            args.tolerance
+            "--tolerance must be above 0 and at most {MAX_GOUGE_TOL_MM} mm, got {tolerance}"
         ));
     }
-    for (flag, value) in [
-        ("--stock-top-z", args.stock_top_z),
-        ("--safe-z", args.safe_z),
-    ] {
+    for (flag, value) in [("--stock-top-z", stock_top_z), ("--safe-z", safe_z)] {
         if !value.is_finite() {
             return invalid(format!("{flag} must be finite, got {value}"));
         }
     }
-    if args.safe_z < args.stock_top_z + POSTED_STEP_MM - SLACK_MM {
+    if safe_z < stock_top_z + POSTED_STEP_MM - SLACK_MM {
         return invalid(format!(
-            "--safe-z ({}) must be at least {POSTED_STEP_MM} mm above --stock-top-z ({})",
-            args.safe_z, args.stock_top_z
+            "--safe-z ({safe_z}) must be at least {POSTED_STEP_MM} mm above --stock-top-z ({stock_top_z})"
         ));
     }
     Ok(())
@@ -207,13 +314,8 @@ fn raster_program(
     surface: &TriangleSurface,
     name: String,
 ) -> Result<(CamProgram, SafetyGateConfig), CliError> {
-    let (bmin, bmax) = surface.bounds_mm()?;
-    if args.stock_top_z < bmax[2] - SLACK_MM {
-        return Err(CliError::InvalidArgs(format!(
-            "--stock-top-z ({}) is below the part top ({:.3})",
-            args.stock_top_z, bmax[2]
-        )));
-    }
+    let bounds = surface.bounds_mm()?;
+    check_stock_top(args.stock_top_z, bounds.1[2])?;
     let operation = generate_raster_finish(
         tool,
         surface,
@@ -225,9 +327,85 @@ fn raster_program(
             safe_z_mm: args.safe_z,
         },
     )?;
-    let radius = tool.radius_mm();
-    let stock_min = [bmin[0] - radius, bmin[1] - radius, bmin[2]];
-    let stock_max = [bmax[0] + radius, bmax[1] + radius, args.stock_top_z];
+    Ok(finishing_program(
+        operation,
+        name,
+        bounds,
+        &Setup {
+            margin_mm: tool.radius_mm(),
+            stock_top_z: args.stock_top_z,
+            tolerance: args.tolerance,
+            dialect: args.dialect,
+        },
+    ))
+}
+
+fn waterline_program(
+    args: &WaterlineArgs,
+    tool: &ToolSpec,
+    surface: &TriangleSurface,
+    name: String,
+) -> Result<(CamProgram, SafetyGateConfig), CliError> {
+    let bounds = surface.bounds_mm()?;
+    check_stock_top(args.stock_top_z, bounds.1[2])?;
+    let operation = generate_waterline(
+        tool,
+        surface,
+        &WaterlineConfig {
+            name: "Waterline Finish".to_string(),
+            top_z_mm: bounds.1[2],
+            bottom_z_mm: args.bottom_z,
+            stepdown_mm: args.stepdown,
+            safe_z_mm: args.safe_z,
+            chord_tol_mm: args.chord_tol,
+        },
+    )?;
+    Ok(finishing_program(
+        operation,
+        name,
+        bounds,
+        &Setup {
+            margin_mm: tool.diameter_mm,
+            stock_top_z: args.stock_top_z,
+            tolerance: args.tolerance,
+            dialect: args.dialect,
+        },
+    ))
+}
+
+fn check_stock_top(stock_top_z: f64, part_top_z: f64) -> Result<(), CliError> {
+    if stock_top_z < part_top_z - SLACK_MM {
+        return Err(CliError::InvalidArgs(format!(
+            "--stock-top-z ({stock_top_z}) is below the part top ({part_top_z:.3})"
+        )));
+    }
+    Ok(())
+}
+
+/// Stock and gate values of one finishing run; `margin_mm` is how far the stock block reaches past the part in X and Y.
+struct Setup {
+    margin_mm: f64,
+    stock_top_z: f64,
+    tolerance: f64,
+    dialect: CliPostDialect,
+}
+
+fn finishing_program(
+    operation: ToolpathOperation,
+    name: String,
+    (bmin, bmax): ([f64; 3], [f64; 3]),
+    setup: &Setup,
+) -> (CamProgram, SafetyGateConfig) {
+    let stock_min = [
+        bmin[0] - setup.margin_mm,
+        bmin[1] - setup.margin_mm,
+        bmin[2],
+    ];
+    let stock_max = [
+        bmax[0] + setup.margin_mm,
+        bmax[1] + setup.margin_mm,
+        setup.stock_top_z,
+    ];
     let program = CamProgram {
         program_number: 1001,
         name,
@@ -239,14 +417,14 @@ fn raster_program(
         operations: vec![operation],
     };
     let cfg = SafetyGateConfig {
-        dialect: args.dialect.to_post_dialect(),
-        min_rapid_z_mm: args.stock_top_z,
-        gouge_tol_mm: args.tolerance,
+        dialect: setup.dialect.to_post_dialect(),
+        min_rapid_z_mm: setup.stock_top_z,
+        gouge_tol_mm: setup.tolerance,
         collision_tol_mm: 0.0,
         dexel_resolution_mm: gate_resolution_mm(stock_min, stock_max),
         expect_indexed_planes: false,
     };
-    Ok((program, cfg))
+    (program, cfg)
 }
 
 /// The one place where a finishing program is written: every gate runs first.
@@ -265,7 +443,10 @@ fn check_and_write(
             failed.join("; ")
         )));
     }
-    let mut notes = vec![SETUP_NOTE.to_string()];
+    let mut notes: Vec<String> = limit_notes(program)
+        .iter()
+        .map(|&n| n.to_string())
+        .collect();
     match &report.uncut_result {
         GateResult::Passed => {}
         GateResult::Failed => notes.push(report.uncut.as_ref().map_or_else(
