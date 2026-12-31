@@ -9,7 +9,6 @@ mod elide;
 pub mod ergo_panel;
 pub mod feature_delete_dialog;
 pub mod icons;
-pub(crate) mod key_dispatch;
 pub mod inspector;
 pub mod markdown;
 pub mod modals;

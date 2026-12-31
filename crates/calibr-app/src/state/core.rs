@@ -524,9 +524,9 @@ impl StudioState {
         self.toast = Some((
             false,
             if self.osnap_enabled {
-                "OSNAP enabled (F3)".to_string()
+                self.command_title("toggle_osnap", "OSNAP enabled")
             } else {
-                "OSNAP disabled (F3)".to_string()
+                self.command_title("toggle_osnap", "OSNAP disabled")
             },
         ));
         self.osnap_enabled
@@ -538,9 +538,9 @@ impl StudioState {
         self.toast = Some((
             false,
             if self.ortho_enabled {
-                "ORTHO enabled (F8)".to_string()
+                self.command_title("toggle_ortho", "ORTHO enabled")
             } else {
-                "ORTHO disabled (F8)".to_string()
+                self.command_title("toggle_ortho", "ORTHO disabled")
             },
         ));
         self.ortho_enabled

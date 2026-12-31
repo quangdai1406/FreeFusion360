@@ -65,22 +65,22 @@ fn s_opens_search_and_query_stays_empty() -> Result<(), AppError> {
 }
 
 #[test]
-fn assign_f_to_fit_view_moves_key_from_fillet() -> Result<(), AppError> {
+fn assign_ctrl_f_to_fit_view_moves_key_from_fillet() -> Result<(), AppError> {
     let mut state = keys_state();
     state.toggle_command_palette();
-    assert_eq!(state.key_hint("fillet_edges"), "F");
+    assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
     state.begin_key_capture("fit_view");
-    state.capture_key("F");
+    state.capture_key("Ctrl+F");
     let conflict = state
         .key_conflict
         .clone()
         .ok_or_else(|| missing("no conflict question"))?;
-    assert_eq!(conflict.others, vec!["fillet_edges".to_owned()]);
+    assert!(conflict.others.iter().any(|id| id == "fillet_edges"));
     let other_label = commands::find_by_id(&conflict.others[0]).map_or("", |cmd| cmd.label);
     assert_eq!(other_label, "Fillet Edges");
-    assert_eq!(state.key_hint("fillet_edges"), "F");
+    assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
     state.move_key_conflict();
-    assert_eq!(state.key_hint("fit_view"), "F");
+    assert_eq!(state.key_hint("fit_view"), "Ctrl+F");
     assert_eq!(state.key_hint("fillet_edges"), "");
     assert!(
         state
@@ -89,8 +89,8 @@ fn assign_f_to_fit_view_moves_key_from_fillet() -> Result<(), AppError> {
             .any(|(label, keys, _)| label == "Fillet Edges" && keys.is_empty())
     );
     let fit = state
-        .command_for_key("F", false, false)
-        .ok_or_else(|| missing("F is unbound after the move"))?;
+        .command_for_key("Ctrl+F", false, false)
+        .ok_or_else(|| missing("Ctrl+F is unbound after the move"))?;
     assert_eq!(fit.id, "fit_view");
     state.run_key_command(fit)?;
     Ok(())
@@ -101,19 +101,19 @@ fn cancel_or_escape_in_capture_keeps_both_keys() -> Result<(), AppError> {
     let mut state = keys_state();
     state.toggle_command_palette();
     state.begin_key_capture("fit_view");
-    state.capture_key("F");
+    state.capture_key("Ctrl+F");
     assert!(state.key_conflict.is_some());
     state.cancel_key_capture();
-    assert_eq!(state.key_hint("fillet_edges"), "F");
-    assert_eq!(state.key_hint("fit_view"), "");
+    assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
+    assert_eq!(state.key_hint("fit_view"), "F");
     assert!(state.command_palette.is_some());
 
     state.begin_key_capture("fit_view");
-    state.capture_key("F");
+    state.capture_key("Ctrl+F");
     state.capture_key("Esc");
     assert!(state.key_capture.is_none());
     assert!(state.key_conflict.is_none());
-    assert_eq!(state.key_hint("fillet_edges"), "F");
+    assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
     assert!(state.command_palette.is_some());
 
     state.begin_key_capture("fillet_edges");
@@ -150,7 +150,7 @@ fn reserved_keys_are_refused() -> Result<(), AppError> {
             matches!(state.toast, Some((true, _))),
             "{name} must be refused with a message"
         );
-        assert_eq!(state.key_hint("fit_view"), "", "{name} must not be stored");
+        assert_eq!(state.key_hint("fit_view"), "F", "{name} must not be stored");
         assert!(
             !state
                 .copilot
@@ -159,7 +159,7 @@ fn reserved_keys_are_refused() -> Result<(), AppError> {
                 .command_keys
                 .contains_key("fit_view")
         );
-        assert_eq!(state.key_hint("fillet_edges"), "F");
+        assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
     }
     Ok(())
 }
@@ -168,7 +168,7 @@ fn reserved_keys_are_refused() -> Result<(), AppError> {
 fn capture_runs_nothing() -> Result<(), AppError> {
     let mut state = keys_state();
     state.toggle_command_palette();
-    for name in ["F", "Enter", "3", "Ctrl+S", "Ctrl+W"] {
+    for name in ["Ctrl+F", "Enter", "3", "Ctrl+S", "Ctrl+W"] {
         state.begin_key_capture("fit_view");
         state.capture_key(name);
         assert_eq!(
@@ -193,9 +193,9 @@ fn capture_runs_nothing() -> Result<(), AppError> {
     state.toggle_command_palette();
     state.toggle_command_palette();
     assert!(!state.key_capture_pending());
-    state.capture_key("F");
-    assert_eq!(state.key_hint("fit_view"), "");
-    assert_eq!(state.key_hint("fillet_edges"), "F");
+    state.capture_key("Ctrl+F");
+    assert_eq!(state.key_hint("fit_view"), "F");
+    assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
     Ok(())
 }
 
@@ -226,8 +226,8 @@ fn keys_survive_save_load_and_reset_all_restores_defaults() -> Result<(), AppErr
 
     state.reset_command_keys();
     assert!(state.copilot.settings.studio.command_keys.is_empty());
-    assert_eq!(state.key_hint("fillet_edges"), "F");
-    assert_eq!(state.key_hint("fit_view"), "");
+    assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
+    assert_eq!(state.key_hint("fit_view"), "F");
     state
         .copilot
         .settings
@@ -238,8 +238,8 @@ fn keys_survive_save_load_and_reset_all_restores_defaults() -> Result<(), AppErr
     assert!(reloaded.studio.command_keys.is_empty());
     let mut defaults = keys_state();
     defaults.copilot.settings = reloaded;
-    assert_eq!(defaults.key_hint("fillet_edges"), "F");
-    assert_eq!(defaults.key_hint("fit_view"), "");
+    assert_eq!(defaults.key_hint("fillet_edges"), "Ctrl+F");
+    assert_eq!(defaults.key_hint("fit_view"), "F");
     Ok(())
 }
 
@@ -272,8 +272,8 @@ fn damaged_key_entries_fall_back_without_losing_settings() -> Result<(), AppErro
     state.copilot.settings = loaded;
     assert_eq!(state.key_hint("undo"), "Ctrl+Z");
     assert_eq!(state.key_hint("toggle_osnap"), "F3");
-    assert_eq!(state.key_hint("fillet_edges"), "F");
-    assert_eq!(state.key_hint("fit_view"), "");
+    assert_eq!(state.key_hint("fillet_edges"), "Ctrl+F");
+    assert_eq!(state.key_hint("fit_view"), "F");
     Ok(())
 }
 
@@ -282,7 +282,8 @@ fn default_key_table_matches_old_handler() -> Result<(), AppError> {
     use WorkspaceProfile::{Direct, Drafting2d, Maker, Mcad, SimCam, Viz};
     let expected: &[(WorkspaceProfile, &str, &str)] = &[
         (Mcad, "E", "extrude_boss"),
-        (Mcad, "F", "fillet_edges"),
+        (Mcad, "F", "fit_view"),
+        (Mcad, "Ctrl+F", "fillet_edges"),
         (Mcad, "C", "chamfer_edges"),
         (Mcad, "Z", "toggle_zen"),
         (Mcad, "D", "dimension_box"),
@@ -318,16 +319,17 @@ fn default_key_table_matches_old_handler() -> Result<(), AppError> {
         (Direct, "Q", "boolean"),
         (Direct, "K", "knife_imprint"),
         (Direct, "X", "delete_face_heal"),
-        (Direct, "F", ""),
+        (Direct, "F", "fit_view"),
         (Direct, "H", ""),
         (Direct, "D", "dimension_box"),
         (Maker, "H", "toggle_hole"),
         (Maker, "D", "drop_to_workplane"),
         (Maker, "N", "quick_dimensions"),
         (Maker, "E", ""),
-        (Maker, "F", ""),
+        (Maker, "F", "fit_view"),
         (Maker, "Ctrl+G", "group_selection"),
         (Drafting2d, "D", "dimension_box"),
+        (Drafting2d, "Ctrl+F", "fillet_2d"),
         (Drafting2d, "F3", "toggle_osnap"),
         (Drafting2d, "F8", "toggle_ortho"),
         (Drafting2d, "Z", "toggle_zen"),
@@ -521,7 +523,7 @@ fn search_lists_every_command_in_every_profile() -> Result<(), AppError> {
 #[test]
 fn every_hint_equals_the_running_key() -> Result<(), AppError> {
     let mut state = keys_state();
-    assert_eq!(state.command_title("fit_view", "Fit View"), "Fit View");
+    assert_eq!(state.command_title("fit_view", "Fit View"), "Fit View (F)");
     state.toggle_command_palette();
     state.begin_key_capture("fit_view");
     state.capture_key("F");
@@ -542,10 +544,10 @@ fn every_hint_equals_the_running_key() -> Result<(), AppError> {
         }
     }
     state.reset_command_keys();
-    assert_eq!(state.command_title("fit_view", "Fit View"), "Fit View");
+    assert_eq!(state.command_title("fit_view", "Fit View"), "Fit View (F)");
     assert_eq!(
         state.command_title("fillet_edges", "Fillet Edges"),
-        "Fillet Edges (F)"
+        "Fillet Edges (Ctrl+F)"
     );
     Ok(())
 }
@@ -682,7 +684,7 @@ fn toolbar_button_hidden_in_this_workspace_says_so() -> Result<(), AppError> {
 #[test]
 fn hints_follow_saved_bindings() -> Result<(), AppError> {
     let mut state = keys_state();
-    assert_eq!(state.icon_shortcut(CadIcon::Fillet), "F");
+    assert_eq!(state.icon_shortcut(CadIcon::Fillet), "Ctrl+F");
     state.toggle_command_palette();
     state.begin_key_capture("fillet_edges");
     state.capture_key("G");
@@ -826,6 +828,9 @@ fn every_toolbar_entry_reaches_the_action_its_button_runs() -> Result<(), AppErr
                     continue;
                 };
                 if !visible.contains(&label) {
+                    continue;
+                }
+                if crate::state::keys::is_main_name(cmd.label) {
                     continue;
                 }
                 let mut direct = keys_state();

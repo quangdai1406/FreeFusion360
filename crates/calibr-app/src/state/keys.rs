@@ -7,7 +7,7 @@ use crate::components::icons::CadIcon;
 use crate::components::tool_strip::execute_toolbar_action;
 use crate::error::AppError;
 
-use super::{StudioState, WorkspaceMode};
+use super::{StudioState, WorkspaceMode, WorkspaceProfile};
 
 /// A captured key that other commands already use in an overlapping profile.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,11 +29,158 @@ pub enum SearchRun {
     Window(WindowAction),
 }
 
+/// Whether some profile and workspace shows a toolbar button with this label.
+fn toolbar_label_anywhere(label: &str) -> bool {
+    WorkspaceProfile::ALL.iter().any(|profile| {
+        WorkspaceMode::ALL.iter().any(|ws| {
+            [false, true].into_iter().any(|mesh| {
+                crate::components::tool_strip::toolbar_label_visible(*profile, *ws, mesh, label)
+            })
+        })
+    })
+}
+
+/// Toast after a key is assigned: the new chord, its command and each key it replaced.
+fn assigned_message(chord: &str, label: &str, replaced: &[String]) -> String {
+    let listed = if replaced.is_empty() {
+        "none".to_owned()
+    } else {
+        replaced.join(", ")
+    };
+    format!("{chord} now runs {label}. Replaced: {listed}")
+}
+
+/// Names main's `execute_palette_command` accepts: its old aliases and its palette labels, lower case.
+pub(crate) const MAIN_NAMES: &[&str] = &[
+    "extrude boss",
+    "extrude",
+    "cut extrude",
+    "cut",
+    "fillet edges",
+    "fillet",
+    "bevel / fillet",
+    "bevel",
+    "chamfer edges",
+    "chamfer",
+    "offset face",
+    "offset_face",
+    "boolean",
+    "knife imprint",
+    "knife",
+    "replace face",
+    "replace_face",
+    "delete face + heal",
+    "delete_face",
+    "delete + heal",
+    "move / draft face",
+    "draft",
+    "measure distance",
+    "measure",
+    "section plane",
+    "section",
+    "add box primitive",
+    "add_box",
+    "toggle solid / hole",
+    "toggle_hole",
+    "group selection",
+    "group",
+    "drop to workplane",
+    "drop",
+    "quick dimensions hud",
+    "dim_hud",
+    "2d line",
+    "line",
+    "2d circle",
+    "circle",
+    "2d offset",
+    "offset",
+    "2d trim",
+    "trim",
+    "toggle osnap",
+    "osnap",
+    "toggle ortho",
+    "ortho",
+    "generate fea mesh",
+    "mesh",
+    "simulation supports",
+    "supports",
+    "apply fixture",
+    "fixture",
+    "apply structural load",
+    "load",
+    "simulation run study",
+    "run study",
+    "solve",
+    "fea",
+    "run fea",
+    "simulation results",
+    "von mises stress",
+    "von mises",
+    "results",
+    "simulation design study",
+    "design study",
+    "inspect ergonomics",
+    "ergonomics",
+    "manufacturing additive preflight",
+    "additive preflight",
+    "print check",
+    "motion sync mates",
+    "sync mates",
+    "manufacturing nc program",
+    "nc program",
+    "g-code",
+    "gcode",
+    "post g-code",
+    "zebra stripes",
+    "zebra",
+    "toggle theme",
+    "theme",
+    "toggle zen mode",
+    "zen",
+    "cycle interface size",
+    "interface size",
+    "ui zoom",
+    "interface size: 90%",
+    "ui zoom 90",
+    "interface size: 100%",
+    "ui zoom 100",
+    "interface size: 110%",
+    "ui zoom 110",
+    "interface size: 125%",
+    "ui zoom 125",
+    "export step / mesh",
+    "export",
+];
+
+/// Whether main accepted this search name, so the row runs main's outcome.
+#[must_use]
+pub(crate) fn is_main_name(label: &str) -> bool {
+    let lower = label.trim().to_ascii_lowercase();
+    MAIN_NAMES.contains(&lower.as_str())
+}
+
+/// Whether a command's action can change the model, so a gizmo drag in progress blocks it.
+fn changes_model(action: KeyAction) -> bool {
+    matches!(
+        action,
+        KeyAction::Palette
+            | KeyAction::Toolbar(_)
+            | KeyAction::Group
+            | KeyAction::DeleteFeature
+            | KeyAction::DeleteAllFeatures
+            | KeyAction::DirectOffsetFace
+    )
+}
+
 /// Keys a legacy handler accepted with extra modifiers, mapped to the bare key they stand for.
 fn legacy_base(chord: &str) -> Option<String> {
     let key = chord.rsplit('+').next()?;
     if key == "F3" || key == "F8" {
         return Some(key.to_owned());
+    }
+    if let Some(digit) = chord.strip_prefix("Shift+") {
+        let plain_digit = digit.len() == 1 && digit.bytes().all(|b| (b'1'..=b'9').contains(&b));
+        return plain_digit.then(|| digit.to_owned());
     }
     let alt_only = chord.strip_prefix("Alt+")?;
     let plain_digit = alt_only.len() == 1 && alt_only.bytes().all(|b| (b'1'..=b'9').contains(&b));
@@ -43,11 +190,12 @@ fn legacy_base(chord: &str) -> Option<String> {
 
 /// Ctrl or Alt with a text-editing letter, which must not run while a text box has focus.
 fn is_text_editing_chord(chord: &str) -> bool {
-    let editing_key = chord
-        .rsplit('+')
-        .next()
-        .is_some_and(|key| matches!(key, "C" | "V" | "A" | "X"));
-    (chord.starts_with("Ctrl+") || chord.starts_with("Alt+")) && editing_key
+    let alt_editing = chord.starts_with("Alt+")
+        && chord
+            .rsplit('+')
+            .next()
+            .is_some_and(|key| matches!(key, "C" | "V" | "A" | "X"));
+    matches!(chord, "Ctrl+C" | "Ctrl+V" | "Ctrl+A" | "Ctrl+X" | "Ctrl+F") || alt_editing
 }
 
 impl StudioState {
@@ -64,6 +212,17 @@ impl StudioState {
             .get(id)
             .map(|keys| keys.join(" / "))
             .unwrap_or_default()
+    }
+
+    /// Label with the command's first key in front, such as `F3 OSNAP`, or the label alone.
+    #[must_use]
+    pub fn key_label(&self, id: &str, label: &str) -> String {
+        let hint = self.key_hint(id);
+        if hint.is_empty() {
+            label.to_owned()
+        } else {
+            format!("{} {label}", commands::chip_text(&hint))
+        }
     }
 
     /// Title for a command with its key in parentheses when the command has one.
@@ -99,17 +258,25 @@ impl StudioState {
         let bindings = self.key_bindings();
         let direct_allowed = !(text_focused && is_text_editing_chord(chord))
             && self.chord_allowed(chord, text_focused, modal);
-        if let Some(cmd) = direct_allowed
+        let found = if let Some(cmd) = direct_allowed
             .then(|| commands::command_for_chord(&bindings, self.active_profile, chord))
             .flatten()
         {
-            return Some(cmd);
-        }
-        let base = legacy_base(chord)?;
-        if text_focused || modal {
+            Some(cmd)
+        } else {
+            let base = legacy_base(chord)?;
+            if text_focused || modal {
+                return None;
+            }
+            commands::command_for_chord(&bindings, self.active_profile, &base)
+        };
+        let undo_chord = matches!(chord, "Ctrl+Z" | "Ctrl+Y" | "Ctrl+Shift+Z" | "Ctrl+Shift+Y");
+        if self.active_gizmo_drag.is_some()
+            && (undo_chord || found.is_some_and(|cmd| changes_model(cmd.action)))
+        {
             return None;
         }
-        commands::command_for_chord(&bindings, self.active_profile, &base)
+        found
     }
 
     fn chord_allowed(&self, chord: &str, text_focused: bool, modal: bool) -> bool {
@@ -121,61 +288,150 @@ impl StudioState {
         }
     }
 
-    /// Runs a command the way its key does; window-layer commands are refused here.
+    /// Runs a command by id or search label. Search and automation use this path; a toolbar
+    /// row that main never listed in search is refused when its button is hidden here.
     ///
     /// # Errors
     ///
-    /// Returns [`AppError`] when the underlying action fails or the command needs the window.
-    pub fn run_key_command(&mut self, cmd: &'static Command) -> Result<(), AppError> {
+    /// Returns [`AppError`] when the command is refused, unknown or fails.
+    pub fn run_command(&mut self, input: &str) -> Result<SearchRun, AppError> {
+        let found = commands::find_by_id(input)
+            .filter(|cmd| commands::valid_in(cmd, self.active_profile))
+            .or_else(|| commands::find_by_label_in(input, self.active_profile));
+        let Some(cmd) = found else {
+            return self.execute_palette_command(input).map(SearchRun::Done);
+        };
+        if let KeyAction::Window(action) = cmd.action {
+            return Ok(SearchRun::Window(action));
+        }
+        if is_main_name(cmd.label) {
+            return self.execute_palette_command(cmd.label).map(SearchRun::Done);
+        }
+        if let KeyAction::Toolbar(label) = cmd.action {
+            if !toolbar_label_anywhere(label) {
+                return self.execute_palette_command(input).map(SearchRun::Done);
+            }
+            if !self.toolbar_label_shown(label) {
+                return Err(AppError::Cli(self.toolbar_refusal(cmd.label, label)));
+            }
+        }
+        self.run_command_entry(cmd)
+    }
+
+    /// Runs a command the way its key does; window-layer commands return to the window.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AppError`] when the underlying action fails.
+    pub fn run_key_command(&mut self, cmd: &'static Command) -> Result<SearchRun, AppError> {
+        self.run_command_entry(cmd)
+    }
+
+    /// Runs one resolved command. Every path into a command ends here.
+    fn run_command_entry(&mut self, cmd: &'static Command) -> Result<SearchRun, AppError> {
         match cmd.action {
-            KeyAction::Palette => self.execute_palette_command(cmd.label).map(|_| ()),
+            KeyAction::Window(action) => Ok(SearchRun::Window(action)),
+            KeyAction::Palette => self.execute_palette_command(cmd.label).map(SearchRun::Done),
             KeyAction::Toolbar(label) => {
                 let icon = self.toolbar_icon(label, cmd.icon);
-                execute_toolbar_action(self, label, icon)
+                execute_toolbar_action(self, label, icon)?;
+                Ok(SearchRun::Done(cmd.label.to_owned()))
             }
             KeyAction::Search => {
                 self.toggle_command_palette();
-                Ok(())
+                Ok(SearchRun::Done(cmd.label.to_owned()))
             }
             KeyAction::Workspace(digit) => {
                 if let Some(mode) = WorkspaceMode::from_digit(digit) {
                     self.set_workspace(mode);
                 }
-                Ok(())
+                Ok(SearchRun::Done(cmd.label.to_owned()))
             }
             KeyAction::DirectOffsetFace => {
                 self.active_tool = Some(CadIcon::OffsetFace);
                 self.start_direct_edit();
-                Ok(())
+                Ok(SearchRun::Done(cmd.label.to_owned()))
             }
-            KeyAction::Group => self.group_maker_selection().map(|_| ()),
-            KeyAction::DeleteFeature => self.delete_selected_feature_command(),
-            KeyAction::DeleteAllFeatures => self.request_delete_all_features(),
+            KeyAction::Group => self
+                .group_maker_selection()
+                .map(|_| SearchRun::Done(cmd.label.to_owned())),
+            KeyAction::DeleteFeature => self
+                .delete_selected_feature_command()
+                .map(|()| SearchRun::Done(cmd.label.to_owned())),
+            KeyAction::DeleteAllFeatures => self
+                .request_delete_all_features()
+                .map(|()| SearchRun::Done(cmd.label.to_owned())),
             KeyAction::Standard(view) => self
                 .dispatch_human_action(&calibr_axp::StudioAction::ViewStandard {
                     view: view.to_owned(),
                 })
-                .map(|_| ()),
-            KeyAction::Window(_) => Err(AppError::Cli(format!(
-                "'{}' runs from the window",
-                cmd.label
-            ))),
+                .map(|_| SearchRun::Done(cmd.label.to_owned())),
         }
     }
 
-    /// Runs a search row by label. Window commands are returned for the window to run.
+    /// Whether a toolbar button with this label is shown in the current profile and workspace.
+    #[must_use]
+    pub(crate) fn toolbar_label_shown(&self, label: &str) -> bool {
+        crate::components::tool_strip::visible_tool_labels_for_state(self).contains(&label)
+    }
+
+    /// Refusal for a command whose button is hidden here, naming the workspaces where it runs.
+    #[must_use]
+    pub(crate) fn toolbar_refusal(&self, shown_as: &str, label: &str) -> String {
+        let mesh = !self.mesh_bodies.is_empty();
+        if crate::components::tool_strip::toolbar_label_visible(
+            self.active_profile,
+            self.workspace,
+            mesh,
+            label,
+        ) {
+            let needs = match self.workspace {
+                WorkspaceMode::Sketch => "an open sketch",
+                WorkspaceMode::Sim => "a fixed support or load",
+                _ => "a selection or a 3D body",
+            };
+            return format!("'{shown_as}' needs {needs} first");
+        }
+        let mut places: Vec<String> = Vec::new();
+        for profile in WorkspaceProfile::ALL {
+            for ws in WorkspaceMode::ALL {
+                let shown = [false, true].into_iter().any(|mesh| {
+                    crate::components::tool_strip::toolbar_label_visible(profile, ws, mesh, label)
+                });
+                if !shown {
+                    continue;
+                }
+                let place = if profile == self.active_profile {
+                    ws.label().to_owned()
+                } else {
+                    format!("{} ({})", ws.label(), profile.label())
+                };
+                if !places.contains(&place) {
+                    places.push(place);
+                }
+            }
+        }
+        if places.is_empty() {
+            return format!("'{shown_as}' has no button in any workspace");
+        }
+        format!(
+            "'{shown_as}' is not shown in the {} workspace; it runs in the {} workspace",
+            self.workspace.label(),
+            places.join(", ")
+        )
+    }
+
+    /// Runs a search row by label or id through the single run path.
     ///
     /// # Errors
     ///
     /// Returns [`AppError`] when the label is unknown or the command fails.
     pub fn run_search_entry(&mut self, label: &str) -> Result<SearchRun, AppError> {
-        if let Some(cmd) = commands::find_by_label_in(label, self.active_profile)
-            && let KeyAction::Window(action) = cmd.action
-        {
+        let run = self.run_command(label)?;
+        if matches!(run, SearchRun::Done(_)) {
             self.command_palette = None;
-            return Ok(SearchRun::Window(action));
         }
-        self.execute_palette_command(label).map(SearchRun::Done)
+        Ok(run)
     }
 
     /// Returns `true` while the next key press is taken as a new shortcut.
@@ -240,9 +496,10 @@ impl StudioState {
             });
             return;
         }
+        let replaced = bindings.get(id.as_str()).cloned().unwrap_or_default();
         self.set_command_keys(&id, vec![chord.clone()]);
         self.key_capture = None;
-        self.toast = Some((false, format!("{} now runs {}", chord, cmd.label)));
+        self.toast = Some((false, assigned_message(&chord, cmd.label, &replaced)));
     }
 
     /// Moves the conflicting key from every other command to the command being assigned.
@@ -267,8 +524,12 @@ impl StudioState {
         }
         overrides.insert(conflict.command.clone(), vec![conflict.chord.clone()]);
         let label = commands::find_by_id(&conflict.command).map_or("", |cmd| cmd.label);
+        let replaced = bindings
+            .get(conflict.command.as_str())
+            .cloned()
+            .unwrap_or_default();
         self.store_overrides(overrides);
-        self.toast = Some((false, format!("{} now runs {}", conflict.chord, label)));
+        self.toast = Some((false, assigned_message(&conflict.chord, label, &replaced)));
     }
 
     /// Restores every default key and saves the change.

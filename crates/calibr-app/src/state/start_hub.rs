@@ -356,7 +356,7 @@ pub fn start_hub_tutorials() -> Vec<OnboardingTutorial> {
             steps: vec![
                 TutorialStep {
                     title: "Switch to Sketch".to_owned(),
-                    narration: "Switch to the Sketch workspace (key 3) to start a planar sketch."
+                    narration: "Switch to the Sketch workspace to start a planar sketch."
                         .to_owned(),
                     action: Some(StudioAction::WorkspaceSet {
                         workspace: "sketch".to_owned(),
@@ -381,7 +381,7 @@ pub fn start_hub_tutorials() -> Vec<OnboardingTutorial> {
                 TutorialStep {
                     title: "Enter Part Workbench".to_owned(),
                     narration:
-                        "Switch to Part (key 1) and prepare to extrude a parametric solid."
+                        "Switch to Part and prepare to extrude a parametric solid."
                             .to_owned(),
                     action: Some(StudioAction::WorkspaceSet {
                         workspace: "part".to_owned(),
@@ -421,7 +421,7 @@ pub fn start_hub_tutorials() -> Vec<OnboardingTutorial> {
                 TutorialStep {
                     title: "Edit Parameter Expression".to_owned(),
                     narration:
-                        "Press N or update a named parameter expression to regenerate the model."
+                        "Update a named parameter expression to regenerate the model."
                             .to_owned(),
                     action: Some(StudioAction::ParamSet {
                         name: "flange_w".to_owned(),

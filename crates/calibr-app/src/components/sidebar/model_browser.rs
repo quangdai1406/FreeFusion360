@@ -286,7 +286,7 @@ fn render_maker_shape_bin(
             div { class: "maker-actions-grid",
                 button {
                     class: "{hole_btn_cls}",
-                    title: "Toggle Solid / Hole role (H)",
+                    title: state.read().command_title("toggle_hole", "Toggle Solid / Hole role"),
                     onclick: move |_| {
                         let mut app = state.write();
                         if let Err(err) = app.dispatch_human_action(&StudioAction::SidebarMakerToggleHole) {
@@ -294,7 +294,7 @@ fn render_maker_shape_bin(
                         }
                         sync_bridge(&bridge.read(), &app);
                     },
-                    "Solid/Hole (H)"
+                    "Solid/Hole"
                 }
                 button {
                     class: "maker-action-btn",
@@ -306,7 +306,7 @@ fn render_maker_shape_bin(
                         }
                         sync_bridge(&bridge.read(), &app);
                     },
-                    "Group (^G)"
+                    "Group"
                 }
                 button {
                     class: "maker-action-btn",
@@ -322,7 +322,7 @@ fn render_maker_shape_bin(
                 }
                 button {
                     class: "maker-action-btn",
-                    title: "Drop active body to XY workplane (D)",
+                    title: state.read().command_title("drop_to_workplane", "Drop active body to XY workplane"),
                     onclick: move |_| {
                         let mut app = state.write();
                         if let Err(err) = app.dispatch_human_action(&StudioAction::SidebarMakerDropToWorkplane) {
@@ -330,7 +330,7 @@ fn render_maker_shape_bin(
                         }
                         sync_bridge(&bridge.read(), &app);
                     },
-                    "Drop (D)"
+                    "Drop"
                 }
             }
         }

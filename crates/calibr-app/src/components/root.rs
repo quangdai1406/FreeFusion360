@@ -167,15 +167,18 @@ pub(crate) fn run_search_label(
 ) {
     let run = state.write().run_search_entry(label);
     match run {
-        Ok(SearchRun::Window(action)) => run_window_action(
-            action,
-            state,
-            bridge,
-            viewport_live,
-            window_ctx,
-            prefs,
-            lower_panel,
-        ),
+        Ok(SearchRun::Window(action)) => {
+            state.write().command_palette = None;
+            run_window_action(
+                action,
+                state,
+                bridge,
+                viewport_live,
+                window_ctx,
+                prefs,
+                lower_panel,
+            );
+        }
         Ok(SearchRun::Done(_)) => {
             let app = state.read();
             sync_bridge(&bridge.read(), &app);

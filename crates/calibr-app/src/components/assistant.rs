@@ -481,7 +481,7 @@ fn AssistantSurface(props: AssistantSurfaceProps) -> Element {
                         }
                         button {
                             class: "assistant-icon-btn",
-                            title: "Close Assistant (Esc)",
+                            title: "Close Assistant",
                             onclick: move |_| {
                                 let mut app = state.write();
                                 app.copilot.open = false;
@@ -1341,7 +1341,7 @@ fn AssistantSurface(props: AssistantSurfaceProps) -> Element {
                                     button {
                                         id: "assistant.send",
                                         class: "assistant-send-btn",
-                                        title: "Send prompt (Enter)",
+                                        title: "Send prompt",
                                         onmounted: move |evt| {
                                             if let Some(mounted) = mounted_nodes {
                                                 register_mounted_node(

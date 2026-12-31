@@ -454,6 +454,20 @@ pub fn visible_tool_labels(profile: WorkspaceProfile, mode: WorkspaceMode) -> Ve
         .collect()
 }
 
+/// Whether the toolbar lists a button with this label in the profile, workspace and mesh state.
+#[must_use]
+pub fn toolbar_label_visible(
+    profile: WorkspaceProfile,
+    workspace: WorkspaceMode,
+    has_mesh_bodies: bool,
+    label: &str,
+) -> bool {
+    active_tool_groups(profile, workspace, has_mesh_bodies)
+        .iter()
+        .flat_map(|group| group.iter())
+        .any(|spec| spec.label == label)
+}
+
 /// Returns flat ordered tool labels visible in [`ToolStrip`] for the live `state`, hiding Sketch
 /// draw tools while waiting for datum-plane or planar-face selection.
 #[must_use]

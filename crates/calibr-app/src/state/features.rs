@@ -314,7 +314,10 @@ impl StudioState {
             feature: Box::new(decl),
         });
         self.apply_cst_patch(patch, format!("Drop to workplane ({label})"))?;
-        self.toast = Some((false, "Dropped active body to XY workplane (D)".to_string()));
+        self.toast = Some((
+            false,
+            self.command_title("drop_to_workplane", "Dropped active body to XY workplane"),
+        ));
         Ok(fid)
     }
 

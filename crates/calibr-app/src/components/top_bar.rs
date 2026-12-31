@@ -573,7 +573,7 @@ pub fn TopBar() -> Element {
                         register_mounted_node(mounted_nodes, state, "topbar.zen", evt.data());
                     },
                     class: if zen_mode { "icon-btn active" } else { "icon-btn" },
-                    title: "Toggle Zen Mode (Z)",
+                    title: state.read().command_title("toggle_zen", "Toggle Zen Mode"),
                     onclick: {
                         let live = viewport_live;
                         move |_| {

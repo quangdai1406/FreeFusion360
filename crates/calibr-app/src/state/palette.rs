@@ -49,6 +49,17 @@ fn palette_aliases_for_label(label: &str) -> &'static [&'static str] {
     }
 }
 
+/// Hint text main showed for a main row, which search matched; `None` for other rows.
+fn main_static_key(label: &str) -> Option<&'static str> {
+    if !crate::state::keys::is_main_name(label) {
+        return None;
+    }
+    MAIN_STATIC_KEYS
+        .iter()
+        .find(|(main, _)| main.eq_ignore_ascii_case(label))
+        .map(|(_, keys)| *keys)
+}
+
 fn palette_item_matches_query(label: &str, shortcut: &str, query_lower: &str) -> bool {
     label.to_ascii_lowercase().contains(query_lower)
         || shortcut.to_ascii_lowercase().contains(query_lower)
@@ -72,10 +83,12 @@ impl StudioState {
             ranked
                 .into_iter()
                 .filter(|(label, shortcut, _)| {
+                    let shortcut = main_static_key(label).unwrap_or(shortcut.as_str());
                     palette_item_matches_query(label, shortcut, &q)
-                        || commands::find_by_label(label).is_some_and(|cmd| {
-                            cmd.words.iter().any(|word| word.contains(q.as_str()))
-                        })
+                        || (!crate::state::keys::is_main_name(label)
+                            && commands::find_by_label(label).is_some_and(|cmd| {
+                                cmd.words.iter().any(|word| word.contains(q.as_str()))
+                            }))
                 })
                 .collect()
         };
@@ -111,6 +124,15 @@ impl StudioState {
         crate::components::tool_strip::execute_toolbar_action(self, label, button_icon)
     }
 
+    /// Runs a tool the automation layer resolved from the toolbar spec, without the button check.
+    pub(super) fn run_toolbar_tool(
+        &mut self,
+        label: &'static str,
+        icon: CadIcon,
+    ) -> Result<(), AppError> {
+        crate::components::tool_strip::execute_toolbar_action(self, label, icon)
+    }
+
     /// Icon of the toolbar button `label` in the current profile and workspace.
     #[must_use]
     pub fn toolbar_icon(&self, label: &str, fallback: CadIcon) -> CadIcon {
@@ -131,41 +153,6 @@ impl StudioState {
     pub fn execute_palette_command(&mut self, cmd_id: &str) -> Result<String, AppError> {
         let key = cmd_id.trim().to_ascii_lowercase();
         self.command_palette = None;
-        if let Some(cmd) = commands::find_by_label_in(cmd_id, self.active_profile) {
-            match cmd.action {
-                KeyAction::Window(_) => {
-                    return Err(AppError::Cli(format!(
-                        "'{}' runs from the window; use its key",
-                        cmd.label
-                    )));
-                }
-                KeyAction::Toolbar(label) => {
-                    self.run_toolbar_entry(label, cmd.icon)?;
-                    return Ok(cmd.label.to_owned());
-                }
-                KeyAction::Standard(view) => {
-                    self.dispatch_human_action(&StudioAction::ViewStandard {
-                        view: view.to_owned(),
-                    })?;
-                    return Ok(cmd.label.to_owned());
-                }
-                KeyAction::Workspace(digit) => {
-                    if let Some(mode) = WorkspaceMode::from_digit(digit) {
-                        self.set_workspace(mode);
-                    }
-                    return Ok(cmd.label.to_owned());
-                }
-                KeyAction::DeleteFeature => {
-                    self.delete_selected_feature_command()?;
-                    return Ok(cmd.label.to_owned());
-                }
-                KeyAction::DeleteAllFeatures => {
-                    self.request_delete_all_features()?;
-                    return Ok(cmd.label.to_owned());
-                }
-                _ => {}
-            }
-        }
         match key.as_str() {
             "start hub" => {
                 let action = if self.show_start_hub {
@@ -416,8 +403,47 @@ impl StudioState {
                 self.open_export_modal();
                 Ok("Export STEP / Mesh".to_string())
             }
-            _ => Err(AppError::Cli(format!("unknown palette command '{cmd_id}'"))),
+            _ => self.execute_palette_label(cmd_id),
         }
+    }
+
+    pub(super) fn execute_palette_label(&mut self, cmd_id: &str) -> Result<String, AppError> {
+        if let Some(cmd) = commands::find_by_label_in(cmd_id, self.active_profile) {
+            match cmd.action {
+                KeyAction::Window(_) => {
+                    return Err(AppError::Cli(format!(
+                        "'{}' runs from the window; use its key",
+                        cmd.label
+                    )));
+                }
+                KeyAction::Toolbar(label) => {
+                    self.run_toolbar_entry(label, cmd.icon)?;
+                    return Ok(cmd.label.to_owned());
+                }
+                KeyAction::Standard(view) => {
+                    self.dispatch_human_action(&StudioAction::ViewStandard {
+                        view: view.to_owned(),
+                    })?;
+                    return Ok(cmd.label.to_owned());
+                }
+                KeyAction::Workspace(digit) => {
+                    if let Some(mode) = WorkspaceMode::from_digit(digit) {
+                        self.set_workspace(mode);
+                    }
+                    return Ok(cmd.label.to_owned());
+                }
+                KeyAction::DeleteFeature => {
+                    self.delete_selected_feature_command()?;
+                    return Ok(cmd.label.to_owned());
+                }
+                KeyAction::DeleteAllFeatures => {
+                    self.request_delete_all_features()?;
+                    return Ok(cmd.label.to_owned());
+                }
+                _ => {}
+            }
+        }
+        Err(AppError::Cli(format!("unknown palette command '{cmd_id}'")))
     }
 }
 
@@ -496,24 +522,243 @@ pub fn palette_items_for_profile(profile: WorkspaceProfile) -> Vec<CommandPalett
     palette_items_with(profile, &BTreeMap::new())
 }
 
-/// Returns `Ctrl+K` command palette entries for `profile` with saved key overrides applied.
+/// Static key text main's palette showed for each main row; the search filter matches it.
+const MAIN_STATIC_KEYS: &[(&str, &str)] = &[
+    ("Extrude Boss", "E"),
+    ("Cut Extrude", "Shift+E"),
+    ("Fillet Edges", "F"),
+    ("Chamfer Edges", "C"),
+    ("Measure Distance", "M"),
+    ("Section Plane", "X"),
+    ("Extrude", "E"),
+    ("Bevel / Fillet", "B"),
+    ("Chamfer", "C"),
+    ("Offset Face", "O"),
+    ("Boolean", "Q"),
+    ("Knife Imprint", "K"),
+    ("Replace Face", ""),
+    ("Delete Face + Heal", "X"),
+    ("Move / Draft Face", ""),
+    ("Add Box Primitive", ""),
+    ("Toggle Solid / Hole", "H"),
+    ("Group Selection", "Ctrl+G"),
+    ("Drop to Workplane", "D"),
+    ("Quick Dimensions HUD", "N"),
+    ("2D Line", "LINE"),
+    ("2D Circle", "CIRCLE"),
+    ("2D Offset", "OFFSET"),
+    ("2D Trim", "TRIM"),
+    ("Toggle OSNAP", "F3"),
+    ("Toggle ORTHO", "F8"),
+    ("Generate FEA Mesh", ""),
+    ("Simulation Supports", ""),
+    ("Apply Structural Load", ""),
+    ("Simulation Run Study", ""),
+    ("Simulation Results", ""),
+    ("Simulation Design Study", ""),
+    ("Zebra Stripes", ""),
+    ("Toggle Theme", ""),
+    ("Toggle Zen Mode", "Z"),
+    ("Export STEP / Mesh", "Ctrl+Shift+E"),
+    ("Cycle Interface Size", ""),
+];
+
+/// Palette rows main lists per profile, in main's order; branch-only commands follow them.
+const MAIN_PALETTE_ORDER: &[(WorkspaceProfile, &[&str])] = &[
+    (
+        WorkspaceProfile::Mcad,
+        &[
+            "Extrude Boss",
+            "Cut Extrude",
+            "Fillet Edges",
+            "Chamfer Edges",
+            "Measure Distance",
+            "Section Plane",
+            "Toggle Zen Mode",
+            "Export STEP / Mesh",
+            "Cycle Interface Size",
+            "Interface Size: 90%",
+            "Interface Size: 100%",
+            "Interface Size: 110%",
+            "Interface Size: 125%",
+            "Simulation Supports",
+            "Simulation Run Study",
+            "Simulation Results",
+            "Simulation Design Study",
+            "Inspect Ergonomics",
+            "Manufacturing Additive Preflight",
+            "Motion Sync Mates",
+            "Manufacturing NC Program",
+        ],
+    ),
+    (
+        WorkspaceProfile::Direct,
+        &[
+            "Extrude",
+            "Bevel / Fillet",
+            "Chamfer",
+            "Offset Face",
+            "Boolean",
+            "Knife Imprint",
+            "Replace Face",
+            "Delete Face + Heal",
+            "Move / Draft Face",
+            "Toggle Zen Mode",
+            "Export STEP / Mesh",
+            "Cycle Interface Size",
+            "Interface Size: 90%",
+            "Interface Size: 100%",
+            "Interface Size: 110%",
+            "Interface Size: 125%",
+            "Simulation Supports",
+            "Simulation Run Study",
+            "Simulation Results",
+            "Simulation Design Study",
+            "Inspect Ergonomics",
+            "Manufacturing Additive Preflight",
+            "Motion Sync Mates",
+            "Manufacturing NC Program",
+        ],
+    ),
+    (
+        WorkspaceProfile::Maker,
+        &[
+            "Add Box Primitive",
+            "Toggle Solid / Hole",
+            "Group Selection",
+            "Drop to Workplane",
+            "Quick Dimensions HUD",
+            "Toggle Zen Mode",
+            "Export STEP / Mesh",
+            "Cycle Interface Size",
+            "Interface Size: 90%",
+            "Interface Size: 100%",
+            "Interface Size: 110%",
+            "Interface Size: 125%",
+            "Simulation Supports",
+            "Simulation Run Study",
+            "Simulation Results",
+            "Simulation Design Study",
+            "Inspect Ergonomics",
+            "Manufacturing Additive Preflight",
+            "Motion Sync Mates",
+            "Manufacturing NC Program",
+        ],
+    ),
+    (
+        WorkspaceProfile::Drafting2d,
+        &[
+            "2D Line",
+            "2D Circle",
+            "2D Offset",
+            "2D Trim",
+            "Toggle OSNAP",
+            "Toggle ORTHO",
+            "Toggle Zen Mode",
+            "Export STEP / Mesh",
+            "Cycle Interface Size",
+            "Interface Size: 90%",
+            "Interface Size: 100%",
+            "Interface Size: 110%",
+            "Interface Size: 125%",
+            "Simulation Supports",
+            "Simulation Run Study",
+            "Simulation Results",
+            "Simulation Design Study",
+            "Inspect Ergonomics",
+            "Manufacturing Additive Preflight",
+            "Motion Sync Mates",
+            "Manufacturing NC Program",
+        ],
+    ),
+    (
+        WorkspaceProfile::SimCam,
+        &[
+            "Generate FEA Mesh",
+            "Simulation Supports",
+            "Apply Structural Load",
+            "Simulation Run Study",
+            "Simulation Results",
+            "Simulation Design Study",
+            "Toggle Zen Mode",
+            "Export STEP / Mesh",
+            "Cycle Interface Size",
+            "Interface Size: 90%",
+            "Interface Size: 100%",
+            "Interface Size: 110%",
+            "Interface Size: 125%",
+            "Inspect Ergonomics",
+            "Manufacturing Additive Preflight",
+            "Motion Sync Mates",
+            "Manufacturing NC Program",
+        ],
+    ),
+    (
+        WorkspaceProfile::Viz,
+        &[
+            "Zebra Stripes",
+            "Section Plane",
+            "Toggle Theme",
+            "Toggle Zen Mode",
+            "Export STEP / Mesh",
+            "Cycle Interface Size",
+            "Interface Size: 90%",
+            "Interface Size: 100%",
+            "Interface Size: 110%",
+            "Interface Size: 125%",
+            "Simulation Supports",
+            "Simulation Run Study",
+            "Simulation Results",
+            "Simulation Design Study",
+            "Inspect Ergonomics",
+            "Manufacturing Additive Preflight",
+            "Motion Sync Mates",
+            "Manufacturing NC Program",
+        ],
+    ),
+];
+
+/// Palette rows for `profile`: main's rows in main's order, then commands main did not list.
 #[must_use]
 pub fn palette_items_with(
     profile: WorkspaceProfile,
     overrides: &BTreeMap<String, Vec<String>>,
 ) -> Vec<CommandPaletteItem> {
     let bindings = commands::resolve_bindings(overrides);
-    commands::all()
+    let key_for = |cmd: &commands::Command| {
+        bindings
+            .get(cmd.id)
+            .map(|keys| keys.join(" / "))
+            .unwrap_or_default()
+    };
+    let valid: Vec<&commands::Command> = commands::all()
         .iter()
         .filter(|cmd| commands::valid_in(cmd, profile))
-        .map(|cmd| {
-            let keys = bindings
-                .get(cmd.id)
-                .map(|keys| keys.join(" / "))
-                .unwrap_or_default();
-            (cmd.label.to_owned(), keys, cmd.icon)
-        })
-        .collect()
+        .collect();
+    let mut items: Vec<CommandPaletteItem> = Vec::new();
+    let main_labels = MAIN_PALETTE_ORDER
+        .iter()
+        .find(|(listed, _)| *listed == profile)
+        .map_or(&[][..], |(_, labels)| *labels);
+    for label in main_labels {
+        let (keys, icon) = match valid
+            .iter()
+            .find(|cmd| cmd.label.eq_ignore_ascii_case(label))
+        {
+            Some(cmd) => (key_for(cmd), cmd.icon),
+            None => (String::new(), CadIcon::Part),
+        };
+        items.push(((*label).to_owned(), keys, icon));
+    }
+    for cmd in valid {
+        let listed = items
+            .iter()
+            .any(|(label, _, _)| label.eq_ignore_ascii_case(cmd.label));
+        if !listed && !crate::state::keys::is_main_name(cmd.label) {
+            items.push((cmd.label.to_owned(), key_for(cmd), cmd.icon));
+        }
+    }
+    items
 }
 
 #[cfg(test)]

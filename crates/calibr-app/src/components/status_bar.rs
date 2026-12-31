@@ -147,7 +147,7 @@ pub fn StatusBar() -> Element {
                         } else {
                             "status-toggle mono"
                         },
-                        title: "Toggle Object Snap (F3)",
+                        title: state.read().command_title("toggle_osnap", "Toggle Object Snap"),
                         onmounted: move |evt| {
                             register_mounted_node(mounted_nodes, state, "status.osnap", evt.data());
                         },
@@ -156,7 +156,7 @@ pub fn StatusBar() -> Element {
                             let _ = app.dispatch_human_action(&StudioAction::StatusToggleOsnap);
                             sync_bridge(&bridge.read(), &app);
                         },
-                        "F3 OSNAP"
+                        {state.read().key_label("toggle_osnap", "OSNAP")}
                     }
                     button {
                         id: "status.ortho",
@@ -165,7 +165,7 @@ pub fn StatusBar() -> Element {
                         } else {
                             "status-toggle mono"
                         },
-                        title: "Toggle Orthogonal Lock (F8)",
+                        title: state.read().command_title("toggle_ortho", "Toggle Orthogonal Lock"),
                         onmounted: move |evt| {
                             register_mounted_node(mounted_nodes, state, "status.ortho", evt.data());
                         },
@@ -174,7 +174,7 @@ pub fn StatusBar() -> Element {
                             let _ = app.dispatch_human_action(&StudioAction::StatusToggleOrtho);
                             sync_bridge(&bridge.read(), &app);
                         },
-                        "F8 ORTHO"
+                        {state.read().key_label("toggle_ortho", "ORTHO")}
                     }
                 }
             }
