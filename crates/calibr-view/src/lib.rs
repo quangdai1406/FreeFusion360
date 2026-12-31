@@ -66,6 +66,7 @@ pub use scene::{
     DrawingSheetRender, DrawingTitleBlock, DrawingViewRender, FeaPlotMode, FeaPostConfig,
     HoverState, OverlayLine3d, OverlayMesh3d, ScalarColorbar, SceneBody, SelectionState,
     ShadingMode, colormap_fos, next_geometry_revision, scalar_colorbar_rect,
+    tessellate_solid_or_preview,
 };
 pub use section::{
     ClippedTriangle, SectionPlane, SectionSet, clip_triangle_against_planes,

@@ -84,7 +84,7 @@ impl StudioState {
         let active_sketches = self.active_sketches_map();
         let cfg = EvaluatorConfig::default();
 
-        let (eval, stats) = if let Some(store) = self.ensure_cache_store() {
+        let (mut eval, stats) = if let Some(store) = self.ensure_cache_store() {
             evaluate_document_with_store(
                 &self.history.doc,
                 self.active_config_id,
@@ -114,6 +114,9 @@ impl StudioState {
                 .keys()
                 .all(|bid| self.scene.bodies.contains_key(bid))
         {
+            if let Some(prev) = &self.last_eval {
+                eval.warnings.clone_from(&prev.warnings);
+            }
             self.last_eval = Some(Arc::new(eval));
             return Ok(stats);
         }
@@ -146,6 +149,7 @@ impl StudioState {
         self.bodies.clear();
         self.hole_bodies.clear();
 
+        let mut mesh_warnings = Vec::new();
         for (idx, (&bid, body_state)) in eval.bodies.iter().enumerate() {
             let (mat, visible) = prev_materials
                 .get(&bid)
@@ -163,6 +167,15 @@ impl StudioState {
                     TessellationLod::Fine,
                     mat,
                 )?;
+            } else if imported_only(&self.history.doc, bid) {
+                mesh_warnings.extend(self.scene.add_solid_or_preview(
+                    bid,
+                    body_state.name.clone(),
+                    &body_state.solid.model,
+                    body_state.solid.solid,
+                    TessellationLod::Fine,
+                    mat,
+                )?);
             } else {
                 self.scene.add_solid(
                     bid,
@@ -276,6 +289,7 @@ impl StudioState {
             self.rollback_index = None;
         }
 
+        eval.warnings.extend(mesh_warnings);
         self.last_eval_digest = Some(eval.digest);
         self.last_eval = Some(Arc::new(eval));
         self.mesh_rebuild_count = self.mesh_rebuild_count.saturating_add(1);
@@ -291,6 +305,16 @@ impl StudioState {
         }
         Ok(stats)
     }
+}
+
+/// Whether every feature of body `bid` in `doc` is a file import, so a failed mesh may be previewed.
+///
+/// A body changed by any modeling feature keeps the mesh error, so an edit never turns into a
+/// silent preview.
+pub(super) fn imported_only(doc: &CstDocument, bid: BodyId) -> bool {
+    let features = doc.features();
+    let mut own = features.iter().filter(|f| f.body == Some(bid)).peekable();
+    own.peek().is_some() && own.all(|f| f.kind == "import")
 }
 
 pub(crate) fn quote_cst_string(s: &str) -> String {

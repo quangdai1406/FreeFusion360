@@ -258,8 +258,9 @@ impl StudioState {
                 self.active_config = "Default".to_string();
                 self.sync_configs_from_doc();
                 self.discard_previous_document_geometry();
-                if !self.history.doc.features().is_empty() && self.evaluate_and_sync_scene().is_ok()
-                {
+                let regen = (!self.history.doc.features().is_empty())
+                    .then(|| self.evaluate_and_sync_scene());
+                if matches!(regen, Some(Ok(_))) {
                     let _ = self.fit_all();
                 } else if !bodies.is_empty() {
                     self.replace_scene_bodies(bodies)?;
@@ -268,7 +269,10 @@ impl StudioState {
                     Some(reason) => format!("Opened {file_name}: {reason}"),
                     None => format!("Opened {file_name}"),
                 };
-                let warnings = self.import_warnings();
+                let mut warnings = self.import_warnings();
+                if let Some(Err(err)) = regen {
+                    warnings.push(format!("the model could not be built: {err}"));
+                }
                 self.toast = Some(with_warnings(text, &warnings));
             }
             ImportedFileResult::Step {
@@ -619,8 +623,18 @@ fn drop_empty_bodies(
         {
             return Err(nothing_opened(path, "no closed shapes", None));
         }
-        ImportedFileResult::Step { bodies, notice, .. } if bodies.is_empty() => {
-            return Err(nothing_opened(path, "no solid bodies", notice.as_deref()));
+        ImportedFileResult::Step {
+            bodies,
+            notice,
+            report,
+        } if bodies.is_empty() => {
+            let detail: Vec<&str> = notice
+                .iter()
+                .chain(&report.warnings)
+                .map(String::as_str)
+                .collect();
+            let detail = (!detail.is_empty()).then(|| detail.join("; "));
+            return Err(nothing_opened(path, "no solid bodies", detail.as_deref()));
         }
         _ => return Ok(None),
     };

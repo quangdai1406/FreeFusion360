@@ -1133,7 +1133,7 @@
       "file_sha16": "72bbb8fadab6b55f"
     },
     "calibr-app::document::CommandHistory::apply_patch": {
-      "id": "crates/calibr-app/src/document.rs:187",
+      "id": "crates/calibr-app/src/document.rs:188",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: applies an edit patch to the document and records its inverse for undo",
@@ -1144,10 +1144,10 @@
       "if_broken": "If the patch fails, nothing changes and the error is returned. A missing undo record means the edit cannot be reverted.",
       "gotchas": "The patch is applied before the undo stack is touched, so a failure leaves the history unchanged. An empty patch returns Ok without marking dirty.",
       "cases": "Resolved callers: 13 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::apply_wal_recovery": {
-      "id": "crates/calibr-app/src/document.rs:358",
+      "id": "crates/calibr-app/src/document.rs:359",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: replays the pending crash-recovery patches onto the document",
@@ -1158,10 +1158,10 @@
       "if_broken": "A failure midway leaves the earlier patches applied and the rest lost.",
       "gotchas": "The buffer is emptied before the patches are applied. If one patch fails, the function returns the error and the remaining patches are dropped from the buffer with no message.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::can_redo": {
-      "id": "crates/calibr-app/src/document.rs:328",
+      "id": "crates/calibr-app/src/document.rs:329",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "accessor: tells whether a redo step is available",
@@ -1172,10 +1172,10 @@
       "if_broken": "A wrong value leaves Redo enabled with nothing to redo, or disabled while there is an edit to reapply.",
       "gotchas": "Only checks the stack length.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::can_undo": {
-      "id": "crates/calibr-app/src/document.rs:322",
+      "id": "crates/calibr-app/src/document.rs:323",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "accessor: tells whether an undo step is available",
@@ -1186,10 +1186,10 @@
       "if_broken": "A wrong value leaves Undo enabled with nothing to undo, or disabled while there is an edit to revert.",
       "gotchas": "Only checks the stack length.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::check_wal_recovery": {
-      "id": "crates/calibr-app/src/document.rs:345",
+      "id": "crates/calibr-app/src/document.rs:346",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: looks for uncommitted crash-recovery patches for the current document",
@@ -1200,10 +1200,10 @@
       "if_broken": "A missing recovery prompt loses unsaved work from the last session; an extra prompt is only a nuisance.",
       "gotchas": "Patches are matched only by the current content hash, so a document that changed since the crash will not match them.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::clear_redo_history": {
-      "id": "crates/calibr-app/src/document.rs:143",
+      "id": "crates/calibr-app/src/document.rs:144",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: discards the redo stack and its snapshots",
@@ -1214,10 +1214,10 @@
       "if_broken": "Stale redo entries would reapply changes that no longer match the document.",
       "gotchas": "Whether UndoStack also drops its own redo entries on push is not verified here. The saturating subtraction would hide an accounting error.",
       "cases": "Resolved callers: 2 in calls.csv (apply_patch, replace_document_undoable).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::default": {
-      "id": "crates/calibr-app/src/document.rs:95",
+      "id": "crates/calibr-app/src/document.rs:96",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "default constructor: a command history around the default starting document",
@@ -1228,10 +1228,10 @@
       "if_broken": "A missing default document starts the session with an empty history.",
       "gotchas": "The default document includes the three configurations (Standard, Heavy-Duty, Lightweight) and a 80 x 40 x 16 mm box.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::discard_wal_recovery": {
-      "id": "crates/calibr-app/src/document.rs:368",
+      "id": "crates/calibr-app/src/document.rs:369",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: throws away the pending crash-recovery patches",
@@ -1242,10 +1242,10 @@
       "if_broken": "Not clearing the buffer means the recovery prompt keeps appearing.",
       "gotchas": "Discarded patches are not written anywhere, so the work is lost.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::evict_for_byte_budget": {
-      "id": "crates/calibr-app/src/document.rs:158",
+      "id": "crates/calibr-app/src/document.rs:159",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: evicts the oldest undo steps while snapshot bytes exceed the budget",
@@ -1256,10 +1256,10 @@
       "if_broken": "Without eviction the snapshot memory grows past the budget.",
       "gotchas": "Never evicts the last undo entry, so a single large snapshot can stay above the budget. Patch-only entries add no bytes but are still removed from the front while the loop runs.",
       "cases": "Resolved callers: 2 in calls.csv (apply_patch, replace_document_undoable).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::evict_oldest_undo": {
-      "id": "crates/calibr-app/src/document.rs:150",
+      "id": "crates/calibr-app/src/document.rs:151",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: removes the oldest undo step, its label and its snapshot",
@@ -1270,10 +1270,10 @@
       "if_broken": "If the queues fall out of step, the wrong label or snapshot is dropped.",
       "gotchas": "Pops the label and snapshot without checking that they belong to the same entry, so the queues must stay aligned by construction.",
       "cases": "Resolved callers: 3 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::extract_param_rows": {
-      "id": "crates/calibr-app/src/document.rs:374",
+      "id": "crates/calibr-app/src/document.rs:375",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: builds the parameter table rows for the active configuration",
@@ -1284,10 +1284,10 @@
       "if_broken": "Wrong rows show wrong values in the parameter table.",
       "gotchas": "Passes the active configuration id straight through, so a missing active configuration falls back to the document's own default.",
       "cases": "Resolved callers: 8 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::extract_param_rows_for_config": {
-      "id": "crates/calibr-app/src/document.rs:381",
+      "id": "crates/calibr-app/src/document.rs:382",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: builds parameter table rows with the overrides of one configuration applied",
@@ -1298,10 +1298,10 @@
       "if_broken": "Wrong rows show base values where overrides should apply, or ERR where a value should show.",
       "gotchas": "If the table fails to build for any single expression (ok() is used), every row falls back to the raw expression text and no evaluated value is shown. Rows with no error text are shown without a unit when the table is missing.",
       "cases": "Resolved callers: 2 in calls.csv (extract_param_rows, sync_params_from_history).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::from_params": {
-      "id": "crates/calibr-app/src/document.rs:167",
+      "id": "crates/calibr-app/src/document.rs:168",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "constructor: builds a command history from the UI parameter rows when no file is loaded",
@@ -1312,10 +1312,10 @@
       "if_broken": "A parse failure silently replaces every parameter with the default box document.",
       "gotchas": "Rows with an empty name or expression are skipped without any message. A parse error drops all rows, including valid ones, with no message.",
       "cases": "Resolved callers: 2 in calls.csv (prepare_design_optimize_job, ensure_history_seeded).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::mark_saved": {
-      "id": "crates/calibr-app/src/document.rs:333",
+      "id": "crates/calibr-app/src/document.rs:334",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: marks the document clean after a save and records the file path",
@@ -1326,10 +1326,10 @@
       "if_broken": "Leaving dirty set asks the user to save again, and a wrong path saves to the wrong file next time.",
       "gotchas": "Does not compare the document with the saved state; an undo after this still sets dirty to true.",
       "cases": "Resolved callers: 1 in calls.csv (save_document).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::max_snapshot_bytes": {
-      "id": "crates/calibr-app/src/document.rs:133",
+      "id": "crates/calibr-app/src/document.rs:134",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "accessor: returns the configured snapshot byte budget",
@@ -1340,10 +1340,10 @@
       "if_broken": "A wrong value only changes what is reported, not the eviction, which uses the stored field.",
       "gotchas": "Read-only: the budget cannot be changed after construction.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::new": {
-      "id": "crates/calibr-app/src/document.rs:104",
+      "id": "crates/calibr-app/src/document.rs:105",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "constructor: wraps a CST document with a bounded undo history",
@@ -1354,10 +1354,10 @@
       "if_broken": "A wrong capacity keeps too few or too many undo steps.",
       "gotchas": "A capacity of 0 disables labels and snapshots (see with_capacity_and_budget).",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::redo": {
-      "id": "crates/calibr-app/src/document.rs:284",
+      "id": "crates/calibr-app/src/document.rs:285",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: re-applies the most recently undone edit",
@@ -1368,10 +1368,10 @@
       "if_broken": "A failed forward patch returns an error and leaves the history as it was.",
       "gotchas": "Dirty is set to true even when the redo returns to the saved state (the saved point is not compared). A missing label falls back to the text Edit.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::replace_document_undoable": {
-      "id": "crates/calibr-app/src/document.rs:213",
+      "id": "crates/calibr-app/src/document.rs:214",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: replaces the whole document as one undo step with a full-document snapshot",
@@ -1382,10 +1382,10 @@
       "if_broken": "Without the snapshot the undo step does nothing, so the replacement cannot be reverted.",
       "gotchas": "The new document is cloned for the snapshot, so memory use is roughly twice the document size per step. With capacity 0 the document is replaced but no snapshot is kept (whether the empty undo entry is stored is not verified).",
       "cases": "Resolved callers: 3 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::total_snapshot_bytes": {
-      "id": "crates/calibr-app/src/document.rs:139",
+      "id": "crates/calibr-app/src/document.rs:140",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "accessor: returns the current estimated bytes held by full-document snapshots",
@@ -1396,10 +1396,10 @@
       "if_broken": "A stale total makes the byte budget evict too early or too late.",
       "gotchas": "The total is updated incrementally in several places (clear, evict, undo and redo trims), so any path that changes the queues without updating it would drift.",
       "cases": "Resolved callers: 1 in calls.csv (command_history_byte_budget test).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::undo": {
-      "id": "crates/calibr-app/src/document.rs:243",
+      "id": "crates/calibr-app/src/document.rs:244",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "method: reverts the most recent edit",
@@ -1410,10 +1410,10 @@
       "if_broken": "A failed inverse patch returns an error and leaves the history as it was, so the user sees no change.",
       "gotchas": "Dirty is set to true even when the undo brings the document back to its saved state, because the saved point is not compared. A missing label falls back to the text Edit.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::CommandHistory::with_capacity_and_budget": {
-      "id": "crates/calibr-app/src/document.rs:111",
+      "id": "crates/calibr-app/src/document.rs:112",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "constructor: builds an empty command history with an entry limit and a snapshot byte budget",
@@ -1424,10 +1424,10 @@
       "if_broken": "Wrong bounds let memory grow or drop needed undo steps.",
       "gotchas": "With max_entries of 0 the code skips the label and snapshot bookkeeping in apply_patch and replace_document_undoable, but still pushes onto the UndoStack (whether that stores anything is not verified).",
       "cases": "Resolved callers: 1 in calls.csv (command_history_byte_budget test).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::SessionCacheFileGuard::drop": {
-      "id": "crates/calibr-app/src/document.rs:447",
+      "id": "crates/calibr-app/src/document.rs:448",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "drop hook: deletes the session cache file when the last clone of the guard goes away",
@@ -1438,10 +1438,10 @@
       "if_broken": "A failed removal leaves a stale .redb file in the temp directory.",
       "gotchas": "Removal errors are discarded silently. The file is deleted only if no other handle still keeps the Arc alive, and open_session_model_store leaks the guard on purpose (see that function).",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::SessionCacheFileGuard::path": {
-      "id": "crates/calibr-app/src/document.rs:441",
+      "id": "crates/calibr-app/src/document.rs:442",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "accessor: returns the path of the temporary session cache file",
@@ -1452,10 +1452,10 @@
       "if_broken": "A wrong path points callers at a file the guard will not delete.",
       "gotchas": "Read-only accessor; the guard removes the file on drop.",
       "cases": "Resolved callers: 3 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::append_brep_into_model": {
-      "id": "crates/calibr-app/src/document.rs:860",
+      "id": "crates/calibr-app/src/document.rs:1068",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: copies one B-Rep model into a destination model and records its bodies for STEP",
@@ -1466,10 +1466,10 @@
       "if_broken": "A missing face or body makes the exported solid open or incomplete.",
       "gotchas": "A face is dropped silently when its outer loop has no coedges that map (the face is skipped, not reported). Inner loops with no mapped coedges are dropped too. An open shell with no mapped shell records nothing silently. The solid_shells set is built but never used (let _ = solid_shells), so that part is dead code.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::blank_cst_document": {
-      "id": "crates/calibr-app/src/document.rs:476",
+      "id": "crates/calibr-app/src/document.rs:477",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: a valid empty CST document in millimetres",
@@ -1480,10 +1480,10 @@
       "if_broken": "A broken document would fail to open or edit.",
       "gotchas": "The parse error is discarded, so a fallback document may not match the header text exactly.",
       "cases": "Resolved callers: 7 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::build_combined_brep_for_export": {
-      "id": "crates/calibr-app/src/document.rs:742",
+      "id": "crates/calibr-app/src/document.rs:956",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: builds one combined B-Rep model and its STEP body list from the scene for export",
@@ -1494,10 +1494,10 @@
       "if_broken": "If nothing converts, the export fails with the render error. A wrong source gives a wrong model.",
       "gotchas": "The first source that yields any body wins; the later ones are not added. The last fallback iterates the scene bodies in map order and discards the body id (let _ = bid). Errors from tessellated_to_half_edge or mesh_to_brep_analytic end the export, so one bad body stops the whole file.",
       "cases": "Resolved callers: 1 in calls.csv (export_scene_with_eval_and_meshes).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::build_drawing_sheet_render_configured": {
-      "id": "crates/calibr-app/src/document.rs:2249",
+      "id": "crates/calibr-app/src/document.rs:2557",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: builds the live interactive drawing sheet with four views, title block, BOM and balloons",
@@ -1508,10 +1508,10 @@
       "if_broken": "A failed projection returns an error. Wrong layout puts views on top of each other.",
       "gotchas": "The section falls back silently to a plain right view as in the configured sheet builder. Descriptions are cut to 16 characters. Balloons are placed by a fixed vertical step. The right view label is SECTION A-A only when the section was actually built, not when it fell back, so the label can be wrong in the fallback case (the code sets it from include_section, not from the fallback result).",
       "cases": "Resolved callers: 2 in calls.csv (build_drawing_sheet_render_from_eval, rebuild_active_drawing_sheet).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::build_drawing_sheet_render_from_eval": {
-      "id": "crates/calibr-app/src/document.rs:2526",
+      "id": "crates/calibr-app/src/document.rs:2834",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: builds the live drawing sheet from one evaluation with simple options",
@@ -1522,10 +1522,10 @@
       "if_broken": "A failed build leaves the drawing workspace without a sheet.",
       "gotchas": "Assembly components are never included. The sheet is always 'Sheet 1' with index 0 of 1.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::build_hlr_drawing_sheet_configured": {
-      "id": "crates/calibr-app/src/document.rs:1943",
+      "id": "crates/calibr-app/src/document.rs:2248",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: builds a three-view HLR drawing sheet with optional section and BOM",
@@ -1536,10 +1536,10 @@
       "if_broken": "A failed projection returns an error. A wrong origin overlaps the views.",
       "gotchas": "If the section cut fails for any reason, the code falls back to a plain right view with no message, and the sheet still says the view is RIGHT. A single-row BOM is not shown. The BOM is placed at a fixed offset from the sheet edge that assumes a large sheet.",
       "cases": "Resolved callers: 4 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::build_hlr_drawing_sheet_from_eval": {
-      "id": "crates/calibr-app/src/document.rs:2097",
+      "id": "crates/calibr-app/src/document.rs:2402",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: a default three-view HLR sheet from one evaluation",
@@ -1550,10 +1550,10 @@
       "if_broken": "A failed build means the DXF, SVG or PDF export falls back.",
       "gotchas": "The document title is written both to the config and passed again as doc_title, which is harmless but redundant. Assembly components are never included here.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::collect_combined_drawing_model": {
-      "id": "crates/calibr-app/src/document.rs:1819",
+      "id": "crates/calibr-app/src/document.rs:2128",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: gathers every drawable solid, its bounding box and its BOM rows for an HLR drawing",
@@ -1564,10 +1564,10 @@
       "if_broken": "Missing solids or a wrong BOM in the drawing.",
       "gotchas": "Evaluated bodies always get the material AL 6061-T6 and the part number PN from the body id, regardless of their real material. A solid that does not produce a closed body is kept out of the view silently. A bounding box failure drops that body from the BOM without a message. The BOM keeps the first centre and name it saw for each part number.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::compute_scene_mass_props": {
-      "id": "crates/calibr-app/src/document.rs:522",
+      "id": "crates/calibr-app/src/document.rs:523",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "pure helper: volume, surface area and an aluminium mass estimate for the visible scene bodies",
@@ -1578,10 +1578,10 @@
       "if_broken": "A wrong factor shows a wrong mass or area.",
       "gotchas": "The mass always uses aluminium density (2.70 g/cm3) whatever material the body has. The volume is the absolute value of the summed signed volumes, so bodies with opposite winding cancel. The volume is only valid for closed meshes (not verified).",
       "cases": "Resolved callers: 13 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::count_scene_faces": {
-      "id": "crates/calibr-app/src/document.rs:1488",
+      "id": "crates/calibr-app/src/document.rs:1796",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "pure helper: counts B-Rep faces over the visible scene bodies",
@@ -1592,10 +1592,10 @@
       "if_broken": "A wrong count in the status or export text.",
       "gotchas": "The doc comment says distinct across all bodies, but the code counts per body and adds the results, so one face id that appears in two bodies is counted twice.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::default_cst_document": {
-      "id": "crates/calibr-app/src/document.rs:484",
+      "id": "crates/calibr-app/src/document.rs:485",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: the starting document with one box body and three configurations",
@@ -1606,10 +1606,10 @@
       "if_broken": "A parse or patch failure gives an empty document or one without configurations, with no message.",
       "gotchas": "The configuration patch result is ignored with let _, so the three configurations can be silently missing. The doc comment names the family table, but the code stores the configurations as overrides on the height parameter.",
       "cases": "Resolved callers: 3 in calls.csv (from_params, CommandHistory::default, StudioState::default).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::default_material_for_index": {
-      "id": "crates/calibr-app/src/document.rs:1682",
+      "id": "crates/calibr-app/src/document.rs:1990",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "pure helper: picks a display material for a body by its index",
@@ -1620,10 +1620,10 @@
       "if_broken": "Bodies with the same colour are harder to tell apart.",
       "gotchas": "The choice depends only on the index, so removing a body changes the colours of the bodies after it.",
       "cases": "Resolved callers: 5 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::default_unit_symbol_for_dim": {
-      "id": "crates/calibr-app/src/document.rs:1564",
+      "id": "crates/calibr-app/src/document.rs:1872",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: default unit symbol for each physical dimension",
@@ -1634,10 +1634,10 @@
       "if_broken": "A wrong default unit is written into the parameter expression.",
       "gotchas": "Duplicates the mapping in format_param_quantity by hand. Dimensions outside this list (for example energy or power) give None and the edit is rejected.",
       "cases": "Resolved callers: 1 in calls.csv (resolve_param_expr_with_unit).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::estimate_document_bytes": {
-      "id": "crates/calibr-app/src/document.rs:62",
+      "id": "crates/calibr-app/src/document.rs:63",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: estimates the byte size of a CST document from its item source text",
@@ -1648,10 +1648,10 @@
       "if_broken": "A low estimate lets the snapshot budget overshoot; a high one evicts undo steps too early.",
       "gotchas": "Counts only item raw text, not the header or config data, so it is an approximation of the real memory use.",
       "cases": "Resolved callers: 1 in calls.csv (replace_document_undoable).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::export_drawing_sheets_pdfa2b_to_path": {
-      "id": "crates/calibr-app/src/document.rs:2117",
+      "id": "crates/calibr-app/src/document.rs:2422",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: writes one or more configured drawing sheets as a PDF/A-2b file",
@@ -1662,10 +1662,10 @@
       "if_broken": "A missing or stale sheet gives the wrong page in the PDF.",
       "gotchas": "A stored resolved sheet is used as is, without checking it against the current evaluation, so it can be out of date.",
       "cases": "Resolved callers: 1 in calls.csv (dispatch_action_as).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::export_file_dialog": {
-      "id": "crates/calibr-app/src/document.rs:1778",
+      "id": "crates/calibr-app/src/document.rs:2087",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: opens a native save dialog filtered for the chosen export format",
@@ -1676,10 +1676,10 @@
       "if_broken": "A wrong filter suggests the wrong extension for the chosen format.",
       "gotchas": "The GLTF format name is not in the match, so it falls to the STEP filter even though export_scene_with_eval_and_meshes writes GLB bytes for GLTF. The format names here must match the export dispatch by hand.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::export_scene_to_disk": {
-      "id": "crates/calibr-app/src/document.rs:586",
+      "id": "crates/calibr-app/src/document.rs:587",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: exports the scene to a file without evaluated solids",
@@ -1690,10 +1690,10 @@
       "if_broken": "Wrong output or no file when the chosen format needs an evaluated solid (PDF/A-2b always errors here).",
       "gotchas": "Passing None means PDF/A-2b export fails with an error that no evaluated solid exists, and DXF and SVG use the bounding-profile fallback.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::export_scene_with_eval": {
-      "id": "crates/calibr-app/src/document.rs:601",
+      "id": "crates/calibr-app/src/document.rs:602",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: exports the scene and an optional evaluation to a file",
@@ -1704,10 +1704,10 @@
       "if_broken": "Wrong or missing export for the chosen format.",
       "gotchas": "Converted meshes and B-Rep bodies are never passed in, so mesh-only bodies are exported only through the scene fallback.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::export_scene_with_eval_and_meshes": {
-      "id": "crates/calibr-app/src/document.rs:628",
+      "id": "crates/calibr-app/src/document.rs:934",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: exports the scene to a file in the chosen format, with B-Rep and mesh inputs",
@@ -1718,10 +1718,10 @@
       "if_broken": "A wrong branch writes the wrong format, or a fallback writes a bounding outline instead of the part.",
       "gotchas": "Unknown format strings silently produce STEP, and the file extension is ignored except for igs and iges. The unit string is not passed to the STEP export (StepExportConfig default is used), so the STEP output does not follow the unit choice. The DXF and SVG paths fall back to a bounding rectangle with no message when the drawing fails. GLTF is accepted here but the export dialog has no matching filter for it.",
       "cases": "Resolved callers: 5 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::first_expr_unit": {
-      "id": "crates/calibr-app/src/document.rs:1554",
+      "id": "crates/calibr-app/src/document.rs:1862",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: finds the first unit literal in an expression tree",
@@ -1732,10 +1732,10 @@
       "if_broken": "A wrong unit is shown for mixed expressions.",
       "gotchas": "Only the first literal is used, so in 2 mm + 3 in the mm literal wins even though the expression mixes units.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::format_param_quantity": {
-      "id": "crates/calibr-app/src/document.rs:1516",
+      "id": "crates/calibr-app/src/document.rs:1824",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "pure helper: formats a resolved parameter value with a unit for display",
@@ -1746,10 +1746,10 @@
       "if_broken": "Wrong or unit-less values in the parameter table.",
       "gotchas": "If the expression text does not parse, no preferred unit is used and the document unit applies. The unit fallback table here duplicates the one in default_unit_symbol_for_dim, so the two must be kept in step by hand.",
       "cases": "Resolved callers: 2 in calls.csv (extract_param_rows_for_config, apply_config).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::half_edge_to_tessellated": {
-      "id": "crates/calibr-app/src/document.rs:1031",
+      "id": "crates/calibr-app/src/document.rs:1295",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: converts an editable half-edge mesh back into a viewport tessellated mesh",
@@ -1760,10 +1760,10 @@
       "if_broken": "A mismatch between the edited mesh and the drawn one.",
       "gotchas": "The name is always mesh and the normals are rebuilt per face, so smooth normals from the mesh are not kept.",
       "cases": "Resolved callers: 1 in calls.csv (sync_mesh_body_to_scene).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::has_native_file_dialog": {
-      "id": "crates/calibr-app/src/document.rs:1693",
+      "id": "crates/calibr-app/src/document.rs:2001",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: reports whether native file dialogs can open",
@@ -1774,10 +1774,10 @@
       "if_broken": "A false negative blocks the dialog, and a false positive makes the dialog call fail.",
       "gotchas": "Only checks environment variables, so a display that is set but not running is treated as available.",
       "cases": "Resolved callers: 8 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::import_file_from_disk": {
-      "id": "crates/calibr-app/src/document.rs:1184",
+      "id": "crates/calibr-app/src/document.rs:1502",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: imports a CAD, mesh or 2D file from disk into bodies the studio can show",
@@ -1788,10 +1788,10 @@
       "if_broken": "A failed read returns an error. Bodies that fail to tessellate are dropped without a message, so an import can succeed with fewer bodies than the file holds.",
       "gotchas": "Silent drops: unevaluable calibr bodies, STEP and IGES solids that fail to tessellate, and DXF profiles that fail to extrude. The DXF bounding box fallback replaces the drawing with a 5 mm slab of its extent. 3MF units are read but discarded (let _unit). STEP and IGES use read_to_string, so non-UTF-8 files fail. Body ids are assigned by position, so a skipped body leaves a gap.",
       "cases": "Resolved callers: 3 in calls.csv (dispatch_open_file, spawn_background_import, open_file).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::io_mesh_to_tessellated": {
-      "id": "crates/calibr-app/src/document.rs:1114",
+      "id": "crates/calibr-app/src/document.rs:1376",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: converts an imported IoMesh into a viewport TessellatedMesh",
@@ -1802,10 +1802,10 @@
       "if_broken": "Wrong shading on imported meshes.",
       "gotchas": "Smooth normals from the source file are discarded and replaced by flat ones. A degenerate triangle silently gets the +Z normal.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::merge_io_meshes": {
-      "id": "crates/calibr-app/src/document.rs:1047",
+      "id": "crates/calibr-app/src/document.rs:1311",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: concatenates several IoMesh records into one",
@@ -1816,10 +1816,10 @@
       "if_broken": "Wrong offsets would connect triangles across bodies.",
       "gotchas": "No vertices are welded between bodies, and the result has no normals, colours or per-triangle face ids.",
       "cases": "Resolved callers: 1 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::open_file_dialog": {
-      "id": "crates/calibr-app/src/document.rs:1708",
+      "id": "crates/calibr-app/src/document.rs:2016",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: opens a native file picker for every supported import format",
@@ -1830,10 +1830,10 @@
       "if_broken": "No dialog means nothing is opened. A wrong filter hides supported files.",
       "gotchas": "The starting directory is ignored unless it exists. The filter list is written by hand and must match import_file_from_disk.",
       "cases": "Resolved callers: 3 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::open_session_model_store": {
-      "id": "crates/calibr-app/src/document.rs:455",
+      "id": "crates/calibr-app/src/document.rs:456",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: opens a session-scoped model cache store without a cleanup guard",
@@ -1844,10 +1844,10 @@
       "if_broken": "A failure to open yields None, and the caller runs without a cache.",
       "gotchas": "The guard is leaked on purpose, so every call leaves one calibr-studio-cache file in the OS temp directory for the rest of the process run, and nothing removes it later.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::open_session_model_store_guarded": {
-      "id": "crates/calibr-app/src/document.rs:465",
+      "id": "crates/calibr-app/src/document.rs:466",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: opens a new session cache store and its cleanup guard",
@@ -1858,10 +1858,10 @@
       "if_broken": "None means the studio has no evaluation cache and the cache-dependent paths are skipped.",
       "gotchas": "The store error is discarded (ok()), so the cause is not reported. The counter is only unique within this process.",
       "cases": "Resolved callers: 2 in calls.csv (open_session_model_store, ensure_cache_store).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::resolve_param_expr_with_unit": {
-      "id": "crates/calibr-app/src/document.rs:1593",
+      "id": "crates/calibr-app/src/document.rs:1901",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: rewrites a parameter edit so it keeps the parameter's existing unit",
@@ -1872,10 +1872,10 @@
       "if_broken": "Wrong units or a rejected edit when the user types a value.",
       "gotchas": "If the table fails to build, the evaluation runs with an empty environment, so expressions that refer to other parameters fail. The dimension mismatch branch for an explicit unit returns an error; the dimensionless branch silently adds the unit.",
       "cases": "Resolved callers: 2 in calls.csv (upsert_param_patch_with_unit, dispatch_action_as).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::save_file_dialog": {
-      "id": "crates/calibr-app/src/document.rs:1756",
+      "id": "crates/calibr-app/src/document.rs:2064",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: opens a native save dialog for a .calibr document",
@@ -1886,10 +1886,10 @@
       "if_broken": "No dialog means the document cannot be saved from the menu.",
       "gotchas": "Returns None on cancel, and the caller must not treat that as an error.",
       "cases": "Resolved callers: 1 in calls.csv (trigger_save_document).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::scene_bounding_profiles": {
-      "id": "crates/calibr-app/src/document.rs:1070",
+      "id": "crates/calibr-app/src/document.rs:1334",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: a rectangle profile covering the visible bodies' XY bounding box",
@@ -1900,10 +1900,10 @@
       "if_broken": "A box outline is exported instead of the part.",
       "gotchas": "The fallback outline is a plain rectangle, not the part shape, and it is used silently. The Z range is ignored.",
       "cases": "Resolved callers: 1 in calls.csv (export_scene_with_eval_and_meshes).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::scene_to_io_meshes": {
-      "id": "crates/calibr-app/src/document.rs:563",
+      "id": "crates/calibr-app/src/document.rs:564",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "pure helper: turns the visible scene bodies into export mesh records",
@@ -1914,10 +1914,10 @@
       "if_broken": "Missing bodies are missing from the exported file.",
       "gotchas": "Hidden bodies are skipped silently. Only the colour is kept; the per-face colours are not.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::tessellate_projected_view": {
-      "id": "crates/calibr-app/src/document.rs:2160",
+      "id": "crates/calibr-app/src/document.rs:2468",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "private helper: turns a projected HLR view into 2D line segments grouped by layer",
@@ -1928,10 +1928,10 @@
       "if_broken": "Gaps or missing lines in the drawing when the segment count is too coarse or a layer is dropped.",
       "gotchas": "A layer that is not Visible, Border, Hidden, Center or Hatch is silently dropped. NURBS points that fail to evaluate leave gaps in the outline. The circle and arc segment counts are fixed, so tight curves are coarse.",
       "cases": "Resolved callers: 1 in calls.csv (build_drawing_sheet_render_configured).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::tessellated_to_half_edge": {
-      "id": "crates/calibr-app/src/document.rs:1020",
+      "id": "crates/calibr-app/src/document.rs:1284",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: converts a tessellated mesh into an editable half-edge mesh",
@@ -1942,10 +1942,10 @@
       "if_broken": "A bad mesh fails to build (an error is returned), or it is returned unrepaired.",
       "gotchas": "The repair result is discarded with let _, so a failed repair still returns the mesh as it was. Errors from building the mesh are returned as AppError::Mesh.",
       "cases": "Resolved callers: 2 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::upsert_param_patch": {
-      "id": "crates/calibr-app/src/document.rs:1506",
+      "id": "crates/calibr-app/src/document.rs:1814",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "pure helper: makes a patch that sets one parameter to an expression",
@@ -1956,10 +1956,10 @@
       "if_broken": "A wrong patch changes the wrong parameter or none.",
       "gotchas": "No validation is done here; parsing and dimension checks happen when the patch is applied.",
       "cases": "Resolved callers: 13 in calls.csv.",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::document::upsert_param_patch_with_unit": {
-      "id": "crates/calibr-app/src/document.rs:1671",
+      "id": "crates/calibr-app/src/document.rs:1979",
       "layer": 2,
       "file": "crates/calibr-app/src/document.rs",
       "character": "function: resolves a parameter edit with its unit and builds the upsert patch",
@@ -1970,7 +1970,7 @@
       "if_broken": "The patch stores text that does not match what the user sees.",
       "gotchas": "The returned text is the resolved text, not the raw input, so the input is rewritten after the edit.",
       "cases": "Resolved callers: 1 in calls.csv (apply_param_edit).",
-      "file_sha16": "691c05fc6bc96846"
+      "file_sha16": "be2ef1784dea1904"
     },
     "calibr-app::motion::MotionJointKind::label": {
       "id": "crates/calibr-app/src/motion.rs:32",
@@ -6229,7 +6229,7 @@
       "file_sha16": "816da94a86e78153"
     },
     "calibr-app::state::document_io::StudioState::apply_imported_file_result": {
-      "id": "crates/calibr-app/src/state/document_io.rs:168",
+      "id": "crates/calibr-app/src/state/document_io.rs:187",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: resets the document state and applies an imported file",
@@ -6240,10 +6240,10 @@
       "if_broken": "Stale state from the previous document stays, or the imported model is not shown.",
       "gotchas": "An SVG import applies its feature patch before evaluating, so a failed evaluation leaves the patch in the history and replaces the scene bodies with the imported bodies too. The SVG extrude uses a fixed 5 mm distance and an xy plane. The mesh branch ignores half-edge conversion errors (the mesh is skipped, but its scene body is still added). The CALIBR branch replaces the scene bodies only when evaluation fails or there are no features.",
       "cases": "Resolved callers: 3 (dispatch_open_file, poll_background_import, open_file).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::apply_wal_recovery": {
-      "id": "crates/calibr-app/src/state/document_io.rs:378",
+      "id": "crates/calibr-app/src/state/document_io.rs:517",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: applies recovered write-ahead log edits",
@@ -6254,10 +6254,10 @@
       "if_broken": "Recovered edits are lost or the geometry is stale.",
       "gotchas": "The toast reports the count even if zero edits were recovered. The recovery error is returned before the flag is cleared.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::check_wal_recovery": {
-      "id": "crates/calibr-app/src/state/document_io.rs:367",
+      "id": "crates/calibr-app/src/state/document_io.rs:506",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: checks for write-ahead log edits left by a crash",
@@ -6268,10 +6268,10 @@
       "if_broken": "A crash loses edits without any offer to recover them.",
       "gotchas": "calls.csv records no caller, but a text search of the source finds this name only in the call sites of the apply and discard functions (components), which calls.csv does not list.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::discard_wal_recovery": {
-      "id": "crates/calibr-app/src/state/document_io.rs:388",
+      "id": "crates/calibr-app/src/state/document_io.rs:537",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: discards recovered write-ahead log edits",
@@ -6282,10 +6282,10 @@
       "if_broken": "Discarded edits come back, or the offer stays visible.",
       "gotchas": "No error is returned, so a failed discard in the history is not reported.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::export_to_disk": {
-      "id": "crates/calibr-app/src/state/document_io.rs:43",
+      "id": "crates/calibr-app/src/state/document_io.rs:60",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: writes the scene to a file in the chosen format",
@@ -6296,10 +6296,10 @@
       "if_broken": "A failed export returns an error and leaves the modal open.",
       "gotchas": "If the inspector is not the export modal, the export silently uses STEP AP242 with the unit label. The error from the exporter is returned before the modal is closed.",
       "cases": "Resolved callers: 1 (a test function).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::open_export_modal": {
-      "id": "crates/calibr-app/src/state/document_io.rs:19",
+      "id": "crates/calibr-app/src/state/document_io.rs:24",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: opens the export dialog with size estimates",
@@ -6310,10 +6310,10 @@
       "if_broken": "A wrong size estimate or the wrong default format.",
       "gotchas": "The format is always STEP AP242 when the dialog opens. The size estimate uses fixed per-triangle and per-face constants.",
       "cases": "Resolved callers: 5 (execute_toolbar_action x2 edges, GlobalShortcutsHost, TopBar, execute_palette_command, and one test).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::open_file": {
-      "id": "crates/calibr-app/src/state/document_io.rs:74",
+      "id": "crates/calibr-app/src/state/document_io.rs:93",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: opens a file from disk and applies it",
@@ -6324,10 +6324,10 @@
       "if_broken": "The file fails to open and the error is returned.",
       "gotchas": "Blocks the caller for the whole import on native builds when used directly.",
       "cases": "Resolved callers: 5 (dispatch_open_file, action_doc_open, open_file_async, and two tests).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::open_file_async": {
-      "id": "crates/calibr-app/src/state/document_io.rs:81",
+      "id": "crates/calibr-app/src/state/document_io.rs:100",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: starts opening a file in the background on native builds",
@@ -6338,10 +6338,10 @@
       "if_broken": "A second import starts while one is running, or the import flag stays set.",
       "gotchas": "The wasm path is synchronous despite the async name. A failed spawn resets the flag, which is the only place the flag is reset on that path.",
       "cases": "Resolved callers: 1 (a test function).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::poll_background_import": {
-      "id": "crates/calibr-app/src/state/document_io.rs:133",
+      "id": "crates/calibr-app/src/state/document_io.rs:152",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: picks up a finished background import, if there is one",
@@ -6352,10 +6352,10 @@
       "if_broken": "A finished import is never applied.",
       "gotchas": "A failed lock is reported as no result (Ok(false)), so the caller cannot tell a lock failure from an empty slot.",
       "cases": "Resolved callers: 1 (a test function).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::replace_scene_bodies": {
-      "id": "crates/calibr-app/src/state/document_io.rs:308",
+      "id": "crates/calibr-app/src/state/document_io.rs:391",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "helper: replaces every scene body with a list of imported meshes",
@@ -6366,10 +6366,10 @@
       "if_broken": "Bodies are missing or the colours are wrong.",
       "gotchas": "A failure in scene.add_mesh stops the loop with an error, so the bodies added before it stay but the rest are missing. The colour conversion truncates the 0 to 1 channel values to bytes. The fit error is discarded with let _.",
       "cases": "Resolved callers: 1 (apply_imported_file_result, four call edges).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::save_document": {
-      "id": "crates/calibr-app/src/state/document_io.rs:342",
+      "id": "crates/calibr-app/src/state/document_io.rs:426",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: writes the document to a file and marks it saved",
@@ -6380,10 +6380,10 @@
       "if_broken": "The file is not written, or the document still shows unsaved.",
       "gotchas": "On success the function returns the byte count of the text, not of any path change. The write error is returned, leaving the dirty state unchanged.",
       "cases": "Resolved callers: 2 (trigger_save_document x2 edges, action_doc_save).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::send_to_slicer_3mf": {
-      "id": "crates/calibr-app/src/state/document_io.rs:449",
+      "id": "crates/calibr-app/src/state/document_io.rs:579",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: exports the scene as a 3MF file for a slicer",
@@ -6394,10 +6394,10 @@
       "if_broken": "The slicer receives parts floating in the air, or the export fails.",
       "gotchas": "The drop_to_workplane result is discarded with let _ (only the error is returned). Documents with no features skip the drop, so bodies are exported where they are.",
       "cases": "Resolved callers: 1 (copilot_run_playbook).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::set_cst_document": {
-      "id": "crates/calibr-app/src/state/document_io.rs:395",
+      "id": "crates/calibr-app/src/state/document_io.rs:544",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "method: replaces the whole document with a given CST document",
@@ -6408,10 +6408,10 @@
       "if_broken": "The old document's bodies stay in the scene.",
       "gotchas": "When there are features but the evaluation fails, the scene is left as it was (the cleanup runs only when there are no features). The undo capacity of 128 is a literal.",
       "cases": "Resolved callers: 1 (create_new_document_for_mode).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::document_io::StudioState::spawn_background_import": {
-      "id": "crates/calibr-app/src/state/document_io.rs:107",
+      "id": "crates/calibr-app/src/state/document_io.rs:126",
       "layer": 3,
       "file": "crates/calibr-app/src/state/document_io.rs",
       "character": "helper: runs a file import on the shared async runtime's blocking pool",
@@ -6422,7 +6422,7 @@
       "if_broken": "The import never completes, and the UI never gets the file.",
       "gotchas": "If the import task panics, nothing is stored in the slot, and the join handle is dropped, so import_in_progress stays true and no later import can start (read from the code; not run). If the slot lock is poisoned, the result is dropped silently.",
       "cases": "Resolved callers: 1 (open_file_async).",
-      "file_sha16": "c65aa33be52790bf"
+      "file_sha16": "2ef8c75fedcb386d"
     },
     "calibr-app::state::drafting::StudioState::active_sheet_name": {
       "id": "crates/calibr-app/src/state/drafting.rs:177",
@@ -6576,7 +6576,7 @@
       "if_broken": "See sketches_for_doc: a wrong map entry changes the geometry that evaluates.",
       "gotchas": "The parse and alias rules are documented on sketches_for_doc, which holds the code after the split.",
       "cases": "Resolved callers: 12 (Inspector, render_sketch_inspector, sync_live_axp_engine_on, evaluate_patched_document, prepare_design_optimize_job, evaluate_and_sync_scene, update_gizmo_drag, surface_loft, surface_sweep, surface_boundary_fill, seed_gizmo_context_from_state, prepare_design_study_input_stamped).",
-      "file_sha16": "2c13363e394e72b1"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::evaluate::StudioState::evaluate_and_sync_scene": {
       "id": "crates/calibr-app/src/state/evaluate.rs:72",
@@ -6590,10 +6590,10 @@
       "if_broken": "An error from add_shell, add_solid or the pose re-apply returns with ? after the scene bodies were already cleared, so the scene is left partly rebuilt. The pose error is dropped by let _ and is not reported.",
       "gotchas": "The 'Manifold OK' label is set whenever there are no cache hits, but this function does not check the manifold result. The rebuild path resets motion and CAM results on every rebuild, not only when the sketch changed. An open surface with no solid record is added as a solid instead of a shell.",
       "cases": "Resolved callers: 117 (see calls.csv). Verified examples: sync_cam_from_eval, affected_outputs_summary_tracks_mesh_and_drawing_presence test, pending_patch_rejects_empty_hash_doc_mutation_and_config_change test.",
-      "file_sha16": "2c13363e394e72b1"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::evaluate::quote_cst_string": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:296",
+      "id": "crates/calibr-app/src/state/evaluate.rs:320",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "helper: quotes a Rust string as a CST string literal",
@@ -6604,10 +6604,10 @@
       "if_broken": "A missing escape would break the document text, since a raw quote or newline ends the literal early.",
       "gotchas": "Only five characters are escaped. Other control characters are written as they are, so a string with them may not round trip exactly.",
       "cases": "Resolved callers: 5 (build_sketch_feature_decl, apply_feature_builder, stage_surface_loft_test_sketches, stage_loft_test_sketches, g2_2_sheet_metal_v2_workflows_bend_overlay_and_flat_dxf test).",
-      "file_sha16": "2c13363e394e72b1"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::evaluate::unquote_cst_string": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:313",
+      "id": "crates/calibr-app/src/state/evaluate.rs:337",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "helper: reads a CST string literal back into its plain text",
@@ -6618,7 +6618,7 @@
       "if_broken": "Because it never returns None, a caller that expects None for bad input never sees one. A bad literal is returned with its contents as they are.",
       "gotchas": "The Option return type is always Some, so the error path is never taken. A trailing backslash inside the quotes is dropped. A value that only starts with a quote is returned as the raw text.",
       "cases": "Resolved callers: 2 (evaluate_patched_document, active_sketches_map).",
-      "file_sha16": "2c13363e394e72b1"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::explode::StudioState::add_or_update_explode_step": {
       "id": "crates/calibr-app/src/state/explode.rs:318",
@@ -25462,7 +25462,7 @@
       "if_broken": "A sketch feature whose JSON does not parse is skipped in the first pass, then given the active sketch in the second pass, so a broken feature can silently evaluate against the wrong sketch. A wrong map entry changes the geometry that evaluates.",
       "gotchas": "Parse errors are skipped with no message. The 'sketch' parameter is cleaned with trim_matches on double quotes, not unquote_cst_string, so escaped characters are not decoded. An alias insert can overwrite an earlier entry with the same name without a check.",
       "cases": "Callers (text search): active_sketches_map, check_delete_patch.",
-      "file_sha16": "2c13363e394e72b1"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::feature_edit::delete_closure": {
       "id": "crates/calibr-app/src/state/feature_edit.rs:35",

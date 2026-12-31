@@ -2155,7 +2155,7 @@
       "file_sha16": "fe44be4cbfe0aaae"
     },
     "calibr-view::scene::CadScene::add_mesh": {
-      "id": "crates/calibr-view/src/scene.rs:924",
+      "id": "crates/calibr-view/src/scene.rs:1010",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: adds a ready-made mesh as a body",
@@ -2166,10 +2166,10 @@
       "if_broken": "Meshes are missing or placed wrongly.",
       "gotchas": "The result type is always success, so an invalid mesh is not rejected here. A body with the same id is replaced silently.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::add_shell": {
-      "id": "crates/calibr-view/src/scene.rs:907",
+      "id": "crates/calibr-view/src/scene.rs:993",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: adds one open shell from a B-rep model as a body",
@@ -2180,10 +2180,10 @@
       "if_broken": "Open surfaces are missing, drawn as closed solids or misplaced.",
       "gotchas": "A body with the same id is replaced silently, and the open-surface flag is set after construction.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::add_solid": {
-      "id": "crates/calibr-view/src/scene.rs:892",
+      "id": "crates/calibr-view/src/scene.rs:956",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: adds one solid from a B-rep model as a body",
@@ -2194,10 +2194,10 @@
       "if_broken": "Solids are missing or the call reports an error.",
       "gotchas": "Any body with the same id is replaced silently by the insert.",
       "cases": "Resolved callers: 23.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::bounding_box": {
-      "id": "crates/calibr-view/src/scene.rs:951",
+      "id": "crates/calibr-view/src/scene.rs:1037",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: combined bounds of all visible bodies",
@@ -2208,10 +2208,10 @@
       "if_broken": "The view frames the wrong area, or the ground shadow is sized wrongly.",
       "gotchas": "Hidden bodies are left out, so the framing can shift when a body is hidden.",
       "cases": "Resolved callers: 15.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::default": {
-      "id": "crates/calibr-view/src/scene.rs:848",
+      "id": "crates/calibr-view/src/scene.rs:912",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "default empty scene",
@@ -2222,10 +2222,10 @@
       "if_broken": "Scenes start with the wrong settings.",
       "gotchas": "Defaults are shared with the constructor, so both must change together.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::effective_pull_direction": {
-      "id": "crates/calibr-view/src/scene.rs:998",
+      "id": "crates/calibr-view/src/scene.rs:1084",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: the pull direction used for draft analysis",
@@ -2236,10 +2236,10 @@
       "if_broken": "Draft analysis uses the wrong direction.",
       "gotchas": "Straight up is treated as the 'not set' value, so a user who really wants straight up gets the draft direction instead.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::fit_all": {
-      "id": "crates/calibr-view/src/scene.rs:980",
+      "id": "crates/calibr-view/src/scene.rs:1066",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: frames the camera on every visible body",
@@ -2250,10 +2250,10 @@
       "if_broken": "The view does not fit the model, or the action fails with an empty-scene error.",
       "gotchas": "Resolved callers: 0 in calls.csv. Whether the fit uses stale bounds after mutation was not verified.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::mark_overlays_dirty": {
-      "id": "crates/calibr-view/src/scene.rs:887",
+      "id": "crates/calibr-view/src/scene.rs:951",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: marks the overlay layer as changed",
@@ -2264,10 +2264,10 @@
       "if_broken": "Overlay caches do not refresh.",
       "gotchas": "Resolved callers: 0 in calls.csv. The wrapping add means a very long-lived scene could repeat a revision number, which is not expected in practice.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::new": {
-      "id": "crates/calibr-view/src/scene.rs:855",
+      "id": "crates/calibr-view/src/scene.rs:919",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "constructor: empty scene with default view settings",
@@ -2278,10 +2278,10 @@
       "if_broken": "The viewport opens with the wrong theme, shading or overlays.",
       "gotchas": "The dark theme is the default here, so light-theme callers must set it explicitly.",
       "cases": "Resolved callers: 82.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::rebuild_render_meshes": {
-      "id": "crates/calibr-view/src/scene.rs:987",
+      "id": "crates/calibr-view/src/scene.rs:1073",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: rebuilds every body's render buffers with a new origin shift",
@@ -2292,10 +2292,10 @@
       "if_broken": "Large models show jitter or float precision artefacts.",
       "gotchas": "Resolved callers: 0 in calls.csv. Every body is rebuilt even when only one changed.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::CadScene::remove_body": {
-      "id": "crates/calibr-view/src/scene.rs:938",
+      "id": "crates/calibr-view/src/scene.rs:1024",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: removes a body and clears any selection or hover that points at it",
@@ -2306,10 +2306,10 @@
       "if_broken": "A removed body leaves stale selection or hover highlights.",
       "gotchas": "Resolved callers: 0 in calls.csv. Cleanup covers selection and hover only; other per-body caches are not verified.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::aluminum": {
-      "id": "crates/calibr-view/src/scene.rs:158",
+      "id": "crates/calibr-view/src/scene.rs:169",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: aluminium display material",
@@ -2320,10 +2320,10 @@
       "if_broken": "Aluminium parts look like plastic or the wrong metal.",
       "gotchas": "Opacity is fixed at one; a preset cannot represent a translucent aluminium part.",
       "cases": "Resolved callers: 52.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::anodized_blue": {
-      "id": "crates/calibr-view/src/scene.rs:206",
+      "id": "crates/calibr-view/src/scene.rs:217",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: blue anodised display material",
@@ -2334,10 +2334,10 @@
       "if_broken": "The anodised finish looks like painted metal or the wrong blue.",
       "gotchas": "Anodising is approximated by metallic colour, so the film thickness is not modelled.",
       "cases": "Resolved callers: 11.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::anodized_slate": {
-      "id": "crates/calibr-view/src/scene.rs:222",
+      "id": "crates/calibr-view/src/scene.rs:233",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: slate anodised display material",
@@ -2348,10 +2348,10 @@
       "if_broken": "The surface looks too light or too glossy.",
       "gotchas": "Anodising is approximated by metallic colour, as with the blue preset.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::brass": {
-      "id": "crates/calibr-view/src/scene.rs:190",
+      "id": "crates/calibr-view/src/scene.rs:201",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: brass display material",
@@ -2362,10 +2362,10 @@
       "if_broken": "Brass parts look like copper or plain yellow plastic.",
       "gotchas": "Opacity is fixed at one, as with the other presets.",
       "cases": "Resolved callers: 8.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::car_paint_red": {
-      "id": "crates/calibr-view/src/scene.rs:302",
+      "id": "crates/calibr-view/src/scene.rs:313",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: red car paint display material",
@@ -2376,10 +2376,10 @@
       "if_broken": "The paint looks matte or plastic.",
       "gotchas": "Opacity is fixed at one, as with the other presets.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::cast_iron": {
-      "id": "crates/calibr-view/src/scene.rs:238",
+      "id": "crates/calibr-view/src/scene.rs:249",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: cast iron display material",
@@ -2390,10 +2390,10 @@
       "if_broken": "Castings look shiny or too light.",
       "gotchas": "Opacity is fixed at one, as with the other presets.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::ceramic_white": {
-      "id": "crates/calibr-view/src/scene.rs:254",
+      "id": "crates/calibr-view/src/scene.rs:265",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: white ceramic display material",
@@ -2404,10 +2404,10 @@
       "if_broken": "The surface looks metallic or too grey.",
       "gotchas": "Opacity is fixed at one, as with the other presets.",
       "cases": "Resolved callers: 5.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::clear_glass": {
-      "id": "crates/calibr-view/src/scene.rs:286",
+      "id": "crates/calibr-view/src/scene.rs:297",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: clear glass display material",
@@ -2418,10 +2418,10 @@
       "if_broken": "Glass looks opaque or too dark.",
       "gotchas": "Resolved callers: 0 in calls.csv. Opacity is one, so the body is only treated as translucent by the transmission check in the renderer.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::default": {
-      "id": "crates/calibr-view/src/scene.rs:319",
+      "id": "crates/calibr-view/src/scene.rs:330",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "default display material",
@@ -2432,10 +2432,10 @@
       "if_broken": "New bodies have the wrong default colour.",
       "gotchas": "Changing the aluminium preset also changes the default.",
       "cases": "Resolved callers: 5.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::steel": {
-      "id": "crates/calibr-view/src/scene.rs:174",
+      "id": "crates/calibr-view/src/scene.rs:185",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: steel display material",
@@ -2446,10 +2446,10 @@
       "if_broken": "Steel parts look too light or too glossy.",
       "gotchas": "Opacity is fixed at one, as with the other presets.",
       "cases": "Resolved callers: 11.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::DisplayMaterial::translucent_xray": {
-      "id": "crates/calibr-view/src/scene.rs:270",
+      "id": "crates/calibr-view/src/scene.rs:281",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "preset: see-through blue display material",
@@ -2460,10 +2460,10 @@
       "if_broken": "The body is opaque or too faint to see.",
       "gotchas": "The body is drawn in the translucent pass, which is slower; the cost was not measured.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::FeaPostConfig::default": {
-      "id": "crates/calibr-view/src/scene.rs:404",
+      "id": "crates/calibr-view/src/scene.rs:431",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "default FEA post-processing settings",
@@ -2474,10 +2474,10 @@
       "if_broken": "FEA results open in the wrong plot mode or with the wrong clip range.",
       "gotchas": "Deformation scale starts at zero, so deformed shapes are hidden until the user changes it.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::SceneBody::display_edges": {
-      "id": "crates/calibr-view/src/scene.rs:755",
+      "id": "crates/calibr-view/src/scene.rs:819",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: edges that should be drawn for a body",
@@ -2488,10 +2488,10 @@
       "if_broken": "Seam lines show as edges or real edges are missing.",
       "gotchas": "Seams are checked by a list lookup for every edge, so bodies with many seams are slow to draw.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::SceneBody::from_mesh": {
-      "id": "crates/calibr-view/src/scene.rs:700",
+      "id": "crates/calibr-view/src/scene.rs:764",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "constructor: builds a scene body from a tessellated mesh",
@@ -2502,10 +2502,10 @@
       "if_broken": "Bodies do not appear, have wrong bounds or show false open-surface warnings.",
       "gotchas": "The origin shift is applied to the render buffers only, so the stored mesh stays in model coordinates.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::SceneBody::mark_geometry_dirty": {
-      "id": "crates/calibr-view/src/scene.rs:734",
+      "id": "crates/calibr-view/src/scene.rs:798",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: marks a body's geometry as changed",
@@ -2516,10 +2516,10 @@
       "if_broken": "Stale geometry is drawn or bounds lag behind the mesh.",
       "gotchas": "Bounds are recomputed from the welded mesh each call, which costs time on large meshes.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::SceneBody::replace_render_mesh": {
-      "id": "crates/calibr-view/src/scene.rs:748",
+      "id": "crates/calibr-view/src/scene.rs:812",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: swaps in a new render mesh for a body",
@@ -2530,10 +2530,10 @@
       "if_broken": "The screen shows old geometry after a change.",
       "gotchas": "Resolved callers: 0 in calls.csv. The stored mesh and the render mesh can disagree after this call.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::SceneBody::set_vertex_scalars": {
-      "id": "crates/calibr-view/src/scene.rs:741",
+      "id": "crates/calibr-view/src/scene.rs:805",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: sets per-vertex scalar values for FEA colouring",
@@ -2544,10 +2544,10 @@
       "if_broken": "The colours do not update or stay on after clearing.",
       "gotchas": "Scalars are not checked against the vertex count, so a mismatched length is silently accepted.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::colormap_fos": {
-      "id": "crates/calibr-view/src/scene.rs:424",
+      "id": "crates/calibr-view/src/scene.rs:466",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: colour for a factor-of-safety value",
@@ -2558,7 +2558,7 @@
       "if_broken": "Unsafe regions do not look red or the safe colours are wrong.",
       "gotchas": "Resolved callers: 0 in calls.csv. A NaN value takes whichever endpoint its sign bit selects, which is not guarded.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::compute_mesh_aabb": {
       "id": "crates/calibr-view/src/scene.rs:30",
@@ -2572,7 +2572,7 @@
       "if_broken": "Framing or the ground shadow is off-centre or too large.",
       "gotchas": "Non-finite points are skipped silently, so a mesh with bad vertices frames only its good ones.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::default_anisotropy": {
       "id": "crates/calibr-view/src/scene.rs:123",
@@ -2586,7 +2586,7 @@
       "if_broken": "Brushed-metal streaks are missing or appear where they should not.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 10.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::default_clearcoat": {
       "id": "crates/calibr-view/src/scene.rs:113",
@@ -2600,7 +2600,7 @@
       "if_broken": "Materials gain an unwanted glossy layer.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 8.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::default_clearcoat_roughness": {
       "id": "crates/calibr-view/src/scene.rs:118",
@@ -2614,7 +2614,7 @@
       "if_broken": "Clearcoat highlights are too sharp or too soft.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 9.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::default_ior": {
       "id": "crates/calibr-view/src/scene.rs:103",
@@ -2628,7 +2628,7 @@
       "if_broken": "Transparent materials refract with the wrong index.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 9.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::default_transmission": {
       "id": "crates/calibr-view/src/scene.rs:108",
@@ -2642,10 +2642,10 @@
       "if_broken": "Materials become see-through when they should not.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 8.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::detect_open_boundary_edges": {
-      "id": "crates/calibr-view/src/scene.rs:1012",
+      "id": "crates/calibr-view/src/scene.rs:1098",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: finds the edges that border only one triangle",
@@ -2656,10 +2656,10 @@
       "if_broken": "Open surfaces look closed, or closed solids are flagged as open.",
       "gotchas": "Edges used by three or more triangles are ignored, so a non-manifold seam is not reported.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::detect_seam_edges": {
-      "id": "crates/calibr-view/src/scene.rs:1325",
+      "id": "crates/calibr-view/src/scene.rs:1444",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: finds smooth seam edges that should be hidden",
@@ -2670,10 +2670,10 @@
       "if_broken": "Smooth seams show as lines, or real edges are hidden.",
       "gotchas": "Edges shared by more than two triangles are not handled specially; the behaviour there was not verified.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::eval_fea_scalar_srgb": {
-      "id": "crates/calibr-view/src/scene.rs:487",
+      "id": "crates/calibr-view/src/scene.rs:521",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: colour for one FEA scalar value",
@@ -2684,10 +2684,10 @@
       "if_broken": "Results show the wrong colours or ignore the colour bar range.",
       "gotchas": "Without a colour bar the value is clamped to zero to one, so raw stresses above one all show the top colour.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::fea_colormap_srgb": {
-      "id": "crates/calibr-view/src/scene.rs:459",
+      "id": "crates/calibr-view/src/scene.rs:501",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: FEA colour ramp for stress and other scalar results",
@@ -2698,7 +2698,7 @@
       "if_broken": "Result colours are wrong or do not match the legend.",
       "gotchas": "The stops are fixed here and not taken from the theme, so the legend and the colours can drift if one is changed alone.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::next_geometry_revision": {
       "id": "crates/calibr-view/src/scene.rs:24",
@@ -2712,10 +2712,10 @@
       "if_broken": "Caches reuse stale geometry, or keep rebuilding it every frame.",
       "gotchas": "The counter is global to the process; relaxed ordering is enough for a unique id but gives no ordering with other data.",
       "cases": "Resolved callers: 4.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::scalar_colorbar_rect": {
-      "id": "crates/calibr-view/src/scene.rs:1409",
+      "id": "crates/calibr-view/src/scene.rs:1528",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: screen rectangle for the FEA colour bar",
@@ -2726,10 +2726,10 @@
       "if_broken": "The legend overlaps other HUD items or is missing on small windows.",
       "gotchas": "The viewcube argument is unused, so the bar does not move to avoid the cube.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::tessellate_open_shell": {
-      "id": "crates/calibr-view/src/scene.rs:1038",
+      "id": "crates/calibr-view/src/scene.rs:1157",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: tessellates one shell as an open surface",
@@ -2740,10 +2740,10 @@
       "if_broken": "Open shells fail to add, or their faces are missing.",
       "gotchas": "A bad shell id is reported as an invalid-id error, which may hide whether the id or the model is wrong.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::scene::tri_corner_normal": {
-      "id": "crates/calibr-view/src/scene.rs:1393",
+      "id": "crates/calibr-view/src/scene.rs:1512",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: the normal stored at one corner of a triangle",
@@ -2754,7 +2754,7 @@
       "if_broken": "Smooth shading is wrong near edges.",
       "gotchas": "Only the first matching corner is used if a vertex appears twice in one triangle.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "3f9a2aa315a8641d"
     },
     "calibr-view::theme::ThemePalette::dark": {
       "id": "crates/calibr-view/src/theme.rs:157",

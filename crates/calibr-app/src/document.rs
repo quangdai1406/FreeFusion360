@@ -41,7 +41,7 @@ use calibr::step::{
 };
 use calibr::view::{
     CadScene, DisplayMaterial, DrawingBalloon, DrawingBomTable, DrawingDim2d, DrawingSectionMarker,
-    DrawingSheetRender, DrawingTitleBlock, DrawingViewRender,
+    DrawingSheetRender, DrawingTitleBlock, DrawingViewRender, tessellate_solid_or_preview,
 };
 
 use crate::error::AppError;
@@ -1448,12 +1448,12 @@ fn evaluated_meshes(doc: &CstDocument) -> Result<Vec<(BodyId, String, Tessellate
     let eval = evaluate_document(doc, None, &empty_sketches, &EvaluatorConfig::default())?;
     let mut bodies = Vec::new();
     for (&bid, body_state) in &eval.bodies {
-        if let Ok(mesh) = body_state
-            .solid
-            .model
-            .tessellate_solid(body_state.solid.solid, TessellationLod::Fine)
+        let model = &body_state.solid.model;
+        let (solid, name) = (body_state.solid.solid, &body_state.name);
+        if let Ok((mesh, _)) =
+            tessellate_solid_or_preview(model, solid, TessellationLod::Fine, name)
         {
-            bodies.push((bid, body_state.name.clone(), mesh));
+            bodies.push((bid, name.clone(), mesh));
         }
     }
     Ok(bodies)
@@ -1461,15 +1461,21 @@ fn evaluated_meshes(doc: &CstDocument) -> Result<Vec<(BodyId, String, Tessellate
 
 /// Views a STEP file as plain geometry, recording `reason` why it cannot be edited as a document.
 fn step_view_only(src: &str, reason: String) -> Result<ImportedFileResult, AppError> {
-    let imported = import_step(src, &StepImportConfig::default())?;
+    let mut imported = import_step(src, &StepImportConfig::default())?;
     let mut bodies = Vec::new();
     for (idx, body) in imported.bodies.iter().enumerate() {
-        if let calibr::step::StepBodyKind::ClosedSolid(solid_id) = body.kind
-            && let Ok(mesh) = imported
-                .model
-                .tessellate_solid(solid_id, TessellationLod::Fine)
-        {
-            bodies.push((BodyId((idx + 1) as u64), body.name.clone(), mesh));
+        if let calibr::step::StepBodyKind::ClosedSolid(solid_id) = body.kind {
+            let lod = TessellationLod::Fine;
+            match tessellate_solid_or_preview(&imported.model, solid_id, lod, &body.name) {
+                Ok((mesh, warning)) => {
+                    imported.report.warnings.extend(warning);
+                    bodies.push((BodyId((idx + 1) as u64), body.name.clone(), mesh));
+                }
+                Err(err) => imported
+                    .report
+                    .warnings
+                    .push(format!("body '{}': {err}", body.name)),
+            }
         }
     }
     Ok(ImportedFileResult::Step {
