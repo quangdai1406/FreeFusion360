@@ -804,7 +804,7 @@
       "if_broken": "CI passes a failed benchmark.",
       "gotchas": "The message for an assertion failure does not say which assertion failed; the report does.",
       "cases": "Entry point; no resolved caller.",
-      "file_sha16": "ee32a46bdfeb5ecc"
+      "file_sha16": "e3e0cf7d13d4fc7e"
     },
     "calibr-bench::bin::calibr_bench::run_cli": {
       "id": "crates/calibr-bench/src/bin/calibr_bench.rs:27",
@@ -818,7 +818,7 @@
       "if_broken": "Reports are written to the wrong folder, or a failed run exits as success.",
       "gotchas": "An unknown project name is an error. The report files are written before the pass or fail status is returned, so a failed run still leaves its report.",
       "cases": "Callers: main in calibr_bench.rs (resolved, line 66).",
-      "file_sha16": "ee32a46bdfeb5ecc"
+      "file_sha16": "e3e0cf7d13d4fc7e"
     },
     "calibr-bench::projects::impeller::cae::build_blade_pressure_tractions": {
       "id": "crates/calibr-bench/src/projects/impeller/cae.rs:457",
@@ -961,7 +961,7 @@
       "file_sha16": "d8b475692a0167d9"
     },
     "calibr-bench::projects::impeller::cam::build_housing_indexed_ops": {
-      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:526",
+      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:496",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/cam.rs",
       "character": "private builder: the housing's three indexed operations (O-ring groove, eight-bolt drilling, and the flipped rear bearing bore)",
@@ -972,10 +972,10 @@
       "if_broken": "A bolt hole is drilled at the wrong position, or the bore is cut from the wrong side.",
       "gotchas": "The bolt circle comes from the housing parameters, but the drill tool and the 4 mm peck depth are fixed. The O-ring groove is 0.1 mm smaller than the nominal outside diameter. The flip is a literal 180 degrees.",
       "cases": "Called from run_impeller_cam_suite.",
-      "file_sha16": "56b420aaf3e333c8"
+      "file_sha16": "d1ad3e1b8efa1b09"
     },
     "calibr-bench::projects::impeller::cam::build_impeller_indexed_ops": {
-      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:253",
+      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:222",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/cam.rs",
       "character": "private builder: the impeller's 2N indexed operations (N channels of adaptive roughing and 3+2 finishing)",
@@ -986,10 +986,10 @@
       "if_broken": "A channel is missed or cut twice, or the finish reaches the wrong blade.",
       "gotchas": "The 8 degree tilt, the 0.25 and 0.62 rail fractions, the rim radius (OD/2 minus 2.5) and the 2.8 mm stepover are fixed numbers in the code. The channel angle uses the same blade bias as the geometry. The 3+2 finish is generated on the whole part and then cut down to the channel.",
       "cases": "Called from run_impeller_cam_suite.",
-      "file_sha16": "56b420aaf3e333c8"
+      "file_sha16": "d1ad3e1b8efa1b09"
     },
     "calibr-bench::projects::impeller::cam::camber_rail_point": {
-      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:236",
+      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:205",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/cam.rs",
       "character": "private helper: a point on the blade rail, offset from the camber and rotated into place",
@@ -1000,10 +1000,10 @@
       "if_broken": "The pocket cuts into a blade face.",
       "gotchas": "The sign of the normal offset decides which blade face the rail follows; the comment in the code marks the convention.",
       "cases": "Called from build_impeller_indexed_ops (four calls per channel).",
-      "file_sha16": "56b420aaf3e333c8"
+      "file_sha16": "d1ad3e1b8efa1b09"
     },
     "calibr-bench::projects::impeller::cam::circle_polygon": {
-      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:615",
+      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:585",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/cam.rs",
       "character": "private helper: a regular polygon approximating a circle",
@@ -1014,7 +1014,7 @@
       "if_broken": "The groove or bore is a polygon with the wrong radius or too few sides.",
       "gotchas": "The polygon's corners lie on the circle, so the sides are slightly inside it between corners (64 and 96 sides are used here).",
       "cases": "Called from build_housing_indexed_ops.",
-      "file_sha16": "56b420aaf3e333c8"
+      "file_sha16": "d1ad3e1b8efa1b09"
     },
     "calibr-bench::projects::impeller::cam::run_impeller_cam_suite": {
       "id": "crates/calibr-bench/src/projects/impeller/cam.rs:104",
@@ -1045,7 +1045,7 @@
       "file_sha16": "56b420aaf3e333c8"
     },
     "calibr-bench::projects::impeller::cam::wrap_angle_pi": {
-      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:516",
+      "id": "crates/calibr-bench/src/projects/impeller/cam.rs:486",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/cam.rs",
       "character": "private helper: wraps an angle into the range minus pi to pi",
@@ -1056,7 +1056,7 @@
       "if_broken": "A point on the seam is treated as outside its channel.",
       "gotchas": "The boundary is open at minus pi and closed at pi, so a point exactly at minus pi is wrapped to pi.",
       "cases": "Called from scope_finish_to_channel.",
-      "file_sha16": "56b420aaf3e333c8"
+      "file_sha16": "d1ad3e1b8efa1b09"
     },
     "calibr-bench::projects::impeller::runner::ImpellerBenchProject::run": {
       "id": "crates/calibr-bench/src/projects/impeller/runner.rs:40",
@@ -1084,7 +1084,7 @@
       "if_broken": "The impeller project cannot be selected by name.",
       "gotchas": "Changing this string breaks the command line and the output folder.",
       "cases": "Caller not verified from the graph.",
-      "file_sha16": "b26bd612624e0c3c"
+      "file_sha16": "6575dab5cb9cd434"
     },
     "calibr-bench::projects::impeller::runner::ImpellerBenchProject::title": {
       "id": "crates/calibr-bench/src/projects/impeller/runner.rs:36",
@@ -1098,7 +1098,7 @@
       "if_broken": "The report is titled wrongly.",
       "gotchas": "None.",
       "cases": "Called from the run.",
-      "file_sha16": "b26bd612624e0c3c"
+      "file_sha16": "6575dab5cb9cd434"
     },
     "calibr-bench::projects::impeller::runner::build_honest_rubric": {
       "id": "crates/calibr-bench/src/projects/impeller/runner.rs:637",
@@ -1115,7 +1115,7 @@
       "file_sha16": "b26bd612624e0c3c"
     },
     "calibr-bench::projects::impeller::runner::cam_gouge_and_collisions": {
-      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:622",
+      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:609",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/runner.rs",
       "character": "private summariser: worst gouge and total collision count across both CAM setups",
@@ -1126,10 +1126,10 @@
       "if_broken": "A collision on one setup is missed.",
       "gotchas": "Sums only the shank, holder and rapid counts; a collision of another kind is not included.",
       "cases": "Called from the run for steps 1 and 4.",
-      "file_sha16": "b26bd612624e0c3c"
+      "file_sha16": "6575dab5cb9cd434"
     },
     "calibr-bench::projects::impeller::runner::elapsed_ms": {
-      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:618",
+      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:605",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/runner.rs",
       "character": "private helper: elapsed time since an instant in milliseconds",
@@ -1140,10 +1140,10 @@
       "if_broken": "Durations are wrong by a factor of 1000.",
       "gotchas": "None.",
       "cases": "Called from run_timed_stage and the run.",
-      "file_sha16": "b26bd612624e0c3c"
+      "file_sha16": "6575dab5cb9cd434"
     },
     "calibr-bench::projects::impeller::runner::gate_passed": {
-      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:633",
+      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:620",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/runner.rs",
       "character": "private lookup: whether the named assertion passed",
@@ -1154,10 +1154,10 @@
       "if_broken": "A gate that was renamed scores zero with no warning.",
       "gotchas": "A missing name fails quietly, so check the gate names when either side changes.",
       "cases": "Called from build_honest_rubric.",
-      "file_sha16": "b26bd612624e0c3c"
+      "file_sha16": "6575dab5cb9cd434"
     },
     "calibr-bench::projects::impeller::runner::run_timed_stage": {
-      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:595",
+      "id": "crates/calibr-bench/src/projects/impeller/runner.rs:582",
       "layer": 3,
       "file": "crates/calibr-bench/src/projects/impeller/runner.rs",
       "character": "private stage timer: runs one closure, logs it, and records its duration",
@@ -1168,7 +1168,7 @@
       "if_broken": "A stage is missing from the timings, or a failed stage is still recorded as timed.",
       "gotchas": "A failed stage is not timed or recorded, so a report written after a failure will not list it.",
       "cases": "Called for every stage in the run.",
-      "file_sha16": "b26bd612624e0c3c"
+      "file_sha16": "6575dab5cb9cd434"
     },
     "calibr-bench::projects::impeller::shots::add_assembly_instance_to_scene": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:141",
@@ -1182,7 +1182,7 @@
       "if_broken": "A part is drawn in the wrong colour, or missing.",
       "gotchas": "A component with no solid, or no entry, is skipped silently, so a missing part does not fail the shot. Materials are picked by stored id, so a new component would fall back to steel.",
       "cases": "Called from shot_02 and shot_03 (shot_09 builds its own meshes).",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::build_impeller_fea_stress_scene": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:377",
@@ -1196,7 +1196,7 @@
       "if_broken": "The colours are on the wrong part of the shape, or the scale hides the peak.",
       "gotchas": "The colour mapping uses the nearest mesh node, so colours near the blade root can be off by a mesh cell. The colour bar uses the step 1 peak for both shots so the two are comparable, and step 3 is clamped to at least 1 MPa.",
       "cases": "Called from shot_06 and shot_07.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::build_impeller_shots": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:59",
@@ -1210,7 +1210,7 @@
       "if_broken": "A shot is missing, out of order, or built from the wrong step.",
       "gotchas": "Errors are propagated, so one failed shot leaves no list at all. The runner counts the list, not the shots' contents.",
       "cases": "Called from the runner.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::finalize_camera": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:77",
@@ -1224,7 +1224,7 @@
       "if_broken": "A shot is framed off-centre or shows the mesh at the wrong detail.",
       "gotchas": "Returns Ok without checking the bounding box is not empty, so an empty scene frames nothing.",
       "cases": "Called from every shot builder.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_01_impeller_3d_pbr": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:84",
@@ -1238,7 +1238,7 @@
       "if_broken": "The shot shows the wrong design or the wrong numbers.",
       "gotchas": "The OD and hub callouts use the step 1 parameters, and the witness and callout positions are fixed coordinates.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_02_assembly_section_clearance": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:176",
@@ -1252,7 +1252,7 @@
       "if_broken": "The cut hides a part, or the HUD reports a clean fit that the solver did not confirm.",
       "gotchas": "The status line says 0 interferences as fixed text, not from the interference check result. The HUD does show the real counts. The witness and callout coordinates are fixed, so a change in the design moves the callouts off the part.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_03_assembly_exploded": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:240",
@@ -1266,7 +1266,7 @@
       "if_broken": "Parts overlap in the explosion, or a trail points the wrong way.",
       "gotchas": "The hardware line (1 bearing, 1 key, 1 O-ring, 8 bolts) is fixed text, not read from the BOM. The eBOM digest in the status line is the first 12 characters.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_04_impeller_curvature_combs": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:289",
@@ -1280,7 +1280,7 @@
       "if_broken": "A bump in the blade is hidden, or the combs are drawn from the wrong curve.",
       "gotchas": "The status line says G2 suction continuity verified as fixed text, not a result of a check. The comb length is a fixed 140 mm.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_05_drawing_a3_sheet": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:344",
@@ -1294,7 +1294,7 @@
       "if_broken": "The sheet shows the wrong revision or an unreadable layout.",
       "gotchas": "The HUD says 0 dangling and the status line says PDF/A-2b and AC1015 DXF exported as fixed text. The sheet's dangling count is a constant 0 (see the drawing module), so this line is not evidence. The shot does not check the files were written.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_06_fea_impeller_stress_step1": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:419",
@@ -1308,7 +1308,7 @@
       "if_broken": "The stress reference in the shot is not the one the assertion used.",
       "gotchas": "The description says the loads are 12,000 RPM, 0.35 MPa and 12 N*m as fixed text.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_07_fea_impeller_stress_step3": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:452",
@@ -1322,7 +1322,7 @@
       "if_broken": "The two shots use different scales and the reduction looks bigger or smaller.",
       "gotchas": "The description says peak stress falls below 0.70x baseline, and the status line says the ratio must be at most 0.700. The runner's gate is 0.90, not 0.70, so this shot claims a stricter target than the benchmark checks. The ratio itself is computed.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_08_fea_modal_mode1": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:488",
@@ -1336,7 +1336,7 @@
       "if_broken": "The mode looks like it moves the wrong region, or the displacement is too small to see.",
       "gotchas": "The render mesh is moved, so the shape shown is not the true geometry. The 4.5 mm display scale is fixed. The vertex lookup is a full search over every mode node, so this is slow for a large mesh. The HUD says doublet split below 1.5% as fixed text.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_09_fea_bolted_flange_preload": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:595",
@@ -1350,7 +1350,7 @@
       "if_broken": "The flange shows the wrong stress, or the section cuts off the bolts.",
       "gotchas": "The vertex shift is a fixed mapping from the assembly frame, so a change in the mate height moves the colours off the flange. The status line says 0.0 mm O-ring separation as fixed text, not the measured gap, which the HUD does show. The clamp text says 96 kN as fixed text.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     },
     "calibr-bench::projects::impeller::shots::shot_10_cam_toolpath_3plus2": {
       "id": "crates/calibr-bench/src/projects/impeller/shots.rs:700",
@@ -1378,7 +1378,7 @@
       "if_broken": "The diff shows the wrong design as added, or the HUD reports a clean regeneration that did not happen.",
       "gotchas": "The status line says 0 dangling anchors and 0 gouges as fixed text. The dangling count in the HUD comes from the drawing module, which always returns 0, so this shot cannot show a failure. The description repeats the 0 dangling claim.",
       "cases": "Called from build_impeller_shots.",
-      "file_sha16": "7cb3e193dc3c70eb"
+      "file_sha16": "40ab06c1055a608e"
     }
   }
 }

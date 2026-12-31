@@ -347,7 +347,7 @@
       "file_sha16": "7a8bb81cd3acf6a3"
     },
     "calibr-features::direct_edit::apply_delete_face_heal": {
-      "id": "crates/calibr-features/src/direct_edit.rs:446",
+      "id": "crates/calibr-features/src/direct_edit.rs:449",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: deletes a face by subtracting its extruded profile and checks the result",
@@ -358,10 +358,10 @@
       "if_broken": "A deleted face would leave an open or empty solid.",
       "gotchas": "Every kernel error from the boolean is reported as one generic unsupported message, so the real cause is hidden. The volume threshold is an absolute 1e-9 mm^3.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::apply_direct_edit": {
-      "id": "crates/calibr-features/src/direct_edit.rs:81",
+      "id": "crates/calibr-features/src/direct_edit.rs:84",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "entry point: applies one DirectEditOp to a solid body",
@@ -372,10 +372,10 @@
       "if_broken": "The edit would fail or produce the wrong body, and downstream features would see no history for the changed faces.",
       "gotchas": "OffsetFace rejects a distance whose absolute value is at or below 1e-6 mm. Non-finite values are rejected as well.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::apply_draft_face": {
-      "id": "crates/calibr-features/src/direct_edit.rs:249",
+      "id": "crates/calibr-features/src/direct_edit.rs:252",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: applies a draft angle to one face through the kernel draft",
@@ -386,10 +386,10 @@
       "if_broken": "A drafted face would not get the requested taper.",
       "gotchas": "The DraftSpec hard-codes body BodyId(0) and an empty faces list. No finite check or range check is made on angle_deg, pull_direction or neutral_plane_origin here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::apply_knife_imprint": {
-      "id": "crates/calibr-features/src/direct_edit.rs:332",
+      "id": "crates/calibr-features/src/direct_edit.rs:335",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: imprints a straight cut line on one face",
@@ -400,10 +400,10 @@
       "if_broken": "The line would not split the face and the imprint would be missing.",
       "gotchas": "The split-face list from the kernel is ignored (bound to _split_faces).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::apply_move_face": {
-      "id": "crates/calibr-features/src/direct_edit.rs:198",
+      "id": "crates/calibr-features/src/direct_edit.rs:201",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: moves one face by a 3D delta, with an offset fallback",
@@ -414,10 +414,10 @@
       "if_broken": "A move the user asked for in a tangential direction could be silently replaced by a normal offset.",
       "gotchas": "The fallback drops the tangential part of delta_mm without any message. The user sees a result that moved only along the normal.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::apply_replace_face": {
-      "id": "crates/calibr-features/src/direct_edit.rs:279",
+      "id": "crates/calibr-features/src/direct_edit.rs:282",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: replaces one face with a plane given by origin and normal",
@@ -428,10 +428,10 @@
       "if_broken": "The replaced face could face the wrong way, which would invert the solid.",
       "gotchas": "The sense flip is the only orientation handling. The result is not checked against the original face's extent here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::apply_signed_face_offset": {
-      "id": "crates/calibr-features/src/direct_edit.rs:423",
+      "id": "crates/calibr-features/src/direct_edit.rs:426",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: offsets a planar face by a signed distance through a boolean",
@@ -442,10 +442,10 @@
       "if_broken": "The offset would move the wrong face or leave a sliver of the old face.",
       "gotchas": "A missing cap face returns DegenerateTopology.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::build_signed_delta_solid": {
-      "id": "crates/calibr-features/src/direct_edit.rs:399",
+      "id": "crates/calibr-features/src/direct_edit.rs:402",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: builds the extruded delta solid for a signed face offset",
@@ -456,10 +456,10 @@
       "if_broken": "A face would move in the wrong direction or the cap face would not be found.",
       "gotchas": "A zero distance is not rejected here. Callers guard it.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::enrich_and_validate_direct_edit": {
-      "id": "crates/calibr-features/src/direct_edit.rs:368",
+      "id": "crates/calibr-features/src/direct_edit.rs:371",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: adds the direct-edit history role and validates the new solid",
@@ -470,10 +470,10 @@
       "if_broken": "A bad direct-edit solid would reach the model without validation.",
       "gotchas": "The validate error is returned as is.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::finalize_direct_edit_solid": {
-      "id": "crates/calibr-features/src/direct_edit.rs:387",
+      "id": "crates/calibr-features/src/direct_edit.rs:390",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: wraps a cloned model and solid id as a KernelSolid, then finishes the direct edit",
@@ -484,10 +484,10 @@
       "if_broken": "The direct-edit output would not be a valid solid.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::is_finite_vec3": {
-      "id": "crates/calibr-features/src/direct_edit.rs:189",
+      "id": "crates/calibr-features/src/direct_edit.rs:192",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: checks that all three components of a 3-vector are finite",
@@ -498,10 +498,10 @@
       "if_broken": "A NaN in a move or plane vector would reach the kernel and fail later with a less clear error.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::direct_edit::vec3_norm": {
-      "id": "crates/calibr-features/src/direct_edit.rs:194",
+      "id": "crates/calibr-features/src/direct_edit.rs:197",
       "layer": 1,
       "file": "crates/calibr-features/src/direct_edit.rs",
       "character": "helper: Euclidean length of a 3-vector",
@@ -512,7 +512,7 @@
       "if_broken": "A too-short or zero vector would pass the magnitude checks.",
       "gotchas": "No overflow guard. The caller checks the result for finiteness.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "7a8bb81cd3acf6a3"
+      "file_sha16": "b672c59636dad418"
     },
     "calibr-features::hole_standards::HoleFitClass::label": {
       "id": "crates/calibr-features/src/hole_standards.rs:60",
@@ -697,7 +697,7 @@
       "file_sha16": "c2f88e78417265fb"
     },
     "calibr-features::kernel_fallback::boolean_perturbation_offsets": {
-      "id": "crates/calibr-features/src/kernel_fallback.rs:39",
+      "id": "crates/calibr-features/src/kernel_fallback.rs:40",
       "layer": 1,
       "file": "crates/calibr-features/src/kernel_fallback.rs",
       "character": "helper: builds the list of sub-micron tool shifts for the fallback boolean",
@@ -708,7 +708,7 @@
       "if_broken": "The fallback would have no shift that clears the coplanar contact.",
       "gotchas": "The shifts are in mm, so 1e-3 is 1 micron. The result is computed for the shifted tool, and the code shown here does not shift it back. The offset is not undone anywhere in this file.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "635068ff484850be"
+      "file_sha16": "48e9479b7a552387"
     },
     "calibr-features::kernel_fallback::boolean_solids_perturbed_fallback": {
       "id": "crates/calibr-features/src/kernel_fallback.rs:167",
@@ -725,7 +725,7 @@
       "file_sha16": "635068ff484850be"
     },
     "calibr-features::kernel_fallback::chamfer_vertex_disjoint_batches": {
-      "id": "crates/calibr-features/src/kernel_fallback.rs:211",
+      "id": "crates/calibr-features/src/kernel_fallback.rs:218",
       "layer": 1,
       "file": "crates/calibr-features/src/kernel_fallback.rs",
       "character": "fallback: applies chamfers in vertex-disjoint batches",
@@ -736,10 +736,10 @@
       "if_broken": "Adjacent chamfers would fail or leave the corner unfinished.",
       "gotchas": "Edges in later batches are matched by midpoint distance only. Two edges with close midpoints could be swapped. Edges that cannot be found are skipped without an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "635068ff484850be"
+      "file_sha16": "48e9479b7a552387"
     },
     "calibr-features::kernel_fallback::compose_batch_history": {
-      "id": "crates/calibr-features/src/kernel_fallback.rs:307",
+      "id": "crates/calibr-features/src/kernel_fallback.rs:314",
       "layer": 1,
       "file": "crates/calibr-features/src/kernel_fallback.rs",
       "character": "helper: chains a batch's evolution history onto the previous batch's history",
@@ -750,10 +750,10 @@
       "if_broken": "A later chamfer batch would report its source faces as the intermediate results.",
       "gotchas": "Uses side 0, while remap_perturbed_tool_history uses side 1. Tags that do not match the map are left alone.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "635068ff484850be"
+      "file_sha16": "48e9479b7a552387"
     },
     "calibr-features::kernel_fallback::finalize_boolean_output": {
-      "id": "crates/calibr-features/src/kernel_fallback.rs:13",
+      "id": "crates/calibr-features/src/kernel_fallback.rs:14",
       "layer": 1,
       "file": "crates/calibr-features/src/kernel_fallback.rs",
       "character": "helper: turns a boolean's output model into validated KernelSolids",
@@ -764,10 +764,10 @@
       "if_broken": "An empty or invalid boolean result would be passed on as a solid.",
       "gotchas": "For several solids the whole model is cloned once per solid, which costs memory and time on large models.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "635068ff484850be"
+      "file_sha16": "48e9479b7a552387"
     },
     "calibr-features::kernel_fallback::remap_perturbed_tool_history": {
-      "id": "crates/calibr-features/src/kernel_fallback.rs:116",
+      "id": "crates/calibr-features/src/kernel_fallback.rs:117",
       "layer": 1,
       "file": "crates/calibr-features/src/kernel_fallback.rs",
       "character": "helper: rewrites a boolean history so tool-side tags point at the original tool",
@@ -778,7 +778,7 @@
       "if_broken": "Downstream feature tracking would point at the shifted tool entities.",
       "gotchas": "Only entities with exactly one result in the transform history are mapped. Other entries keep their shifted tags. Uses the literal side id 1, while compose_batch_history uses 0.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "635068ff484850be"
+      "file_sha16": "48e9479b7a552387"
     },
     "calibr-features::pattern::compute_transformed_instances": {
       "id": "crates/calibr-features/src/pattern.rs:388",
@@ -1607,7 +1607,7 @@
       "file_sha16": "08a969c81e88a2a1"
     },
     "calibr-features::evaluator::operations::build_path_chain_from_sketches": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:630",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:771",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: builds the 3D spine chain from path sketches",
@@ -1618,10 +1618,10 @@
       "if_broken": "The sweep would follow the path in the wrong direction or fail to join.",
       "gotchas": "Orientation is decided only by the joint with the previous segment, so a bad segment can flip the rest of the chain. A path sketch with no non-construction segments is an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::dist3": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:903",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1044",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: Euclidean distance between two 3D points",
@@ -1632,10 +1632,10 @@
       "if_broken": "Path segments would be joined or flipped wrongly.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_boundary_surface_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1736",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1886",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: boundary surface spanned by boundary curves",
@@ -1646,7 +1646,7 @@
       "if_broken": "The surface would miss its boundary or be built on the wrong body.",
       "gotchas": "A missing body is not an error here, so the target is passed as None. The body's own id is also the output id.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_chamfer_feature": {
       "id": "crates/calibr-features/src/evaluator/operations.rs:350",
@@ -1663,7 +1663,7 @@
       "file_sha16": "0c3199411b32578a"
     },
     "calibr-features::evaluator::operations::eval_datum_axis_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1083",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1225",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: datum axis from two points, a point and direction, or a cylindrical face",
@@ -1674,10 +1674,10 @@
       "if_broken": "A revolve or hole that uses this axis would use the wrong line.",
       "gotchas": "The origin is taken from the source as given, not moved onto the axis.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_datum_plane_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:991",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1133",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: datum plane from a standard plane, face, datum, or custom axes",
@@ -1688,10 +1688,10 @@
       "if_broken": "Later sketches would sit on the wrong plane.",
       "gotchas": "A Datum reference is looked up in the datum registry, and a missing name is an error. The Custom branch computes the normal from the axes after to_sketch_plane.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_datum_point_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1125",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1267",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: datum point from coordinates, a face centroid, or a plane position",
@@ -1702,10 +1702,10 @@
       "if_broken": "A feature that uses this point would be placed wrongly.",
       "gotchas": "A plane position needs the named datum plane to exist, and that is checked. A face centroid needs the body to exist.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_draft_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1168",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1310",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: draft feature on chosen faces",
@@ -1716,7 +1716,7 @@
       "if_broken": "Faces would be drafted about the wrong neutral plane or in the wrong direction.",
       "gotchas": "When a neutral face is given, neutral_plane_origin_mm is ignored. A zero pull direction is replaced with the negated outward face normal, and only in the neutral-face case.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_fillet_feature": {
       "id": "crates/calibr-features/src/evaluator/operations.rs:304",
@@ -1733,7 +1733,7 @@
       "file_sha16": "0c3199411b32578a"
     },
     "calibr-features::evaluator::operations::eval_helix_thread_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1248",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1390",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: helical thread added or cut in a body",
@@ -1744,7 +1744,7 @@
       "if_broken": "The thread would be missing or on the wrong body.",
       "gotchas": "The thread always has the Solid role, whatever the op says.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_hole_feature": {
       "id": "crates/calibr-features/src/evaluator/operations.rs:52",
@@ -1803,7 +1803,7 @@
       "file_sha16": "0c3199411b32578a"
     },
     "calibr-features::evaluator::operations::eval_offset_solid_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:423",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:498",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: offset feature for a solid or an open surface body",
@@ -1814,10 +1814,10 @@
       "if_broken": "A solid or surface would be offset by the wrong amount.",
       "gotchas": "The offset distance is not checked here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_rib_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1211",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1353",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: rib feature that adds a thin web along a sketch",
@@ -1828,10 +1828,10 @@
       "if_broken": "The rib would be the wrong size or placed on the wrong plane.",
       "gotchas": "The rib's own history is emitted, and the boolean history is appended to the body chain.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_sheet_base_flange_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1275",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1417",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: sheet-metal base flange, which starts a new sheet body",
@@ -1842,10 +1842,10 @@
       "if_broken": "The sheet body would be missing or have the wrong thickness.",
       "gotchas": "It does not read an existing body. It creates the body under sb.body.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_sheet_chained_flange_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1455",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1597",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: chained sheet-metal flange hung from the last flange",
@@ -1856,10 +1856,10 @@
       "if_broken": "The chain of flanges would be built in the wrong order or attached to the wrong edge.",
       "gotchas": "If the first flange's edge does not match a sheet edge, the attach edge silently defaults to Right. A body with hems, jogs or more than one flange is rejected.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_sheet_contour_flange_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1413",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1555",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: sheet-metal contour flange from a profile outline",
@@ -1870,10 +1870,10 @@
       "if_broken": "The flange would have the wrong outline.",
       "gotchas": "The contour is a polyline, so curves are approximated by 8 steps per arc. The flange is always a new body under sc.body.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_sheet_edge_flange_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1313",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1455",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: sheet-metal edge flange added to an existing sheet body",
@@ -1884,10 +1884,10 @@
       "if_broken": "The flange would be on the wrong edge or be the wrong size.",
       "gotchas": "A span whose edge is shorter than 1e-9 is ignored without an error, so the flange covers the whole edge. The target must already be a sheet body, otherwise InvalidParameter.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_sheet_hem_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1358",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1500",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: sheet-metal hem added to an existing sheet body",
@@ -1898,10 +1898,10 @@
       "if_broken": "The hem would be missing or on the wrong edge.",
       "gotchas": "The target must already be a sheet body, otherwise InvalidParameter.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_sheet_jog_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1385",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1527",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: sheet-metal jog added to an existing sheet body",
@@ -1912,10 +1912,10 @@
       "if_broken": "The jog would be the wrong size or placed on the wrong edge.",
       "gotchas": "The target must already be a sheet body, otherwise InvalidParameter.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_shell_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:396",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:471",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: shell feature that hollows a solid and opens chosen faces",
@@ -1926,10 +1926,10 @@
       "if_broken": "The solid would be the wrong wall thickness or have the wrong faces open.",
       "gotchas": "The thickness is passed straight to the kernel with no check here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_surface_extend_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1804",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1954",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: extends an edge of a surface body",
@@ -1940,10 +1940,10 @@
       "if_broken": "The surface would be extended from the wrong face.",
       "gotchas": "When no face is chosen, the first face in the list is used, and the list order is not a meaningful choice.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_surface_knit_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1835",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1985",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: knits surface bodies into one body",
@@ -1954,10 +1954,10 @@
       "if_broken": "Surfaces would not join, or the sources would be deleted too early.",
       "gotchas": "The role follows whether the knit closed, not what the op asked for.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_surface_trim_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1764",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1914",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: trims a target body with a tool body",
@@ -1968,7 +1968,7 @@
       "if_broken": "The wrong part of the surface would be kept or the tool would be lost.",
       "gotchas": "The target is always given the Surface role, even if it was a solid before the trim.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_sweep_surface_feature": {
       "id": "crates/calibr-features/src/evaluator/operations.rs:1693",
@@ -1985,7 +1985,7 @@
       "file_sha16": "0c3199411b32578a"
     },
     "calibr-features::evaluator::operations::eval_thicken_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1883",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:2033",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: thickens a surface into a solid",
@@ -1996,10 +1996,10 @@
       "if_broken": "The surface would not become a solid of the right thickness.",
       "gotchas": "The role is set to Solid whatever the input was.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::eval_variable_fillet_feature": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:456",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:531",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "evaluator: fillet with a radius law per edge",
@@ -2010,10 +2010,10 @@
       "if_broken": "The edges would get the wrong radius.",
       "gotchas": "An edge that appears under two selectors keeps the first law. The same rule applies in eval_fillet_feature.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::finalize_single_body_edit": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:959",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1101",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: writes a single-body edit result into the target's history",
@@ -2024,10 +2024,10 @@
       "if_broken": "Edits would lose their history, so later features could not track faces.",
       "gotchas": "The role_kind passed in decides the history role. The name and role are left None, so the existing values are kept.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::flip_path_sketch_segment": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:864",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1005",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: reverses the direction of a sketch path segment",
@@ -2038,10 +2038,10 @@
       "if_broken": "The spine would run the wrong way along a segment.",
       "gotchas": "Only sketch segments are reversed. A Curve segment is left as it is, although it has a sense flag. Whether build_path_chain relies on this was not verified.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::nurbs_section_to_profile2d": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:571",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:712",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: turns a NURBS section spec into a 2D profile",
@@ -2052,10 +2052,10 @@
       "if_broken": "The profile would be the wrong shape or orientation.",
       "gotchas": "The z coordinate of each point is dropped without a check that the points are coplanar. The circle's centre is used in profile coordinates from a zero origin, and the axes are the section's own.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::path_sketch_segment_endpoints": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:830",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:971",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: start and end points of a path segment in 3D",
@@ -2066,10 +2066,10 @@
       "if_broken": "Path segments would join in the wrong order.",
       "gotchas": "Evaluation errors are returned, so a bad segment stops the whole path.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::rebuild_sheet_metal_body": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1626",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1768",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: rebuilds a sheet-metal body from its updated model",
@@ -2080,10 +2080,10 @@
       "if_broken": "The sheet body would not match its recorded model.",
       "gotchas": "The body name and role are kept (None).",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::sample_sketch_polyline_2d": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:1564",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:1706",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: samples a named sketch as a 2D polyline for a contour flange",
@@ -2094,10 +2094,10 @@
       "if_broken": "The contour would be the wrong shape.",
       "gotchas": "Lines use one step, which is exact. The construction-only skip is applied only on the sketch-table route, not on the registry route.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::operations::sketch_kind_to_profile_segments": {
-      "id": "crates/calibr-features/src/evaluator/operations.rs:704",
+      "id": "crates/calibr-features/src/evaluator/operations.rs:845",
       "layer": 2,
       "file": "crates/calibr-features/src/evaluator/operations.rs",
       "character": "helper: converts a sketch segment kind into 2D profile segments",
@@ -2108,7 +2108,7 @@
       "if_broken": "Sketch geometry would be sampled or extruded with the wrong shape.",
       "gotchas": "An ellipse divides by its major-axis length, so validate() must reject a zero-length major axis. Whether it does was not verified.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "0c3199411b32578a"
+      "file_sha16": "8491b6b55c8f8f0b"
     },
     "calibr-features::evaluator::patterns::apply_pattern_bodies": {
       "id": "crates/calibr-features/src/evaluator/patterns.rs:351",
@@ -2419,7 +2419,7 @@
       "file_sha16": "f2a57c7244a784fc"
     },
     "calibr-features::kernel::booleans::build_generated_history": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:994",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:1036",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "helper: history that marks every face and edge of a new solid as generated",
@@ -2430,10 +2430,10 @@
       "if_broken": "Later features would not find the new faces.",
       "gotchas": "The source tags use side 0.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::close_rib_profile_polygon": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:486",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:528",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "helper: closes and orients the 2D polygon of a rib profile",
@@ -2444,10 +2444,10 @@
       "if_broken": "The rib would not reach the target body, or its polygon would be wrong.",
       "gotchas": "The default extrude direction, minus v, is assumed when none is given. Corner choice by distance uses min_dist_to_solid_faces.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_boolean": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:38",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:39",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel wrapper: single-solid boolean of two solids",
@@ -2458,7 +2458,7 @@
       "if_broken": "A feature would fail or return a wrong solid with no clear message.",
       "gotchas": "A result with several solids is an error here, even when the boolean worked. Callers that want several solids must use kernel_boolean_multi.",
       "cases": "Resolved callers: 16 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_boolean_multi": {
       "id": "crates/calibr-features/src/kernel/booleans.rs:57",
@@ -2475,7 +2475,7 @@
       "file_sha16": "57e19538fa83adeb"
     },
     "calibr-features::kernel::booleans::kernel_chamfer": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:85",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:92",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: chamfer on chosen edges, with a batch fallback",
@@ -2486,7 +2486,7 @@
       "if_broken": "Adjacent chamfers would fail or give an invalid solid.",
       "gotchas": "The fallback is matched by message text, which could change if the kernel's wording changes. When the fallback fails, its own error is discarded and the original message is kept.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_draft": {
       "id": "crates/calibr-features/src/kernel/booleans.rs:221",
@@ -2503,7 +2503,7 @@
       "file_sha16": "57e19538fa83adeb"
     },
     "calibr-features::kernel::booleans::kernel_fillet": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:72",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:79",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: constant-radius fillet on chosen edges",
@@ -2514,10 +2514,10 @@
       "if_broken": "Edges would be rounded with the wrong radius or the solid would be invalid.",
       "gotchas": "The radius is not checked here. Any checks happen inside fillet_edges.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_helix_thread": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:627",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:669",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: helical thread solid with a 60-degree trapezoidal profile",
@@ -2528,10 +2528,10 @@
       "if_broken": "The thread would have the wrong pitch, depth or clearance, or would not close.",
       "gotchas": "The number of stations is turns times 48, with a minimum of 32, when spine_samples is zero. Otherwise spine_samples is used with a minimum of 8. Face results from add_face_with_loops are discarded, though their errors are still propagated.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_nurbs_loft": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:189",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:196",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: NURBS loft through closed section curves",
@@ -2542,10 +2542,10 @@
       "if_broken": "The loft would be the wrong shape, or it would fail to build.",
       "gotchas": "Guides are always open (false). The end-condition conversion was not read here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_nurbs_sweep": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:140",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:147",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: NURBS sweep from a profile curve and spine points",
@@ -2556,10 +2556,10 @@
       "if_broken": "The swept solid would be the wrong shape or invalid.",
       "gotchas": "The profile is forced to be closed by build_closed_nurbs_curve. The spine's closed flag is passed through.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_rib": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:434",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:476",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: builds a rib from a 2D profile and unions it into the target",
@@ -2570,10 +2570,10 @@
       "if_broken": "The rib would be the wrong size or on the wrong side.",
       "gotchas": "The boolean is a plain union, with no fallback for coincident faces.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_shell": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:110",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:117",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: hollows a solid to a wall thickness and opens chosen faces",
@@ -2584,10 +2584,10 @@
       "if_broken": "The wall would be the wrong thickness, or the solid would be invalid.",
       "gotchas": "The thickness is passed through without a check here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_sweep_profile_along_chain": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:159",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:166",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel wrapper: sweeps a profile along a path chain into a given model",
@@ -2598,10 +2598,10 @@
       "if_broken": "A sweep would fail or land in the wrong model.",
       "gotchas": "Unlike the other kernel functions in this file, this one does not validate the solid or build a KernelSolid.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_sweep_profile_chain_solid": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:175",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:182",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: sweeps a profile along a path chain into a new solid",
@@ -2612,10 +2612,10 @@
       "if_broken": "The swept solid would be wrong or invalid.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::kernel_variable_fillet": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:124",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:131",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "kernel: fillet with a radius law per edge",
@@ -2626,10 +2626,10 @@
       "if_broken": "The radius would vary wrongly along the edge.",
       "gotchas": "The law conversion is done by to_cadr_radius_law, which was not read here.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::min_dist_to_solid_faces": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:582",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:624",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "helper: approximate distance from a point to a solid",
@@ -2640,10 +2640,10 @@
       "if_broken": "A rib corner could be chosen on the wrong side.",
       "gotchas": "This is an approximation. It is not the distance to the surface. Face centroids and vertices can be far from the nearest surface point.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::booleans::orient_polygon_ccw": {
-      "id": "crates/calibr-features/src/kernel/booleans.rs:597",
+      "id": "crates/calibr-features/src/kernel/booleans.rs:639",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/booleans.rs",
       "character": "helper: checks a polygon has area and orders it counter-clockwise",
@@ -2654,7 +2654,7 @@
       "if_broken": "The profile could be extruded inside out, or a degenerate polygon could reach the kernel.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "57e19538fa83adeb"
+      "file_sha16": "b1d82470b8fb153d"
     },
     "calibr-features::kernel::helpers::add3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:70",
@@ -2668,7 +2668,7 @@
       "if_broken": "A computed point or tangent would be wrong.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 12 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::assign_generated_entities_and_signatures": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:432",
@@ -2682,7 +2682,7 @@
       "if_broken": "New geometry would have no reliable reference, so later features could not find it.",
       "gotchas": "Vertex and edge signatures use slot 0 in from_model calls, and the edge roles use slot 1. Not verified whether this is intended for all roles.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::build_closed_nurbs_curve": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:109",
@@ -2696,7 +2696,7 @@
       "if_broken": "A sweep or loft with a closed section would fail or have a kink at the seam.",
       "gotchas": "Degree is clamped to between 1 and number of points minus 1 after the closing point is added. A degree 0 request becomes 3. A closed spec whose last point already equals the first is not appended again.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::build_spine_nurbs_curve": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:207",
@@ -2710,7 +2710,7 @@
       "if_broken": "A sweep spine would have the wrong shape or fail to build.",
       "gotchas": "A closed spine does not get G2 seam handling here, unlike build_closed_nurbs_curve. Not verified whether that is intended.",
       "cases": "Resolved callers: 6 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::canonical_f64": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:737",
@@ -2724,7 +2724,7 @@
       "if_broken": "Two equal shapes could get different hashes if their zeros differ in sign.",
       "gotchas": "NaN is returned unchanged.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::canonical_vec3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:742",
@@ -2738,7 +2738,7 @@
       "if_broken": "Hashes of the same geometry could differ.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::check_finite3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:715",
@@ -2752,7 +2752,7 @@
       "if_broken": "A NaN or infinite point would reach the kernel and fail later with an unclear message.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 20 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::clamp_surface_uv": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:654",
@@ -2766,7 +2766,7 @@
       "if_broken": "A point near a surface edge could be reported as outside the domain, or a far-off point could be reported as inside.",
       "gotchas": "A coordinate far outside the domain is not clamped at all, only the ones within the 1e-10 band are. This is the code as written, and it may not be what a caller expects.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::cmp_vec3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:750",
@@ -2780,7 +2780,7 @@
       "if_broken": "Coordinate lists would be sorted differently, so the same shape could get a different hash.",
       "gotchas": "The function is used as a value in sort_by in solid.rs (lines 212 and 268), which calls.csv does not show. The in_degree of 0 is a resolver miss.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::collect_prev_edge_refs": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:606",
@@ -2794,7 +2794,7 @@
       "if_broken": "Edge references would not carry over from the previous feature.",
       "gotchas": "Only the last history entry of the previous feature is read.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::collect_prev_face_refs": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:587",
@@ -2808,7 +2808,7 @@
       "if_broken": "Face references would not carry over from the previous feature.",
       "gotchas": "Only the last history entry of the previous feature is read.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::cross3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:702",
@@ -2822,7 +2822,7 @@
       "if_broken": "Frames and plane intersections would be wrong.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::dot3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:697",
@@ -2836,7 +2836,7 @@
       "if_broken": "Angles and projections would be wrong.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::edge_incoming_tangent_at": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:871",
@@ -2850,7 +2850,7 @@
       "if_broken": "Tangent chains would stop or follow the wrong edge.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::edge_outgoing_tangent_at": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:886",
@@ -2864,7 +2864,7 @@
       "if_broken": "Tangent chains would stop or follow the wrong edge.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::enrich_step_history": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:314",
@@ -2878,7 +2878,7 @@
       "if_broken": "Features downstream could not find the faces or edges they reference.",
       "gotchas": "The steps mutate hist in order, so a later step sees the references of the earlier ones. An error in the middle leaves hist partly updated.",
       "cases": "Resolved callers: 31 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::find_non_parallel_plane_pair": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:20",
@@ -2892,7 +2892,7 @@
       "if_broken": "A blend could be removed using two parallel planes, or no corner point would be found.",
       "gotchas": "The 1e-4 threshold is on the cross product norm, so it is only a unit-length test if the stored normals are unit length. Not verified from the PlaneFaceEntry type.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::generated_role": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:539",
@@ -2906,7 +2906,7 @@
       "if_broken": "A generated face could get the wrong role, and references would then point at different faces.",
       "gotchas": "The mapping is part of the reference format. Changing it changes stored references.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::guard_generated_tag_collisions": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:561",
@@ -2920,7 +2920,7 @@
       "if_broken": "Two different entities could share one tag, and the history would mix them up.",
       "gotchas": "The shift is done once. The new value is not checked again, so a second clash is not caught.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::hash_f64": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:768",
@@ -2934,7 +2934,7 @@
       "if_broken": "Hashes would change for the same geometry.",
       "gotchas": "The hash uses the exact bit pattern, so two values that differ in the last bit hash differently, and different NaN payloads hash differently.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::hash_mass_properties": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:778",
@@ -2948,7 +2948,7 @@
       "if_broken": "The evaluation digest could change or miss a difference.",
       "gotchas": "The order of fields is part of the hash format.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::hash_vec3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:772",
@@ -2962,7 +2962,7 @@
       "if_broken": "Hashes would change for the same geometry.",
       "gotchas": "Order of components is fixed.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::kernel_combine_mass": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:626",
@@ -2976,7 +2976,7 @@
       "if_broken": "A mass query over several bodies would fail or give a wrong total.",
       "gotchas": "Empty input is an error, not a zero result.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::neg3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:692",
@@ -2990,7 +2990,7 @@
       "if_broken": "A direction would point the wrong way.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::norm3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:711",
@@ -3004,7 +3004,7 @@
       "if_broken": "Degenerate-geometry checks would give wrong answers.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 28 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::normalize3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:725",
@@ -3018,7 +3018,7 @@
       "if_broken": "A zero-length direction would reach the kernel, or a valid one would be rejected.",
       "gotchas": "The error is about the label given by the caller, so the message names the input that was bad.",
       "cases": "Resolved callers: 21 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::orthonormal_basis_from_normal": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:56",
@@ -3032,7 +3032,7 @@
       "if_broken": "Sections or helices would be built on a wrong or degenerate frame.",
       "gotchas": "The reference choice depends only on the x component of n. A zero or non-finite n produces an error from normalize3.",
       "cases": "Resolved callers: 8 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::periodic_seam_tangent": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:166",
@@ -3046,7 +3046,7 @@
       "if_broken": "A closed loft or sweep could get a visible kink at the seam.",
       "gotchas": "The point list already has the closing point appended by the caller, so the first and last points are the same. Any zero-length chord makes it return None, and the caller then falls back to plain interpolation.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::project_uv": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:676",
@@ -3060,7 +3060,7 @@
       "if_broken": "A profile would be built with the wrong 2D coordinates.",
       "gotchas": "The axes are not checked to be unit or orthogonal. A caller that passes non-orthonormal axes gets scaled or skewed coordinates.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::propagate_edge_refs": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:380",
@@ -3074,7 +3074,7 @@
       "if_broken": "An edge split by a feature could lose or share its reference.",
       "gotchas": "Same as propagate_face_refs: existing references are kept and the split index depends on result order.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::propagate_face_refs": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:328",
@@ -3088,7 +3088,7 @@
       "if_broken": "A face split by a boolean could lose or share its reference.",
       "gotchas": "Existing references are not overwritten. The split index is the position in the results list, which depends on the order the history stores them.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::propagate_tangent_chain": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:796",
@@ -3102,7 +3102,7 @@
       "if_broken": "A fillet with tangent chain on would select too few or too many edges.",
       "gotchas": "A non-finite angle returns an empty list, not the seeds. Only one next edge is added per vertex. Edges whose start and end are the same vertex are skipped. The angle tolerance is clamped, so a negative value acts as 0.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::retarget_direct_edit_history": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:266",
@@ -3116,7 +3116,7 @@
       "if_broken": "A later feature could reference the wrong face after a direct edit offset.",
       "gotchas": "If none of the moved faces is still live, the history is left unchanged with no error.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::scale3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:75",
@@ -3130,7 +3130,7 @@
       "if_broken": "A computed point or tangent would be wrong.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 15 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::slice_nurbs3_for_edge": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:635",
@@ -3144,7 +3144,7 @@
       "if_broken": "A profile loop could include extra curve length or miss the edge end.",
       "gotchas": "Tolerance 1e-11 is absolute. Split errors from cadr are returned as BrepError.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::solve_3x3_planes": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:33",
@@ -3158,7 +3158,7 @@
       "if_broken": "A blend removal would get no corner point and fail.",
       "gotchas": "The singularity test is an absolute 1e-12 on the determinant, not relative to the normal lengths. Not verified how the normals are scaled by callers.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::sub3": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:687",
@@ -3172,7 +3172,7 @@
       "if_broken": "A computed direction would be wrong.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::surface_kind_tag": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:757",
@@ -3186,7 +3186,7 @@
       "if_broken": "Hashes would change, or two different surface kinds could hash the same.",
       "gotchas": "The numbers are part of a hash format. Reordering the enum or adding a variant without a new number changes stored hashes.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::to_cadr_end_condition": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:101",
@@ -3200,7 +3200,7 @@
       "if_broken": "A loft could get the wrong end continuity.",
       "gotchas": "Pure mapping, no validation.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::helpers::to_cadr_radius_law": {
       "id": "crates/calibr-features/src/kernel/helpers.rs:79",
@@ -3214,10 +3214,10 @@
       "if_broken": "A variable fillet would use the wrong radius profile.",
       "gotchas": "Pure mapping, no validation. Checks on the values are left to cadr.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "b7c83c95cfbefb59"
+      "file_sha16": "04bfa7d206c5b247"
     },
     "calibr-features::kernel::offset_thicken::accumulate_edge_normal_fallback": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:203",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:200",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: average normals along a surface edge when the normal is undefined",
@@ -3228,10 +3228,10 @@
       "if_broken": "A degenerate edge point would get no normal, and the offset would fail.",
       "gotchas": "The centre normal is returned as Option, and the caller turns None into the original error. Failed samples are skipped silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::add_oriented_quad_face": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:712",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:709",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: add a four-sided NURBS face with a chosen orientation",
@@ -3242,10 +3242,10 @@
       "if_broken": "The face normal would point the wrong way, so the thickened solid would not be valid.",
       "gotchas": "The 2D curves are not reversed along with the coedge order. Not verified that the reversed parameter curves still match the loop.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::averaged_grid_centripetal_params_local": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:328",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:325",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: parameters for an offset grid from its point spacing",
@@ -3256,10 +3256,10 @@
       "if_broken": "The fitted offset surface would be parameterized badly, so the error estimates would be wrong.",
       "gotchas": "Indexes grid[0] and the first and last entries without a length check, so a grid with fewer than two rows or columns would panic. This conflicts with the workspace no-panic rule. Not verified whether callers always pass at least two samples (the callers build the grid from at least 2 axis samples).",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::build_offset_loop_edges": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:155",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:152",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: build the offset edges of one loop",
@@ -3270,10 +3270,10 @@
       "if_broken": "Faces built from the loop would not share their edges.",
       "gotchas": "The end vertex of one segment is the start vertex of the next. This relies on the offset end point matching the next start point, which is not checked. Missing coedges or edges return an InvalidEntityId error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::check_nurbs_offset_foldback_local": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:265",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:262",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: reject an offset distance that folds a NURBS surface",
@@ -3284,10 +3284,10 @@
       "if_broken": "A folded offset surface could be produced silently.",
       "gotchas": "Only the grid samples are checked, so a fold between samples is not detected. Samples where curvature cannot be evaluated are skipped.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::clamp_interior_probe": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:193",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:190",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: move a parameter value just inside a domain boundary",
@@ -3298,10 +3298,10 @@
       "if_broken": "A normal could be read exactly on a degenerate boundary.",
       "gotchas": "Only the boundary band is moved. Values in the middle are not changed.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::eval_nurbs_offset_pt": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:239",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:236",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: evaluate one point of a NURBS offset surface",
@@ -3312,10 +3312,10 @@
       "if_broken": "The offset surface would be wrong near degenerate parts of the surface.",
       "gotchas": "The original normal error is kept and returned only if all fallbacks fail.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::initial_offset_axis_params_local": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:294",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:291",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: starting sample parameters for one axis of an offset",
@@ -3326,10 +3326,10 @@
       "if_broken": "The first grid would miss knot structure or be too coarse.",
       "gotchas": "Knots within 1e-12 of a break are skipped. The sub-sample count per span is capped, so a surface with many spans gets few samples in each.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::is_full_domain_nurbs_face": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:43",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:40",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: test that a face is one NURBS patch over its full domain",
@@ -3340,10 +3340,10 @@
       "if_broken": "A non-quad face could take the quad path and be built wrongly, or a valid quad face could fall back to the slower path.",
       "gotchas": "The check uses the coedge sense to choose the start vertex, and does not verify the loop is closed. The 1e-5 tolerance is absolute.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::is_non_rational_distinct_quad": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:686",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:683",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: test that a NURBS surface is a non-rational quad with four distinct corners",
@@ -3354,7 +3354,7 @@
       "if_broken": "A rational or degenerate patch could take the quad path.",
       "gotchas": "The 1e-4 corner distance is absolute.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::kernel_offset_curved_face": {
       "id": "crates/calibr-features/src/kernel/offset_thicken.rs:1066",
@@ -3371,7 +3371,7 @@
       "file_sha16": "4dadc8dd9e4bb273"
     },
     "calibr-features::kernel::offset_thicken::kernel_offset_open_shell": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:584",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:581",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel: offset an open surface shell along its face normals",
@@ -3382,10 +3382,10 @@
       "if_broken": "An offset surface shell would fail or not join its faces.",
       "gotchas": "The sew_faces return value is dropped with let _, so a failed sew is not reported. Faces dropped during sewing are removed from the surviving list. The sign of each face offset comes from the face sense.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::kernel_offset_solid": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:29",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:26",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel: offset a closed solid by a distance",
@@ -3396,10 +3396,10 @@
       "if_broken": "The Offset Solid feature would fail or produce an invalid solid.",
       "gotchas": "The open-shell branch uses a hard-coded OriginFeature of (0, 0) instead of the caller's feature origin. Not verified whether this affects the stored references.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::kernel_thicken": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:1019",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:1016",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel: thicken an open surface shell into a closed solid",
@@ -3410,10 +3410,10 @@
       "if_broken": "Thicken would fail or produce an invalid closed solid.",
       "gotchas": "Thickness is checked for zero using an absolute 1e-12.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::line_pillar_edge": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:731",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:728",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: straight edge between two vertices",
@@ -3424,10 +3424,10 @@
       "if_broken": "A side of a thickened solid could be missing, which makes the solid open.",
       "gotchas": "A None result makes try_thicken_full_domain_nurbs_face return Ok(None), so the generic thicken path runs. This happens silently.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::local_project_nurbs_err_local": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:386",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:383",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: approximate distance from a point to a NURBS surface",
@@ -3438,10 +3438,10 @@
       "if_broken": "The fit error would be overestimated, which makes the adaptive offset refine more than needed.",
       "gotchas": "It returns a distance only, not the projected point or parameters. Its name says 'err', and it is used as an upper bound on the error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::offset_curve_on_surface": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:110",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:107",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: offset one edge curve onto a surface",
@@ -3452,10 +3452,10 @@
       "if_broken": "Offset edges would not match the offset surface, so the shell would not close.",
       "gotchas": "Any other curve type, or a line on another surface type, is sampled and fitted with 17 points. The fit error is not measured.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::offset_nurbs_surface_separable": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:477",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:474",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel: adaptive NURBS offset surface",
@@ -3466,10 +3466,10 @@
       "if_broken": "The offset surface would be off by more than the requested tolerance, which would change the result of thicken or offset.",
       "gotchas": "When the passes run out without reaching fit_tol, the last surface is returned with no error or warning, so the result can be outside the tolerance. The caller cannot tell that this happened.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::offset_point_on_surface_or_probe": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:82",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:79",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: move a point along the surface normal",
@@ -3480,10 +3480,10 @@
       "if_broken": "Offset edges would land on the wrong side of the surface or at a wrong distance.",
       "gotchas": "Non-NURBS surfaces retry try_normal and return its error. The probe uses an inward 1e-4 fraction of the domain span, not a tolerance.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::quad_domain_coedges": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:755",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:752",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: 2D loop for a four-edge quad face",
@@ -3494,10 +3494,10 @@
       "if_broken": "The quad face would have a wrong 2D boundary.",
       "gotchas": "The domain size is used as the direction length, so a zero-size domain would give degenerate 2D lines. The caller checks domain sizes earlier.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::refine_axis_params_local": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:434",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:431",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: insert samples where the fit error is large",
@@ -3508,10 +3508,10 @@
       "if_broken": "The offset would not get finer where needed, or would stall.",
       "gotchas": "If the budget is zero, the samples are returned unchanged. Ties are broken by lower index.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::try_thicken_full_domain_nurbs_face": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:816",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:813",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel: thicken a single full-domain quad NURBS face into a solid",
@@ -3522,10 +3522,10 @@
       "if_broken": "Thicken of a simple patch would fall back to the slower generic path, or fail to build a closed solid.",
       "gotchas": "Most failures return Ok(None), so the caller uses the generic path with no message. Some face adds are discarded with let _.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::offset_thicken::wall_pcurve": {
-      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:800",
+      "id": "crates/calibr-features/src/kernel/offset_thicken.rs:797",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/offset_thicken.rs",
       "character": "kernel helper: 2D line for a wall edge in the wall face domain",
@@ -3536,10 +3536,10 @@
       "if_broken": "A wall face would have a wrong 2D boundary.",
       "gotchas": "Divides by the span with no check. The caller checks that domain sizes are above 1e-12 before using this path.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "4dadc8dd9e4bb273"
+      "file_sha16": "39f9a8267edf68d8"
     },
     "calibr-features::kernel::primitives::align_z_axis_to": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:51",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:52",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: transform that maps the Z axis onto a direction and moves the origin",
@@ -3550,10 +3550,10 @@
       "if_broken": "A primitive would be placed in the wrong orientation.",
       "gotchas": "The acos branch clamps the Z component to [-1, 1] first. A near-antiparallel axis with a small horizontal part is not special-cased, so the cross product is small.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::block_glyph_5x7": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:413",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:414",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: 5 by 7 block bitmap for one character",
@@ -3564,10 +3564,10 @@
       "if_broken": "A letter would be drawn wrongly, or a valid character would be rejected.",
       "gotchas": "The code comment says the glyphs are strictly 4-connected, with no diagonal-only pinch. This was not verified for every glyph. A pinch would be rejected later as NonManifold by extract_grid_profile_loops.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::build_far_side_seat_cutter_solid": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1115",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1119",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: cutter for a far-side counterbore or countersink",
@@ -3578,10 +3578,10 @@
       "if_broken": "The far-side seat would be the wrong size or depth.",
       "gotchas": "The countersink overhang here is computed the same way as in build_hole_cutter_solid but is computed separately.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::build_hole_cutter_solid": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:686",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:690",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: revolved cutter solid for a simple, counterbored or countersunk hole",
@@ -3592,10 +3592,10 @@
       "if_broken": "A hole would have the wrong diameter, depth or countersink.",
       "gotchas": "A through hole with depth None uses the far end from hole_axial_bounds. The countersink overhang is the given cap or a clamped 0.15 times the head diameter. A tip angle with no depth is rejected here.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::build_teardrop_cutter_solid": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:881",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:885",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: teardrop-shaped cutter for self-supporting holes",
@@ -3606,10 +3606,10 @@
       "if_broken": "A teardrop hole would have the wrong shape or depth.",
       "gotchas": "The depth is the full cut length from the entry point when given, but the extrude adds the overhang on top of it.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::build_text3d_grid": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:357",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:358",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: cell grid for block-letter text",
@@ -3620,10 +3620,10 @@
       "if_broken": "Text would be laid out wrongly, or glyphs would join or separate incorrectly.",
       "gotchas": "Leading and trailing whitespace is trimmed, but spaces between words are kept as 3 column gaps. The baseline row is always full width, from column 0 to the cursor.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::extract_grid_profile_loops": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:544",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:545",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: outer and hole loops of a cell grid",
@@ -3634,10 +3634,10 @@
       "if_broken": "Text would fail to build, or would have holes in the wrong places.",
       "gotchas": "Pinch vertices, two outer loops, or a missing outer loop are all errors, so a glyph set with a diagonal touch fails here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::finalize_primitive_solid": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:89",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:90",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: transform, enrich history and validate a primitive",
@@ -3648,10 +3648,10 @@
       "if_broken": "Primitives would have no references or would be invalid.",
       "gotchas": "The base solid is not validated before the transform. Only the final solid is validated.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::hole_axial_bounds": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:655",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:659",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: axial start and end of a hole cutter",
@@ -3662,10 +3662,10 @@
       "if_broken": "A hole could stop short of the far face, or start too close to the entry.",
       "gotchas": "The far end is the largest projection plus the exit margin. The bounding box is used even when the caller gives a depth.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::is_identity_transform": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:75",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:76",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: test whether a transform is the identity",
@@ -3676,10 +3676,10 @@
       "if_broken": "A primitive could be transformed unnecessarily, or a needed transform skipped.",
       "gotchas": "The tolerance is absolute and applies to the translation entries too, so a tiny offset counts as identity.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_cone": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:130",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:131",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: analytic cone or circular frustum primitive",
@@ -3690,10 +3690,10 @@
       "if_broken": "A cone or frustum would have the wrong radii or be placed in the wrong spot.",
       "gotchas": "Equal radii produce a cylinder, not a cone, and it is built with extrude rather than the analytic cone. The zero-top and zero-bottom cases are built differently, and their history comes from finalize_primitive_solid.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_extrude": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:28",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:29",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: extrude a 2D profile into a solid",
@@ -3704,10 +3704,10 @@
       "if_broken": "Extrude and many primitives would fail or give an invalid solid.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 34 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_extrude_cylinder_or_ring": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1236",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1240",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: extruded cylinder or ring along an axis",
@@ -3718,7 +3718,7 @@
       "if_broken": "A cylinder or ring would have the wrong size or position.",
       "gotchas": "The inner radius is not compared with the outer radius here. The profile construction will reject an invalid ring, which is not verified.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_extrude_drafted": {
       "id": "crates/calibr-features/src/kernel/primitives.rs:1457",
@@ -3735,7 +3735,7 @@
       "file_sha16": "e0205e55c1d7a21f"
     },
     "calibr-features::kernel::primitives::kernel_far_side_seat": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1172",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1176",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: cut a far-side counterbore or countersink",
@@ -3746,7 +3746,7 @@
       "if_broken": "The far-side seat would not be cut.",
       "gotchas": "The counterbore path uses the drilled body and the countersink path also uses the drilled body with a cutter built from the pre-hole body. The two paths differ in which solid they start from.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_hole": {
       "id": "crates/calibr-features/src/kernel/primitives.rs:645",
@@ -3763,7 +3763,7 @@
       "file_sha16": "e0205e55c1d7a21f"
     },
     "calibr-features::kernel::primitives::kernel_prism": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:280",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:281",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: regular polygon prism primitive",
@@ -3774,10 +3774,10 @@
       "if_broken": "A prism would have the wrong number of sides or size.",
       "gotchas": "There is no upper limit on the number of sides.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_revolve": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:40",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:41",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: revolve a 2D profile into a solid",
@@ -3788,10 +3788,10 @@
       "if_broken": "Revolve features and revolved cutters would fail.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 9 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_sphere": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:112",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:113",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: analytic sphere primitive",
@@ -3802,10 +3802,10 @@
       "if_broken": "A sphere feature would fail or be misplaced.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_teardrop_hole": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:982",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:986",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: cut a teardrop hole into a solid",
@@ -3816,10 +3816,10 @@
       "if_broken": "A teardrop hole would not cut, or would be reported as a success without cutting.",
       "gotchas": "The check that the cutter took part relies on source slot 1 in the boolean history. Not verified against the boolean's slot convention.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_text3d": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:336",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:337",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: extruded block-letter text primitive",
@@ -3830,10 +3830,10 @@
       "if_broken": "Text would be missing, misshapen or fail to build.",
       "gotchas": "Only the block-letter glyph set is supported (see block_glyph_5x7).",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_torus": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:214",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:215",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: analytic torus primitive",
@@ -3844,10 +3844,10 @@
       "if_broken": "A torus would have the wrong size or orientation.",
       "gotchas": "A self-intersecting ring (minor >= major) is rejected.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::kernel_wedge": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:237",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:238",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: right triangular wedge primitive",
@@ -3858,10 +3858,10 @@
       "if_broken": "A wedge would have the wrong proportions or direction.",
       "gotchas": "The code comment gives the extrude direction as +Y. This was not re-derived here. The extrude uses the profile normal.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::make_thin_wall_profile": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1265",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1269",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: hollow a closed profile with a wall thickness",
@@ -3872,10 +3872,10 @@
       "if_broken": "A thin-wall feature would give the wrong wall thickness, or fail to build.",
       "gotchas": "The inward direction depends on the loop orientation. The code assumes a counter-clockwise outer loop, which was not verified in this function.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::offset_general_loop_inward": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1382",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1386",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: inward offset of a loop with arcs and circles",
@@ -3886,10 +3886,10 @@
       "if_broken": "A thin wall with an arc or circle would be offset to the wrong side or fail.",
       "gotchas": "Skipped short lines are not replaced, so the joined loop may no longer be closed or may have a gap. The inward direction for arcs depends on the sweep sign and for circles it does not check the ccw flag. Not verified for mixed loops.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::offset_polygon_loop_inward": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1307",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1311",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: inward offset of a polygon loop",
@@ -3900,10 +3900,10 @@
       "if_broken": "A thin wall of a polygon would collapse, invert or be offset to the wrong side.",
       "gotchas": "The left normal is used, so the offset is inward only for a counter-clockwise loop. The area check (more than 1e-6) is the only test of total size.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::profile2d_to_nurbs_section": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1542",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1568",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel: sample a closed profile into a NURBS section spec",
@@ -3914,10 +3914,10 @@
       "if_broken": "A sweep or loft would use a wrong or coarse section shape.",
       "gotchas": "NURBS segment samples that fail to evaluate are skipped silently, so the polygon can have a gap. Only the outer loop is used, so holes are ignored here.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::push_uv_dedup": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1654",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1680",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: add a 2D point unless it repeats the last one",
@@ -3928,10 +3928,10 @@
       "if_broken": "Duplicate points would reach the interpolation and cause a fit failure.",
       "gotchas": "Only the last point is compared, so the first and last points of a closed loop are not merged here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::resolve_far_side_seat_exit": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:1016",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:1020",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: exit point and inward direction of a far-side seat",
@@ -3942,10 +3942,10 @@
       "if_broken": "A far-side seat would be cut at the wrong depth or position.",
       "gotchas": "The exit point comes from a fine tessellation, so it is an approximation of the true surface. Tolerances used are 1e-4 for the ray start and 1e-6 for the hit tests. The tessellation may be wrong for curved exit faces. Not verified how accurate the hit point is.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::primitives::text3d_analytical_volume": {
-      "id": "crates/calibr-features/src/kernel/primitives.rs:321",
+      "id": "crates/calibr-features/src/kernel/primitives.rs:322",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/primitives.rs",
       "character": "kernel helper: volume of the 3D text solid",
@@ -3956,7 +3956,7 @@
       "if_broken": "A mass or volume report for text would be wrong.",
       "gotchas": "The name says analytical, but the value counts the cells of the block-letter grid. It is the volume of the extruded cells, not the volume of any real font outline.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "e0205e55c1d7a21f"
+      "file_sha16": "b975b88ae4689b14"
     },
     "calibr-features::kernel::sheet_metal::copy_flange_faces_without_root": {
       "id": "crates/calibr-features/src/kernel/sheet_metal.rs:363",
@@ -4645,7 +4645,7 @@
       "file_sha16": "4ab0b618a02e85de"
     },
     "calibr-features::kernel::surface::apply_loft_continuity": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:482",
+      "id": "crates/calibr-features/src/kernel/surface.rs:529",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: build the final lofted surface with the requested continuity",
@@ -4656,10 +4656,10 @@
       "if_broken": "The loft would have the wrong continuity at the ends or a surface that does not pass through the sections.",
       "gotchas": "For two sections with free ends the requested continuity is ignored, since that match arm comes before the G1 and G2 arms. The tangents given by the user are copied to every control column, not computed per column. Not verified whether that is what users expect.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::averaged_section_v_params": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:322",
+      "id": "crates/calibr-features/src/kernel/surface.rs:369",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: v parameters for a set of loft sections",
@@ -4670,10 +4670,10 @@
       "if_broken": "A loft would be parameterized badly, with uneven section spacing.",
       "gotchas": "The first value is 0 and the last is 1. Columns whose averaged parameters are not inside (0, 1) are excluded.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::build_g0_piecewise_linear_surface": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:380",
+      "id": "crates/calibr-features/src/kernel/surface.rs:427",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: G0 surface through the sections, linear in v",
@@ -4684,7 +4684,7 @@
       "if_broken": "A G0 loft would have kinks in the wrong places or fail to build.",
       "gotchas": "The interior knots are the v parameters from averaged_section_v_params, so a bad parameter list gives a bad knot vector. The surface is built with the first section's knots in u.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::build_open_nurbs_face_solid": {
       "id": "crates/calibr-features/src/kernel/surface.rs:36",
@@ -4698,7 +4698,7 @@
       "if_broken": "Open NURBS faces would have the wrong orientation.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::build_open_nurbs_face_solid_with_sense": {
       "id": "crates/calibr-features/src/kernel/surface.rs:43",
@@ -4712,10 +4712,10 @@
       "if_broken": "An open surface would be missing edges or have the wrong orientation.",
       "gotchas": "The return value of add_face_with_loops is discarded with let _. The four edges are taken from the surface isocurves, so a surface with a non-four-sided domain still gets four edges.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::collect_boundary_continuity_constraints": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:712",
+      "id": "crates/calibr-features/src/kernel/surface.rs:759",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: find target edges that a boundary curve should match",
@@ -4726,7 +4726,7 @@
       "if_broken": "A boundary fill would not blend into the existing body.",
       "gotchas": "The neighbour face is the smallest face id on the chosen edge. Not verified that this is the face the user expects.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::copy_body_faces_into_model": {
       "id": "crates/calibr-features/src/kernel/surface.rs:263",
@@ -4743,7 +4743,7 @@
       "file_sha16": "a2d4f517db7d2248"
     },
     "calibr-features::kernel::surface::curve_point_to_edge_dist": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:680",
+      "id": "crates/calibr-features/src/kernel/surface.rs:727",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: how far a curve point is from an edge",
@@ -4754,10 +4754,10 @@
       "if_broken": "Boundary continuity could attach to the wrong edge or miss a valid one.",
       "gotchas": "The approximation is a chord polyline with 16 segments, so the result is an upper bound on the true distance, not an exact value.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::dehomogenize_ctrl": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:317",
+      "id": "crates/calibr-features/src/kernel/surface.rs:364",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: homogeneous control point to 3D",
@@ -4768,10 +4768,10 @@
       "if_broken": "Estimated tangents would be wrong.",
       "gotchas": "A near-zero weight is silently replaced by 1, so the point is returned without the weight division.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::estimate_section_boundary_derivs": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:410",
+      "id": "crates/calibr-features/src/kernel/surface.rs:457",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: start and end derivatives estimated from sections for G2 lofts",
@@ -4782,10 +4782,10 @@
       "if_broken": "A G2 loft would bulge or wave near its ends.",
       "gotchas": "Second derivatives are zero for two sections. The spacing floor of 1e-9 is only a guard, so very close sections give very large derivatives.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::estimate_section_secant_d1": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:449",
+      "id": "crates/calibr-features/src/kernel/surface.rs:496",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: start and end first derivatives from secants for G1 lofts",
@@ -4796,10 +4796,10 @@
       "if_broken": "A G1 loft would have wrong end tangents.",
       "gotchas": "Only the first and last spacing are used, not a fit through all sections.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::kernel_boundary_surface": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:828",
+      "id": "crates/calibr-features/src/kernel/surface.rs:875",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel: open G2 boundary-fill surface through boundary curves",
@@ -4810,10 +4810,10 @@
       "if_broken": "A boundary surface would not join the existing body, or would fail.",
       "gotchas": "Without a target, the fill starts from an empty model and no constraints are given.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::kernel_loft_surface": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:540",
+      "id": "crates/calibr-features/src/kernel/surface.rs:587",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel: open loft surface through ordered sections",
@@ -4824,10 +4824,10 @@
       "if_broken": "A loft could be missing its shape or continuity.",
       "gotchas": "Guides are built as open spines, so a closed guide is not supported here.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::kernel_surface_extend": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:995",
+      "id": "crates/calibr-features/src/kernel/surface.rs:1042",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel: extend one face of an open shell",
@@ -4838,10 +4838,10 @@
       "if_broken": "An extended surface would be the wrong size or shape.",
       "gotchas": "For a single NURBS face the result is rebuilt from a fresh history, so the reference of the original face is not carried over. The resampled surface is an approximation of the extension.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::kernel_surface_knit": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:1051",
+      "id": "crates/calibr-features/src/kernel/surface.rs:1098",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel: knit faces from several bodies into one body",
@@ -4852,10 +4852,10 @@
       "if_broken": "Knitted surfaces would not close into a solid when they should, or the wrong faces would be kept.",
       "gotchas": "The closed case returns a Surface history, the same as the open case. The caller uses is_closed to decide what the body is.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::kernel_surface_trim": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:878",
+      "id": "crates/calibr-features/src/kernel/surface.rs:925",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel: trim surfaces of one body against another",
@@ -4866,10 +4866,10 @@
       "if_broken": "The trim would keep the wrong pieces, or fail.",
       "gotchas": "Sewing uses the larger of the tolerance and 1e-5. If sewing returns no faces, the unsewn active faces are used. The no-intersection test relies on the message text 'no 1D intersection curve' from cadr.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::kernel_sweep_surface": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:600",
+      "id": "crates/calibr-features/src/kernel/surface.rs:647",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel: open sweep surface along a rail or two rails",
@@ -4880,7 +4880,7 @@
       "if_broken": "A surface sweep would have the wrong shape or continuity.",
       "gotchas": "The G1 check uses v degree 3, which is a heuristic and not a proof of continuity.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::pack_faces_into_open_shell_solid": {
       "id": "crates/calibr-features/src/kernel/surface.rs:188",
@@ -4908,10 +4908,10 @@
       "if_broken": "Disconnected pieces could be merged into one shell, or a connected piece split.",
       "gotchas": "Faces are connected only by a shared edge, not by a shared vertex.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::point_dist3": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:660",
+      "id": "crates/calibr-features/src/kernel/surface.rs:707",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: distance between two 3D points",
@@ -4922,10 +4922,10 @@
       "if_broken": "Boundary matching would accept or reject the wrong edges.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::point_to_segment_dist3": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:667",
+      "id": "crates/calibr-features/src/kernel/surface.rs:714",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: distance from a point to a line segment",
@@ -4936,10 +4936,10 @@
       "if_broken": "Curve distance checks would be wrong.",
       "gotchas": "Degenerate segments are judged with an absolute 1e-24 squared-length threshold.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::sample_surface_sections_v": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:468",
+      "id": "crates/calibr-features/src/kernel/surface.rs:515",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: sample a surface at evenly spaced v values",
@@ -4950,10 +4950,10 @@
       "if_broken": "A G0 or G2 surface result would be refit from wrong sections.",
       "gotchas": "Uses the domain endpoints, so the first and last isocurves are on the boundary.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::to_cadr_boundary_continuity": {
-      "id": "crates/calibr-features/src/kernel/surface.rs:652",
+      "id": "crates/calibr-features/src/kernel/surface.rs:699",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/surface.rs",
       "character": "kernel helper: map boundary continuity to the cadr type",
@@ -4964,7 +4964,7 @@
       "if_broken": "Boundary fill would use the wrong continuity.",
       "gotchas": "Pure mapping.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::surface::to_cadr_extend_side": {
       "id": "crates/calibr-features/src/kernel/surface.rs:27",
@@ -4978,7 +4978,7 @@
       "if_broken": "A surface extend would go along the wrong side.",
       "gotchas": "Pure mapping.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "a2d4f517db7d2248"
+      "file_sha16": "f6f9bc2f5dfac32a"
     },
     "calibr-features::kernel::transform::ExactAffine::apply_plane": {
       "id": "crates/calibr-features/src/kernel/transform.rs:390",
@@ -4992,7 +4992,7 @@
       "if_broken": "A planar face could have a flipped normal or be off-plane.",
       "gotchas": "The sign choice uses the float conversion of the normal, so a nearly perpendicular normal could flip either way.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::ExactAffine::apply_point": {
       "id": "crates/calibr-features/src/kernel/transform.rs:379",
@@ -5006,7 +5006,7 @@
       "if_broken": "Exact vertex coordinates would not match the transformed float points.",
       "gotchas": "calls.csv shows 0 callers, but transform_solid calls exact_xform.apply_point on exact vertex data (line 471). This is a resolver miss.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::ExactAffine::from_transform": {
       "id": "crates/calibr-features/src/kernel/transform.rs:315",
@@ -5020,7 +5020,7 @@
       "if_broken": "Planes could drift from exact positions after a transform.",
       "gotchas": "Non-finite entries fail in the conversion. The exact arithmetic is only as exact as the input floats.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::apply_normal": {
       "id": "crates/calibr-features/src/kernel/transform.rs:199",
@@ -5034,7 +5034,7 @@
       "if_broken": "Not applicable while no callers exist.",
       "gotchas": "No callers exist anywhere in the crates, so this function is unused. A degenerate transform gives a zero normal without an error.",
       "cases": "Resolved callers: 0 (no callers in the crates).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::apply_point": {
       "id": "crates/calibr-features/src/kernel/transform.rs:178",
@@ -5048,7 +5048,7 @@
       "if_broken": "Transformed geometry would be in the wrong place.",
       "gotchas": "calls.csv shows 0 callers, but transform_solid calls xform.apply_point on vertices and control points (lines 469 and 743 onward). This is a resolver miss.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::apply_vector": {
       "id": "crates/calibr-features/src/kernel/transform.rs:189",
@@ -5062,7 +5062,7 @@
       "if_broken": "Directions and axes would be wrong.",
       "gotchas": "Vectors are not renormalized. Surfaces and curves that use the result are normalized in their constructors, which was not verified.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::compose": {
       "id": "crates/calibr-features/src/kernel/transform.rs:155",
@@ -5076,7 +5076,7 @@
       "if_broken": "A placed primitive would be moved in the wrong order.",
       "gotchas": "Order matters, and the call site depends on it.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::default": {
       "id": "crates/calibr-features/src/kernel/transform.rs:27",
@@ -5090,7 +5090,7 @@
       "if_broken": "A default transform would not be the identity.",
       "gotchas": "calls.csv shows no callers. Not verified whether any caller uses the Default trait implementation.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::determinant": {
       "id": "crates/calibr-features/src/kernel/transform.rs:169",
@@ -5104,7 +5104,7 @@
       "if_broken": "A mirror could be treated as a rotation, or a degenerate transform accepted.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::from_matrix": {
       "id": "crates/calibr-features/src/kernel/transform.rs:135",
@@ -5118,7 +5118,7 @@
       "if_broken": "A bad matrix could reach the kernel.",
       "gotchas": "The doc comment says the bottom row is [0, 0, 0, 1], but the function does not check it. A matrix with a different bottom row is accepted and the last row is then ignored by apply_point.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::identity": {
       "id": "crates/calibr-features/src/kernel/transform.rs:35",
@@ -5132,7 +5132,7 @@
       "if_broken": "Primitives and cones would be moved when they should not be.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::isotropic_scale": {
       "id": "crates/calibr-features/src/kernel/transform.rs:231",
@@ -5146,7 +5146,7 @@
       "if_broken": "Radii or tolerances would scale by the wrong amount, or a non-uniform transform would be accepted.",
       "gotchas": "Shear and non-uniform scale are rejected. Rotations and uniform scale pass, and the scale is the mean column length.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::matrix": {
       "id": "crates/calibr-features/src/kernel/transform.rs:150",
@@ -5160,7 +5160,7 @@
       "if_broken": "Callers would read the wrong numbers.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::mirror_plane": {
       "id": "crates/calibr-features/src/kernel/transform.rs:106",
@@ -5174,7 +5174,7 @@
       "if_broken": "A mirrored copy would be on the wrong side of the plane.",
       "gotchas": "The determinant of a reflection is negative, so transform_solid flips the senses of faces and reverses loops for it.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::rotation_axis_angle": {
       "id": "crates/calibr-features/src/kernel/transform.rs:60",
@@ -5188,7 +5188,7 @@
       "if_broken": "A rotated copy would be off by a small angle or shifted.",
       "gotchas": "Snapping to exact 0 and 1 is an absolute 1e-13 test, so a matrix that is nearly but not exactly axis-aligned is not snapped.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::KernelTransform::translation": {
       "id": "crates/calibr-features/src/kernel/transform.rs:48",
@@ -5202,10 +5202,10 @@
       "if_broken": "Primitives would be placed in the wrong spot.",
       "gotchas": "None found.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::build_transform_history": {
-      "id": "crates/calibr-features/src/kernel/transform.rs:1095",
+      "id": "crates/calibr-features/src/kernel/transform.rs:1134",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/transform.rs",
       "character": "kernel helper: evolution history for a transformed solid",
@@ -5216,7 +5216,7 @@
       "if_broken": "References would not resolve after a copy or mirror.",
       "gotchas": "The Body index is the position in the map, which is ordered by the old ids. If the set of entities changes, the indices shift, so references are only stable for the same input.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::clean_sin_cos": {
       "id": "crates/calibr-features/src/kernel/transform.rs:262",
@@ -5230,10 +5230,10 @@
       "if_broken": "Rotations would carry small numerical errors, which would then show up in the geometry.",
       "gotchas": "Only 45 degree multiples are exact. Other angles use the general reduction and sin_cos.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::collect_adjacency": {
-      "id": "crates/calibr-features/src/kernel/transform.rs:987",
+      "id": "crates/calibr-features/src/kernel/transform.rs:1026",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/transform.rs",
       "character": "kernel helper: face, edge and vertex adjacency of a solid",
@@ -5244,7 +5244,7 @@
       "if_broken": "Neighbour-based operations would miss faces.",
       "gotchas": "Missing entities are errors here, unlike in some of the solid walkers.",
       "cases": "Resolved callers: 5 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::copy_transformed_loop": {
       "id": "crates/calibr-features/src/kernel/transform.rs:630",
@@ -5261,7 +5261,7 @@
       "file_sha16": "f62bc12fb844e080"
     },
     "calibr-features::kernel::transform::is_orthogonal_plane_cylinder": {
-      "id": "crates/calibr-features/src/kernel/transform.rs:1034",
+      "id": "crates/calibr-features/src/kernel/transform.rs:1073",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/transform.rs",
       "character": "kernel helper: test whether a plane is perpendicular to a cylinder axis",
@@ -5272,10 +5272,10 @@
       "if_broken": "Rings would take the wrong path and fail.",
       "gotchas": "The name says orthogonal. The test means the plane is perpendicular to the cylinder axis, i.e. parallel to the cylinder end.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::prune_partial_blend_vertices": {
-      "id": "crates/calibr-features/src/kernel/transform.rs:1044",
+      "id": "crates/calibr-features/src/kernel/transform.rs:1083",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/transform.rs",
       "character": "kernel helper: remove candidate edges that would make partial blend corners",
@@ -5286,7 +5286,7 @@
       "if_broken": "A blend would be attempted on a partial corner and fail.",
       "gotchas": "Removes one edge per round, so the result depends on the order of the candidate set.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::snap_unit_component": {
       "id": "crates/calibr-features/src/kernel/transform.rs:295",
@@ -5300,7 +5300,7 @@
       "if_broken": "Axis-aligned transforms would carry noise.",
       "gotchas": "Absolute tolerance.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::snap_zero_component": {
       "id": "crates/calibr-features/src/kernel/transform.rs:290",
@@ -5314,10 +5314,10 @@
       "if_broken": "Tiny nonzero noise could stay in matrices.",
       "gotchas": "Absolute tolerance.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::transform_curve": {
-      "id": "crates/calibr-features/src/kernel/transform.rs:734",
+      "id": "crates/calibr-features/src/kernel/transform.rs:736",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/transform.rs",
       "character": "kernel helper: transform a 3D curve",
@@ -5328,10 +5328,10 @@
       "if_broken": "Edges would not match the transformed geometry.",
       "gotchas": "Line parameter ranges are scaled by the uniform scale, so the direction is assumed to keep its length. Not verified for non-unit directions.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::transform_pcurve": {
-      "id": "crates/calibr-features/src/kernel/transform.rs:909",
+      "id": "crates/calibr-features/src/kernel/transform.rs:948",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/transform.rs",
       "character": "kernel helper: transform a 2D curve on a face",
@@ -5342,7 +5342,7 @@
       "if_broken": "Face boundaries would not match the surface after a transform or mirror.",
       "gotchas": "The circle path errors if the parameter span is not positive. The arc is built with one rational segment per quarter turn, which is exact.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::kernel::transform::transform_solid": {
       "id": "crates/calibr-features/src/kernel/transform.rs:423",
@@ -5359,7 +5359,7 @@
       "file_sha16": "f62bc12fb844e080"
     },
     "calibr-features::kernel::transform::transform_surface": {
-      "id": "crates/calibr-features/src/kernel/transform.rs:798",
+      "id": "crates/calibr-features/src/kernel/transform.rs:800",
       "layer": 3,
       "file": "crates/calibr-features/src/kernel/transform.rs",
       "character": "kernel helper: transform a surface, with its sense and pcurve flag",
@@ -5370,7 +5370,7 @@
       "if_broken": "Faces would point the wrong way after a mirror, or be rebuilt with the wrong shape.",
       "gotchas": "The plane normal is rebuilt from the cross product, so a mirror gives the new sense through the flip alone. For quadrics the 2D flag negates u on a mirror. Not verified that every quadric's rebuild keeps its parameterization.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "f62bc12fb844e080"
+      "file_sha16": "98f74741deec8b03"
     },
     "calibr-features::sheet_metal::bend_table::BendTable::from_json": {
       "id": "crates/calibr-features/src/sheet_metal/bend_table.rs:58",
@@ -6619,7 +6619,7 @@
       "file_sha16": "f160fede030ac1ff"
     },
     "calibr-features::spec::parse::opt_align_mode": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1431",
+      "id": "crates/calibr-features/src/spec/parse.rs:1542",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: optional align mode for one axis",
@@ -6630,10 +6630,10 @@
       "if_broken": "Bodies would be aligned to the wrong side.",
       "gotchas": "The synonyms map front to Min and back to Max, which depends on the axis; the function does not check that the synonym fits the axis.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::opt_body_role": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1388",
+      "id": "crates/calibr-features/src/spec/parse.rs:1499",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: optional body role",
@@ -6644,10 +6644,10 @@
       "if_broken": "Hole or surface bodies would be treated as solids.",
       "gotchas": "The default is Solid, so a missing role is never an error.",
       "cases": "Resolved callers: 10 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_align_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1356",
+      "id": "crates/calibr-features/src/spec/parse.rs:1445",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: align bodies on axes",
@@ -6658,10 +6658,10 @@
       "if_broken": "Bodies would be aligned to the wrong reference.",
       "gotchas": "Omitting an axis leaves it unaligned, which is the same as none.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_box_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1003",
+      "id": "crates/calibr-features/src/spec/parse.rs:1059",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: box primitive",
@@ -6672,10 +6672,10 @@
       "if_broken": "Boxes would have the wrong size or sit at the wrong origin.",
       "gotchas": "Sizes are not checked for positivity here. The three naming branches make it easy to mix keys from different branches.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_circular_pattern_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1533",
+      "id": "crates/calibr-features/src/spec/parse.rs:1681",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: circular pattern feature",
@@ -6686,10 +6686,10 @@
       "if_broken": "Patterned copies would be spaced by the wrong angle.",
       "gotchas": "A full turn is detected only within 1e-6 radians of TAU; a total just short of that is split by count minus one, so the last copy lands almost on the first.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_cone_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1173",
+      "id": "crates/calibr-features/src/spec/parse.rs:1262",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: cone or frustum primitive",
@@ -6700,7 +6700,7 @@
       "if_broken": "Cones would have the wrong radii or height.",
       "gotchas": "A missing bottom radius with a zero top radius is an error, while the same with a positive top radius silently becomes a point at the base.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_cylinder_op": {
       "id": "crates/calibr-features/src/spec/parse.rs:1062",
@@ -6717,7 +6717,7 @@
       "file_sha16": "fb2f3d00b9de5c6c"
     },
     "calibr-features::spec::parse::parse_datum_axis_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:760",
+      "id": "crates/calibr-features/src/spec/parse.rs:799",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: datum axis feature",
@@ -6728,10 +6728,10 @@
       "if_broken": "Derived axes would be placed on the wrong line.",
       "gotchas": "The two-point branch is chosen when any of p1, start, p2 or end is present, and then both points are required. The direction is not normalised here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_datum_plane_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:700",
+      "id": "crates/calibr-features/src/spec/parse.rs:739",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: datum plane feature",
@@ -6742,10 +6742,10 @@
       "if_broken": "Derived planes would be placed on the wrong reference.",
       "gotchas": "An unrecognised plane name is silently treated as a datum name rather than an error. The default reference is XY when nothing is given.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_datum_point_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:794",
+      "id": "crates/calibr-features/src/spec/parse.rs:833",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: datum point feature",
@@ -6756,10 +6756,10 @@
       "if_broken": "Derived points would be placed at the wrong position.",
       "gotchas": "The datum_plane key is read as a name and not resolved here. A missing coordinate set is an error, not a default.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_draft_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:819",
+      "id": "crates/calibr-features/src/spec/parse.rs:858",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: draft feature on faces",
@@ -6770,10 +6770,10 @@
       "if_broken": "Drafts would be applied at the wrong angle or pull direction.",
       "gotchas": "The angle logic is duplicated from the draft_face arm in parse_feature_op. A dimensionless angle is taken as degrees, not radians, which is the opposite of the angle reader used by the bend parsers.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_drop_to_workplane_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1369",
+      "id": "crates/calibr-features/src/spec/parse.rs:1458",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: drop body to workplane",
@@ -6784,10 +6784,10 @@
       "if_broken": "Bodies would be dropped to the wrong height.",
       "gotchas": "The plane height default is zero, so an omitted value always drops to the global XY plane.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_edge_laws_list": {
-      "id": "crates/calibr-features/src/spec/parse.rs:463",
+      "id": "crates/calibr-features/src/spec/parse.rs:490",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: list of edge and radius law pairs for variable fillets",
@@ -6798,10 +6798,10 @@
       "if_broken": "Variable fillets would lose edges or laws.",
       "gotchas": "The equals sign is split at the first occurrence, so an edge selector containing an equals sign would be misread. Empty entries are skipped silently.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_edge_selection": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1833",
+      "id": "crates/calibr-features/src/spec/parse.rs:1981",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: edge selection for fillet and chamfer",
@@ -6812,10 +6812,10 @@
       "if_broken": "Fillets and chamfers would run on the wrong edges.",
       "gotchas": "The near branch reads the edge tolerance from edge_tol or tolerance and defaults to 1e-3. The origin branch does not use that tolerance. Empty anchor lists are an error.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_extrude_rect_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1099",
+      "id": "crates/calibr-features/src/spec/parse.rs:1188",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: extrude of a rectangle profile",
@@ -6826,7 +6826,7 @@
       "if_broken": "Rectangle extrusions would be misplaced or have the wrong depth.",
       "gotchas": "Width, height and distance are not checked for positivity here. An explicit origin_uv takes precedence over a centre.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_feature_op": {
       "id": "crates/calibr-features/src/spec/parse.rs:46",
@@ -6843,7 +6843,7 @@
       "file_sha16": "fb2f3d00b9de5c6c"
     },
     "calibr-features::spec::parse::parse_group_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1343",
+      "id": "crates/calibr-features/src/spec/parse.rs:1432",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: group of bodies",
@@ -6854,10 +6854,10 @@
       "if_broken": "Grouped bodies would be placed in the wrong output body.",
       "gotchas": "The output body defaults to the first listed target, so the group may write into one of its own targets.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_helix_thread_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:906",
+      "id": "crates/calibr-features/src/spec/parse.rs:945",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: helical thread feature",
@@ -6868,10 +6868,10 @@
       "if_broken": "Threads would have the wrong pitch, radius or handedness.",
       "gotchas": "Pitch, turns and radii are not checked for positivity here, so invalid values are only caught later by the kernel.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_hole_circles": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1666",
+      "id": "crates/calibr-features/src/spec/parse.rs:1814",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: list of circular inner holes",
@@ -6882,10 +6882,10 @@
       "if_broken": "Circular holes would be missing or placed wrongly.",
       "gotchas": "A value with no leading bracket or parenthesis is one item, so a bare x, y, radius list is not split. Radius positivity is checked here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_hole_polygons": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1721",
+      "id": "crates/calibr-features/src/spec/parse.rs:1869",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: list of polygonal inner holes",
@@ -6896,10 +6896,10 @@
       "if_broken": "Polygon holes would be missing or have too few vertices.",
       "gotchas": "The three-point minimum is checked, but repeated points are not. The separator fallback is the same as the circle reader.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_linear_pattern_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1498",
+      "id": "crates/calibr-features/src/spec/parse.rs:1646",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: linear pattern feature",
@@ -6910,7 +6910,7 @@
       "if_broken": "Patterns would have the wrong count, spacing or direction.",
       "gotchas": "The count is not checked for a minimum here, and the spacing is not checked for sign.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_mirror_normal": {
       "id": "crates/calibr-features/src/spec/parse.rs:1808",
@@ -6955,7 +6955,7 @@
       "file_sha16": "fb2f3d00b9de5c6c"
     },
     "calibr-features::spec::parse::parse_offset_solid_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:447",
+      "id": "crates/calibr-features/src/spec/parse.rs:474",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: offset solid feature",
@@ -6966,10 +6966,10 @@
       "if_broken": "Solid offsets would be computed by the wrong amount.",
       "gotchas": "Zero and negative distances are accepted. The kernel decides what they mean.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_pattern_common": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1460",
+      "id": "crates/calibr-features/src/spec/parse.rs:1571",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: options shared by linear and circular patterns",
@@ -6980,10 +6980,10 @@
       "if_broken": "Patterns would write into the wrong body or create unwanted new bodies.",
       "gotchas": "A target that differs from the source is merged into even when merge is false. The source-body check can therefore merge a pattern without the user asking for a merge.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_plane_spec": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1762",
+      "id": "crates/calibr-features/src/spec/parse.rs:1910",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: sketch plane for a feature",
@@ -6994,10 +6994,10 @@
       "if_broken": "Profiles would be drawn on the wrong plane.",
       "gotchas": "The offset key is applied only to bare plane names and to the default XY plane; a datum name ignores it. The datum: prefix keeps the original letter case while the plane names are lowercased.",
       "cases": "Resolved callers: 4 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_prism_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1285",
+      "id": "crates/calibr-features/src/spec/parse.rs:1374",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: regular polygon prism primitive",
@@ -7008,10 +7008,10 @@
       "if_broken": "Prisms would have the wrong number of sides or size.",
       "gotchas": "The radius is the circumradius of the polygon as the kernel uses it; not verified here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_profile_holes": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1648",
+      "id": "crates/calibr-features/src/spec/parse.rs:1796",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: inner hole loops of an inline profile",
@@ -7022,10 +7022,10 @@
       "if_broken": "Profiles would miss holes or get holes that are not wanted.",
       "gotchas": "Circle holes are read before polygon holes, and the order is kept in the output.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_profile_source": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1583",
+      "id": "crates/calibr-features/src/spec/parse.rs:1731",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: profile source for extrudes and revolves",
@@ -7036,10 +7036,10 @@
       "if_broken": "Extrudes and revolves would have the wrong profile or none.",
       "gotchas": "The sketch key is checked before any inline geometry, so an inline profile is ignored when a sketch key is also present. The rectangle branch needs both width and height keys.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_rib_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:869",
+      "id": "crates/calibr-features/src/spec/parse.rs:908",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: rib feature from a 2D profile on a sketch plane",
@@ -7050,10 +7050,10 @@
       "if_broken": "Ribs would be on the wrong side or have the wrong profile.",
       "gotchas": "Only the side keys are matched after lowercasing. The thickness is not checked for sign or size here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_shell_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:426",
+      "id": "crates/calibr-features/src/spec/parse.rs:453",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: shell feature (hollow a solid with open faces)",
@@ -7064,10 +7064,10 @@
       "if_broken": "Shelled solids would have the wrong wall or open faces.",
       "gotchas": "The sign of the thickness is not restricted here; a negative value is accepted and only zero is rejected.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_sketch_name_list": {
-      "id": "crates/calibr-features/src/spec/parse.rs:535",
+      "id": "crates/calibr-features/src/spec/parse.rs:562",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: list of sketch names from the first matching key",
@@ -7078,10 +7078,10 @@
       "if_broken": "NURBS sweeps and lofts would lose their sketch inputs.",
       "gotchas": "Any of the three separators splits a name, so a sketch name containing a comma would be split apart.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_sphere_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1146",
+      "id": "crates/calibr-features/src/spec/parse.rs:1235",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: sphere primitive",
@@ -7092,10 +7092,10 @@
       "if_broken": "Spheres would have the wrong size or be missing.",
       "gotchas": "Only the sphere parser checks radius positivity at parse time, unlike the box and cylinder parsers.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_text3d_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1316",
+      "id": "crates/calibr-features/src/spec/parse.rs:1405",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: 3D text primitive",
@@ -7106,10 +7106,10 @@
       "if_broken": "Text solids would be the wrong size or missing.",
       "gotchas": "The text string is stored without validation of characters or font availability here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_thread_clearance": {
-      "id": "crates/calibr-features/src/spec/parse.rs:954",
+      "id": "crates/calibr-features/src/spec/parse.rs:993",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: print clearance for a helical thread",
@@ -7120,10 +7120,10 @@
       "if_broken": "Printed threads would be too tight or too loose.",
       "gotchas": "Giving only one custom length keeps the other value from the named preset, so a preset plus a custom length gives a mixed result.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_torus_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1221",
+      "id": "crates/calibr-features/src/spec/parse.rs:1310",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: torus primitive",
@@ -7134,10 +7134,10 @@
       "if_broken": "Tori would have the wrong shape or be invalid.",
       "gotchas": "The check excludes a minor radius equal to the major radius, so self-touching tori are rejected.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_variable_fillet_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:503",
+      "id": "crates/calibr-features/src/spec/parse.rs:530",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: variable radius fillet",
@@ -7148,10 +7148,10 @@
       "if_broken": "Variable fillets would use the wrong radius on the wrong edges.",
       "gotchas": "The fallback path clones one radius law onto every selected edge, so the same law is applied to each edge rather than a per-edge law.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::parse_wedge_op": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1252",
+      "id": "crates/calibr-features/src/spec/parse.rs:1341",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: wedge primitive",
@@ -7162,10 +7162,10 @@
       "if_broken": "Wedges would be the wrong size or sit at the wrong origin.",
       "gotchas": "Sizes are checked for positivity here. The wedge profile itself is built by the kernel and is not checked in this file.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::req_body_ids": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1403",
+      "id": "crates/calibr-features/src/spec/parse.rs:1514",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: required list of body ids",
@@ -7176,10 +7176,10 @@
       "if_broken": "Multi-body features would lose or misread their bodies.",
       "gotchas": "Only the body colon prefix is stripped; other prefixes make the id invalid. Unlike opt_body_id, a non-numeric body is an error and not a default.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse::resolve_generative_target": {
-      "id": "crates/calibr-features/src/spec/parse.rs:1483",
+      "id": "crates/calibr-features/src/spec/parse.rs:1631",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/parse.rs",
       "character": "spec parser: target body policy for generative features",
@@ -7190,7 +7190,7 @@
       "if_broken": "Generated solids would overwrite or fail to merge into the wrong body.",
       "gotchas": "A cut ignores any explicit target or merge preference, so an explicit NewBody request is lost when cut is set.",
       "cases": "Resolved callers: 7 (see calls.csv).",
-      "file_sha16": "fb2f3d00b9de5c6c"
+      "file_sha16": "39f0ae01fdcfd926"
     },
     "calibr-features::spec::parse_helpers::eval_angle_expr": {
       "id": "crates/calibr-features/src/spec/parse_helpers.rs:1634",
@@ -8285,7 +8285,7 @@
       "file_sha16": "7db3677bf26d019e"
     },
     "calibr-features::spec::surface::default_surface_tol_mm": {
-      "id": "crates/calibr-features/src/spec/surface.rs:215",
+      "id": "crates/calibr-features/src/spec/surface.rs:216",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec default: surface sewing tolerance of 0.01 mm",
@@ -8296,10 +8296,10 @@
       "if_broken": "Surface features would sew or thicken with a different tolerance when the field is omitted.",
       "gotchas": "The calls.csv resolver records no callers, but grep shows it is used as a serde default on several surface spec fields in this file.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::default_trim_tol_mm": {
-      "id": "crates/calibr-features/src/spec/surface.rs:219",
+      "id": "crates/calibr-features/src/spec/surface.rs:220",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec default: surface trim tolerance of 0.0001 mm",
@@ -8310,10 +8310,10 @@
       "if_broken": "Trims would use a different tolerance when the field is omitted.",
       "gotchas": "The calls.csv resolver records no callers, but grep shows a serde default use in this file. The trim parser itself uses a separate literal default of 1e-4.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::default_true": {
-      "id": "crates/calibr-features/src/spec/surface.rs:223",
+      "id": "crates/calibr-features/src/spec/surface.rs:224",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec default: boolean true for serde defaults",
@@ -8324,10 +8324,10 @@
       "if_broken": "Boolean fields would default to false when omitted.",
       "gotchas": "The calls.csv resolver records no callers; grep shows serde default use on several fields in this file.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_body_edge_selector_item": {
-      "id": "crates/calibr-features/src/spec/surface.rs:266",
+      "id": "crates/calibr-features/src/spec/surface.rs:267",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: one body-qualified edge selector for surface features",
@@ -8338,10 +8338,10 @@
       "if_broken": "Edges would be taken from the wrong body or not found.",
       "gotchas": "The body prefix test is heuristic: text such as 12:edge:... is read as body 12, and a plain numeric prefix without a keyword after it is not taken as a body. The all keyword is matched case-insensitively, but the near prefix is case-sensitive.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_body_edge_selector_list": {
-      "id": "crates/calibr-features/src/spec/surface.rs:307",
+      "id": "crates/calibr-features/src/spec/surface.rs:308",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: list of body-qualified edge selectors",
@@ -8352,10 +8352,10 @@
       "if_broken": "Edge lists would be incomplete or wrongly split.",
       "gotchas": "Empty pieces are skipped silently. The same separator rule as the curve point list applies.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_boundary_surface_op": {
-      "id": "crates/calibr-features/src/spec/surface.rs:514",
+      "id": "crates/calibr-features/src/spec/surface.rs:521",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: boundary surface from a CST declaration",
@@ -8366,10 +8366,10 @@
       "if_broken": "Boundary surfaces would be missing boundaries.",
       "gotchas": "The boundary curve and edge keys accept several aliases, and the first key present wins.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_curve_point_lists": {
-      "id": "crates/calibr-features/src/spec/surface.rs:227",
+      "id": "crates/calibr-features/src/spec/surface.rs:228",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: list of 3D point lists for curves",
@@ -8380,7 +8380,7 @@
       "if_broken": "Curves would be missing or split at the wrong points.",
       "gotchas": "Empty pieces are skipped silently, so a stray separator does not create an empty curve. Only a single piece falls back to semicolons.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_loft_surface_op": {
       "id": "crates/calibr-features/src/spec/surface.rs:363",
@@ -8397,7 +8397,7 @@
       "file_sha16": "93c9ddad8a93e375"
     },
     "calibr-features::spec::surface::parse_string_list": {
-      "id": "crates/calibr-features/src/spec/surface.rs:340",
+      "id": "crates/calibr-features/src/spec/surface.rs:341",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: list of names such as sketch names",
@@ -8408,10 +8408,10 @@
       "if_broken": "Sketch references would be missing or split wrongly.",
       "gotchas": "Only the first matching key is read. A name that contains a comma would be split apart when no vertical bar is present.",
       "cases": "Resolved callers: 2 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_surface_continuity": {
-      "id": "crates/calibr-features/src/spec/surface.rs:251",
+      "id": "crates/calibr-features/src/spec/surface.rs:252",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: boundary continuity level for surface features",
@@ -8422,10 +8422,10 @@
       "if_broken": "Surface joins would be less or more smooth than requested.",
       "gotchas": "Not verified against each caller.",
       "cases": "Resolved callers: 3 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_surface_extend_op": {
-      "id": "crates/calibr-features/src/spec/surface.rs:579",
+      "id": "crates/calibr-features/src/spec/surface.rs:586",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: surface extend from a CST declaration",
@@ -8436,10 +8436,10 @@
       "if_broken": "Surfaces would be extended on the wrong side or by the wrong distance.",
       "gotchas": "The bare letters u and v map to the max side, the same as plus u and plus v. A zero distance is rejected here.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_surface_knit_op": {
-      "id": "crates/calibr-features/src/spec/surface.rs:618",
+      "id": "crates/calibr-features/src/spec/surface.rs:625",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: surface knit from a CST declaration",
@@ -8450,10 +8450,10 @@
       "if_broken": "Knitted surfaces would be written to the wrong body or sources would be kept.",
       "gotchas": "The output body defaults to the first source body, so the result overwrites a source unless a different body is named. Consume sources defaults to true.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_surface_trim_op": {
-      "id": "crates/calibr-features/src/spec/surface.rs:551",
+      "id": "crates/calibr-features/src/spec/surface.rs:558",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: surface trim from a CST declaration",
@@ -8464,7 +8464,7 @@
       "if_broken": "Trimmed surfaces would keep the wrong side or consume the wrong body.",
       "gotchas": "The alias keys keep_a and keep_b are evaluated even when the primary key is set, so a bad alias value fails the parse.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::spec::surface::parse_sweep_surface_op": {
       "id": "crates/calibr-features/src/spec/surface.rs:417",
@@ -8481,7 +8481,7 @@
       "file_sha16": "93c9ddad8a93e375"
     },
     "calibr-features::spec::surface::parse_thicken_op": {
-      "id": "crates/calibr-features/src/spec/surface.rs:639",
+      "id": "crates/calibr-features/src/spec/surface.rs:646",
       "layer": 5,
       "file": "crates/calibr-features/src/spec/surface.rs",
       "character": "spec parser: surface thicken from a CST declaration",
@@ -8492,7 +8492,7 @@
       "if_broken": "Open shells would be thickened by the wrong amount or on the wrong side.",
       "gotchas": "Negative thickness is accepted and only zero is rejected, so the side is set by the sign. The ThickenSpec doc says the symmetric option uses plus or minus half the thickness.",
       "cases": "Resolved callers: 1 (see calls.csv).",
-      "file_sha16": "93c9ddad8a93e375"
+      "file_sha16": "ae737f1dccf10d4e"
     },
     "calibr-features::evaluator::swept_cut::refuse_swept_cut": {
       "id": "crates/calibr-features/src/evaluator/swept_cut.rs:14",

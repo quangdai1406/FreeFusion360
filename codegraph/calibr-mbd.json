@@ -247,7 +247,7 @@
       "file_sha16": "199afe7e5b5e1de3"
     },
     "calibr-mbd::dynamics::JointReactionForce::to_sim_nodal_load": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:169",
+      "id": "crates/calibr-mbd/src/dynamics.rs:170",
       "layer": 0,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "public converter: a joint reaction force as a three-component simulation load",
@@ -258,10 +258,10 @@
       "if_broken": "The load on the mesh is the wrong size.",
       "gotchas": "Torque is dropped, so use the six-component version for a moment.",
       "cases": "Resolved callers: 0 in the index.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::JointReactionForce::to_sim_nodal_load6": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:179",
+      "id": "crates/calibr-mbd/src/dynamics.rs:180",
       "layer": 0,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "public converter: a joint reaction as a six-component simulation load, with torque in N\u00b7mm",
@@ -272,10 +272,10 @@
       "if_broken": "A moment is applied 1000 times too large or too small.",
       "gotchas": "The factor of 1000 is hard-coded, so this is wrong if the solver's unit system changes.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::MbdSystem::default": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:142",
+      "id": "crates/calibr-mbd/src/dynamics.rs:143",
       "layer": 0,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "public default: an empty system under standard gravity",
@@ -286,10 +286,10 @@
       "if_broken": "Gravity points the wrong way for every model.",
       "gotchas": "The default gravity is Z-up in metres. A model in another unit or axis must set it.",
       "cases": "Resolved callers: 0 in the index.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::RigidBodySpec::new_diagonal": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:37",
+      "id": "crates/calibr-mbd/src/dynamics.rs:38",
       "layer": 0,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "public constructor: a dynamic body with a diagonal inertia tensor",
@@ -300,7 +300,7 @@
       "if_broken": "The body has the wrong inertia, so its motion is wrong.",
       "gotchas": "Nothing checks the three values are positive; validation happens later in simulate_mbd.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::error::add3": {
       "id": "crates/calibr-mbd/src/error.rs:36",
@@ -737,7 +737,7 @@
       "file_sha16": "199afe7e5b5e1de3"
     },
     "calibr-mbd::dynamics::add_scaled_rot": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:757",
+      "id": "crates/calibr-mbd/src/dynamics.rs:758",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private helper: adds a scaled matrix to a rotation",
@@ -748,10 +748,10 @@
       "if_broken": "The intermediate rotations are wrong, so the step is wrong.",
       "gotchas": "None; the caller re-normalises the result.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::compute_energies": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:714",
+      "id": "crates/calibr-mbd/src/dynamics.rs:715",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private calculator: kinetic and potential energy of the system at one state",
@@ -762,10 +762,10 @@
       "if_broken": "The energy check reports a drift that is not real, or hides one.",
       "gotchas": "Motor torques and damping are not energy terms here, so a system with a motor or damper will show energy change that is correct physics. The energy drift number is meaningful only for a conservative system. Joint potential energy is not counted.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::evaluate_accelerations": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:375",
+      "id": "crates/calibr-mbd/src/dynamics.rs:376",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private core: builds and solves the constrained equations of motion for every body at one instant",
@@ -776,10 +776,10 @@
       "if_broken": "The mechanism moves through its own joints, or its reactions are wrong for a structural check.",
       "gotchas": "Fixed bodies are given identity rows and their constraint columns are skipped, so a fixed body cannot receive a reaction. The reaction is taken from the multipliers only for a revolute or a slider with five constraint rows. Spring-damper reactions are the spring force itself, with no multiplier. The gyroscopic term is included. The solve is dense, so the cost grows fast with body count.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::rot_deriv": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:753",
+      "id": "crates/calibr-mbd/src/dynamics.rs:754",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private helper: the time derivative of a rotation matrix",
@@ -790,7 +790,7 @@
       "if_broken": "Rotations advance in the wrong direction.",
       "gotchas": "Assumes the angular velocity is in the world frame.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::simulate_mbd": {
       "id": "crates/calibr-mbd/src/dynamics.rs:902",
@@ -807,7 +807,7 @@
       "file_sha16": "ebef661c95a7614d"
     },
     "calibr-mbd::dynamics::snapshot_step": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:875",
+      "id": "crates/calibr-mbd/src/dynamics.rs:876",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private recorder: one time sample of the whole system",
@@ -818,10 +818,10 @@
       "if_broken": "The report shows the wrong state at a time.",
       "gotchas": "Records the body centre of mass as the pose translation.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::step_rk4": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:767",
+      "id": "crates/calibr-mbd/src/dynamics.rs:768",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private integrator: one classical fourth-order Runge-Kutta step of the whole system",
@@ -832,10 +832,10 @@
       "if_broken": "Energy drifts or the joints separate.",
       "gotchas": "The rotation uses the weighted sum of the four rotation changes, then re-normalises, so it is only approximately the rotation the velocities describe. A step too large for the fastest joint makes the constraints drift. Returns the first stage's accelerations as well, which the caller ignores.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::validate_system": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:241",
+      "id": "crates/calibr-mbd/src/dynamics.rs:242",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private validator: rejects a system that the solver cannot integrate",
@@ -846,10 +846,10 @@
       "if_broken": "An invalid system reaches the integrator and the solve fails late, or gives NaN.",
       "gotchas": "Inertia is only checked for finiteness, not positive-definiteness, so a zero or negative inertia passes here.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::world_anchor_and_vel": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:351",
+      "id": "crates/calibr-mbd/src/dynamics.rs:352",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private helper: the world position, offset, velocity and spin of a joint anchor",
@@ -860,10 +860,10 @@
       "if_broken": "A joint is applied at the wrong point, so the bodies move wrongly.",
       "gotchas": "The anchor is treated as ground-fixed when the body index is None, so the ground anchor is in world coordinates.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::dynamics::world_dir": {
-      "id": "crates/calibr-mbd/src/dynamics.rs:367",
+      "id": "crates/calibr-mbd/src/dynamics.rs:368",
       "layer": 3,
       "file": "crates/calibr-mbd/src/dynamics.rs",
       "character": "private helper: a body-frame direction rotated into the world",
@@ -874,7 +874,7 @@
       "if_broken": "A joint axis points the wrong way.",
       "gotchas": "Ground directions are used as given, so they must already be in the world frame.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ebef661c95a7614d"
+      "file_sha16": "74b5250a28f9a897"
     },
     "calibr-mbd::ipc::ActiveContact::distance": {
       "id": "crates/calibr-mbd/src/ipc.rs:907",

@@ -1241,7 +1241,7 @@
       "if_broken": "Every fastener pair is reported as interfering, or clearance checks are turned on without a value.",
       "gotchas": "skip_fastener_pairs skips the pair entirely, so a real fastener-on-fastener overlap is not reported either.",
       "cases": "Resolved callers: 4 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::WorldTriMesh::from_parts": {
       "id": "crates/calibr-assembly/src/interference.rs:97",
@@ -1255,7 +1255,7 @@
       "if_broken": "The distance or containment test misses a shell, or it runs on stale boxes.",
       "gotchas": "The mesh is not checked for watertightness here. The containment test assumes closed shells.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::any_shell_inside": {
       "id": "crates/calibr-assembly/src/interference.rs:534",
@@ -1297,7 +1297,7 @@
       "if_broken": "Real overlaps are missed or false ones are reported, and the report misses clearance violations.",
       "gotchas": "A component with no solid is never tested for overlap, only for clearance, because the exact boolean needs a solid. The sweep uses the minimum clearance as padding. Results are sorted, so their order does not depend on the thread schedule.",
       "cases": "Resolved callers: 6 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::compute_intersection_volume_mm3": {
       "id": "crates/calibr-assembly/src/interference.rs:399",
@@ -1311,7 +1311,7 @@
       "if_broken": "A real overlap is reported as zero, or a near-contact gets a non-physical volume.",
       "gotchas": "The fallback returns zero as soon as one shifted probe is at or below the tolerance, so a genuine overlap that the boolean failed on can be reported as none. The volume returned on the fallback path is from a shifted probe, so it is approximate.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::compute_shell_seeds": {
       "id": "crates/calibr-assembly/src/interference.rs:505",
@@ -1325,7 +1325,7 @@
       "if_broken": "A shell with no seed is never tested for containment, so a fully nested solid is missed.",
       "gotchas": "Triangles with an out-of-range index are skipped, which can hide an invalid mesh.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::compute_tri_aabbs": {
       "id": "crates/calibr-assembly/src/interference.rs:565",
@@ -1339,7 +1339,7 @@
       "if_broken": "Triangles are pruned wrongly, and close triangle pairs are missed.",
       "gotchas": "An index outside the position list panics, so the caller's mesh must be valid.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::find_root": {
       "id": "crates/calibr-assembly/src/interference.rs:484",
@@ -1353,7 +1353,7 @@
       "if_broken": "Shells are split or merged wrongly, and the containment test uses the wrong seeds.",
       "gotchas": "None beyond the usual union-find invariants.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::meshes_strictly_disjoint": {
       "id": "crates/calibr-assembly/src/interference.rs:550",
@@ -1367,7 +1367,7 @@
       "if_broken": "A pair that overlaps is skipped, so its interference is missed.",
       "gotchas": "The 0.05 mm margin is above the chordal sag of the Fine tessellation, so this is only safe for that tessellation level.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::min_mesh_distance": {
       "id": "crates/calibr-assembly/src/interference.rs:590",
@@ -1395,7 +1395,7 @@
       "if_broken": "Overlap is reported as zero when it is not, or the reverse.",
       "gotchas": "The boolean can fail with a BooleanError or a degenerate topology error. The caller handles that with the shifted-probe fallback.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::transform_tessellated_mesh": {
       "id": "crates/calibr-assembly/src/interference.rs:444",
@@ -1423,7 +1423,7 @@
       "if_broken": "Shell seeds change order and the containment result can change.",
       "gotchas": "The root choice is part of the behaviour, so changing the rule changes the seeds.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::simplify::SimplifyConfig::default": {
       "id": "crates/calibr-assembly/src/simplify.rs:37",
@@ -1552,7 +1552,7 @@
       "file_sha16": "3175f2ba6e095ca3"
     },
     "calibr-assembly::bom::BomKind::label": {
-      "id": "crates/calibr-assembly/src/bom.rs:24",
+      "id": "crates/calibr-assembly/src/bom.rs:25",
       "layer": 4,
       "file": "crates/calibr-assembly/src/bom.rs",
       "character": "private: the short text name of a BOM kind",
@@ -1563,7 +1563,7 @@
       "if_broken": "The BOM header text changes, and so does its digest.",
       "gotchas": "The labels are part of the stored digest. Changing one changes every BOM digest.",
       "cases": "Resolved callers: 0 in the index. The call from to_canonical_text is not linked.",
-      "file_sha16": "72c5eae43ab86957"
+      "file_sha16": "41d9c40cff4d9288"
     },
     "calibr-assembly::bom::BomTable::to_canonical_text": {
       "id": "crates/calibr-assembly/src/bom.rs:75",
@@ -1594,7 +1594,7 @@
       "file_sha16": "72c5eae43ab86957"
     },
     "calibr-assembly::bom::diff_boms": {
-      "id": "crates/calibr-assembly/src/bom.rs:143",
+      "id": "crates/calibr-assembly/src/bom.rs:153",
       "layer": 4,
       "file": "crates/calibr-assembly/src/bom.rs",
       "character": "public function: compares two BOMs by part number",
@@ -1605,10 +1605,10 @@
       "if_broken": "A real change is missing from the diff report.",
       "gotchas": "Only quantity and revision are compared. Other field changes do not appear in the report.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "72c5eae43ab86957"
+      "file_sha16": "41d9c40cff4d9288"
     },
     "calibr-assembly::bom::generate_ebom": {
-      "id": "crates/calibr-assembly/src/bom.rs:132",
+      "id": "crates/calibr-assembly/src/bom.rs:142",
       "layer": 4,
       "file": "crates/calibr-assembly/src/bom.rs",
       "character": "public function: builds the engineering BOM for a scene",
@@ -1619,10 +1619,10 @@
       "if_broken": "The wrong BOM view is shown or exported.",
       "gotchas": "Excluded components (bom_excluded) are left out of the BOM.",
       "cases": "Resolved callers: 3 in the index.",
-      "file_sha16": "72c5eae43ab86957"
+      "file_sha16": "41d9c40cff4d9288"
     },
     "calibr-assembly::bom::generate_mbom": {
-      "id": "crates/calibr-assembly/src/bom.rs:137",
+      "id": "crates/calibr-assembly/src/bom.rs:147",
       "layer": 4,
       "file": "crates/calibr-assembly/src/bom.rs",
       "character": "public function: builds the manufacturing BOM for a scene",
@@ -1633,10 +1633,10 @@
       "if_broken": "Make and buy parts are mixed, or the order changes between runs.",
       "gotchas": "The sort is by buy flag, then vendor SKU, then part number. A missing SKU sorts before any SKU.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "72c5eae43ab86957"
+      "file_sha16": "41d9c40cff4d9288"
     },
     "calibr-assembly::bom::sanitize_bom_field": {
-      "id": "crates/calibr-assembly/src/bom.rs:114",
+      "id": "crates/calibr-assembly/src/bom.rs:124",
       "layer": 4,
       "file": "crates/calibr-assembly/src/bom.rs",
       "character": "private: makes a BOM field safe for the '|'-separated text form",
@@ -1647,7 +1647,7 @@
       "if_broken": "A field with a separator splits into extra columns, and the BOM text is no longer parseable.",
       "gotchas": "The replacement is lossy: 'a|b' and 'a_b' give the same text.",
       "cases": "Resolved callers: 0 in the index. The calls from to_canonical_text are not linked.",
-      "file_sha16": "72c5eae43ab86957"
+      "file_sha16": "41d9c40cff4d9288"
     },
     "calibr-assembly::exploded::compute_exploded_view": {
       "id": "crates/calibr-assembly/src/exploded.rs:44",
@@ -1745,7 +1745,7 @@
       "if_broken": "The generated parts collide with the host's IDs.",
       "gotchas": "Instance 1 is also the grounded instance in the tests, and the six mate IDs starting at 1 can clash with the caller's mates.",
       "cases": "Resolved callers: 0 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::ImperialFastenerSize::all": {
       "id": "crates/calibr-assembly/src/hardware.rs:184",
@@ -1759,7 +1759,7 @@
       "if_broken": "The auto-selection picks the wrong size.",
       "gotchas": "The index into the catalogue table depends on this order, so reordering the enum changes the sizes selected.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::ImperialFastenerSize::designation": {
       "id": "crates/calibr-assembly/src/hardware.rs:198",
@@ -1773,7 +1773,7 @@
       "if_broken": "Part numbers in the BOM show the wrong size.",
       "gotchas": "The strings are part numbers, so changing one changes every BOM that uses it.",
       "cases": "Resolved callers: 0 in the index. The calls from the spec builders are not linked.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::ImperialFastenerSize::thread_diameter_mm": {
       "id": "crates/calibr-assembly/src/hardware.rs:212",
@@ -1787,7 +1787,7 @@
       "if_broken": "Diameters are wrong for an imperial size.",
       "gotchas": "The value is converted from inches with 25.4, so it is not an exact metric size.",
       "cases": "Resolved callers: 0 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::asme_entry": {
       "id": "crates/calibr-assembly/src/hardware.rs:322",
@@ -1801,7 +1801,7 @@
       "if_broken": "A size is built with another size's dimensions.",
       "gotchas": "The index is fixed by a match, so adding a size needs a matching table row.",
       "cases": "Resolved callers: 5 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::asme_hex_bolt_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:516",
@@ -1815,7 +1815,7 @@
       "if_broken": "A hex bolt is specified with the wrong length or size.",
       "gotchas": "As with the screw, the length is not checked against the standard list.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::asme_hex_nut_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:537",
@@ -1829,7 +1829,7 @@
       "if_broken": "The nut does not match the bolt.",
       "gotchas": "None beyond the table values.",
       "cases": "Resolved callers: 3 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::asme_plain_washer_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:552",
@@ -1843,7 +1843,7 @@
       "if_broken": "The washer does not fit the bolt.",
       "gotchas": "The washer's nominal diameter is the thread diameter, not the washer's outside diameter.",
       "cases": "Resolved callers: 3 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::asme_shcs_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:495",
@@ -1857,7 +1857,7 @@
       "if_broken": "A wrong screw is specified, or the part number does not match the length.",
       "gotchas": "The length is not checked against the ASME standard list here, so a length that is not standard is accepted.",
       "cases": "Resolved callers: 3 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::auto_drop_fastener_stack": {
       "id": "crates/calibr-assembly/src/hardware.rs:734",
@@ -1871,7 +1871,7 @@
       "if_broken": "The fastener is the wrong size or length, sits at the wrong depth, or its mates conflict with the host.",
       "gotchas": "Depth comes from boundary vertices, not from the true cylinder ends, so a hole with a chamfer or an unusual boundary can give a wrong depth. The length uses the next standard size up, so the bolt may stick out. flip_direction reverses the axis without changing the placement rules.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::auto_size_shcs_for_hole": {
       "id": "crates/calibr-assembly/src/hardware.rs:453",
@@ -1885,10 +1885,10 @@
       "if_broken": "The wrong screw is chosen, or one that is too short to engage the thread.",
       "gotchas": "A hole smaller than the smallest clearance silently gets M3, and a hole larger than all sizes gets the largest, with no error. Lengths above 120 mm fall back to 120 mm, which may be too short.",
       "cases": "Resolved callers: 3 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_ball_bearing_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1270",
+      "id": "crates/calibr-assembly/src/hardware.rs:1560",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a bearing as a ring envelope",
@@ -1899,10 +1899,10 @@
       "if_broken": "The bearing is the wrong size.",
       "gotchas": "The balls and races are not modelled. The solid is a solid ring, so its mass is that of a ring of steel.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_circlip_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1348",
+      "id": "crates/calibr-assembly/src/hardware.rs:1637",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a retaining ring as a revolved open arc",
@@ -1913,7 +1913,7 @@
       "if_broken": "The ring does not fit its groove, or the gap is in the wrong place.",
       "gotchas": "The gap is always at the end of the revolve, so the ring's opening points one way only. The groove is not modelled.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_countersunk_screw_solid": {
       "id": "crates/calibr-assembly/src/hardware.rs:1300",
@@ -1930,7 +1930,7 @@
       "file_sha16": "ffc1307474c6de21"
     },
     "calibr-assembly::hardware::build_dowel_pin_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1257",
+      "id": "crates/calibr-assembly/src/hardware.rs:1547",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a dowel pin as a cylinder",
@@ -1941,10 +1941,10 @@
       "if_broken": "The pin is the wrong size.",
       "gotchas": "Chamfers and ends are not modelled.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_flanged_pipe_fitting_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1398",
+      "id": "crates/calibr-assembly/src/hardware.rs:1687",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a flanged pipe fitting as a revolved profile",
@@ -1955,10 +1955,10 @@
       "if_broken": "The fitting is the wrong shape for its flange.",
       "gotchas": "Bolt holes in the flange are not modelled.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_hex_bolt_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1198",
+      "id": "crates/calibr-assembly/src/hardware.rs:1488",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a hex head bolt by uniting a hex head with a round shank",
@@ -1969,10 +1969,10 @@
       "if_broken": "The head and shank do not join, and the solid is not valid.",
       "gotchas": "The shank is a smooth cylinder, not a thread. The union depends on the Boolean succeeding, so a failure there fails the whole bolt.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_hex_nut_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1230",
+      "id": "crates/calibr-assembly/src/hardware.rs:1520",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a hex nut as a hex prism with a round bore",
@@ -1983,10 +1983,10 @@
       "if_broken": "The nut does not fit the bolt, or the bore is the wrong size.",
       "gotchas": "The bore has no thread, so it is a plain hole.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_multi_ring_bearing_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1446",
+      "id": "crates/calibr-assembly/src/hardware.rs:1735",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a stepped-race bearing as a revolved profile",
@@ -1997,10 +1997,10 @@
       "if_broken": "The bearing envelope is the wrong shape or the checks reject valid input.",
       "gotchas": "The balls and the races' contact surfaces are not modelled, so this is an envelope with recesses.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_oring_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1291",
+      "id": "crates/calibr-assembly/src/hardware.rs:1581",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds an O-ring as a torus",
@@ -2011,10 +2011,10 @@
       "if_broken": "The O-ring has the wrong inside or cross section.",
       "gotchas": "It is an unstretched torus, so its fit in a groove is not checked.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_shcs_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1149",
+      "id": "crates/calibr-assembly/src/hardware.rs:1439",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a socket head cap screw as a revolved profile",
@@ -2025,10 +2025,10 @@
       "if_broken": "The screw has the wrong head or socket.",
       "gotchas": "The thread is not modelled. The shank is a smooth cylinder of the thread diameter.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::build_washer_solid": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1244",
+      "id": "crates/calibr-assembly/src/hardware.rs:1534",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: builds a plain washer as a ring extrusion",
@@ -2039,7 +2039,7 @@
       "if_broken": "The washer is the wrong size.",
       "gotchas": "None beyond the dimension lookup.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::check_pos": {
       "id": "crates/calibr-assembly/src/hardware.rs:1097",
@@ -2053,7 +2053,7 @@
       "if_broken": "A zero or negative dimension reaches the B-Rep and fails with a less readable error.",
       "gotchas": "Only dimensions are checked, not relationships such as bore below outside diameter. Those are checked by each builder.",
       "cases": "Resolved callers: 12 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::circlip_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:583",
@@ -2067,7 +2067,7 @@
       "if_broken": "The ring is specified with the wrong standard or the wrong gap.",
       "gotchas": "The gap is fixed at 28 degrees and is not a parameter of this function.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::din_countersunk_screw_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:567",
@@ -2081,7 +2081,7 @@
       "if_broken": "A countersunk screw is specified with the wrong head angle.",
       "gotchas": "The head angle is fixed at 90 degrees, and the part number truncates the diameter and length to whole millimetres.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::flanged_pipe_fitting_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:611",
@@ -2095,7 +2095,7 @@
       "if_broken": "A fitting is specified with the wrong dimensions.",
       "gotchas": "The part number uses only the bore, so two fittings with the same bore and different flange sizes get the same number.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::generate_hardware_solid": {
       "id": "crates/calibr-assembly/src/hardware.rs:1008",
@@ -2109,7 +2109,7 @@
       "if_broken": "A fastener is missing or has the wrong geometry, or its mass is wrong.",
       "gotchas": "Density is in kg/m^3 and is converted to kg/mm^3 here. The O-ring is built as a torus and ignores the origin feature.",
       "cases": "Resolved callers: 6 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::hex_bolt_dimensions": {
       "id": "crates/calibr-assembly/src/hardware.rs:1121",
@@ -2123,7 +2123,7 @@
       "if_broken": "The bolt head is the wrong size.",
       "gotchas": "The fallback proportions are approximations.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::hex_nut_dimensions": {
       "id": "crates/calibr-assembly/src/hardware.rs:1129",
@@ -2137,10 +2137,10 @@
       "if_broken": "The nut is the wrong size for the bolt.",
       "gotchas": "The fallback proportions are approximations.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::hex_polygon_vertices": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1187",
+      "id": "crates/calibr-assembly/src/hardware.rs:1477",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: the six corners of a regular hexagon from its across-flats width",
@@ -2151,7 +2151,7 @@
       "if_broken": "The hex is the wrong size or is rotated.",
       "gotchas": "The first corner is on the +X axis, so the hex orientation is fixed by this function.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::lookup_metric_entry": {
       "id": "crates/calibr-assembly/src/hardware.rs:1106",
@@ -2165,7 +2165,7 @@
       "if_broken": "The wrong standard dimensions are used, or a non-standard diameter gets a standard size.",
       "gotchas": "A diameter within 0.05 mm of any row gets that row's dimensions. The metric table is searched first, so it wins on ties.",
       "cases": "Resolved callers: 4 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::multi_ring_bearing_spec": {
       "id": "crates/calibr-assembly/src/hardware.rs:635",
@@ -2179,7 +2179,7 @@
       "if_broken": "A bearing with the wrong envelope is placed.",
       "gotchas": "The part number truncates the dimensions to whole millimetres.",
       "cases": "Resolved callers: 2 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::shcs_dimensions": {
       "id": "crates/calibr-assembly/src/hardware.rs:1113",
@@ -2193,10 +2193,10 @@
       "if_broken": "The screw head is the wrong size.",
       "gotchas": "The fallback proportions are approximations, not a standard.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::hardware::washer_dimensions": {
-      "id": "crates/calibr-assembly/src/hardware.rs:1137",
+      "id": "crates/calibr-assembly/src/hardware.rs:1427",
       "layer": 5,
       "file": "crates/calibr-assembly/src/hardware.rs",
       "character": "private: inner diameter, outer diameter and thickness for a washer",
@@ -2207,7 +2207,7 @@
       "if_broken": "The washer does not fit the screw.",
       "gotchas": "The fallback thickness has a 0.5 mm floor, so very small washers are thicker than the proportion alone would give.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "ffc1307474c6de21"
+      "file_sha16": "ac6c3b2b8b7a8eb3"
     },
     "calibr-assembly::interference::tests::bvh_prefilter_disjoint_ring_nested_box_and_overlapping_boxes": {
       "id": "crates/calibr-assembly/src/interference.rs:728",
@@ -2221,7 +2221,7 @@
       "if_broken": "The interference code is wrong, or the expected values no longer match the geometry.",
       "gotchas": "The expected volumes are exact because the solids are axis-aligned boxes. Changing the tessellation changes the mesh tests but not the volumes.",
       "cases": "Resolved callers: 0 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::tests::make_box_solid": {
       "id": "crates/calibr-assembly/src/interference.rs:676",
@@ -2235,7 +2235,7 @@
       "if_broken": "Test volumes are wrong, and the expected overlaps no longer match.",
       "gotchas": "The box starts at the origin and extends to positive coordinates.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::tests::make_comp": {
       "id": "crates/calibr-assembly/src/interference.rs:691",
@@ -2249,7 +2249,7 @@
       "if_broken": "The test scene has the wrong components.",
       "gotchas": "The density is steel, so the mass is not checked by these tests.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::tests::make_inst": {
       "id": "crates/calibr-assembly/src/interference.rs:709",
@@ -2263,7 +2263,7 @@
       "if_broken": "The test scene is placed wrongly.",
       "gotchas": "The grounded flag is set from the ID, so a test that uses ID 1 for a moving part gets the grounded flag too.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     },
     "calibr-assembly::interference::tests::world_mesh": {
       "id": "crates/calibr-assembly/src/interference.rs:722",
@@ -2277,7 +2277,7 @@
       "if_broken": "The mesh tests use a different tessellation from the real check.",
       "gotchas": "The helper uses the same Fine tessellation as the real path, so the tests do not check a different level.",
       "cases": "Resolved callers: 1 in the index.",
-      "file_sha16": "cd8ccb891ba709bd"
+      "file_sha16": "ece2c8872f955025"
     }
   }
 }

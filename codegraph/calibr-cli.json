@@ -177,7 +177,7 @@
       "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::engineering::CliBackend::as_str": {
-      "id": "crates/calibr-cli/src/engineering.rs:396",
+      "id": "crates/calibr-cli/src/engineering.rs:413",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate name: the backend's identifier",
@@ -188,10 +188,10 @@
       "if_broken": "A wrong backend name in the report.",
       "gotchas": "None.",
       "cases": "Called from three commands.",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliBackend::validate_available": {
-      "id": "crates/calibr-cli/src/engineering.rs:404",
+      "id": "crates/calibr-cli/src/engineering.rs:421",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate check: whether the chosen compute backend was compiled into this binary",
@@ -202,10 +202,10 @@
       "if_broken": "A run that cannot use the requested GPU runs anyway, or a built GPU is refused.",
       "gotchas": "The check is at compile time per feature, so it reflects this build, not the machine.",
       "cases": "Callers: 3 (cmd_dfm, cmd_fea, cmd_cam).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliBoundaryAxis::axis_index": {
-      "id": "crates/calibr-cli/src/engineering.rs:537",
+      "id": "crates/calibr-cli/src/engineering.rs:554",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: the coordinate index of a boundary axis",
@@ -216,10 +216,10 @@
       "if_broken": "Nodes are selected from the wrong plane.",
       "gotchas": "None.",
       "cases": "1 caller (select_nodes_on_axis_plane).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliBoundaryAxis::default_inward_load_dir": {
-      "id": "crates/calibr-cli/src/engineering.rs:560",
+      "id": "crates/calibr-cli/src/engineering.rs:577",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: the default load direction for a boundary face, pointing into the part",
@@ -230,10 +230,10 @@
       "if_broken": "A load pulls the part apart instead of pushing it.",
       "gotchas": "The default is inward, so the load is a push on the chosen face.",
       "cases": "1 caller (select_boundary_node_sets).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliBoundaryAxis::is_max": {
-      "id": "crates/calibr-cli/src/engineering.rs:545",
+      "id": "crates/calibr-cli/src/engineering.rs:562",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: whether a boundary axis is the maximum plane",
@@ -244,10 +244,10 @@
       "if_broken": "The wrong face is selected.",
       "gotchas": "None.",
       "cases": "1 caller (select_nodes_on_axis_plane).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliBoundaryAxis::opposite": {
-      "id": "crates/calibr-cli/src/engineering.rs:549",
+      "id": "crates/calibr-cli/src/engineering.rs:566",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: the boundary on the other side of the part",
@@ -258,10 +258,10 @@
       "if_broken": "The fixed and loaded faces coincide, which the check then refuses.",
       "gotchas": "None.",
       "cases": "1 caller (select_boundary_node_sets).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliBoundaryAxis::set_name": {
-      "id": "crates/calibr-cli/src/engineering.rs:526",
+      "id": "crates/calibr-cli/src/engineering.rs:543",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate name: the named node set for a boundary plane",
@@ -272,10 +272,10 @@
       "if_broken": "A load is applied to a set with a different name.",
       "gotchas": "None.",
       "cases": "1 caller (select_boundary_node_sets).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliBuildAxis::orientation_matrix": {
-      "id": "crates/calibr-cli/src/engineering.rs:101",
+      "id": "crates/calibr-cli/src/engineering.rs:99",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private mapping: build axis flag to the orthotropic material orientation matrix",
@@ -286,10 +286,10 @@
       "if_broken": "A part is analysed with the wrong stiffness direction.",
       "gotchas": "The matrices are hand-written; they are not checked for orthogonality here.",
       "cases": "1 caller (resolve_fea_material).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliDrawingStandard::as_str": {
-      "id": "crates/calibr-cli/src/engineering.rs:74",
+      "id": "crates/calibr-cli/src/engineering.rs:72",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private name: the standard's lowercase identifier",
@@ -300,10 +300,10 @@
       "if_broken": "A wrong name in the report.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_draw).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliDrawingStandard::default_sheet_size": {
-      "id": "crates/calibr-cli/src/engineering.rs:81",
+      "id": "crates/calibr-cli/src/engineering.rs:79",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private default: the sheet size for each drawing standard",
@@ -314,10 +314,10 @@
       "if_broken": "The sheet is the wrong size for the standard.",
       "gotchas": "The sheet size is not a flag; users cannot pick another size from this CLI.",
       "cases": "1 caller (cmd_draw).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliDrawingStandard::to_projection_standard": {
-      "id": "crates/calibr-cli/src/engineering.rs:67",
+      "id": "crates/calibr-cli/src/engineering.rs:65",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private mapping: drawing standard flag to projection standard",
@@ -328,10 +328,10 @@
       "if_broken": "Views are laid out in the wrong projection.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_draw).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliFeaStudy::as_str": {
-      "id": "crates/calibr-cli/src/engineering.rs:459",
+      "id": "crates/calibr-cli/src/engineering.rs:476",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate name: the FEA study identifier",
@@ -342,10 +342,10 @@
       "if_broken": "A wrong study name in the report.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_fea).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliLoadDir::unit_vector": {
-      "id": "crates/calibr-cli/src/engineering.rs:596",
+      "id": "crates/calibr-cli/src/engineering.rs:613",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: a load direction flag as a unit vector",
@@ -356,10 +356,10 @@
       "if_broken": "A load is applied in the wrong direction.",
       "gotchas": "None.",
       "cases": "1 caller (select_boundary_node_sets).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliPreconditioner::as_str": {
-      "id": "crates/calibr-cli/src/engineering.rs:485",
+      "id": "crates/calibr-cli/src/engineering.rs:502",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate name: the preconditioner identifier",
@@ -370,10 +370,10 @@
       "if_broken": "A wrong name in the report.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_fea).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::CliPreconditioner::to_sparse_preconditioner": {
-      "id": "crates/calibr-cli/src/engineering.rs:493",
+      "id": "crates/calibr-cli/src/engineering.rs:510",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private mapping: CLI preconditioner flag to the solver's preconditioner",
@@ -384,10 +384,10 @@
       "if_broken": "A different solver preconditioner runs than the one named.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_fea).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::DrawOutputFormat::as_str": {
-      "id": "crates/calibr-cli/src/engineering.rs:638",
+      "id": "crates/calibr-cli/src/engineering.rs:655",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate name: the drawing format identifier",
@@ -398,10 +398,10 @@
       "if_broken": "A wrong name.",
       "gotchas": "None.",
       "cases": "1 caller (cmd_draw).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::DrawOutputFormat::from_path": {
-      "id": "crates/calibr-cli/src/engineering.rs:616",
+      "id": "crates/calibr-cli/src/engineering.rs:633",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private classifier: the drawing output format from the file extension",
@@ -412,7 +412,7 @@
       "if_broken": "The wrong exporter writes the file.",
       "gotchas": "Only the extension decides the format.",
       "cases": "1 caller (cmd_draw).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::dfm_kind_str": {
       "id": "crates/calibr-cli/src/engineering.rs:2035",
@@ -429,7 +429,7 @@
       "file_sha16": "c14081d89b2f6685"
     },
     "calibr-cli::engineering::format_scale_label": {
-      "id": "crates/calibr-cli/src/engineering.rs:2045",
+      "id": "crates/calibr-cli/src/engineering.rs:2031",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: the drawing scale as a label",
@@ -440,10 +440,10 @@
       "if_broken": "A wrong scale label on the sheet.",
       "gotchas": "Labels use two decimals, so a scale such as 0.333 shows as 1:3.00.",
       "cases": "1 caller (cmd_draw).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::voigt_von_mises_mpa": {
-      "id": "crates/calibr-cli/src/engineering.rs:1602",
+      "id": "crates/calibr-cli/src/engineering.rs:1580",
       "layer": 0,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: von Mises stress from six Voigt stress components",
@@ -454,7 +454,7 @@
       "if_broken": "A stress shown is wrong by a factor for a shear-dominated load.",
       "gotchas": "Returns the value in whatever unit the input has (MPa here).",
       "cases": "1 caller (solve_fea_study_with_runtime).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::manufacturing::CliAccelKind::as_str": {
       "id": "crates/calibr-cli/src/manufacturing.rs:86",
@@ -611,7 +611,7 @@
       "file_sha16": "218dcfbc7eca4771"
     },
     "calibr-cli::engineering::build_orthotropic_from_solid": {
-      "id": "crates/calibr-cli/src/engineering.rs:295",
+      "id": "crates/calibr-cli/src/engineering.rs:312",
       "layer": 1,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: orthotropic constants from a registry solid",
@@ -622,10 +622,10 @@
       "if_broken": "The Tsai-Wu strengths are wrong, so the failure index is wrong.",
       "gotchas": "For non-Tsai-Wu materials the strengths are the single yield value in every direction, which is not the registry's real anisotropy.",
       "cases": "1 caller (resolve_fea_material).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::neo_hookean_from_isotropic": {
-      "id": "crates/calibr-cli/src/engineering.rs:257",
+      "id": "crates/calibr-cli/src/engineering.rs:274",
       "layer": 1,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: neo-Hookean constants from Young's modulus and Poisson ratio",
@@ -636,10 +636,10 @@
       "if_broken": "A hyperelastic result is off by the wrong modulus.",
       "gotchas": "A Poisson ratio of 0.5 makes the bulk modulus infinite; the function does not check for it.",
       "cases": "1 caller (resolve_fea_material).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::orthotropic_from_isotropic": {
-      "id": "crates/calibr-cli/src/engineering.rs:263",
+      "id": "crates/calibr-cli/src/engineering.rs:280",
       "layer": 1,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate helper: orthotropic constants for an isotropic material",
@@ -650,7 +650,7 @@
       "if_broken": "Orthotropic results do not match the isotropic ones for the same material.",
       "gotchas": "The shear strength uses yield over root 3 (the von Mises shear value); the value is an assumption, not from the material.",
       "cases": "1 caller (resolve_fea_material).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::resolve_fea_material": {
       "id": "crates/calibr-cli/src/engineering.rs:119",
@@ -821,7 +821,7 @@
       "file_sha16": "c14081d89b2f6685"
     },
     "calibr-cli::engineering::build_contact_setup": {
-      "id": "crates/calibr-cli/src/engineering.rs:1838",
+      "id": "crates/calibr-cli/src/engineering.rs:1816",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private builder: the contact plane and supports for the contact study",
@@ -832,7 +832,7 @@
       "if_broken": "The contact plane is on the wrong side, so the part passes through it or never touches.",
       "gotchas": "The two branches choose different plane origins; for a load not aligned to an axis, the plane origin uses a 0.5 threshold per axis.",
       "cases": "1 caller (solve_fea_study_with_runtime).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::cmd_axp": {
       "id": "crates/calibr-cli/src/engineering.rs:1434",
@@ -891,7 +891,7 @@
       "file_sha16": "c14081d89b2f6685"
     },
     "calibr-cli::engineering::cmd_mcp": {
-      "id": "crates/calibr-cli/src/engineering.rs:1467",
+      "id": "crates/calibr-cli/src/engineering.rs:1445",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "public command: the MCP JSON-RPC server, as one request or as a line-based stdin loop",
@@ -902,10 +902,10 @@
       "if_broken": "A tool call changes the wrong document.",
       "gotchas": "The stdio flag is accepted but unused; the loop runs whenever no --call is given.",
       "cases": "1 caller (dispatch).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::run_dfm_on_backend": {
-      "id": "crates/calibr-cli/src/engineering.rs:1518",
+      "id": "crates/calibr-cli/src/engineering.rs:1496",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private dispatch: runs the DFM check on the selected compute backend",
@@ -916,10 +916,10 @@
       "if_broken": "A DFM result differs slightly between backends without a note.",
       "gotchas": "The precision is not in the DFM report.",
       "cases": "1 caller (cmd_dfm).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::run_mcp_stdio": {
-      "id": "crates/calibr-cli/src/engineering.rs:1491",
+      "id": "crates/calibr-cli/src/engineering.rs:1469",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "crate loop: reads newline-delimited JSON-RPC requests and writes each response",
@@ -930,10 +930,10 @@
       "if_broken": "A response is lost, or a request is answered twice.",
       "gotchas": "Every line gets a reply written back, including an error reply; the loop does not inspect the reply.",
       "cases": "Callers: cmd_mcp and tests at engineering.rs 2377.",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::select_boundary_node_sets": {
-      "id": "crates/calibr-cli/src/engineering.rs:2082",
+      "id": "crates/calibr-cli/src/engineering.rs:2068",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private selector: the fixed and loaded node sets with the load direction",
@@ -944,10 +944,10 @@
       "if_broken": "The solve runs with the wrong supports or loads.",
       "gotchas": "The default pairs are tried in a fixed order, so a part that fits several pairs is always solved on the first match. The x and y fallback branch (after line 2158) was not read in this pass.",
       "cases": "1 caller (cmd_fea).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::select_nodes_on_axis_plane": {
-      "id": "crates/calibr-cli/src/engineering.rs:2063",
+      "id": "crates/calibr-cli/src/engineering.rs:2049",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private selector: mesh nodes on one face of the bounding box",
@@ -958,10 +958,10 @@
       "if_broken": "Nodes off the face are selected, or the face is missed.",
       "gotchas": "A curved or slanted face is not a plane in this sense; only nodes at that coordinate count.",
       "cases": "Callers: select_boundary_node_sets (several).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::solve_fea_study_on_backend": {
-      "id": "crates/calibr-cli/src/engineering.rs:1900",
+      "id": "crates/calibr-cli/src/engineering.rs:1878",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private dispatch: runs an FEA study on the selected compute backend",
@@ -972,10 +972,10 @@
       "if_broken": "A GPU result is less accurate than the CPU one without warning.",
       "gotchas": "WGPU results are single precision, so they can differ from the CPU result; the report does not say which precision was used.",
       "cases": "1 caller (cmd_fea).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::engineering::solve_fea_study_with_runtime": {
-      "id": "crates/calibr-cli/src/engineering.rs:1611",
+      "id": "crates/calibr-cli/src/engineering.rs:1589",
       "layer": 2,
       "file": "crates/calibr-cli/src/engineering.rs",
       "character": "private solver dispatch: runs the chosen FEA study on one runtime",
@@ -986,7 +986,7 @@
       "if_broken": "A study reports values from the wrong solver.",
       "gotchas": "Hyperelastic is a one-point constitutive estimate, not a mesh solve, so its displacement and stress are not a full FEA result. Thermal, elastoplastic, contact and thermomech use fixed numbers (20 and 100 \u00b0C, 1e5 N/mm, 10% hardening) with no CLI flag. Single-precision runs (WGPU) use the same code.",
       "cases": "1 caller (solve_fea_study_on_backend).",
-      "file_sha16": "c14081d89b2f6685"
+      "file_sha16": "eebeec1b17f36d87"
     },
     "calibr-cli::physics::cmd_cfd": {
       "id": "crates/calibr-cli/src/physics.rs:364",

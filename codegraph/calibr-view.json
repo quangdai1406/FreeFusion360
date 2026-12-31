@@ -1973,7 +1973,7 @@
       "file_sha16": "dbd75834de97e764"
     },
     "calibr-view::overlay::OverlayScene::clear": {
-      "id": "crates/calibr-view/src/overlay.rs:169",
+      "id": "crates/calibr-view/src/overlay.rs:171",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "action: removes all overlay primitives",
@@ -1984,10 +1984,10 @@
       "if_broken": "Old primitives stay on screen.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::OverlayScene::from_sketch": {
-      "id": "crates/calibr-view/src/overlay.rs:181",
+      "id": "crates/calibr-view/src/overlay.rs:183",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "builder: 2D overlay from a sketch, with conflict and profile styling",
@@ -1998,10 +1998,10 @@
       "if_broken": "The sketch is not drawn, or conflicts are not highlighted.",
       "gotchas": "Entity conflicts are found by scanning every point and segment for every conflicted constraint, which costs time on large sketches. The rest of the body was not verified.",
       "cases": "Resolved callers: 4.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::OverlayScene::new": {
-      "id": "crates/calibr-view/src/overlay.rs:161",
+      "id": "crates/calibr-view/src/overlay.rs:163",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "constructor: empty 2D overlay scene",
@@ -2012,10 +2012,10 @@
       "if_broken": "Overlays start with stale primitives.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 9.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::OverlayScene::push": {
-      "id": "crates/calibr-view/src/overlay.rs:175",
+      "id": "crates/calibr-view/src/overlay.rs:177",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "action: adds one overlay primitive",
@@ -2026,10 +2026,10 @@
       "if_broken": "A primitive is missing from the overlay.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::OverlayScene::push_measure_callout": {
-      "id": "crates/calibr-view/src/overlay.rs:429",
+      "id": "crates/calibr-view/src/overlay.rs:431",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "builder: measurement line, end dots and label for a measure result",
@@ -2040,10 +2040,10 @@
       "if_broken": "The measurement is not drawn, or the label is in the wrong place.",
       "gotchas": "A point just off-screen is still accepted, so the line may run off the edge. A silent return happens when either point is not visible.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::OverlayScene::push_triad": {
-      "id": "crates/calibr-view/src/overlay.rs:481",
+      "id": "crates/calibr-view/src/overlay.rs:483",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "builder: triad primitive for the 2D overlay",
@@ -2054,10 +2054,10 @@
       "if_broken": "The triad is wrong or missing.",
       "gotchas": "Resolved callers: 0 in calls.csv. Screen y is flipped, so the up component is subtracted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::build_curvature_comb_lines": {
-      "id": "crates/calibr-view/src/overlay.rs:678",
+      "id": "crates/calibr-view/src/overlay.rs:681",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "builder: curvature comb lines and envelope",
@@ -2068,7 +2068,7 @@
       "if_broken": "The comb is missing or the envelope has wrong joins.",
       "gotchas": "Invalid samples are skipped before the envelope is built, so the envelope joins the tips on either side of a gap across the missing sample.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::build_toolpath_overlay_lines": {
       "id": "crates/calibr-view/src/overlay.rs:754",
@@ -2099,7 +2099,7 @@
       "file_sha16": "fe44be4cbfe0aaae"
     },
     "calibr-view::overlay::entity_color": {
-      "id": "crates/calibr-view/src/overlay.rs:500",
+      "id": "crates/calibr-view/src/overlay.rs:502",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "helper: sketch entity colour from its constraint status",
@@ -2110,10 +2110,10 @@
       "if_broken": "Sketch colours mislead the user about what is constrained.",
       "gotchas": "An over-constrained entity with no recorded conflict falls back to the redundant colour.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::is_dimensional_constraint": {
-      "id": "crates/calibr-view/src/overlay.rs:545",
+      "id": "crates/calibr-view/src/overlay.rs:547",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "helper: tells dimension constraints from geometric ones",
@@ -2124,10 +2124,10 @@
       "if_broken": "Dimensions are drawn for geometric constraints, or are missing.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::project_profile_loop": {
-      "id": "crates/calibr-view/src/overlay.rs:516",
+      "id": "crates/calibr-view/src/overlay.rs:518",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "helper: projects a sketch profile loop to screen points",
@@ -2138,10 +2138,10 @@
       "if_broken": "A profile fill disappears when a single sample fails or goes off-screen.",
       "gotchas": "One failed evaluation or one off-screen sample returns none for the whole loop, so the fill vanishes instead of clipping. Not verified for closed loops whether the last point repeats the first.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::overlay::sketch_dimension_callout_geometry": {
-      "id": "crates/calibr-view/src/overlay.rs:562",
+      "id": "crates/calibr-view/src/overlay.rs:564",
       "layer": 4,
       "file": "crates/calibr-view/src/overlay.rs",
       "character": "builder: anchor points, text position and label for a sketch dimension",
@@ -2152,10 +2152,10 @@
       "if_broken": "Dimension labels are off the geometry or show the wrong value.",
       "gotchas": "Points that cannot be resolved return none, so the dimension is silently missing. The remaining kinds were not read.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "fe44be4cbfe0aaae"
+      "file_sha16": "924f191555e0f52e"
     },
     "calibr-view::scene::CadScene::add_mesh": {
-      "id": "crates/calibr-view/src/scene.rs:924",
+      "id": "crates/calibr-view/src/scene.rs:988",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: adds a ready-made mesh as a body",
@@ -2166,10 +2166,10 @@
       "if_broken": "Meshes are missing or placed wrongly.",
       "gotchas": "The result type is always success, so an invalid mesh is not rejected here. A body with the same id is replaced silently.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::add_shell": {
-      "id": "crates/calibr-view/src/scene.rs:907",
+      "id": "crates/calibr-view/src/scene.rs:971",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: adds one open shell from a B-rep model as a body",
@@ -2180,10 +2180,10 @@
       "if_broken": "Open surfaces are missing, drawn as closed solids or misplaced.",
       "gotchas": "A body with the same id is replaced silently, and the open-surface flag is set after construction.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::add_solid": {
-      "id": "crates/calibr-view/src/scene.rs:892",
+      "id": "crates/calibr-view/src/scene.rs:956",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: adds one solid from a B-rep model as a body",
@@ -2194,10 +2194,10 @@
       "if_broken": "Solids are missing or the call reports an error.",
       "gotchas": "Any body with the same id is replaced silently by the insert.",
       "cases": "Resolved callers: 23.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::bounding_box": {
-      "id": "crates/calibr-view/src/scene.rs:951",
+      "id": "crates/calibr-view/src/scene.rs:1015",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: combined bounds of all visible bodies",
@@ -2208,10 +2208,10 @@
       "if_broken": "The view frames the wrong area, or the ground shadow is sized wrongly.",
       "gotchas": "Hidden bodies are left out, so the framing can shift when a body is hidden.",
       "cases": "Resolved callers: 15.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::default": {
-      "id": "crates/calibr-view/src/scene.rs:848",
+      "id": "crates/calibr-view/src/scene.rs:912",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "default empty scene",
@@ -2222,10 +2222,10 @@
       "if_broken": "Scenes start with the wrong settings.",
       "gotchas": "Defaults are shared with the constructor, so both must change together.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::effective_pull_direction": {
-      "id": "crates/calibr-view/src/scene.rs:998",
+      "id": "crates/calibr-view/src/scene.rs:1062",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: the pull direction used for draft analysis",
@@ -2236,10 +2236,10 @@
       "if_broken": "Draft analysis uses the wrong direction.",
       "gotchas": "Straight up is treated as the 'not set' value, so a user who really wants straight up gets the draft direction instead.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::fit_all": {
-      "id": "crates/calibr-view/src/scene.rs:980",
+      "id": "crates/calibr-view/src/scene.rs:1044",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: frames the camera on every visible body",
@@ -2250,10 +2250,10 @@
       "if_broken": "The view does not fit the model, or the action fails with an empty-scene error.",
       "gotchas": "Resolved callers: 0 in calls.csv. Whether the fit uses stale bounds after mutation was not verified.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::mark_overlays_dirty": {
-      "id": "crates/calibr-view/src/scene.rs:887",
+      "id": "crates/calibr-view/src/scene.rs:951",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: marks the overlay layer as changed",
@@ -2264,10 +2264,10 @@
       "if_broken": "Overlay caches do not refresh.",
       "gotchas": "Resolved callers: 0 in calls.csv. The wrapping add means a very long-lived scene could repeat a revision number, which is not expected in practice.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::new": {
-      "id": "crates/calibr-view/src/scene.rs:855",
+      "id": "crates/calibr-view/src/scene.rs:919",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "constructor: empty scene with default view settings",
@@ -2278,10 +2278,10 @@
       "if_broken": "The viewport opens with the wrong theme, shading or overlays.",
       "gotchas": "The dark theme is the default here, so light-theme callers must set it explicitly.",
       "cases": "Resolved callers: 82.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::rebuild_render_meshes": {
-      "id": "crates/calibr-view/src/scene.rs:987",
+      "id": "crates/calibr-view/src/scene.rs:1051",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "entry: rebuilds every body's render buffers with a new origin shift",
@@ -2292,10 +2292,10 @@
       "if_broken": "Large models show jitter or float precision artefacts.",
       "gotchas": "Resolved callers: 0 in calls.csv. Every body is rebuilt even when only one changed.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::CadScene::remove_body": {
-      "id": "crates/calibr-view/src/scene.rs:938",
+      "id": "crates/calibr-view/src/scene.rs:1002",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: removes a body and clears any selection or hover that points at it",
@@ -2306,7 +2306,7 @@
       "if_broken": "A removed body leaves stale selection or hover highlights.",
       "gotchas": "Resolved callers: 0 in calls.csv. Cleanup covers selection and hover only; other per-body caches are not verified.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::DisplayMaterial::aluminum": {
       "id": "crates/calibr-view/src/scene.rs:158",
@@ -2421,7 +2421,7 @@
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::DisplayMaterial::default": {
-      "id": "crates/calibr-view/src/scene.rs:319",
+      "id": "crates/calibr-view/src/scene.rs:330",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "default display material",
@@ -2432,7 +2432,7 @@
       "if_broken": "New bodies have the wrong default colour.",
       "gotchas": "Changing the aluminium preset also changes the default.",
       "cases": "Resolved callers: 5.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::DisplayMaterial::steel": {
       "id": "crates/calibr-view/src/scene.rs:174",
@@ -2463,7 +2463,7 @@
       "file_sha16": "0c70be9be7a34ea4"
     },
     "calibr-view::scene::FeaPostConfig::default": {
-      "id": "crates/calibr-view/src/scene.rs:404",
+      "id": "crates/calibr-view/src/scene.rs:431",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "default FEA post-processing settings",
@@ -2474,10 +2474,10 @@
       "if_broken": "FEA results open in the wrong plot mode or with the wrong clip range.",
       "gotchas": "Deformation scale starts at zero, so deformed shapes are hidden until the user changes it.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::SceneBody::display_edges": {
-      "id": "crates/calibr-view/src/scene.rs:755",
+      "id": "crates/calibr-view/src/scene.rs:819",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: edges that should be drawn for a body",
@@ -2488,10 +2488,10 @@
       "if_broken": "Seam lines show as edges or real edges are missing.",
       "gotchas": "Seams are checked by a list lookup for every edge, so bodies with many seams are slow to draw.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::SceneBody::from_mesh": {
-      "id": "crates/calibr-view/src/scene.rs:700",
+      "id": "crates/calibr-view/src/scene.rs:764",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "constructor: builds a scene body from a tessellated mesh",
@@ -2502,10 +2502,10 @@
       "if_broken": "Bodies do not appear, have wrong bounds or show false open-surface warnings.",
       "gotchas": "The origin shift is applied to the render buffers only, so the stored mesh stays in model coordinates.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::SceneBody::mark_geometry_dirty": {
-      "id": "crates/calibr-view/src/scene.rs:734",
+      "id": "crates/calibr-view/src/scene.rs:798",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: marks a body's geometry as changed",
@@ -2516,10 +2516,10 @@
       "if_broken": "Stale geometry is drawn or bounds lag behind the mesh.",
       "gotchas": "Bounds are recomputed from the welded mesh each call, which costs time on large meshes.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::SceneBody::replace_render_mesh": {
-      "id": "crates/calibr-view/src/scene.rs:748",
+      "id": "crates/calibr-view/src/scene.rs:812",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: swaps in a new render mesh for a body",
@@ -2530,10 +2530,10 @@
       "if_broken": "The screen shows old geometry after a change.",
       "gotchas": "Resolved callers: 0 in calls.csv. The stored mesh and the render mesh can disagree after this call.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::SceneBody::set_vertex_scalars": {
-      "id": "crates/calibr-view/src/scene.rs:741",
+      "id": "crates/calibr-view/src/scene.rs:805",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "mutator: sets per-vertex scalar values for FEA colouring",
@@ -2544,7 +2544,7 @@
       "if_broken": "The colours do not update or stay on after clearing.",
       "gotchas": "Scalars are not checked against the vertex count, so a mismatched length is silently accepted.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::colormap_fos": {
       "id": "crates/calibr-view/src/scene.rs:424",
@@ -2572,7 +2572,7 @@
       "if_broken": "Framing or the ground shadow is off-centre or too large.",
       "gotchas": "Non-finite points are skipped silently, so a mesh with bad vertices frames only its good ones.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::default_anisotropy": {
       "id": "crates/calibr-view/src/scene.rs:123",
@@ -2586,7 +2586,7 @@
       "if_broken": "Brushed-metal streaks are missing or appear where they should not.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 10.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::default_clearcoat": {
       "id": "crates/calibr-view/src/scene.rs:113",
@@ -2600,7 +2600,7 @@
       "if_broken": "Materials gain an unwanted glossy layer.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 8.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::default_clearcoat_roughness": {
       "id": "crates/calibr-view/src/scene.rs:118",
@@ -2614,7 +2614,7 @@
       "if_broken": "Clearcoat highlights are too sharp or too soft.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 9.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::default_ior": {
       "id": "crates/calibr-view/src/scene.rs:103",
@@ -2628,7 +2628,7 @@
       "if_broken": "Transparent materials refract with the wrong index.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 9.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::default_transmission": {
       "id": "crates/calibr-view/src/scene.rs:108",
@@ -2642,10 +2642,10 @@
       "if_broken": "Materials become see-through when they should not.",
       "gotchas": "The value only applies when the field is missing from the stored data.",
       "cases": "Resolved callers: 8.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::detect_open_boundary_edges": {
-      "id": "crates/calibr-view/src/scene.rs:1012",
+      "id": "crates/calibr-view/src/scene.rs:1076",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: finds the edges that border only one triangle",
@@ -2656,10 +2656,10 @@
       "if_broken": "Open surfaces look closed, or closed solids are flagged as open.",
       "gotchas": "Edges used by three or more triangles are ignored, so a non-manifold seam is not reported.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::detect_seam_edges": {
-      "id": "crates/calibr-view/src/scene.rs:1325",
+      "id": "crates/calibr-view/src/scene.rs:1389",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: finds smooth seam edges that should be hidden",
@@ -2670,10 +2670,10 @@
       "if_broken": "Smooth seams show as lines, or real edges are hidden.",
       "gotchas": "Edges shared by more than two triangles are not handled specially; the behaviour there was not verified.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::eval_fea_scalar_srgb": {
-      "id": "crates/calibr-view/src/scene.rs:487",
+      "id": "crates/calibr-view/src/scene.rs:521",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: colour for one FEA scalar value",
@@ -2684,7 +2684,7 @@
       "if_broken": "Results show the wrong colours or ignore the colour bar range.",
       "gotchas": "Without a colour bar the value is clamped to zero to one, so raw stresses above one all show the top colour.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::fea_colormap_srgb": {
       "id": "crates/calibr-view/src/scene.rs:459",
@@ -2712,10 +2712,10 @@
       "if_broken": "Caches reuse stale geometry, or keep rebuilding it every frame.",
       "gotchas": "The counter is global to the process; relaxed ordering is enough for a unique id but gives no ordering with other data.",
       "cases": "Resolved callers: 4.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::scalar_colorbar_rect": {
-      "id": "crates/calibr-view/src/scene.rs:1409",
+      "id": "crates/calibr-view/src/scene.rs:1473",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: screen rectangle for the FEA colour bar",
@@ -2726,10 +2726,10 @@
       "if_broken": "The legend overlaps other HUD items or is missing on small windows.",
       "gotchas": "The viewcube argument is unused, so the bar does not move to avoid the cube.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::tessellate_open_shell": {
-      "id": "crates/calibr-view/src/scene.rs:1038",
+      "id": "crates/calibr-view/src/scene.rs:1102",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: tessellates one shell as an open surface",
@@ -2740,10 +2740,10 @@
       "if_broken": "Open shells fail to add, or their faces are missing.",
       "gotchas": "A bad shell id is reported as an invalid-id error, which may hide whether the id or the model is wrong.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::scene::tri_corner_normal": {
-      "id": "crates/calibr-view/src/scene.rs:1393",
+      "id": "crates/calibr-view/src/scene.rs:1457",
       "layer": 4,
       "file": "crates/calibr-view/src/scene.rs",
       "character": "helper: the normal stored at one corner of a triangle",
@@ -2754,7 +2754,7 @@
       "if_broken": "Smooth shading is wrong near edges.",
       "gotchas": "Only the first matching corner is used if a vertex appears twice in one triangle.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "0c70be9be7a34ea4"
+      "file_sha16": "dcfa68622b13ae73"
     },
     "calibr-view::theme::ThemePalette::dark": {
       "id": "crates/calibr-view/src/theme.rs:157",
@@ -3093,7 +3093,7 @@
       "file_sha16": "9f8d1a51989ddb75"
     },
     "calibr-view::raster::drawing::draw_bom_balloon": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:1003",
+      "id": "crates/calibr-view/src/raster/drawing.rs:1015",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws a numbered BOM balloon with a leader",
@@ -3104,10 +3104,10 @@
       "if_broken": "Balloons carry the wrong item number or sit away from their target.",
       "gotchas": "The item number is drawn with a centring offset based on the text width only; multi-digit numbers are not verified to stay inside the circle.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::draw_datum_tag": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:952",
+      "id": "crates/calibr-view/src/raster/drawing.rs:964",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws a datum feature tag with its letter",
@@ -3118,10 +3118,10 @@
       "if_broken": "The datum letter is missing or the leader points away from the feature.",
       "gotchas": "A zero-length anchor-to-box vector is normalised with a tiny floor, so the triangle direction is arbitrary.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::draw_detail_marker": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:840",
+      "id": "crates/calibr-view/src/raster/drawing.rs:852",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws a detail-view circle with its label",
@@ -3132,7 +3132,7 @@
       "if_broken": "The detail circle is missing, too small or in the wrong place.",
       "gotchas": "The pixel radius has a floor of eight times the UI scale, so a very small detail is drawn larger than its model size.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::draw_engineering_dim_label": {
       "id": "crates/calibr-view/src/raster/drawing.rs:462",
@@ -3149,7 +3149,7 @@
       "file_sha16": "ff4480470d79df1f"
     },
     "calibr-view::raster::drawing::draw_engineering_dim_lines": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:370",
+      "id": "crates/calibr-view/src/raster/drawing.rs:373",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws the lines of one dimension annotation",
@@ -3160,10 +3160,10 @@
       "if_broken": "Dimension lines are missing, point the wrong way or cross the label.",
       "gotchas": "Not verified beyond the leader branch.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::draw_gdt_frame": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:877",
+      "id": "crates/calibr-view/src/raster/drawing.rs:889",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws a geometric tolerance (GD&T) feature control frame",
@@ -3174,10 +3174,10 @@
       "if_broken": "The tolerance frame is missing, mis-sized or cells overlap.",
       "gotchas": "Cell widths are based on the bitmap text width only, so non-ASCII symbols are not verified to fit.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::draw_iso_title_block": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:538",
+      "id": "crates/calibr-view/src/raster/drawing.rs:550",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws the ISO title block in the bottom-right corner of the sheet",
@@ -3188,10 +3188,10 @@
       "if_broken": "The title block is clipped, overlaps the views or shows the wrong fields.",
       "gotchas": "The scale floor of 0.5 can push the block past a very small sheet, and this was not verified.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::draw_section_marker": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:794",
+      "id": "crates/calibr-view/src/raster/drawing.rs:806",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws a section-cut marker with arrows and labels",
@@ -3202,10 +3202,10 @@
       "if_broken": "The cut line or arrow points the wrong way, or the letter is missing.",
       "gotchas": "A zero-length view direction is normalised with a tiny floor, so the arrow direction is arbitrary rather than rejected.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::draw_sheet_bom_table": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:1043",
+      "id": "crates/calibr-view/src/raster/drawing.rs:1055",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: draws the bill of materials table on the sheet",
@@ -3216,10 +3216,10 @@
       "if_broken": "Rows are missing from the table or the table overlaps the views.",
       "gotchas": "Rows beyond the space that fits are dropped silently, with no truncation note on the sheet.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::linear_dim_endpoints": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:520",
+      "id": "crates/calibr-view/src/raster/drawing.rs:532",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: offsets a linear dimension line to its placement point",
@@ -3230,21 +3230,7 @@
       "if_broken": "Dimension lines sit at the wrong distance or do not line up with the measured points.",
       "gotchas": "Segments shorter than two pixels are dropped silently, so the label is also skipped.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "ff4480470d79df1f"
-    },
-    "calibr-view::raster::drawing::render_drawing_sheet_frame": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:35",
-      "layer": 5,
-      "file": "crates/calibr-view/src/raster/drawing.rs",
-      "character": "entry: paints one engineering drawing sheet into a raster frame",
-      "what": "Builds a white-paper framebuffer, then fits a sheet of the labelled aspect ratio into the window with margins that scale with the UI scale. It draws the views, dimension and annotation helpers, and the title block and BOM table. Colours are fixed: ink, hidden, centre-line, dimension and subtle.",
-      "why": "Produces the sheet-style PNG output for drawings separate from the 3D view.",
-      "ux": "The whole drawing sheet as seen in the rendered image.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "The drawing sheet is missing, mis-sized or drawn over the wrong area.",
-      "gotchas": "The fitting uses the labelled sheet ratio, so an unknown label falls back to ISO A (see sheet_aspect_ratio).",
-      "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::drawing::render_drawing_view": {
       "id": "crates/calibr-view/src/raster/drawing.rs:227",
@@ -3261,7 +3247,7 @@
       "file_sha16": "ff4480470d79df1f"
     },
     "calibr-view::raster::drawing::sheet_aspect_ratio": {
-      "id": "crates/calibr-view/src/raster/drawing.rs:15",
+      "id": "crates/calibr-view/src/raster/drawing.rs:14",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/drawing.rs",
       "character": "helper: width over height for a drawing sheet size",
@@ -3272,10 +3258,10 @@
       "if_broken": "The drawing is the wrong shape, or unknown sheet sizes silently use ISO A.",
       "gotchas": "Unknown labels, such as ANSI E or a typo, silently use the ISO A ratio with no warning.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "ff4480470d79df1f"
+      "file_sha16": "79b357726552a712"
     },
     "calibr-view::raster::framebuffer::FrameBuffer::blend_pixel": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:273",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:345",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: alpha-blends one colour into one pixel",
@@ -3286,7 +3272,7 @@
       "if_broken": "Lines and fills show wrong colours or leave holes.",
       "gotchas": "The stored alpha is always set to one, so a semi-transparent layer cannot be kept under a later write.",
       "cases": "Resolved callers: 11.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::FrameBuffer::downsample": {
       "id": "crates/calibr-view/src/raster/framebuffer.rs:371",
@@ -3331,7 +3317,7 @@
       "file_sha16": "a38ba6fb52344cce"
     },
     "calibr-view::raster::framebuffer::FrameBuffer::write_opaque_pixel": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:290",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:362",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: writes one opaque pixel and its depth",
@@ -3342,10 +3328,10 @@
       "if_broken": "Surfaces show the wrong colour or the wrong layer order.",
       "gotchas": "No depth comparison is made here, so a caller that skips its own test overwrites nearer pixels.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::RenderConfig::default": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:32",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:35",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: default render size and quality settings",
@@ -3356,10 +3342,10 @@
       "if_broken": "Renders with no explicit settings come out at the wrong size.",
       "gotchas": "Resolved callers: 0 in calls.csv.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::RenderConfig::effective_dpi_scale": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:58",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:61",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: picks the DPI scale used for drawing",
@@ -3370,10 +3356,10 @@
       "if_broken": "Lines and labels are too small or too large for the image.",
       "gotchas": "A bad configured value is replaced by a size-based guess instead of an error.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::RenderConfig::validate": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:44",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:47",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: checks a render config before a render starts",
@@ -3384,10 +3370,10 @@
       "if_broken": "Invalid sizes reach the rasteriser, or valid ones are rejected.",
       "gotchas": "Resolved callers: 0 in calls.csv. The DPI scale is not checked here.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::RenderedFrame::encode_png": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:82",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:85",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: encodes a rendered RGBA frame as PNG bytes",
@@ -3398,10 +3384,10 @@
       "if_broken": "Images fail to save or come out as garbage.",
       "gotchas": "The initial capacity is a rough guess and is not a size limit.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::RenderedFrame::ssim": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:120",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:123",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: structural similarity score between two renders",
@@ -3412,10 +3398,10 @@
       "if_broken": "Comparisons report the wrong similarity.",
       "gotchas": "Resolved callers: 0 in calls.csv. Frames smaller than the eight-pixel window use a smaller window.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::clamp_inclusive_pixel_bounds": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:207",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:210",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: clamps a floating-point pixel span to an inclusive integer range",
@@ -3426,10 +3412,10 @@
       "if_broken": "Shapes are clipped too early, too late, or drawn outside the frame.",
       "gotchas": "A span that is partly outside is clipped rather than dropped, so a shape at the edge is drawn up to the edge.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::default_dpi_scale": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:12",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:15",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: serde default for the DPI scale of a render",
@@ -3440,10 +3426,10 @@
       "if_broken": "Not applicable; it only supplies a default value.",
       "gotchas": "Resolved callers: 0 in calls.csv. Possibly used only through a serde attribute, which is not verified.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "a38ba6fb52344cce"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::framebuffer::rgba_to_luminance": {
-      "id": "crates/calibr-view/src/raster/framebuffer.rs:197",
+      "id": "crates/calibr-view/src/raster/framebuffer.rs:200",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/framebuffer.rs",
       "character": "helper: converts RGBA bytes to luminance values",
@@ -3454,38 +3440,10 @@
       "if_broken": "Similarity scores drift from the intended brightness.",
       "gotchas": "Alpha is ignored, so transparent pixels count as their colour.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "a38ba6fb52344cce"
-    },
-    "calibr-view::raster::mesh::apply_diff_highlight": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:1080",
-      "layer": 5,
-      "file": "crates/calibr-view/src/raster/mesh.rs",
-      "character": "helper: highlights added or removed surfaces in a diff view",
-      "what": "Returns the colour unchanged for no highlight. Otherwise it mixes a fixed green or red tint into the colour, in linear light, at 65 percent strength.",
-      "why": "Draws attention to diff highlights separate from the tag tint.",
-      "ux": "Shows as a stronger green or red colour on highlighted faces.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "Highlights are not visible, or they cover the rest of the body.",
-      "gotchas": "The tint colours are fixed here rather than taken from the theme palette, so they do not follow the light or dark theme.",
-      "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
-    },
-    "calibr-view::raster::mesh::apply_diff_tint": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:1069",
-      "layer": 5,
-      "file": "crates/calibr-view/src/raster/mesh.rs",
-      "character": "helper: tints a surface colour for added, removed or modified faces",
-      "what": "Returns the colour unchanged for unchanged faces. Otherwise it mixes the matching palette tint into the colour, in linear light, at 48 percent strength.",
-      "why": "Shows which faces changed between two model revisions.",
-      "ux": "Shows as green, red or amber tinting on changed faces.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "Changed faces are not highlighted, or unchanged faces are tinted.",
-      "gotchas": "A diff tag with no palette entry would fall to the palette default, which is not verified.",
-      "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "c7fb06ed059c8ef2"
     },
     "calibr-view::raster::mesh::body_is_translucent": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:265",
+      "id": "crates/calibr-view/src/raster/mesh.rs:395",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: decides whether a body needs the translucent pass",
@@ -3496,10 +3454,10 @@
       "if_broken": "Glass-like bodies look solid, or opaque bodies are drawn in the wrong pass.",
       "gotchas": "Diff-removed bodies are always translucent even when opaque, so they can sort later than expected.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::clip_tri_near_plane_into": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:420",
+      "id": "crates/calibr-view/src/raster/mesh.rs:540",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: clips one triangle against the near plane",
@@ -3510,24 +3468,10 @@
       "if_broken": "Geometry near the camera flips or disappears.",
       "gotchas": "Output buffers are cleared on entry, so callers must not expect previous contents to survive.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "58aa745b93b7cfbe"
-    },
-    "calibr-view::raster::mesh::compute_vertex_curvature_proxy": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:283",
-      "layer": 5,
-      "file": "crates/calibr-view/src/raster/mesh.rs",
-      "character": "helper: estimates per-triangle curvature for the curvature shading mode",
-      "what": "Averages the face normals onto each welded vertex, normalising each average, with a default of straight up for vertices with no faces. It then compares the normals of each triangle's vertices and stores a per-triangle curvature value. The exact formula after the first loop is not verified.",
-      "why": "Gives the curvature colour map a per-vertex signal without a separate mesh pass.",
-      "ux": "Shows as the curvature colour map on bodies.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "The curvature colours are flat or wrong.",
-      "gotchas": "Vertices with no faces get the straight-up normal, which can show as a false curvature band at mesh edges.",
-      "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::curvature_ramp_srgb": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:1106",
+      "id": "crates/calibr-view/src/raster/mesh.rs:1172",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: colour ramp for the curvature shading mode",
@@ -3538,10 +3482,10 @@
       "if_broken": "The curvature colours are wrong or do not match the legend.",
       "gotchas": "The ramp is fixed in code and not tied to the theme or any legend.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::edge_fn_2d": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:1291",
+      "id": "crates/calibr-view/src/raster/mesh.rs:1358",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: signed edge function for triangle coverage",
@@ -3552,10 +3496,10 @@
       "if_broken": "Triangles are filled on the wrong side or leave gaps.",
       "gotchas": "Winding order is not normalised here, so the caller must handle the sign for each triangle.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::lerp_clip_vert": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:507",
+      "id": "crates/calibr-view/src/raster/mesh.rs:627",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: interpolates two clip vertices at a fraction",
@@ -3566,10 +3510,10 @@
       "if_broken": "Shading seams or streaks appear on triangles cut by the near plane.",
       "gotchas": "The normal falls back to the first vertex's normal when the blend is degenerate, which is a silent choice.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::mix_rgb": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:1091",
+      "id": "crates/calibr-view/src/raster/mesh.rs:1157",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: linear blend of two RGB colours",
@@ -3580,10 +3524,10 @@
       "if_broken": "Tints are too strong or too weak.",
       "gotchas": "The blend is done on whatever space the caller passes, so callers must pass linear values.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::point_in_segments_even_odd": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:1276",
+      "id": "crates/calibr-view/src/raster/mesh.rs:1343",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: even-odd point-in-outline test",
@@ -3594,7 +3538,7 @@
       "if_broken": "Caps are filled in holes or miss parts of the outline.",
       "gotchas": "A horizontal segment is excluded by the crossing condition, which is the usual rule and is correct for this test.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::rasterize_body_triangles": {
       "id": "crates/calibr-view/src/raster/mesh.rs:328",
@@ -3611,7 +3555,7 @@
       "file_sha16": "58aa745b93b7cfbe"
     },
     "calibr-view::raster::mesh::rasterize_clipped_overlay_tris": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:819",
+      "id": "crates/calibr-view/src/raster/mesh.rs:931",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: rasterises near-clipped overlay triangles with shading",
@@ -3622,7 +3566,7 @@
       "if_broken": "Overlay surfaces show gaps or wrong lighting.",
       "gotchas": "Same unguarded division by w as the main triangle path.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::mesh::rasterize_overlay_meshes": {
       "id": "crates/calibr-view/src/raster/mesh.rs:721",
@@ -3709,7 +3653,7 @@
       "file_sha16": "58aa745b93b7cfbe"
     },
     "calibr-view::raster::mesh::smoothstep_f32": {
-      "id": "crates/calibr-view/src/raster/mesh.rs:1101",
+      "id": "crates/calibr-view/src/raster/mesh.rs:1167",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/mesh.rs",
       "character": "helper: smooth step between two edges",
@@ -3720,10 +3664,10 @@
       "if_broken": "Stripe edges look hard or flat.",
       "gotchas": "An equal pair of edges divides by zero and produces a non-finite value, which is not guarded here.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "58aa745b93b7cfbe"
+      "file_sha16": "dfa6aac729d6c992"
     },
     "calibr-view::raster::overlays::bitmap_text_width": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1139",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1341",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: width in pixels of a text string in the built-in mono font",
@@ -3734,10 +3678,10 @@
       "if_broken": "Labels are off-centre or overflow their boxes.",
       "gotchas": "The width comes from the mono text measurer, so proportional glyphs are not measured exactly.",
       "cases": "Resolved callers: 7.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::clip_segment_to_rect": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1471",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1674",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: clips a 2D segment to a rectangle",
@@ -3748,10 +3692,10 @@
       "if_broken": "Lines run off the viewport or are cut short.",
       "gotchas": "A parallel edge outside its boundary is handled by the parallel branch, which was not fully verified.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::count_ray_crossings_2d_f32": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:893",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1093",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: counts ray crossings for one ring",
@@ -3762,7 +3706,7 @@
       "if_broken": "Every filled overlay shape is wrong.",
       "gotchas": "This is the same algorithm as the CPU mesh even-odd helper, kept as a separate copy.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_3d_clipped_edge": {
       "id": "crates/calibr-view/src/raster/overlays.rs:430",
@@ -3779,7 +3723,7 @@
       "file_sha16": "7a3a95257c75c941"
     },
     "calibr-view::raster::overlays::draw_arrowhead": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1581",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1784",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: draws a filled arrowhead at a tip",
@@ -3790,10 +3734,10 @@
       "if_broken": "Arrowheads are missing, the wrong size or point backwards.",
       "gotchas": "A degenerate direction is dropped silently, so the arrow simply does not appear.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_badge": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:953",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1153",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: draws a constraint or status badge circle",
@@ -3804,10 +3748,10 @@
       "if_broken": "Badges are the wrong size or colour.",
       "gotchas": "The kind parameter is unused, so every badge looks the same regardless of its kind.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_bitmap_text": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1225",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1427",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: draws a text string in the built-in mono font",
@@ -3818,7 +3762,7 @@
       "if_broken": "Labels are missing or the wrong size.",
       "gotchas": "The legacy scale mapping is applied here, so callers using the new font size must not apply it again.",
       "cases": "Resolved callers: 12.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_body_edges": {
       "id": "crates/calibr-view/src/raster/overlays.rs:273",
@@ -3849,7 +3793,7 @@
       "file_sha16": "7a3a95257c75c941"
     },
     "calibr-view::raster::overlays::draw_callout_pill_text": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1145",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1347",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: draws one callout pill with its text",
@@ -3860,10 +3804,10 @@
       "if_broken": "Labels are unreadable or the pill is the wrong size.",
       "gotchas": "The pill is always drawn even when its text is clipped by the viewport edge.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_chain_line": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1515",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1718",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: draws a dash-dot style chain line between two points",
@@ -3874,7 +3818,7 @@
       "if_broken": "Centre lines are solid, missing or the wrong pattern.",
       "gotchas": "Very short segments are dropped silently, so tiny section marks do not appear.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_corner_triad_scaled": {
       "id": "crates/calibr-view/src/raster/overlays.rs:138",
@@ -3891,7 +3835,7 @@
       "file_sha16": "7a3a95257c75c941"
     },
     "calibr-view::raster::overlays::draw_orlo_text_px": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1235",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1437",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: rasterises mono text pixels with alpha blending",
@@ -3902,10 +3846,10 @@
       "if_broken": "Text is missing, too faint or in the wrong place.",
       "gotchas": "Pixels outside the buffer are skipped without any clipping of the glyph bounds.",
       "cases": "Resolved callers: 4.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_overlay_circle": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:912",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1112",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: draws an anti-aliased circle, filled or as a ring",
@@ -3916,10 +3860,10 @@
       "if_broken": "Markers are jagged, too small, or the wrong fill.",
       "gotchas": "Radius and width are both in logical pixels but are scaled by the supersample factor here, so callers must not pre-scale them.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_overlay_polygon": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:829",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1029",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: fills an overlay polygon with optional holes",
@@ -3930,10 +3874,10 @@
       "if_broken": "Filled regions have holes, leak outside their outline or are missing.",
       "gotchas": "The bounding box uses all rings, so a large hole can make the scan area bigger than the visible outline.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_overlay_scene": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:655",
+      "id": "crates/calibr-view/src/raster/overlays.rs:855",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "entry: draws every overlay primitive for one frame",
@@ -3944,10 +3888,10 @@
       "if_broken": "Overlays are missing or drawn in the wrong order.",
       "gotchas": "Callout index is advanced inside the loop, so the order of callouts depends on primitive order in the overlay.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_rounded_pill_px": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1171",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1373",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: draws an anti-aliased rounded rectangle with a border",
@@ -3958,7 +3902,7 @@
       "if_broken": "Pills look square, clipped or have uneven borders.",
       "gotchas": "Half-sizes are floored at one pixel, so a degenerate rectangle still draws a small shape.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::draw_scalar_colorbar": {
       "id": "crates/calibr-view/src/raster/overlays.rs:1310",
@@ -3989,7 +3933,7 @@
       "file_sha16": "7a3a95257c75c941"
     },
     "calibr-view::raster::overlays::fill_rect_px": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1259",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1461",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: fills an axis-aligned rectangle in pixels with alpha",
@@ -4000,10 +3944,10 @@
       "if_broken": "Panels and knockouts are the wrong colour or miss their area.",
       "gotchas": "Rectangles that start past the far edge are clamped to zero width rather than rejected, which is silent.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::fill_screen_quad": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1116",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1318",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: fills a four-point screen quad with a flat colour",
@@ -4014,10 +3958,10 @@
       "if_broken": "Cube faces have gaps or leak outside their outline.",
       "gotchas": "Every pixel in the bounding box is tested, which is slow for large quads; the cost was not measured.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::hit_test_viewcube": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1862",
+      "id": "crates/calibr-view/src/raster/overlays.rs:2065",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "entry: viewcube hit test that returns the standard view",
@@ -4028,10 +3972,10 @@
       "if_broken": "Viewcube clicks snap to the wrong view.",
       "gotchas": "Resolved callers: 0 in calls.csv. It may be called from outside the crate, which is not verified.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::hit_test_viewcube_region": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1844",
+      "id": "crates/calibr-view/src/raster/overlays.rs:2047",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "entry: viewcube hit test that returns the full hit detail",
@@ -4042,10 +3986,10 @@
       "if_broken": "Region clicks report nothing or the wrong region.",
       "gotchas": "Errors and misses come through as none with no reason given.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::hit_test_viewcube_with_face": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1650",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1853",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: finds which viewcube face or corner a click hit",
@@ -4056,10 +4000,10 @@
       "if_broken": "Clicks on the cube snap to the wrong view or do nothing.",
       "gotchas": "Whether pixel rounding differs from the drawn cube by a pixel was not verified.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::lerp4": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:506",
+      "id": "crates/calibr-view/src/raster/overlays.rs:706",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: linear blend of two four-component values",
@@ -4070,10 +4014,10 @@
       "if_broken": "Clipped edges end at the wrong place or with the wrong depth.",
       "gotchas": "t is not clamped, so a caller that passes a value outside zero to one extrapolates.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::point_in_convex_quad_2d": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1606",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1809",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: point-in-quad test for a convex four-point shape",
@@ -4084,10 +4028,10 @@
       "if_broken": "Clicks land on the wrong face or miss the cube.",
       "gotchas": "Only correct for convex quads with consistent winding; a concave or self-crossing quad gives an incorrect result, which is not guarded.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::point_in_poly_2d_f32": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:889",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1089",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: odd-even test for a point inside one ring",
@@ -4098,10 +4042,10 @@
       "if_broken": "Quads fill the wrong pixels.",
       "gotchas": "Rings with fewer than three points count as zero crossings, so they are never inside.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::point_in_polygon_even_odd_f32": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:874",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1074",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: even-odd test for a point against an outer ring and holes",
@@ -4112,7 +4056,7 @@
       "if_broken": "Holes are filled, or fills stop short of their outline.",
       "gotchas": "A hole with fewer than three points is ignored silently; the outer ring is counted even when it is too short.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::rasterize_ground_grid": {
       "id": "crates/calibr-view/src/raster/overlays.rs:26",
@@ -4129,7 +4073,7 @@
       "file_sha16": "7a3a95257c75c941"
     },
     "calibr-view::raster::overlays::resolve_callout_pill_rects": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:520",
+      "id": "crates/calibr-view/src/raster/overlays.rs:720",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: lays out the rectangles of callout pills so they do not overlap",
@@ -4140,10 +4084,10 @@
       "if_broken": "Callouts overlap each other or run off the viewport.",
       "gotchas": "The placement method for crowded callouts was not verified, so overlap is not ruled out.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::sanitize_hud_scale": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:130",
+      "id": "crates/calibr-view/src/raster/overlays.rs:322",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: clamps the HUD scale factor",
@@ -4154,10 +4098,10 @@
       "if_broken": "HUD elements are tiny, huge or the wrong scale.",
       "gotchas": "A bad input silently becomes 1.0, which can make HUD elements the wrong size on a high-DPI screen.",
       "cases": "Resolved callers: 7.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::raster::overlays::stroke_rect_px": {
-      "id": "crates/calibr-view/src/raster/overlays.rs:1281",
+      "id": "crates/calibr-view/src/raster/overlays.rs:1483",
       "layer": 5,
       "file": "crates/calibr-view/src/raster/overlays.rs",
       "character": "helper: outlines a rectangle with four anti-aliased lines",
@@ -4168,7 +4112,7 @@
       "if_broken": "Borders are missing or uneven at the corners.",
       "gotchas": "Each side is drawn separately, so the corners can look slightly heavier where two strokes overlap.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "7a3a95257c75c941"
+      "file_sha16": "da1d0c0403e0091c"
     },
     "calibr-view::gpu::pipeline::DynamicVertexBuffer::buffer": {
       "id": "crates/calibr-view/src/gpu/pipeline.rs:251",
@@ -4896,7 +4840,7 @@
       "if_broken": "The axis triad is wrong, hidden, or overlaps.",
       "gotchas": "The triad origin is fixed at 46 scaled pixels from the bottom-left corner, which is not checked against the ViewCube position.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::append_scalar_colorbar_2d": {
       "id": "crates/calibr-view/src/gpu/types.rs:1040",
@@ -4924,7 +4868,7 @@
       "if_broken": "HUD pieces are missing or shown when turned off.",
       "gotchas": "The colour bar is laid out with the ViewCube flag, so it moves when the ViewCube is hidden.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::append_viewcube_2d": {
       "id": "crates/calibr-view/src/gpu/types.rs:901",
@@ -4938,7 +4882,7 @@
       "if_broken": "The cube is missing, has the wrong faces, or does not highlight on hover.",
       "gotchas": "Faces are drawn only when facing exceeds 0.02, so faces nearly edge-on are hidden. The face labels are drawn after the faces; the label code was not read in full.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_overlay_2d_geometry": {
       "id": "crates/calibr-view/src/gpu/types.rs:430",
@@ -4952,7 +4896,7 @@
       "if_broken": "HUD overlays are drawn at the wrong size.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_overlay_2d_geometry_scaled": {
       "id": "crates/calibr-view/src/gpu/types.rs:453",
@@ -4966,7 +4910,7 @@
       "if_broken": "HUD overlays are drawn at the wrong size or position.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 5.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_overlay_2d_geometry_scaled_with_camera": {
       "id": "crates/calibr-view/src/gpu/types.rs:473",
@@ -4980,7 +4924,7 @@
       "if_broken": "The ViewCube or triad does not follow the camera.",
       "gotchas": "The hovered ViewCube comes from the scene, not from an override, so overrides cannot change it.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_overlay_2d_geometry_scaled_with_overrides": {
       "id": "crates/calibr-view/src/gpu/types.rs:496",
@@ -4994,7 +4938,7 @@
       "if_broken": "Dimension lines or callouts are missing or misplaced.",
       "gotchas": "Inside the line arm the stroke width binding shadows the viewport width argument, which is correct but easy to misread. Details of the remaining primitive kinds are not verified.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_scene_overlays_gpu": {
       "id": "crates/calibr-view/src/gpu/types.rs:724",
@@ -5008,7 +4952,7 @@
       "if_broken": "Overlays appear shifted at large coordinates.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_scene_overlays_gpu_with_rte": {
       "id": "crates/calibr-view/src/gpu/types.rs:735",
@@ -5022,7 +4966,7 @@
       "if_broken": "Overlay lines or the HUD are missing or misplaced.",
       "gotchas": "The HUD is always built at DPI scale 1.0, so it does not follow the pipeline's DPI setting unless the caller scales it elsewhere (not verified).",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_section_cap_geometry": {
       "id": "crates/calibr-view/src/gpu/types.rs:256",
@@ -5036,7 +4980,7 @@
       "if_broken": "Section caps are missing.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::build_section_cap_geometry_with_preview": {
       "id": "crates/calibr-view/src/gpu/types.rs:265",
@@ -5050,10 +4994,10 @@
       "if_broken": "Cut faces are missing, mispositioned or outlines are absent.",
       "gotchas": "The function body is long; only the first part was read in full. Bodies with no cut segments are skipped silently.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::chain_directed_segments": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1476",
+      "id": "crates/calibr-view/src/gpu/types.rs:1477",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: joins directed segments into closed loops",
@@ -5064,10 +5008,10 @@
       "if_broken": "Section caps have missing or wrong outlines.",
       "gotchas": "At a vertex with several unused outgoing edges it takes the first one, so the loop can jump onto a different boundary. Edges used by a chain that never closes are consumed and not returned.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::clean_ring_2d": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1665",
+      "id": "crates/calibr-view/src/gpu/types.rs:1666",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: removes bad and repeated points from a ring",
@@ -5078,10 +5022,10 @@
       "if_broken": "Caps get degenerate triangles or wrong insides.",
       "gotchas": "Non-finite points are removed silently.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::ear_clip_polygon_2d": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1934",
+      "id": "crates/calibr-view/src/gpu/types.rs:1935",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: ear clipping triangulation of a simple polygon",
@@ -5092,10 +5036,10 @@
       "if_broken": "The cap has holes, overlaps, or is missing triangles.",
       "gotchas": "The iteration guard stops the loop silently when no ear is found, so the output may cover only part of the polygon. The tail of the function, which adds the last triangle, was not read.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::find_hole_bridge_vertex": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1757",
+      "id": "crates/calibr-view/src/gpu/types.rs:1758",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: finds where a hole's rightmost point connects to the outer polygon",
@@ -5106,10 +5050,10 @@
       "if_broken": "Holes are not merged and are then filled in the cap.",
       "gotchas": "Returns None on no hit, and the caller then skips the hole without a message. The ray tolerance is 1e-12 on every comparison.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::is_in_ccw_cone": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1709",
+      "id": "crates/calibr-view/src/gpu/types.rs:1710",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: tests a direction against a counter-clockwise corner cone",
@@ -5120,10 +5064,10 @@
       "if_broken": "Cap triangulation produces overlaps or holes.",
       "gotchas": "The caller determines the winding; this function assumes counter-clockwise order.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::point_in_ring_2d": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1690",
+      "id": "crates/calibr-view/src/gpu/types.rs:1691",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: even-odd point-in-polygon test",
@@ -5134,10 +5078,10 @@
       "if_broken": "Caps fill the wrong regions.",
       "gotchas": "Points exactly on an edge follow the crossing rule rather than being treated as inside.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::point_in_tri_2d": {
-      "id": "crates/calibr-view/src/gpu/types.rs:2030",
+      "id": "crates/calibr-view/src/gpu/types.rs:2031",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: point inside or on a 2D triangle (gpu types copy)",
@@ -5148,10 +5092,10 @@
       "if_broken": "Ears that should be rejected are clipped, producing overlaps.",
       "gotchas": "A degenerate triangle returns true for every point. This function duplicates the one in the bounding-volume module instead of sharing it.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_bitmap_text": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1214",
+      "id": "crates/calibr-view/src/gpu/types.rs:1215",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: adds bitmap text using the legacy scale",
@@ -5162,10 +5106,10 @@
       "if_broken": "Text is the wrong size.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_line": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1352",
+      "id": "crates/calibr-view/src/gpu/types.rs:1353",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: adds one line-list segment",
@@ -5176,10 +5120,10 @@
       "if_broken": "Thin lines are missing.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_ngon_disc_and_ring": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1396",
+      "id": "crates/calibr-view/src/gpu/types.rs:1397",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: filled disc and outline ring as triangles",
@@ -5190,10 +5134,10 @@
       "if_broken": "The halo is missing or lumpy.",
       "gotchas": "The ring is built from the same radius as the fill, with half the ring width each side.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_orlo_text": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1225",
+      "id": "crates/calibr-view/src/gpu/types.rs:1226",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: adds text as coloured rectangles",
@@ -5204,10 +5148,10 @@
       "if_broken": "Text is missing, clipped, or too faint.",
       "gotchas": "Text is many small rectangles, which costs vertices for long labels.",
       "cases": "Resolved callers: 4.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_quad_outline": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1288",
+      "id": "crates/calibr-view/src/gpu/types.rs:1289",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: rectangle outline made of four stroke quads",
@@ -5218,10 +5162,10 @@
       "if_broken": "Card borders are missing.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_rect_quad": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1365",
+      "id": "crates/calibr-view/src/gpu/types.rs:1366",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: adds a filled rectangle as two triangles",
@@ -5232,10 +5176,10 @@
       "if_broken": "Panels and bars are missing.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 4.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_stroke_quad": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1249",
+      "id": "crates/calibr-view/src/gpu/types.rs:1250",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: thick line as two triangles",
@@ -5246,10 +5190,10 @@
       "if_broken": "Lines are missing or the wrong thickness.",
       "gotchas": "Widths are clamped to at least half a pixel on each side.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::push_2d_styled_segment": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1304",
+      "id": "crates/calibr-view/src/gpu/types.rs:1305",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: adds a styled line segment (solid, dashed, thin or thick)",
@@ -5260,10 +5204,10 @@
       "if_broken": "Lines look wrong or dashes restart at every corner.",
       "gotchas": "Very long dashed segments are drawn solid rather than dashed. Non-finite or non-positive widths become 1.0.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::quantize_pt3": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1466",
+      "id": "crates/calibr-view/src/gpu/types.rs:1467",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: rounds a 3D point to a grid key",
@@ -5274,10 +5218,10 @@
       "if_broken": "Loops do not close, or distinct points merge.",
       "gotchas": "Points closer than one millionth of a unit share a key. Very large values saturate in the cast.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::resolve_cone_vertex": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1735",
+      "id": "crates/calibr-view/src/gpu/types.rs:1736",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: picks the corner that a hole bridge should attach to",
@@ -5288,10 +5232,10 @@
       "if_broken": "A hole bridge attaches to an invalid corner and the triangulation fails.",
       "gotchas": "Falls back silently to the candidate corner when no cone matches.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::resolve_gpu_callout_positions": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1520",
+      "id": "crates/calibr-view/src/gpu/types.rs:1521",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: places dimension callout pills without overlap",
@@ -5302,7 +5246,7 @@
       "if_broken": "Labels overlap, leave the viewport, or sit on the header.",
       "gotchas": "Callouts with empty labels or a zero-size viewport keep their original position without a pill. The overlap resolution was only partly read.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::sanitize_dpi_scale": {
       "id": "crates/calibr-view/src/gpu/types.rs:441",
@@ -5316,10 +5260,10 @@
       "if_broken": "HUD elements are huge or invisible on unusual displays.",
       "gotchas": "Values outside the clamp range are changed silently.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::signed_area2_2d": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1651",
+      "id": "crates/calibr-view/src/gpu/types.rs:1652",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "helper: twice the signed area of a 2D polygon",
@@ -5330,10 +5274,10 @@
       "if_broken": "Caps are filled with the wrong winding.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::types::triangulate_polygon_with_holes_2d": {
-      "id": "crates/calibr-view/src/gpu/types.rs:1858",
+      "id": "crates/calibr-view/src/gpu/types.rs:1859",
       "layer": 6,
       "file": "crates/calibr-view/src/gpu/types.rs",
       "character": "builder: triangles for a section cap polygon with holes",
@@ -5344,7 +5288,7 @@
       "if_broken": "Holes are filled or the cap has missing triangles.",
       "gotchas": "A hole that is not inside the outer ring, or whose bridge cannot be found, is skipped silently and its area is filled. Nested holes are not checked specially. An outer ring with zero area returns no triangles.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "bfcf5e4238f6446c"
+      "file_sha16": "04b4e129b52e6436"
     },
     "calibr-view::gpu::pathtrace_compute::ComputeTilePlan::tile_rect": {
       "id": "crates/calibr-view/src/gpu/pathtrace_compute.rs:69",
@@ -6159,7 +6103,7 @@
       "file_sha16": "93041d3b7c1e1660"
     },
     "calibr-view::pbr::PbrBsdfParams::default": {
-      "id": "crates/calibr-view/src/pbr.rs:398",
+      "id": "crates/calibr-view/src/pbr.rs:434",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "default: standard BRDF parameters",
@@ -6170,10 +6114,10 @@
       "if_broken": "Surfaces default to the wrong material.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::aces_tonemap": {
-      "id": "crates/calibr-view/src/pbr.rs:742",
+      "id": "crates/calibr-view/src/pbr.rs:860",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: ACES tone map for an RGB colour",
@@ -6184,10 +6128,10 @@
       "if_broken": "Colours shift when highlights clip.",
       "gotchas": "Channels are treated independently, so saturated colours can shift hue at high intensity.",
       "cases": "Resolved callers: 5.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::aces_tonemap_channel": {
-      "id": "crates/calibr-view/src/pbr.rs:721",
+      "id": "crates/calibr-view/src/pbr.rs:839",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: ACES filmic tone map for one channel",
@@ -6198,10 +6142,10 @@
       "if_broken": "Highlights clip or the image looks flat.",
       "gotchas": "Non-finite input becomes black rather than white.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::apply_screen_space_ao": {
-      "id": "crates/calibr-view/src/pbr.rs:795",
+      "id": "crates/calibr-view/src/pbr.rs:913",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "pass: screen-space ambient occlusion on a colour buffer",
@@ -6212,10 +6156,10 @@
       "if_broken": "Creases look flat or get dark halos.",
       "gotchas": "Strength is clamped to 0 to 1 and a non-finite value turns the pass off silently. Small frames are skipped without a message.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::cross3_f32": {
-      "id": "crates/calibr-view/src/pbr.rs:360",
+      "id": "crates/calibr-view/src/pbr.rs:396",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: cross product of 32-bit 3-vectors",
@@ -6226,10 +6170,10 @@
       "if_broken": "Tangent frames are wrong.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::dielectric_f0_scalar": {
-      "id": "crates/calibr-view/src/pbr.rs:412",
+      "id": "crates/calibr-view/src/pbr.rs:448",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: reflectance at normal incidence for a dielectric (single value)",
@@ -6240,10 +6184,10 @@
       "if_broken": "Non-metal surfaces are too shiny or too matte.",
       "gotchas": "Invalid indices silently become 1.5.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::dot3_f32": {
-      "id": "crates/calibr-view/src/pbr.rs:48",
+      "id": "crates/calibr-view/src/pbr.rs:50",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: dot product of 32-bit 3-vectors",
@@ -6254,10 +6198,10 @@
       "if_broken": "Lighting is wrong.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 6.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::env_panels": {
-      "id": "crates/calibr-view/src/pbr.rs:121",
+      "id": "crates/calibr-view/src/pbr.rs:123",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "table: bright panel directions and radiances for each environment",
@@ -6268,10 +6212,10 @@
       "if_broken": "Highlights on glossy surfaces are missing or in the wrong place.",
       "gotchas": "Fixed literals; the lab environment is not shown in the read part.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::eval_cook_torrance_brdf": {
-      "id": "crates/calibr-view/src/pbr.rs:499",
+      "id": "crates/calibr-view/src/pbr.rs:535",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "shading: Cook-Torrance BRDF with metallic and roughness only",
@@ -6282,7 +6226,7 @@
       "if_broken": "Surfaces get the wrong response to lights.",
       "gotchas": "Other material fields take their defaults, so clearcoat and transmission are off.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::eval_cook_torrance_brdf_ext": {
       "id": "crates/calibr-view/src/pbr.rs:524",
@@ -6299,7 +6243,7 @@
       "file_sha16": "c83a5a4e22e34ef6"
     },
     "calibr-view::pbr::eval_cook_torrance_pbr": {
-      "id": "crates/calibr-view/src/pbr.rs:593",
+      "id": "crates/calibr-view/src/pbr.rs:685",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "shading: PBR surface colour with lights and environment (simple form)",
@@ -6310,7 +6254,7 @@
       "if_broken": "Nothing in the index calls it.",
       "gotchas": "Resolved callers: 0 in calls.csv, so this entry point is unused in the index. Not verified whether another crate uses it.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::eval_cook_torrance_pbr_ext": {
       "id": "crates/calibr-view/src/pbr.rs:626",
@@ -6355,7 +6299,7 @@
       "file_sha16": "c83a5a4e22e34ef6"
     },
     "calibr-view::pbr::ggx_aniso_alphas": {
-      "id": "crates/calibr-view/src/pbr.rs:423",
+      "id": "crates/calibr-view/src/pbr.rs:459",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: directional alphas for anisotropic GGX (single-precision copy)",
@@ -6366,10 +6310,10 @@
       "if_broken": "Brushed highlights are wrong.",
       "gotchas": "This duplicates the path tracer's version with different floors (0.0016 for alpha, 0.01 before the square root for the aspect term, and roughness floored at 0.04 rather than 0.02). Two copies of the same formula can drift apart.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::ggx_aniso_distribution": {
-      "id": "crates/calibr-view/src/pbr.rs:446",
+      "id": "crates/calibr-view/src/pbr.rs:482",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: anisotropic GGX normal distribution",
@@ -6380,10 +6324,10 @@
       "if_broken": "Brushed highlights are the wrong shape.",
       "gotchas": "Alphas are floored at 1e-6 in the squared term.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::ggx_distribution": {
-      "id": "crates/calibr-view/src/pbr.rs:328",
+      "id": "crates/calibr-view/src/pbr.rs:364",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: GGX normal distribution",
@@ -6394,10 +6338,10 @@
       "if_broken": "Highlights are too large, too small, or missing.",
       "gotchas": "Roughness is floored at 0.04, which keeps the highlight from becoming a point.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::ground_plane_shadow_attenuation": {
-      "id": "crates/calibr-view/src/pbr.rs:756",
+      "id": "crates/calibr-view/src/pbr.rs:874",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: soft contact shadow on the ground plane",
@@ -6408,10 +6352,10 @@
       "if_broken": "The part floats, or the shadow is harsh or missing.",
       "gotchas": "Only one footprint box is used, so shadows of irregular parts are approximated. The clamp keeps the shadow from going fully black.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::normalize3_f32": {
-      "id": "crates/calibr-view/src/pbr.rs:38",
+      "id": "crates/calibr-view/src/pbr.rs:40",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: unit vector in 32-bit floats",
@@ -6422,10 +6366,10 @@
       "if_broken": "Shading directions are wrong near zero length.",
       "gotchas": "A zero vector silently becomes up rather than reporting an error.",
       "cases": "Resolved callers: 8.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::orthonormal_basis_u_f32": {
-      "id": "crates/calibr-view/src/pbr.rs:369",
+      "id": "crates/calibr-view/src/pbr.rs:405",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: first tangent vector perpendicular to a normal",
@@ -6436,10 +6380,10 @@
       "if_broken": "Anisotropic highlights rotate wrongly.",
       "gotchas": "The result is not checked for zero length beyond the normalization fallback.",
       "cases": "Resolved callers: 2.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::reflect_f32": {
-      "id": "crates/calibr-view/src/pbr.rs:53",
+      "id": "crates/calibr-view/src/pbr.rs:55",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: mirror reflection of a direction about a normal",
@@ -6450,10 +6394,10 @@
       "if_broken": "Reflections on the PBR path point the wrong way.",
       "gotchas": "Normalizes the result, so a zero reflection falls back to up.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::sample_hdri_irradiance": {
-      "id": "crates/calibr-view/src/pbr.rs:218",
+      "id": "crates/calibr-view/src/pbr.rs:220",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: diffuse environment light for a normal direction",
@@ -6464,7 +6408,7 @@
       "if_broken": "Diffuse surfaces look flat or the wrong colour.",
       "gotchas": "Output is clamped at zero, which hides negative lobes. Coefficients are fixed literals.",
       "cases": "Resolved callers: 3.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::sample_hdri_specular": {
       "id": "crates/calibr-view/src/pbr.rs:253",
@@ -6481,7 +6425,7 @@
       "file_sha16": "c83a5a4e22e34ef6"
     },
     "calibr-view::pbr::sh_coeffs_for_env": {
-      "id": "crates/calibr-view/src/pbr.rs:63",
+      "id": "crates/calibr-view/src/pbr.rs:65",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "table: nine spherical harmonic coefficients for each environment",
@@ -6492,10 +6436,10 @@
       "if_broken": "Ambient light and shading on the PBR view look wrong for the chosen environment.",
       "gotchas": "The coefficients are fixed literals, not derived from an image. Their provenance was not verified.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::smith_geometry_aniso": {
-      "id": "crates/calibr-view/src/pbr.rs:480",
+      "id": "crates/calibr-view/src/pbr.rs:516",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: anisotropic Smith masking and shadowing",
@@ -6506,10 +6450,10 @@
       "if_broken": "Brushed highlights are too bright or dark.",
       "gotchas": "Uses one over (one plus the sum), which differs in form from the isotropic Smith helper.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::smith_geometry_ggx": {
-      "id": "crates/calibr-view/src/pbr.rs:345",
+      "id": "crates/calibr-view/src/pbr.rs:381",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: Smith-GGX shadowing and masking for the isotropic BRDF",
@@ -6520,10 +6464,10 @@
       "if_broken": "Highlights are too strong at grazing angles.",
       "gotchas": "The denominator is floored at 1e-6 for each term.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     },
     "calibr-view::pbr::smith_lambda_aniso": {
-      "id": "crates/calibr-view/src/pbr.rs:463",
+      "id": "crates/calibr-view/src/pbr.rs:499",
       "layer": 7,
       "file": "crates/calibr-view/src/pbr.rs",
       "character": "helper: anisotropic Smith lambda for one direction",
@@ -6534,7 +6478,7 @@
       "if_broken": "Brushed highlights are too bright or dark at grazing angles.",
       "gotchas": "None seen.",
       "cases": "Resolved callers: 1.",
-      "file_sha16": "c83a5a4e22e34ef6"
+      "file_sha16": "fd5d9a9bdce425a2"
     }
   }
 }

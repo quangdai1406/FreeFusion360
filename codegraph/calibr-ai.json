@@ -223,7 +223,7 @@
       "file_sha16": "0b7839d5cdeb6703"
     },
     "calibr-ai::diff::clean_zero": {
-      "id": "crates/calibr-ai/src/diff.rs:389",
+      "id": "crates/calibr-ai/src/diff.rs:416",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "helper: converts negative zero to positive zero",
@@ -234,7 +234,7 @@
       "if_broken": "A zero delta could appear as a negative zero.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 2 (see calls.csv): diff::diff_evaluations, diff::diff_bodies.",
-      "file_sha16": "66ece4795c4bb9fe"
+      "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::diff_bodies": {
       "id": "crates/calibr-ai/src/diff.rs:316",
@@ -251,7 +251,7 @@
       "file_sha16": "66ece4795c4bb9fe"
     },
     "calibr-ai::diff::diff_documents": {
-      "id": "crates/calibr-ai/src/diff.rs:110",
+      "id": "crates/calibr-ai/src/diff.rs:116",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "public entry: evaluates two CST revisions and diffs them",
@@ -262,7 +262,7 @@
       "if_broken": "Revision comparisons would show wrong or missing volume and mass deltas.",
       "gotchas": "Both documents are fully evaluated on every call, so the cost is two complete model evaluations.",
       "cases": "Resolved callers: 3 (see calls.csv): diff::preview_patch_diff, ai_gates::visual_git_diff_bracket_revisions, calibr-app::state::analysis::StudioState::open_cst_diff_inspector.",
-      "file_sha16": "66ece4795c4bb9fe"
+      "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::diff_evaluations": {
       "id": "crates/calibr-ai/src/diff.rs:126",
@@ -279,7 +279,7 @@
       "file_sha16": "66ece4795c4bb9fe"
     },
     "calibr-ai::diff::diff_features": {
-      "id": "crates/calibr-ai/src/diff.rs:265",
+      "id": "crates/calibr-ai/src/diff.rs:274",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "helper: feature-tree diff by stable feature id",
@@ -290,10 +290,10 @@
       "if_broken": "Feature changes would be counted wrong in the summary and shown on the wrong rows.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 1 (see calls.csv): diff::diff_evaluations.",
-      "file_sha16": "66ece4795c4bb9fe"
+      "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::diff_params": {
-      "id": "crates/calibr-ai/src/diff.rs:218",
+      "id": "crates/calibr-ai/src/diff.rs:227",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "helper: top-level parameter diff by name",
@@ -304,7 +304,7 @@
       "if_broken": "Parameter changes would be missing or reported on the wrong rows.",
       "gotchas": "Text comparison means two expressions with the same value, such as 10 mm and 10.0 mm, are reported as Modified.",
       "cases": "Resolved callers: 1 (see calls.csv): diff::diff_evaluations.",
-      "file_sha16": "66ece4795c4bb9fe"
+      "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::empty_part_evaluation": {
       "id": "crates/calibr-ai/src/diff.rs:188",
@@ -335,7 +335,7 @@
       "file_sha16": "66ece4795c4bb9fe"
     },
     "calibr-ai::diff::feature_semantically_equal": {
-      "id": "crates/calibr-ai/src/diff.rs:306",
+      "id": "crates/calibr-ai/src/diff.rs:315",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "helper: field-by-field equality of two feature declarations",
@@ -346,10 +346,10 @@
       "if_broken": "A real feature edit could be reported as unchanged, or an unchanged feature as modified.",
       "gotchas": "Compares the raw params map, so a change in spelling of an expression counts as modified even when the value is the same.",
       "cases": "Resolved callers: 1 (see calls.csv): diff::diff_features.",
-      "file_sha16": "66ece4795c4bb9fe"
+      "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::preview_patch_diff": {
-      "id": "crates/calibr-ai/src/diff.rs:207",
+      "id": "crates/calibr-ai/src/diff.rs:216",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "public entry: diff a CstPatch without changing the document",
@@ -360,10 +360,10 @@
       "if_broken": "Dry runs would report a diff that does not match what a commit would do.",
       "gotchas": "Any apply error from the clone is returned. The discarded inverse patch means this function cannot be used to undo anything.",
       "cases": "Resolved callers: 6 (see calls.csv): diff::tests::preview_patch_diff_leaves_source_document_untouched, diff::tests::diff_documents_evaluates_rectangular_circular_and_polygonal_sketches, mcp::McpServer::tool_dry_run_patch, mcp::McpServer::tool_apply_patch, calibr-app::state::copilot::StudioState::copilot_stage_dry_run_patch_with_density, calibr-app::state::copilot::StudioState::copilot_repreview_pending_patch.",
-      "file_sha16": "66ece4795c4bb9fe"
+      "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::profile_source_to_sketch": {
-      "id": "crates/calibr-ai/src/diff.rs:422",
+      "id": "crates/calibr-ai/src/diff.rs:469",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "helper: converts an inline profile source into a Sketch2d",
@@ -374,7 +374,7 @@
       "if_broken": "A valid profile could be rejected, or a hole could be added to the wrong place.",
       "gotchas": "WithHoles recurses on the outer profile and hole geometry is not checked to lie inside the outer boundary (not verified in this function). A Sketch source silently yields None.",
       "cases": "Resolved callers: 1 (see calls.csv): diff::extract_document_sketches.",
-      "file_sha16": "66ece4795c4bb9fe"
+      "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::idf::IdfUnit::as_str": {
       "id": "crates/calibr-ai/src/idf.rs:40",
@@ -881,7 +881,7 @@
       "file_sha16": "31683c33118f72e5"
     },
     "calibr-ai::lsp::LspServer::documents": {
-      "id": "crates/calibr-ai/src/lsp.rs:144",
+      "id": "crates/calibr-ai/src/lsp.rs:150",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public accessor: open document texts",
@@ -892,10 +892,10 @@
       "if_broken": "A host would read stale or missing buffers.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::handle_completion": {
-      "id": "crates/calibr-ai/src/lsp.rs:270",
+      "id": "crates/calibr-ai/src/lsp.rs:276",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "handler: textDocument/completion",
@@ -906,10 +906,10 @@
       "if_broken": "No completions, or completions for the wrong place in the text.",
       "gotchas": "An unknown URI silently returns completions from an empty buffer rather than an error.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::LspServer::handle_message.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::handle_did_change": {
-      "id": "crates/calibr-ai/src/lsp.rs:255",
+      "id": "crates/calibr-ai/src/lsp.rs:261",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "handler: textDocument/didChange",
@@ -920,10 +920,10 @@
       "if_broken": "Diagnostics and hovers would describe text the user no longer has.",
       "gotchas": "Changes are applied in place one at a time, so the changes before a failing one stay in the stored text. The function then returns None silently, and the editor and server copies can diverge. A change for an unknown URI creates an empty document first, which remains even when the change fails.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::LspServer::handle_message.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::handle_did_open": {
-      "id": "crates/calibr-ai/src/lsp.rs:246",
+      "id": "crates/calibr-ai/src/lsp.rs:252",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "handler: textDocument/didOpen",
@@ -934,10 +934,10 @@
       "if_broken": "Opened files would show no errors until they are edited.",
       "gotchas": "An existing entry for the same URI is overwritten without notice.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::LspServer::handle_message.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::handle_document_symbol": {
-      "id": "crates/calibr-ai/src/lsp.rs:301",
+      "id": "crates/calibr-ai/src/lsp.rs:307",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "handler: textDocument/documentSymbol",
@@ -948,10 +948,10 @@
       "if_broken": "The outline would be empty or show stale entries.",
       "gotchas": "An unknown URI is treated as empty text rather than an error.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::LspServer::handle_message.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::handle_hover": {
-      "id": "crates/calibr-ai/src/lsp.rs:285",
+      "id": "crates/calibr-ai/src/lsp.rs:291",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "handler: textDocument/hover",
@@ -962,10 +962,10 @@
       "if_broken": "Hover values would be missing or stale.",
       "gotchas": "An unknown URI is treated as empty text rather than an error.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::LspServer::handle_message.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::handle_message": {
-      "id": "crates/calibr-ai/src/lsp.rs:155",
+      "id": "crates/calibr-ai/src/lsp.rs:161",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public dispatcher: one raw JSON-RPC message in, optional response out",
@@ -976,10 +976,10 @@
       "if_broken": "The editor would get no diagnostics, completions or hovers, or receive wrong responses.",
       "gotchas": "The exit notification returns nothing and does not end anything, so a host that relies on it to stop will not stop. Text sync is declared as full-document (kind 1) in the capabilities, but the didChange handler also accepts ranged changes.",
       "cases": "Resolved callers: 1 (see calls.csv): ai_gates::call_lsp.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::is_shutdown_requested": {
-      "id": "crates/calibr-ai/src/lsp.rs:149",
+      "id": "crates/calibr-ai/src/lsp.rs:155",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public accessor: shutdown flag",
@@ -990,10 +990,10 @@
       "if_broken": "The host could keep serving after shutdown.",
       "gotchas": "The exit notification does not set any flag, so a host must check this flag itself.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::LspServer::new": {
-      "id": "crates/calibr-ai/src/lsp.rs:139",
+      "id": "crates/calibr-ai/src/lsp.rs:145",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public constructor: empty language server state",
@@ -1004,10 +1004,10 @@
       "if_broken": "The server would start with stale state.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 1 (see calls.csv): ai_gates::lsp_live_sync_hover_diagnostics_and_completion.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::apply_content_changes": {
-      "id": "crates/calibr-ai/src/lsp.rs:960",
+      "id": "crates/calibr-ai/src/lsp.rs:966",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: applies a list of LSP content changes to stored text",
@@ -1018,10 +1018,10 @@
       "if_broken": "The stored buffer would differ from the editor buffer.",
       "gotchas": "Earlier changes in the list are kept when a later one fails, so the buffer can be left partly updated.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::LspServer::handle_did_change.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::byte_offset_to_pos": {
-      "id": "crates/calibr-ai/src/lsp.rs:924",
+      "id": "crates/calibr-ai/src/lsp.rs:930",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: byte offset to zero-based line and character",
@@ -1032,10 +1032,10 @@
       "if_broken": "Positions would drift on lines with multi-byte text.",
       "gotchas": "The column is a character count, so it does not match LSP UTF-16 positions for characters outside the Basic Multilingual Plane.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::span_to_line_and_range.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::collect_declared_param_exprs": {
-      "id": "crates/calibr-ai/src/lsp.rs:778",
+      "id": "crates/calibr-ai/src/lsp.rs:784",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: declared parameter names and expressions",
@@ -1046,10 +1046,10 @@
       "if_broken": "Completion would lose parameter names while the document is broken.",
       "gotchas": "The line scan does not understand multi-line text, so only single-line param declarations are found on the fallback path.",
       "cases": "Resolved callers: 2 (see calls.csv): lsp::complete_at, lsp::resolve_best_effort_params.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::complete_at": {
-      "id": "crates/calibr-ai/src/lsp.rs:359",
+      "id": "crates/calibr-ai/src/lsp.rs:365",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public: completion items for the identifier before a position",
@@ -1060,10 +1060,10 @@
       "if_broken": "Completions would be missing or irrelevant.",
       "gotchas": "Parameter names come from collect_declared_param_exprs, which falls back to a line scan when the text does not parse, so it can list names from a broken document.",
       "cases": "Resolved callers: 3 (see calls.csv): lsp::tests::lsp_recognizes_extended_cst_feature_keywords, lsp::LspServer::handle_completion, ai_gates::lsp_live_sync_hover_diagnostics_and_completion.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::diagnose_dag": {
-      "id": "crates/calibr-ai/src/lsp.rs:635",
+      "id": "crates/calibr-ai/src/lsp.rs:641",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: feature dependency graph checks",
@@ -1074,10 +1074,10 @@
       "if_broken": "Feature dependency errors would not be reported.",
       "gotchas": "Only the first error is reported.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnose_document.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::diagnose_document": {
-      "id": "crates/calibr-ai/src/lsp.rs:317",
+      "id": "crates/calibr-ai/src/lsp.rs:323",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public entry: all diagnostics for one CST source text",
@@ -1088,10 +1088,10 @@
       "if_broken": "Errors would be missing from the editor or shown on the wrong line.",
       "gotchas": "Configuration errors are checked only when no parameter failed, so a parameter error hides configuration errors. Every diagnostic is error severity, and the sort key includes the message text.",
       "cases": "Resolved callers: 5 (see calls.csv): lsp::tests::lsp_diagnoses_cycles_and_cst_parse_lines, lsp::tests::lsp_recognizes_extended_cst_feature_keywords, lsp::LspServer::handle_did_open, lsp::LspServer::handle_did_change, ai_gates::lsp_live_sync_hover_diagnostics_and_completion.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::diagnose_features": {
-      "id": "crates/calibr-ai/src/lsp.rs:666",
+      "id": "crates/calibr-ai/src/lsp.rs:672",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: checks each feature declaration",
@@ -1102,10 +1102,10 @@
       "if_broken": "Feature errors would be duplicated, hidden, or placed wrongly.",
       "gotchas": "An unsupported kind that is on the known list is never reported, so the editor does not flag it even though it is not implemented.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnose_document.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::diagnose_parameters": {
-      "id": "crates/calibr-ai/src/lsp.rs:490",
+      "id": "crates/calibr-ai/src/lsp.rs:496",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: parameter checks, dependency order and cycle reporting",
@@ -1116,10 +1116,10 @@
       "if_broken": "Parameter errors would be missing, repeated, or put on the wrong line.",
       "gotchas": "Only one diagnostic is raised for a cycle, on the first name in the cycle. A duplicate declared name keeps only the last declaration in the map.",
       "cases": "Resolved callers: 2 (see calls.csv): lsp::diagnose_document, lsp::resolve_best_effort_params.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::diagnostic_from_parse_error": {
-      "id": "crates/calibr-ai/src/lsp.rs:461",
+      "id": "crates/calibr-ai/src/lsp.rs:467",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: converts a model parse error into one diagnostic",
@@ -1130,10 +1130,10 @@
       "if_broken": "Syntax errors would point at the wrong line.",
       "gotchas": "Any error that is not a CstParse or ExprSyntax error is placed on line 1, whatever construct caused it.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnose_document.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::document_symbols": {
-      "id": "crates/calibr-ai/src/lsp.rs:408",
+      "id": "crates/calibr-ai/src/lsp.rs:414",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public: outline symbols for a CST source text",
@@ -1144,10 +1144,10 @@
       "if_broken": "The outline would be empty or show the wrong entries.",
       "gotchas": "A document with any parse error gets an empty outline, with no error reported. Feature selection ranges use the line above the start, so they are based on the start line only.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::LspServer::handle_document_symbol.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::encode_json": {
-      "id": "crates/calibr-ai/src/lsp.rs:1089",
+      "id": "crates/calibr-ai/src/lsp.rs:1095",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: serializes a JSON value to a string",
@@ -1158,10 +1158,10 @@
       "if_broken": "A response could be lost, replaced by an error with a wrong message.",
       "gotchas": "The fallback escapes double quotes in the error text but not backslashes, so a backslash in that text would make the fallback JSON invalid.",
       "cases": "Resolved callers: 3 (see calls.csv): lsp::LspServer::handle_message, lsp::LspServer::handle_did_open, lsp::LspServer::handle_did_change.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::extract_text_doc_pos": {
-      "id": "crates/calibr-ai/src/lsp.rs:1008",
+      "id": "crates/calibr-ai/src/lsp.rs:1014",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: reads document URI and position from request params",
@@ -1172,10 +1172,10 @@
       "if_broken": "Completion and hover requests would fail with invalid-params errors.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 2 (see calls.csv): lsp::LspServer::handle_completion, lsp::LspServer::handle_hover.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::feature_error_code": {
-      "id": "crates/calibr-ai/src/lsp.rs:1039",
+      "id": "crates/calibr-ai/src/lsp.rs:1045",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: short diagnostic code for a feature error",
@@ -1186,10 +1186,10 @@
       "if_broken": "Feature problems would show the wrong code.",
       "gotchas": "The InvalidParameter arm and the wildcard arm return the same code, so the separate arm does nothing.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnose_features.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::find_param_expr_line": {
-      "id": "crates/calibr-ai/src/lsp.rs:887",
+      "id": "crates/calibr-ai/src/lsp.rs:893",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: finds the line for a parameter expression",
@@ -1200,10 +1200,10 @@
       "if_broken": "Expression errors would point at the wrong parameter line.",
       "gotchas": "Matches on the expression text only, so two parameters with the same expression point at the first one.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnostic_from_parse_error.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::format_clean_float": {
-      "id": "crates/calibr-ai/src/lsp.rs:826",
+      "id": "crates/calibr-ai/src/lsp.rs:832",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: compact display of a float",
@@ -1214,10 +1214,10 @@
       "if_broken": "Hover numbers would show noise such as 0.30000000000000004.",
       "gotchas": "Values with more than nine significant decimals are rounded to nine places.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::format_quantity_hover.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::format_quantity_hover": {
-      "id": "crates/calibr-ai/src/lsp.rs:803",
+      "id": "crates/calibr-ai/src/lsp.rs:809",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: hover text for one resolved parameter",
@@ -1228,10 +1228,10 @@
       "if_broken": "Hover values would show the wrong units or be missing.",
       "gotchas": "For dimensions other than length, angle, mass and dimensionless, the raw SI value is shown with its dimension, which may not be readable.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::hover_at.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::hover_at": {
-      "id": "crates/calibr-ai/src/lsp.rs:399",
+      "id": "crates/calibr-ai/src/lsp.rs:405",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "public: hover text for a parameter identifier",
@@ -1242,10 +1242,10 @@
       "if_broken": "Hovers would show wrong values or none.",
       "gotchas": "Identifiers beginning with a digit are not accepted. Only names present in the resolved parameter table produce a hover.",
       "cases": "Resolved callers: 2 (see calls.csv): lsp::LspServer::handle_hover, ai_gates::lsp_live_sync_hover_diagnostics_and_completion.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::ident_at": {
-      "id": "crates/calibr-ai/src/lsp.rs:845",
+      "id": "crates/calibr-ai/src/lsp.rs:851",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: identifier under a cursor position",
@@ -1256,10 +1256,10 @@
       "if_broken": "Hovers would appear on the wrong word or not at all.",
       "gotchas": "The column is counted in Unicode characters. LSP positions use UTF-16 code units by default, so a line with characters outside the Basic Multilingual Plane would be misaligned.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::hover_at.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::ident_prefix_at": {
-      "id": "crates/calibr-ai/src/lsp.rs:868",
+      "id": "crates/calibr-ai/src/lsp.rs:874",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: identifier prefix before a cursor position",
@@ -1270,10 +1270,10 @@
       "if_broken": "Completions would be filtered wrongly.",
       "gotchas": "Same column counting as ident_at, so the UTF-16 caveat applies.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::complete_at.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::is_ident_char": {
-      "id": "crates/calibr-ai/src/lsp.rs:883",
+      "id": "crates/calibr-ai/src/lsp.rs:889",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: identifier character test",
@@ -1284,10 +1284,10 @@
       "if_broken": "Identifiers would be cut short or extended.",
       "gotchas": "Non-ASCII letters are not identifier characters, even though the parameter grammar may allow them (not verified).",
       "cases": "Resolved callers: 2 (see calls.csv): lsp::ident_at, lsp::ident_prefix_at.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::is_recognized_feature_kind": {
-      "id": "crates/calibr-ai/src/lsp.rs:63",
+      "id": "crates/calibr-ai/src/lsp.rs:69",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: checks a feature kind against the known list",
@@ -1298,10 +1298,10 @@
       "if_broken": "Known feature kinds would be flagged as errors, or unknown kinds would pass.",
       "gotchas": "binary_search is only correct if FEATURE_KINDS is kept sorted. Nothing in this function checks that.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnose_features.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::jsonrpc_error": {
-      "id": "crates/calibr-ai/src/lsp.rs:1078",
+      "id": "crates/calibr-ai/src/lsp.rs:1084",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: JSON-RPC 2.0 error envelope",
@@ -1312,10 +1312,10 @@
       "if_broken": "Clients would not see a proper error for bad requests.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 4 (see calls.csv): lsp::LspServer::handle_message, lsp::LspServer::handle_completion, lsp::LspServer::handle_hover, lsp::LspServer::handle_document_symbol.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::jsonrpc_result": {
-      "id": "crates/calibr-ai/src/lsp.rs:1070",
+      "id": "crates/calibr-ai/src/lsp.rs:1076",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: JSON-RPC 2.0 success envelope",
@@ -1326,10 +1326,10 @@
       "if_broken": "Every response would be malformed for the client.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 4 (see calls.csv): lsp::LspServer::handle_message, lsp::LspServer::handle_completion, lsp::LspServer::handle_hover, lsp::LspServer::handle_document_symbol.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::line_1based_to_range": {
-      "id": "crates/calibr-ai/src/lsp.rs:942",
+      "id": "crates/calibr-ai/src/lsp.rs:948",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: whole-line range for a 1-based line",
@@ -1340,10 +1340,10 @@
       "if_broken": "Highlights would cover the wrong line or the wrong length.",
       "gotchas": "Line length is a character count, not UTF-16.",
       "cases": "Resolved callers: 3 (see calls.csv): lsp::document_symbols, lsp::diagnostic_from_parse_error, lsp::span_for_feature_error.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::locate_dag_error_span": {
-      "id": "crates/calibr-ai/src/lsp.rs:696",
+      "id": "crates/calibr-ai/src/lsp.rs:702",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: finds the source span for a DAG error",
@@ -1354,10 +1354,10 @@
       "if_broken": "The DAG error would appear at line 1 or on the wrong feature.",
       "gotchas": "Unknown errors fall through to the default span, which places them at the start of the file.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnose_dag.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::make_diag": {
-      "id": "crates/calibr-ai/src/lsp.rs:1048",
+      "id": "crates/calibr-ai/src/lsp.rs:1054",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: builds one LspDiagnostic",
@@ -1368,10 +1368,10 @@
       "if_broken": "Problems would have the wrong severity or source label.",
       "gotchas": "Severity is always Error, so warnings and hints cannot be produced through this helper.",
       "cases": "Resolved callers: 5 (see calls.csv): lsp::diagnose_document, lsp::diagnostic_from_parse_error, lsp::diagnose_parameters, lsp::diagnose_dag, lsp::diagnose_features.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::model_error_code": {
-      "id": "crates/calibr-ai/src/lsp.rs:1018",
+      "id": "crates/calibr-ai/src/lsp.rs:1024",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: short diagnostic code for a model error",
@@ -1382,10 +1382,10 @@
       "if_broken": "Problem codes would be generic or wrong.",
       "gotchas": "Variants not listed fall through to the generic ModelError code, so a new variant would show that generic code.",
       "cases": "Resolved callers: 5 (see calls.csv): lsp::feature_error_code, lsp::diagnose_document, lsp::diagnostic_from_parse_error, lsp::diagnose_parameters, lsp::diagnose_dag.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::pos_to_byte_offset": {
-      "id": "crates/calibr-ai/src/lsp.rs:982",
+      "id": "crates/calibr-ai/src/lsp.rs:988",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: zero-based LSP position to byte offset",
@@ -1396,10 +1396,10 @@
       "if_broken": "Edits would land in the wrong place in the buffer.",
       "gotchas": "The character index is counted in Unicode characters, not UTF-16 code units. Only the line break byte is used to find lines, so a bare carriage return is not a line break.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::apply_content_changes.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::publish_diagnostics_notification": {
-      "id": "crates/calibr-ai/src/lsp.rs:1059",
+      "id": "crates/calibr-ai/src/lsp.rs:1065",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: textDocument/publishDiagnostics notification",
@@ -1410,10 +1410,10 @@
       "if_broken": "The editor would not receive problem updates.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 2 (see calls.csv): lsp::LspServer::handle_did_open, lsp::LspServer::handle_did_change.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::resolve_best_effort_params": {
-      "id": "crates/calibr-ai/src/lsp.rs:754",
+      "id": "crates/calibr-ai/src/lsp.rs:760",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: parameter table for hover, even when the document has errors",
@@ -1424,10 +1424,10 @@
       "if_broken": "Hovers would show nothing, or values from a broken parameter.",
       "gotchas": "On the fallback path the diagnostics produced by diagnose_parameters are discarded, but its error set is returned. On the other paths the error set is empty.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::hover_at.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::span_for_feature_error": {
-      "id": "crates/calibr-ai/src/lsp.rs:737",
+      "id": "crates/calibr-ai/src/lsp.rs:743",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: refines the line for an unknown-parameter feature error",
@@ -1438,10 +1438,10 @@
       "if_broken": "The squiggle would land on the feature header, or on another line.",
       "gotchas": "The match is a plain substring test, so a parameter named h matches any line containing h, such as one with height. The first matching line wins even if it is not the usage.",
       "cases": "Resolved callers: 1 (see calls.csv): lsp::diagnose_features.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::lsp::span_to_line_and_range": {
-      "id": "crates/calibr-ai/src/lsp.rs:902",
+      "id": "crates/calibr-ai/src/lsp.rs:908",
       "layer": 4,
       "file": "crates/calibr-ai/src/lsp.rs",
       "character": "helper: converts a source byte span to a 1-based line and LSP range",
@@ -1452,7 +1452,7 @@
       "if_broken": "Every diagnostic and symbol would be placed at the wrong position.",
       "gotchas": "Character positions are counted in Unicode characters, not UTF-16 code units.",
       "cases": "Resolved callers: 5 (see calls.csv): lsp::diagnose_document, lsp::document_symbols, lsp::diagnose_parameters, lsp::diagnose_dag, lsp::span_for_feature_error.",
-      "file_sha16": "f20dcb3ca2462ae2"
+      "file_sha16": "442edcde39d1d9ad"
     },
     "calibr-ai::macro_runner::ExecContext::bump_step": {
       "id": "crates/calibr-ai/src/macro_runner.rs:186",
@@ -1805,7 +1805,7 @@
       "file_sha16": "3fcfe32e1b5455e5"
     },
     "calibr-ai::mcp::McpServer::call_tool": {
-      "id": "crates/calibr-ai/src/mcp.rs:235",
+      "id": "crates/calibr-ai/src/mcp.rs:239",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public dispatcher: runs one named tool with JSON arguments",
@@ -1816,10 +1816,10 @@
       "if_broken": "A tool call would run the wrong operation or none.",
       "gotchas": "The registry and the match arms must list the same six names. They do today (read from both), but nothing enforces it.",
       "cases": "Resolved callers: 3 (see calls.csv): mcp::McpServer::handle_tools_call, mcp::tests::mcp_unknown_tool_returns_error, mcp::tests::mcp_compute_mass_and_dry_run_evaluate_sketch_backed_part.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::default_true": {
-      "id": "crates/calibr-ai/src/mcp.rs:549",
+      "id": "crates/calibr-ai/src/mcp.rs:556",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "serde default helper: returns true for the set_active flag",
@@ -1830,10 +1830,10 @@
       "if_broken": "Omitting set_active would leave the active document unchanged.",
       "gotchas": "The name clashes with nothing at module level, but the graph attributes it to McpServer.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::document": {
-      "id": "crates/calibr-ai/src/mcp.rs:140",
+      "id": "crates/calibr-ai/src/mcp.rs:144",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public accessor: shared reference to the active document",
@@ -1844,10 +1844,10 @@
       "if_broken": "A host would read a stale or wrong document.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::document_mut": {
-      "id": "crates/calibr-ai/src/mcp.rs:145",
+      "id": "crates/calibr-ai/src/mcp.rs:149",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public accessor: mutable reference to the active document",
@@ -1858,10 +1858,10 @@
       "if_broken": "A direct edit would bypass the server's checks.",
       "gotchas": "Edits made through this reference skip the patch path in apply_patch. Not verified whether the lifecycle check applies to them.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::evaluator_config": {
-      "id": "crates/calibr-ai/src/mcp.rs:150",
+      "id": "crates/calibr-ai/src/mcp.rs:154",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public accessor: current evaluator config",
@@ -1872,10 +1872,10 @@
       "if_broken": "A host would see the wrong config values.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::handle_json_rpc": {
-      "id": "crates/calibr-ai/src/mcp.rs:166",
+      "id": "crates/calibr-ai/src/mcp.rs:170",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public dispatcher: one raw MCP JSON-RPC request in, one response out",
@@ -1886,10 +1886,10 @@
       "if_broken": "Clients would fail to connect or to list and call tools.",
       "gotchas": "notifications/initialized returns a result response with a null id. A JSON-RPC notification normally gets no response, so this reply is unexpected. Unrecognized requests return a -32601 error that includes the method name.",
       "cases": "Resolved callers: 1 (see calls.csv): ai_gates::call_mcp.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::handle_tools_call": {
-      "id": "crates/calibr-ai/src/mcp.rs:256",
+      "id": "crates/calibr-ai/src/mcp.rs:260",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "helper: tools/call response wrapper",
@@ -1900,10 +1900,10 @@
       "if_broken": "Clients would see tool results or failures in the wrong form.",
       "gotchas": "Tool failures are returned as JSON-RPC protocol errors, never as a result with isError true. Many MCP clients expect tool failures inside the result, so this may not match client expectations (not verified against a specific client).",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::handle_json_rpc.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::list_tools": {
-      "id": "crates/calibr-ai/src/mcp.rs:160",
+      "id": "crates/calibr-ai/src/mcp.rs:164",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public accessor: list of registered tools",
@@ -1914,10 +1914,10 @@
       "if_broken": "Clients would not see the tools, or would see them in changing order.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::new": {
-      "id": "crates/calibr-ai/src/mcp.rs:126",
+      "id": "crates/calibr-ai/src/mcp.rs:130",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public constructor: MCP server over a document and evaluator config",
@@ -1928,10 +1928,10 @@
       "if_broken": "The server would expose no tools or act on the wrong document.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::set_evaluator_config": {
-      "id": "crates/calibr-ai/src/mcp.rs:155",
+      "id": "crates/calibr-ai/src/mcp.rs:159",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public setter: replaces the evaluator config",
@@ -1942,10 +1942,10 @@
       "if_broken": "Later evaluations would use the old config.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::tool_apply_patch": {
-      "id": "crates/calibr-ai/src/mcp.rs:527",
+      "id": "crates/calibr-ai/src/mcp.rs:534",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "tool: apply_patch",
@@ -1956,7 +1956,7 @@
       "if_broken": "A committed edit could be wrong, or the undo patch could be missing.",
       "gotchas": "The preview and the commit run two separate evaluations. Its schema says lifecycle editability is respected, which depends on CstDocument::apply_patch (not verified here).",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::call_tool.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::tool_compute_mass": {
       "id": "crates/calibr-ai/src/mcp.rs:478",
@@ -1973,7 +1973,7 @@
       "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::tool_dry_run_patch": {
-      "id": "crates/calibr-ai/src/mcp.rs:520",
+      "id": "crates/calibr-ai/src/mcp.rs:527",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "tool: dry_run_patch",
@@ -1984,10 +1984,10 @@
       "if_broken": "A client would commit edits it has not seen the effect of.",
       "gotchas": "None noted beyond preview_patch_diff.",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::call_tool.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::tool_import_idf_board": {
-      "id": "crates/calibr-ai/src/mcp.rs:539",
+      "id": "crates/calibr-ai/src/mcp.rs:546",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "tool: import_idf_board",
@@ -1998,10 +1998,10 @@
       "if_broken": "An import could silently overwrite the active model.",
       "gotchas": "With set_active true it replaces the active document with no lifecycle check and no revision check, unlike apply_patch. The emp text is used only when it is non-empty after trimming.",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::call_tool.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::tool_inspect_document": {
-      "id": "crates/calibr-ai/src/mcp.rs:293",
+      "id": "crates/calibr-ai/src/mcp.rs:297",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "tool: inspect_document",
@@ -2012,10 +2012,10 @@
       "if_broken": "A client would plan edits from the wrong structure.",
       "gotchas": "Parameters are listed as written, not evaluated. Not verified: whether the lists include every feature field a client needs.",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::call_tool.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::tool_resolve_parameters": {
-      "id": "crates/calibr-ai/src/mcp.rs:351",
+      "id": "crates/calibr-ai/src/mcp.rs:355",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "tool: resolve_parameters",
@@ -2026,10 +2026,10 @@
       "if_broken": "Parameter values would be shown in the wrong units.",
       "gotchas": "The unit argument is checked against its dimension and rejected if it does not match one of length, angle or mass. The code also reads a units field that the tool schema does not list.",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::call_tool.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::with_default_config": {
-      "id": "crates/calibr-ai/src/mcp.rs:135",
+      "id": "crates/calibr-ai/src/mcp.rs:139",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "public constructor: MCP server with the default evaluator config",
@@ -2040,10 +2040,10 @@
       "if_broken": "Evaluations would use the wrong density or tolerances.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 6 (see calls.csv): mcp::tests::mcp_unknown_tool_returns_error, mcp::tests::mcp_compute_mass_and_dry_run_evaluate_sketch_backed_part, ai_gates::mcp_dry_run_cst_patch_apply_and_undo, ai_gates::idf_round_trip_and_3d_brep_evaluation, calibr-cli::engineering::cmd_mcp, calibr-cli::engineering::tests::cli_mcp_call_initialize_list_and_tool_call.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::default_tool_registry": {
-      "id": "crates/calibr-ai/src/mcp.rs:596",
+      "id": "crates/calibr-ai/src/mcp.rs:603",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "helper: builds the six-tool registry",
@@ -2054,10 +2054,10 @@
       "if_broken": "Tools would be missing from the list or would not be callable.",
       "gotchas": "The schemas are written by hand and are not checked against the argument structs. For example, the resolve_parameters schema omits the units field that the code accepts.",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::new.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::encode_json_response": {
-      "id": "crates/calibr-ai/src/mcp.rs:696",
+      "id": "crates/calibr-ai/src/mcp.rs:703",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "helper: serializes a JSON-RPC response",
@@ -2068,10 +2068,10 @@
       "if_broken": "A response could be lost or malformed.",
       "gotchas": "The fallback escapes double quotes in the error text but not backslashes. It is the same approach as the LSP encode_json helper.",
       "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::handle_json_rpc.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::jsonrpc_error": {
-      "id": "crates/calibr-ai/src/mcp.rs:685",
+      "id": "crates/calibr-ai/src/mcp.rs:692",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "helper: JSON-RPC 2.0 error envelope",
@@ -2082,10 +2082,10 @@
       "if_broken": "Clients would receive malformed errors.",
       "gotchas": "Duplicated in lsp.rs with the same body rather than shared.",
       "cases": "Resolved callers: 2 (see calls.csv): mcp::McpServer::handle_json_rpc, mcp::McpServer::handle_tools_call.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::jsonrpc_result": {
-      "id": "crates/calibr-ai/src/mcp.rs:677",
+      "id": "crates/calibr-ai/src/mcp.rs:684",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "helper: JSON-RPC 2.0 success envelope",
@@ -2096,10 +2096,10 @@
       "if_broken": "Every MCP response would be malformed.",
       "gotchas": "Duplicated in lsp.rs with the same body rather than shared.",
       "cases": "Resolved callers: 2 (see calls.csv): mcp::McpServer::handle_json_rpc, mcp::McpServer::handle_tools_call.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::parse_patch_args": {
-      "id": "crates/calibr-ai/src/mcp.rs:577",
+      "id": "crates/calibr-ai/src/mcp.rs:584",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "helper: parses dry-run and apply arguments",
@@ -2110,10 +2110,10 @@
       "if_broken": "Valid patches would be rejected, or a config id would be dropped.",
       "gotchas": "Detection looks only for a top-level patch key. A bare patch that happens to use that key would be read as the wrapper.",
       "cases": "Resolved callers: 2 (see calls.csv): mcp::McpServer::tool_dry_run_patch, mcp::McpServer::tool_apply_patch.",
-      "file_sha16": "d837c80170a6ce60"
+      "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::optimize::FeaMetricSnapshot::is_finite": {
-      "id": "crates/calibr-ai/src/optimize.rs:160",
+      "id": "crates/calibr-ai/src/optimize.rs:186",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "public method: all snapshot fields are finite",
@@ -2124,10 +2124,10 @@
       "if_broken": "Non-finite results would pass as valid.",
       "gotchas": "Several listed callers call is_finite on plain f64 values, not on this snapshot. The calls.csv edges here are name matches, so most of them are likely false positives. Not verified for each edge.",
       "cases": "Resolved callers: 15 (see calls.csv): diff::profile_source_to_sketch, idf::sample_arc_points, idf::clean_and_validate_polygon, idf::parse_idf_f64, idf::idf_to_cst_document, idf::parse_board_outline, lsp::format_clean_float, macro_runner::execute_macro_program, macro_runner::eval_int, macro_runner::eval_arith, optimize::OptimizeGoal::check, optimize::parse_positive_after, optimize::extract_mass_limit_g, optimize::extract_disp_limit_mm, optimize::OptimizeGoal::validate.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::OptimizeGoal::check": {
-      "id": "crates/calibr-ai/src/optimize.rs:103",
+      "id": "crates/calibr-ai/src/optimize.rs:104",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "public method: tests one FEA snapshot against the goal",
@@ -2138,10 +2138,10 @@
       "if_broken": "An infeasible design could be marked feasible.",
       "gotchas": "A set bound is checked against the snapshot value with <= or >= only. Equality counts as satisfied.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::tests::optimize_goal_check_and_clamp_enforce_bounds.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::OptimizeGoal::clamped_iterations": {
-      "id": "crates/calibr-ai/src/optimize.rs:62",
+      "id": "crates/calibr-ai/src/optimize.rs:63",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "public method: iteration budget limited to the supported range",
@@ -2152,10 +2152,10 @@
       "if_broken": "A goal could ask for zero iterations or an unbounded run.",
       "gotchas": "The stored max_iterations is not clamped. Only callers that use this method get the limit.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::OptimizeGoal::default": {
-      "id": "crates/calibr-ai/src/optimize.rs:48",
+      "id": "crates/calibr-ai/src/optimize.rs:49",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "Default implementation: standard optimization goal",
@@ -2166,10 +2166,10 @@
       "if_broken": "Live optimization would run with the wrong target.",
       "gotchas": "A goal read from JSON with no min_fos field gets None (serde's Option default), not 2.5, so the derived default and the deserialized default disagree.",
       "cases": "Resolved callers: 3 (see calls.csv): optimize::tests::optimize_goal_check_and_clamp_enforce_bounds, calibr-app::state::compute::StudioState::prepare_live_action, calibr-app::state::copilot::StudioState::copilot_run_playbook.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::OptimizeGoal::summary": {
-      "id": "crates/calibr-ai/src/optimize.rs:123",
+      "id": "crates/calibr-ai/src/optimize.rs:124",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "public method: one-line text of the active constraints",
@@ -2180,10 +2180,10 @@
       "if_broken": "The user would see the wrong goal text.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::OptimizeGoal::validate": {
-      "id": "crates/calibr-ai/src/optimize.rs:72",
+      "id": "crates/calibr-ai/src/optimize.rs:73",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "public method: checks the goal's bounds and requires one constraint",
@@ -2194,7 +2194,7 @@
       "if_broken": "Invalid goals would run, or valid ones would be rejected.",
       "gotchas": "max_iterations is not checked here, so a goal with an out-of-range budget still validates.",
       "cases": "Resolved callers: 1 (see calls.csv): ai_gates::idf_round_trip_and_3d_brep_evaluation.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::OptimizeOutcome::format_summary": {
       "id": "crates/calibr-ai/src/optimize.rs:227",
@@ -2211,7 +2211,7 @@
       "file_sha16": "ed6138c579c2e384"
     },
     "calibr-ai::optimize::default_max_iterations": {
-      "id": "crates/calibr-ai/src/optimize.rs:43",
+      "id": "crates/calibr-ai/src/optimize.rs:44",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "serde default: iteration budget default",
@@ -2222,10 +2222,10 @@
       "if_broken": "Goals without an explicit budget would get the wrong number of iterations.",
       "gotchas": "None noted.",
       "cases": "Resolved callers: 0 in calls.csv.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::extract_disp_limit_mm": {
-      "id": "crates/calibr-ai/src/optimize.rs:573",
+      "id": "crates/calibr-ai/src/optimize.rs:600",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "helper: displacement limit in millimetres from tokens",
@@ -2236,10 +2236,10 @@
       "if_broken": "The displacement limit would be off by a factor of up to 1000.",
       "gotchas": "Unknown units are treated as millimetres without warning, the same fallback as the mass limit.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::parse_optimize_goal_from_prompt.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::extract_fos_target": {
-      "id": "crates/calibr-ai/src/optimize.rs:516",
+      "id": "crates/calibr-ai/src/optimize.rs:543",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "helper: factor of safety target from tokens",
@@ -2250,10 +2250,10 @@
       "if_broken": "The factor of safety target would be missing or wrong.",
       "gotchas": "A value outside 0.1 to 100 is silently ignored, so a prompt with FOS 150 gives no factor of safety target and falls back to the default when no other constraint exists.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::parse_optimize_goal_from_prompt.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::extract_mass_limit_g": {
-      "id": "crates/calibr-ai/src/optimize.rs:546",
+      "id": "crates/calibr-ai/src/optimize.rs:573",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "helper: mass limit in grams from tokens",
@@ -2264,10 +2264,10 @@
       "if_broken": "The mass limit would be off by a factor of up to 1000.",
       "gotchas": "Unknown units are treated as grams without warning. A phrase such as mass 120 mm gives a 120 g limit.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::parse_optimize_goal_from_prompt.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::extract_target_params": {
-      "id": "crates/calibr-ai/src/optimize.rs:622",
+      "id": "crates/calibr-ai/src/optimize.rs:649",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "helper: target parameter names from tokens",
@@ -2278,10 +2278,10 @@
       "if_broken": "The optimizer would vary the wrong dimensions or none.",
       "gotchas": "The optimize and increase keywords also start a list, so an instruction such as increase height is read as a target. Only rib_height, rib_thickness and wall_thickness are added without a keyword.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::parse_optimize_goal_from_prompt.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::is_structural_param_keyword": {
-      "id": "crates/calibr-ai/src/optimize.rs:604",
+      "id": "crates/calibr-ai/src/optimize.rs:631",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "helper: word is a geometric parameter name",
@@ -2292,10 +2292,10 @@
       "if_broken": "A target parameter would be missed or a non-geometric word accepted.",
       "gotchas": "The same word list appears in parse_optimize_goal_from_prompt as the context list. The two copies must be kept in step by hand.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::extract_target_params.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::parse_optimize_goal_from_prompt": {
-      "id": "crates/calibr-ai/src/optimize.rs:247",
+      "id": "crates/calibr-ai/src/optimize.rs:274",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "public parser: optimization goal from a natural language prompt",
@@ -2306,10 +2306,10 @@
       "if_broken": "Optimization requests would be missed or run with wrong limits.",
       "gotchas": "Any malformed or out-of-place number in the prompt returns None for the whole prompt, not just that constraint. The iteration budget is always 8 and is not read from the prompt.",
       "cases": "Resolved callers: 5 (see calls.csv): optimize::tests::parse_optimize_goal_extracts_fos_mass_disp_and_param, optimize::tests::parse_optimize_goal_normalizes_units_and_scientific_notation, optimize::tests::parse_optimize_goal_rejects_analysis_queries_and_invalid_numbers, optimize::tests::parse_optimize_goal_extracts_multi_params_and_distance, calibr-app::state::copilot::StudioState::copilot_submit_prompt.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::parse_positive_after": {
-      "id": "crates/calibr-ai/src/optimize.rs:476",
+      "id": "crates/calibr-ai/src/optimize.rs:503",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "helper: reads a positive number near a keyword",
@@ -2320,10 +2320,10 @@
       "if_broken": "A limit would be read from the wrong number, or missed.",
       "gotchas": "The unit is whatever token follows the number, with no check that it is a unit.",
       "cases": "Resolved callers: 3 (see calls.csv): optimize::extract_fos_target, optimize::extract_mass_limit_g, optimize::extract_disp_limit_mm.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::tokenize_words_and_numbers": {
-      "id": "crates/calibr-ai/src/optimize.rs:363",
+      "id": "crates/calibr-ai/src/optimize.rs:390",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "helper: splits a lower-case prompt into words, numbers and operators",
@@ -2334,7 +2334,7 @@
       "if_broken": "Numbers and units would be split or joined wrongly, and every limit would be wrong.",
       "gotchas": "A hyphen between letters stays inside a word, so wall-thickness is one token. A sign is part of a number only when a digit follows it.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::parse_optimize_goal_from_prompt.",
-      "file_sha16": "ed6138c579c2e384"
+      "file_sha16": "dde17f351326ca29"
     }
   }
 }

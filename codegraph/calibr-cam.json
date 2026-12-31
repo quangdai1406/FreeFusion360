@@ -641,7 +641,7 @@
       "if_broken": "A non-XY local plane would be silently mis-rotated.",
       "gotchas": "Other planes are rejected, not converted.",
       "cases": "Called by to_world_operation, the indexed gouge verification and post_process_indexed_gcode.",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::is_tilted": {
       "id": "crates/calibr-cam/src/indexed.rs:55",
@@ -655,7 +655,7 @@
       "if_broken": "A tilted plane treated as flat would be posted without rotation instead of refused.",
       "gotchas": "The 1e-6 degree tolerance is below any practical machine resolution.",
       "cases": "Non-test calling functions: 1 (post_process_indexed_gcode).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::local_to_world_point": {
       "id": "crates/calibr-cam/src/indexed.rs:98",
@@ -669,7 +669,7 @@
       "if_broken": "Every point of the operation lands in the wrong place.",
       "gotchas": "Rotation happens before translation; reversing them shifts the origin.",
       "cases": "Non-test calling functions: 4.",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::local_to_world_vector": {
       "id": "crates/calibr-cam/src/indexed.rs:76",
@@ -683,7 +683,7 @@
       "if_broken": "Tool axes point in the wrong world direction.",
       "gotchas": "Vectors ignore the origin; use local_to_world_point for positions.",
       "cases": "Non-test calling functions: 3 (local_to_world_point, tool_axis_world, to_world_operation).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::rotation_matrix": {
       "id": "crates/calibr-cam/src/indexed.rs:62",
@@ -697,7 +697,7 @@
       "if_broken": "The axis order is part of the contract; reordering the product tilts the tool the wrong way.",
       "gotchas": "Angles are in degrees and are converted internally.",
       "cases": "Non-test calling functions: 2 (local_to_world_vector, world_to_local_vector).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::tool_axis_world": {
       "id": "crates/calibr-cam/src/indexed.rs:110",
@@ -711,7 +711,7 @@
       "if_broken": "A tilted drill would plunge along the wrong axis.",
       "gotchas": "Assumes local +Z is the tool axis; the test checks a 90 degree side-face case.",
       "cases": "Called by safe_retract_transition and DexelGrid::from_stock_in_workplane.",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::top": {
       "id": "crates/calibr-cam/src/indexed.rs:34",
@@ -725,7 +725,7 @@
       "if_broken": "An operation expected to be untilted would be rotated.",
       "gotchas": "The name TOP is fixed; callers that need another name must build the struct directly.",
       "cases": "Non-test calling functions: 2 (build_impeller_indexed_ops, build_housing_indexed_ops).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::validate": {
       "id": "crates/calibr-cam/src/indexed.rs:45",
@@ -739,7 +739,7 @@
       "if_broken": "A NaN rotation would poison every world-space point of the operation.",
       "gotchas": "Does not check that the angles are physically reachable on the machine's rotary axes.",
       "cases": "Called by IndexedOperation::validate, safe_retract_transition and DexelGrid::from_stock_in_workplane.",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::world_to_local_point": {
       "id": "crates/calibr-cam/src/indexed.rs:104",
@@ -753,7 +753,7 @@
       "if_broken": "Round trips through local frames drift.",
       "gotchas": "Exact inverse of local_to_world_point, checked by the roundtrip test.",
       "cases": "Non-test calling functions: 3 (from_stock_in_workplane, verify_indexed_operation_gouges_with_runtime, build_impeller_indexed_ops).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::IndexedWorkPlane::world_to_local_vector": {
       "id": "crates/calibr-cam/src/indexed.rs:87",
@@ -767,10 +767,10 @@
       "if_broken": "Local moves are computed in the wrong frame.",
       "gotchas": "Valid only because the matrix is orthonormal.",
       "cases": "Non-test calling functions: 2 (from_stock_in_workplane, world_to_local_point).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::build_indexed_world_operations": {
-      "id": "crates/calibr-cam/src/indexed.rs:370",
+      "id": "crates/calibr-cam/src/indexed.rs:371",
       "layer": 2,
       "file": "crates/calibr-cam/src/indexed.rs",
       "character": "planner: converts a list of indexed operations into world-space operations",
@@ -781,10 +781,10 @@
       "if_broken": "A missing transition would let the tool rapid across the part between setups.",
       "gotchas": "A transition is added before every operation after the first, even when the workplane does not change, using the larger of the two clearance radii.",
       "cases": "Called by check_indexed_collisions, the CLI CAM command and the bench overlay.",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::discretize_local_arc_to_world": {
-      "id": "crates/calibr-cam/src/indexed.rs:400",
+      "id": "crates/calibr-cam/src/indexed.rs:401",
       "layer": 2,
       "file": "crates/calibr-cam/src/indexed.rs",
       "character": "helper: discretises a local arc into world-space linear moves",
@@ -795,10 +795,10 @@
       "if_broken": "Coarse chords leave the cut surface short of the intended radius.",
       "gotchas": "Chord error grows with the sweep per segment; the step is fixed, not tied to tolerance.",
       "cases": "Non-test calling functions: 1 (to_world_operation).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::normalize_unit": {
-      "id": "crates/calibr-cam/src/indexed.rs:434",
+      "id": "crates/calibr-cam/src/indexed.rs:435",
       "layer": 2,
       "file": "crates/calibr-cam/src/indexed.rs",
       "character": "helper: normalises a vector, falling back to +Z",
@@ -809,10 +809,10 @@
       "if_broken": "A degenerate input silently becomes +Z, which can hide a real error.",
       "gotchas": "The silent +Z fallback is the main risk; unlike normalize3 in error.rs it does not return an error.",
       "cases": "Non-test calling functions: 2 (to_world_operation, safe_retract_transition).",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::safe_retract_transition": {
-      "id": "crates/calibr-cam/src/indexed.rs:296",
+      "id": "crates/calibr-cam/src/indexed.rs:297",
       "layer": 2,
       "file": "crates/calibr-cam/src/indexed.rs",
       "character": "planner: collision-safe transition between two workplanes",
@@ -823,7 +823,7 @@
       "if_broken": "Tilting while the tool is still in the part can crash it.",
       "gotchas": "Sphere clearance is only as good as the radius chosen by the caller; no fixture geometry is checked here.",
       "cases": "Called by build_indexed_world_operations.",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::indexed::tests::indexed_retract_transitions_and_gcode_emission": {
       "id": "crates/calibr-cam/src/indexed.rs:524",
@@ -840,7 +840,7 @@
       "file_sha16": "0ff3117e39b33fe8"
     },
     "calibr-cam::indexed::tests::indexed_workplane_orthonormal_roundtrip_and_tilted_drill": {
-      "id": "crates/calibr-cam/src/indexed.rs:457",
+      "id": "crates/calibr-cam/src/indexed.rs:458",
       "layer": 2,
       "file": "crates/calibr-cam/src/indexed.rs",
       "character": "unit test: workplane round trip and a tilted drill",
@@ -851,10 +851,10 @@
       "if_broken": "A sign error in the rotation would pass the other tests and fail only on tilted parts.",
       "gotchas": "Covers only a single 90 degree tilt.",
       "cases": "Test-only; resolved callers: 0.",
-      "file_sha16": "0ff3117e39b33fe8"
+      "file_sha16": "00310e1bb9153276"
     },
     "calibr-cam::toolpath::CamProgram::total_move_count": {
-      "id": "crates/calibr-cam/src/toolpath.rs:363",
+      "id": "crates/calibr-cam/src/toolpath.rs:374",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "accessor: total number of moves across all operations",
@@ -865,10 +865,10 @@
       "if_broken": "A summary would misreport program size.",
       "gotchas": "Counts moves, not distance or time.",
       "cases": "Called by the CLI CAM command, the app's operations tab and the AXP CAM workflow.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::CamProgram::validate": {
-      "id": "crates/calibr-cam/src/toolpath.rs:368",
+      "id": "crates/calibr-cam/src/toolpath.rs:379",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "validator: checks a whole CAM program",
@@ -879,7 +879,7 @@
       "if_broken": "An invalid program could be written out.",
       "gotchas": "Does not check that operations fit inside the stock.",
       "cases": "Called by post_process_with_template, the safety gates, the setup sheet and DexelGrid::simulate_program.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::MachiningPlane::gcode": {
       "id": "crates/calibr-cam/src/toolpath.rs:30",
@@ -893,10 +893,10 @@
       "if_broken": "A lathe program would run in the wrong plane.",
       "gotchas": "Only two planes exist.",
       "cases": "Called by post_process_with_template when the plane changes.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::ToolMove::axis": {
-      "id": "crates/calibr-cam/src/toolpath.rs:202",
+      "id": "crates/calibr-cam/src/toolpath.rs:204",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "accessor: tool axis of a move",
@@ -907,10 +907,10 @@
       "if_broken": "Orientation reads come from the wrong data.",
       "gotchas": "No normalisation here; validate() checks the length.",
       "cases": "Called by ToolMove::validate and DexelGrid::simulate_operation.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::ToolMove::is_cutting": {
-      "id": "crates/calibr-cam/src/toolpath.rs:213",
+      "id": "crates/calibr-cam/src/toolpath.rs:215",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "predicate: move removes material",
@@ -921,10 +921,10 @@
       "if_broken": "A caller would count rapids as cuts.",
       "gotchas": "A drill cycle counts as cutting as a whole, including its own rapid portions.",
       "cases": "No non-test caller found.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::ToolMove::target": {
-      "id": "crates/calibr-cam/src/toolpath.rs:189",
+      "id": "crates/calibr-cam/src/toolpath.rs:191",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "accessor: end position of a move",
@@ -935,10 +935,10 @@
       "if_broken": "Chained moves start from the wrong point.",
       "gotchas": "A drill cycle reports its retract point, not the bottom.",
       "cases": "Called by the path bounds check, the setup sheet cut time and the pocket and finish generators.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::ToolMove::validate": {
-      "id": "crates/calibr-cam/src/toolpath.rs:218",
+      "id": "crates/calibr-cam/src/toolpath.rs:220",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "validator: checks a single tool move",
@@ -949,7 +949,7 @@
       "if_broken": "A non-unit axis or a retract below the bottom would reach the post-processor.",
       "gotchas": "The 1e-3 unit tolerance is loose for a tilted tool.",
       "cases": "Called by ToolpathOperation::validate.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::ToolpathOperation::validate": {
       "id": "crates/calibr-cam/src/toolpath.rs:308",
@@ -966,7 +966,7 @@
       "file_sha16": "4c74bc12241f78f4"
     },
     "calibr-cam::toolpath::TriangleSurface::bounds_mm": {
-      "id": "crates/calibr-cam/src/toolpath.rs:430",
+      "id": "crates/calibr-cam/src/toolpath.rs:441",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "accessor: axis-aligned bounds of the surface",
@@ -977,10 +977,10 @@
       "if_broken": "A wrong window would skip or over-run the surface.",
       "gotchas": "Uses all vertices, including unused ones.",
       "cases": "Called by the parallel finish generator, the CLI CAM command and the impeller bench.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::TriangleSurface::from_brep_solid": {
-      "id": "crates/calibr-cam/src/toolpath.rs:420",
+      "id": "crates/calibr-cam/src/toolpath.rs:431",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "converter: B-Rep solid to triangle surface at a tessellation level",
@@ -991,10 +991,10 @@
       "if_broken": "Paths and gouge checks would run on a surface that differs from the solid.",
       "gotchas": "A matching volume does not bound local chord error; accuracy still depends on the level of detail.",
       "cases": "Errors: tessellation error, MeshMismatch, invalid surface.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::TriangleSurface::new": {
-      "id": "crates/calibr-cam/src/toolpath.rs:394",
+      "id": "crates/calibr-cam/src/toolpath.rs:405",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "constructor: checked triangle mesh",
@@ -1005,10 +1005,10 @@
       "if_broken": "Out-of-range indices would panic in the generators.",
       "gotchas": "Does not check for degenerate triangles.",
       "cases": "Called by from_brep_solid, the B-Rep feature extractor, the indexed gouge check, the CLI, the Python binding and the impeller bench.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::arc_sweep_rad": {
-      "id": "crates/calibr-cam/src/toolpath.rs:2083",
+      "id": "crates/calibr-cam/src/toolpath.rs:2102",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: centre, radius and sweep of a 2D arc",
@@ -1019,10 +1019,10 @@
       "if_broken": "Arcs go the wrong way or the wrong length.",
       "gotchas": "The radius is taken from the offset, so an arc whose end is not at that radius is not corrected.",
       "cases": "Non-test calling functions: 3 (check_toolpath_collisions, sweep_arc, discretize_local_arc_to_world).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::compute_five_axis_vector": {
-      "id": "crates/calibr-cam/src/toolpath.rs:2033",
+      "id": "crates/calibr-cam/src/toolpath.rs:2052",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "geometry: tool axis from the contact normal with lead and tilt",
@@ -1033,10 +1033,10 @@
       "if_broken": "The tool tilts into the part or away from the feed direction.",
       "gotchas": "The feed tangent falls back to a fixed axis when the feed is parallel to the normal.",
       "cases": "Non-test calling functions: 2 (generate_parallel_surface_finish, subdivide_finish_span).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::compute_z_levels": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1632",
+      "id": "crates/calibr-cam/src/toolpath.rs:1648",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: equal depth levels from top to bottom",
@@ -1047,10 +1047,10 @@
       "if_broken": "Passes deeper than the stepdown, or a bottom level above the requested depth.",
       "gotchas": "Each pass is depth / count, which is at most the stepdown.",
       "cases": "Called by the pocket and contour generators and by the face, pocket offset, helical and follow-curve strategies.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::drop_ball_on_edge": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1969",
+      "id": "crates/calibr-cam/src/toolpath.rs:1988",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "geometry: ball contact with one triangle edge",
@@ -1061,10 +1061,10 @@
       "if_broken": "Creases are cut with the wrong height.",
       "gotchas": "Returns None when the edge is degenerate or the root falls outside the segment.",
       "cases": "Non-test calling functions: 1 (drop_ball_on_mesh).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::drop_ball_on_mesh": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1908",
+      "id": "crates/calibr-cam/src/toolpath.rs:1927",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "geometry: highest ball-centre height that touches the mesh at one XY point",
@@ -1075,10 +1075,10 @@
       "if_broken": "Finish passes cut into the surface or float above it.",
       "gotchas": "Downward-facing triangles are flipped to face up before the face test, so an overhang could be treated as a contact from above. This was not tested.",
       "cases": "Non-test calling functions: 2 (generate_parallel_surface_finish, subdivide_finish_span).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::emit_trochoidal_segment": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1782",
+      "id": "crates/calibr-cam/src/toolpath.rs:1801",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: zig-zag cutting pattern along one segment",
@@ -1089,10 +1089,10 @@
       "if_broken": "Engagement spikes on a ring, or the zig-zag cuts past the wall.",
       "gotchas": "The pattern is a sawtooth, not a true trochoid: there are no loops. Its name in the calling code overstates what it does.",
       "cases": "Non-test calling functions: 1 (generate_adaptive_pocket).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::find_lathe_z_stop": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1608",
+      "id": "crates/calibr-cam/src/toolpath.rs:1624",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: Z where a roughing pass must stop",
@@ -1103,7 +1103,7 @@
       "if_broken": "Roughing stops at the wrong height and cuts into the finish profile.",
       "gotchas": "Stops at the first segment that is neither inside nor crossing, so profile ordering matters.",
       "cases": "Non-test calling functions: 1 (generate_lathe_turning).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::generate_adaptive_pocket": {
       "id": "crates/calibr-cam/src/toolpath.rs:472",
@@ -1120,7 +1120,7 @@
       "file_sha16": "4c74bc12241f78f4"
     },
     "calibr-cam::toolpath::generate_contour_2d": {
-      "id": "crates/calibr-cam/src/toolpath.rs:696",
+      "id": "crates/calibr-cam/src/toolpath.rs:708",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "generator: contour along an outer or inner profile with tangent lead-in and lead-out arcs",
@@ -1131,10 +1131,10 @@
       "if_broken": "Valid outlines would be refused, or the search would return a path that was not fully checked.",
       "gotchas": "Only outer contours are retried. The order of the profile points in the output can differ from the input start.",
       "cases": "Errors are those of contour_from_first_edge.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::generate_drill_cycles": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1090",
+      "id": "crates/calibr-cam/src/toolpath.rs:1103",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "generator: drilling cycles for a list of holes",
@@ -1145,7 +1145,7 @@
       "if_broken": "A wrong bottom depth gives holes too shallow or too deep.",
       "gotchas": "The bottom is top minus depth with no point allowance. Other cycle kinds go through generate_hole_cycle.",
       "cases": "Errors: non-drill tool, plus those of hole_operation.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::generate_lathe_turning": {
       "id": "crates/calibr-cam/src/toolpath.rs:1471",
@@ -1176,7 +1176,7 @@
       "file_sha16": "4c74bc12241f78f4"
     },
     "calibr-cam::toolpath::min_distance_to_polygon": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1693",
+      "id": "crates/calibr-cam/src/toolpath.rs:1709",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: distance from a point to the nearest polygon edge",
@@ -1187,10 +1187,10 @@
       "if_broken": "A helix bigger than the pocket cuts the wall.",
       "gotchas": "Distance to the edges only, so a point outside the polygon still gets a positive value.",
       "cases": "Non-test calling functions: 2 (generate_adaptive_pocket, contour_from_first_edge).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::normalize_polygon_ccw": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1648",
+      "id": "crates/calibr-cam/src/toolpath.rs:1664",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: counter-clockwise copy of a 2D polygon",
@@ -1201,7 +1201,7 @@
       "if_broken": "Offsets would move the wrong way.",
       "gotchas": "Area threshold is 1e-9 in absolute units.",
       "cases": "Called by the pocket and contour generators and the pocket offset and chamfer strategies.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::offset_polygon_inward": {
       "id": "crates/calibr-cam/src/toolpath.rs:1733",
@@ -1218,7 +1218,7 @@
       "file_sha16": "4c74bc12241f78f4"
     },
     "calibr-cam::toolpath::point_in_triangle_3d": {
-      "id": "crates/calibr-cam/src/toolpath.rs:2013",
+      "id": "crates/calibr-cam/src/toolpath.rs:2032",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "predicate: point inside a 3D triangle",
@@ -1229,10 +1229,10 @@
       "if_broken": "Face contacts outside a triangle would be accepted.",
       "gotchas": "Degenerate triangles return false, so their face contacts are skipped.",
       "cases": "Non-test calling functions: 1 (drop_ball_on_mesh).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::polygon_centroid": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1682",
+      "id": "crates/calibr-cam/src/toolpath.rs:1698",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: average of polygon vertices",
@@ -1243,10 +1243,10 @@
       "if_broken": "A pocket entry lands off the centre and the helix may fail.",
       "gotchas": "Vertex mean is not the area centroid for an irregular outline.",
       "cases": "Non-test calling functions: 2 (generate_adaptive_pocket, contour_from_first_edge).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::signed_area_2d": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1671",
+      "id": "crates/calibr-cam/src/toolpath.rs:1687",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: signed shoelace area of a 2D polygon",
@@ -1257,10 +1257,10 @@
       "if_broken": "Wrong orientation or wrong validity decision.",
       "gotchas": "A duplicate of brep_features::signed_area_xy with the same behaviour.",
       "cases": "Non-test calling functions: 2 (normalize_polygon_ccw, offset_polygon_inward).",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::subdivide_finish_span": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1839",
+      "id": "crates/calibr-cam/src/toolpath.rs:1858",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: recursive refinement of one finishing span",
@@ -1271,10 +1271,10 @@
       "if_broken": "The straight chord would pass below the ball-drop surface by more than the tolerance and gouge.",
       "gotchas": "Four levels is a hard cap; a span still outside tolerance after that is accepted as is.",
       "cases": "Called by generate_parallel_surface_finish and by itself.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::unit_vec2": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1712",
+      "id": "crates/calibr-cam/src/toolpath.rs:1728",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "helper: unit 2D vector",
@@ -1285,10 +1285,10 @@
       "if_broken": "A degenerate edge would produce undefined lead arcs.",
       "gotchas": "Errors rather than falling back.",
       "cases": "Called by contour_from_first_edge and generate_chamfer_2d.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::DrillCycleKind::validate": {
-      "id": "crates/calibr-cam/src/toolpath.rs:109",
+      "id": "crates/calibr-cam/src/toolpath.rs:111",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "validator: dimensions of a canned hole cycle",
@@ -1299,10 +1299,10 @@
       "if_broken": "A bad Q or pitch would reach the post-processor.",
       "gotchas": "It checks numbers only; whether the controller supports the cycle is decided by the post.",
       "cases": "Called by ToolMove::validate and generate_hole_cycle.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::generate_hole_cycle": {
-      "id": "crates/calibr-cam/src/toolpath.rs:1045",
+      "id": "crates/calibr-cam/src/toolpath.rs:1058",
       "layer": 3,
       "file": "crates/calibr-cam/src/toolpath.rs",
       "character": "generator: tapping, chip-break, boring and other hole cycles",
@@ -1313,7 +1313,7 @@
       "if_broken": "A tap could be driven at a feed that does not match its pitch.",
       "gotchas": "Rigid tapping and bore dwell are accepted here but refused by the post.",
       "cases": "Errors: invalid tool or cycle, peck depth given, wrong tool kind, tap pitch mismatch, plus those of hole_operation.",
-      "file_sha16": "4c74bc12241f78f4"
+      "file_sha16": "27711d3a7103489b"
     },
     "calibr-cam::toolpath::hole_operation": {
       "id": "crates/calibr-cam/src/toolpath.rs:1104",
@@ -1358,7 +1358,7 @@
       "file_sha16": "4c74bc12241f78f4"
     },
     "calibr-cam::dexel::DexelGrid::cell_area_mm2": {
-      "id": "crates/calibr-cam/src/dexel.rs:263",
+      "id": "crates/calibr-cam/src/dexel.rs:278",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: area of one cell",
@@ -1369,10 +1369,10 @@
       "if_broken": "Every volume is scaled wrongly.",
       "gotchas": "Cells are not square when the span does not divide evenly; the area uses the actual dx and dy.",
       "cases": "Non-test calling functions: 4.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::cell_center_xy": {
-      "id": "crates/calibr-cam/src/dexel.rs:255",
+      "id": "crates/calibr-cam/src/dexel.rs:270",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: XY centre of a cell in the grid frame",
@@ -1383,7 +1383,7 @@
       "if_broken": "Every cut is shifted by half a cell.",
       "gotchas": "No bounds check on the indices.",
       "cases": "Called by stamp_tool and the gouge verification.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::cell_window": {
       "id": "crates/calibr-cam/src/dexel.rs:635",
@@ -1400,7 +1400,7 @@
       "file_sha16": "a6e803c2e358810f"
     },
     "calibr-cam::dexel::DexelGrid::cell_window_box": {
-      "id": "crates/calibr-cam/src/dexel.rs:653",
+      "id": "crates/calibr-cam/src/dexel.rs:689",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "helper: cell index range of an XY rectangle",
@@ -1411,10 +1411,10 @@
       "if_broken": "Off-by-one cell errors at the edges.",
       "gotchas": "Floor and ceiling are used at the two ends, so the range includes boundary cells.",
       "cases": "Non-test calling functions: 3 (cell_window, cell_window_segment, verify_toolpath_gouges_with_runtime).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::cell_window_segment": {
-      "id": "crates/calibr-cam/src/dexel.rs:639",
+      "id": "crates/calibr-cam/src/dexel.rs:675",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "helper: cell index range covered by a segment and a radius",
@@ -1425,10 +1425,10 @@
       "if_broken": "Tilted tool cuts are clipped at the window edge.",
       "gotchas": "Window is conservative, so more cells are tested than needed.",
       "cases": "Non-test calling functions: 1 (stamp_tool).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::cut_cell": {
-      "id": "crates/calibr-cam/src/dexel.rs:623",
+      "id": "crates/calibr-cam/src/dexel.rs:654",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "simulator helper: lowers one cell's top to a cut height",
@@ -1439,7 +1439,7 @@
       "if_broken": "Stock would be wrong, or a cut deeper than the flute would go unrecorded.",
       "gotchas": "Only lowers, so it cannot reflect a tool that adds material.",
       "cases": "Non-test calling functions: 1 (stamp_tool).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::from_stock": {
       "id": "crates/calibr-cam/src/dexel.rs:68",
@@ -1470,7 +1470,7 @@
       "file_sha16": "a6e803c2e358810f"
     },
     "calibr-cam::dexel::DexelGrid::initial_volume_mm3": {
-      "id": "crates/calibr-cam/src/dexel.rs:367",
+      "id": "crates/calibr-cam/src/dexel.rs:398",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: starting stock volume in the grid, on the CPU runtime",
@@ -1481,10 +1481,10 @@
       "if_broken": "A reported starting volume would be wrong; removed volume is computed separately and is not affected.",
       "gotchas": "Always uses the CPU runtime.",
       "cases": "No non-test caller found.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::initial_volume_mm3_with_runtime": {
-      "id": "crates/calibr-cam/src/dexel.rs:375",
+      "id": "crates/calibr-cam/src/dexel.rs:406",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: starting stock volume on any numr runtime",
@@ -1495,10 +1495,10 @@
       "if_broken": "The reported starting volume would be wrong; removed volume is computed separately.",
       "gotchas": "Inactive cells are excluded by the mask.",
       "cases": "Called by initial_volume_mm3.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::remaining_volume_mm3": {
-      "id": "crates/calibr-cam/src/dexel.rs:396",
+      "id": "crates/calibr-cam/src/dexel.rs:427",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: remaining stock volume, on the CPU runtime",
@@ -1509,10 +1509,10 @@
       "if_broken": "The remaining volume would be wrong for callers that use it.",
       "gotchas": "Always uses the CPU runtime.",
       "cases": "Called by the CLI CAM command.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::remaining_volume_mm3_with_runtime": {
-      "id": "crates/calibr-cam/src/dexel.rs:404",
+      "id": "crates/calibr-cam/src/dexel.rs:435",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: remaining stock volume on any numr runtime",
@@ -1523,10 +1523,10 @@
       "if_broken": "Remaining volume is wrong in the gouge report.",
       "gotchas": "Inactive cells are excluded by the mask.",
       "cases": "Non-test calling functions: 2 (remaining_volume_mm3, verify_toolpath_gouges_with_runtime).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::removed_volume_mm3": {
-      "id": "crates/calibr-cam/src/dexel.rs:425",
+      "id": "crates/calibr-cam/src/dexel.rs:456",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: removed stock volume, on the CPU runtime",
@@ -1537,10 +1537,10 @@
       "if_broken": "Removed volume is wrong for callers that use it.",
       "gotchas": "Always uses the CPU runtime.",
       "cases": "Called by the CLI CAM command and the app's stock simulation actions.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::removed_volume_mm3_with_runtime": {
-      "id": "crates/calibr-cam/src/dexel.rs:433",
+      "id": "crates/calibr-cam/src/dexel.rs:464",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: removed stock volume on any numr runtime",
@@ -1551,7 +1551,7 @@
       "if_broken": "Volume accuracy checks would report a false pass or fail.",
       "gotchas": "Counts only cut material; cells that were never cut contribute zero.",
       "cases": "Non-test calling functions: 2 (removed_volume_mm3, verify_toolpath_gouges_with_runtime).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::simulate_operation": {
       "id": "crates/calibr-cam/src/dexel.rs:268",
@@ -1568,7 +1568,7 @@
       "file_sha16": "a6e803c2e358810f"
     },
     "calibr-cam::dexel::DexelGrid::simulate_program": {
-      "id": "crates/calibr-cam/src/dexel.rs:355",
+      "id": "crates/calibr-cam/src/dexel.rs:386",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "simulator: cuts every XY operation of a program into the grid",
@@ -1579,10 +1579,10 @@
       "if_broken": "Operations are skipped and the removed volume is too small.",
       "gotchas": "Non-XY operations are skipped silently here, while simulate_operation returns an error for them. The deepest cut kept is that of the last simulated operation only.",
       "cases": "Called by the CLI CAM command and the app's stock simulation.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::stamp_tool": {
-      "id": "crates/calibr-cam/src/dexel.rs:513",
+      "id": "crates/calibr-cam/src/dexel.rs:544",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "simulator core: removes the tool's envelope from the grid at one tip position",
@@ -1593,10 +1593,10 @@
       "if_broken": "The cut shape is wrong for every tool and tilt combination.",
       "gotchas": "The radial guard is the radius minus 1e-9. Every branch samples cell centres, so features smaller than a cell can be missed. Ball tools cut the sphere, and add the flute cylinder only when tilted.",
       "cases": "Non-test calling functions: 3 (simulate_operation, sweep_linear, sweep_arc).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::sweep_arc": {
-      "id": "crates/calibr-cam/src/dexel.rs:480",
+      "id": "crates/calibr-cam/src/dexel.rs:511",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "simulator helper: cuts an arc move into the grid",
@@ -1607,10 +1607,10 @@
       "if_broken": "Arc cuts leave uncut ridges or overcut the wall.",
       "gotchas": "The tool axis is held at the move's end value along the whole arc.",
       "cases": "Non-test calling functions: 1 (simulate_operation).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::sweep_linear": {
-      "id": "crates/calibr-cam/src/dexel.rs:452",
+      "id": "crates/calibr-cam/src/dexel.rs:483",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "simulator helper: cuts a straight move into the grid",
@@ -1621,10 +1621,10 @@
       "if_broken": "Gaps in the sampled path leave uncut ridges.",
       "gotchas": "The step is set by the caller; a large step can miss narrow features.",
       "cases": "Non-test calling functions: 1 (simulate_operation).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::check_float_dtype": {
-      "id": "crates/calibr-cam/src/dexel.rs:894",
+      "id": "crates/calibr-cam/src/dexel.rs:930",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "helper: accepts only F32 or F64 on the chosen runtime",
@@ -1635,10 +1635,10 @@
       "if_broken": "Wrong-precision results with no error.",
       "gotchas": "F32 results are only as accurate as single precision allows.",
       "cases": "Non-test calling functions: 4.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::min_option_f64": {
-      "id": "crates/calibr-cam/src/dexel.rs:966",
+      "id": "crates/calibr-cam/src/dexel.rs:1002",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "helper: minimum of two optional values",
@@ -1649,10 +1649,10 @@
       "if_broken": "A hit could be dropped.",
       "gotchas": "None when both are missing.",
       "cases": "Non-test calling functions: 1 (stamp_tool).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::ray_aabb_z_interval": {
-      "id": "crates/calibr-cam/src/dexel.rs:988",
+      "id": "crates/calibr-cam/src/dexel.rs:1024",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "geometry: parameter interval where a ray is inside a box",
@@ -1663,10 +1663,10 @@
       "if_broken": "Box stock columns would be missing or the wrong height.",
       "gotchas": "Parallel rays are checked against the box bounds with a 1e-9 margin.",
       "cases": "Non-test calling functions: 1 (from_stock_in_workplane).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::tensor_column_volume_with_runtime": {
-      "id": "crates/calibr-cam/src/dexel.rs:862",
+      "id": "crates/calibr-cam/src/dexel.rs:898",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "helper: column volume from two height arrays on a numr runtime",
@@ -1677,10 +1677,10 @@
       "if_broken": "All volume numbers would be off by the same error.",
       "gotchas": "Checks the dtype first; F32 loses precision relative to F64.",
       "cases": "Non-test calling functions: 3 (initial_volume_mm3_with_runtime, remaining_volume_mm3_with_runtime, removed_volume_mm3_with_runtime).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::tensor_from_f64": {
-      "id": "crates/calibr-cam/src/dexel.rs:903",
+      "id": "crates/calibr-cam/src/dexel.rs:939",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "helper: uploads a height or mask array to a numr tensor",
@@ -1691,10 +1691,10 @@
       "if_broken": "Rounding in F32 changes gouge values near the tolerance.",
       "gotchas": "F32 rounding happens here, before any comparison.",
       "cases": "Non-test calling functions: 2 (verify_toolpath_gouges_with_runtime, tensor_column_volume_with_runtime).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::tensor_to_f64": {
-      "id": "crates/calibr-cam/src/dexel.rs:922",
+      "id": "crates/calibr-cam/src/dexel.rs:958",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "helper: downloads a numr tensor to host f64 values",
@@ -1705,10 +1705,10 @@
       "if_broken": "Report values are truncated.",
       "gotchas": "Other dtypes return a Simulation error.",
       "cases": "Non-test calling functions: 2 (verify_toolpath_gouges_with_runtime, tensor_column_volume_with_runtime).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::verify_indexed_operation_gouges": {
-      "id": "crates/calibr-cam/src/dexel.rs:811",
+      "id": "crates/calibr-cam/src/dexel.rs:847",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "verifier: gouge check for one indexed operation (CPU)",
@@ -1719,10 +1719,10 @@
       "if_broken": "Indexed gouges reported as passing.",
       "gotchas": "Always uses the CPU runtime.",
       "cases": "No non-test caller found.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::verify_indexed_operation_gouges_with_runtime": {
-      "id": "crates/calibr-cam/src/dexel.rs:834",
+      "id": "crates/calibr-cam/src/dexel.rs:870",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "verifier: gouge check for one indexed operation in its workplane frame",
@@ -1733,10 +1733,10 @@
       "if_broken": "Gouge results for tilted setups are measured in the wrong frame.",
       "gotchas": "Only target geometry over the workplane grid is compared, so surfaces beyond the stock are not checked.",
       "cases": "Called by the CPU wrapper and the impeller bench.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::verify_toolpath_gouges": {
-      "id": "crates/calibr-cam/src/dexel.rs:676",
+      "id": "crates/calibr-cam/src/dexel.rs:712",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "verifier: gouge and volume check against a target surface (CPU)",
@@ -1747,10 +1747,10 @@
       "if_broken": "Gouges reported as passing when they fail.",
       "gotchas": "Always uses the CPU runtime.",
       "cases": "Called by the app's stock simulation.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::verify_toolpath_gouges_with_runtime": {
-      "id": "crates/calibr-cam/src/dexel.rs:695",
+      "id": "crates/calibr-cam/src/dexel.rs:731",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "verifier core: gouge depth, gouge cell count and excess stock volume",
@@ -1761,10 +1761,10 @@
       "if_broken": "A real gouge reports as passing.",
       "gotchas": "Only upward-facing triangles are used, so undercuts are not checked. Cells without a target use the stock bottom, so their remaining stock counts as excess. passed can be true with compared_cell_count zero; the safety gates report that as not checked.",
       "cases": "Errors: unsupported dtype, negative tolerance, no upward-facing triangle.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::vertical_ray_tilted_cylinder_u_interval": {
-      "id": "crates/calibr-cam/src/dexel.rs:1024",
+      "id": "crates/calibr-cam/src/dexel.rs:1060",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "geometry: interval along a vertical ray inside a tilted cylinder",
@@ -1775,10 +1775,10 @@
       "if_broken": "Tilted flute cuts and stock columns are wrong.",
       "gotchas": "When the axis is horizontal, the ray is either always inside the axial limits or never; the code handles that branch separately.",
       "cases": "Non-test calling functions: 3 (from_stock_in_workplane, vertical_ray_tilted_cylinder_z, vertical_ray_tilted_torus_z).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::vertical_ray_tilted_cylinder_z": {
-      "id": "crates/calibr-cam/src/dexel.rs:1081",
+      "id": "crates/calibr-cam/src/dexel.rs:1117",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "geometry: lowest height where a vertical ray enters a tilted cylinder",
@@ -1789,10 +1789,10 @@
       "if_broken": "Tilted flat cuts go too deep or too shallow.",
       "gotchas": "Returns only the entry point, not the exit.",
       "cases": "Non-test calling functions: 1 (stamp_tool).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::vertical_ray_tilted_torus_z": {
-      "id": "crates/calibr-cam/src/dexel.rs:1096",
+      "id": "crates/calibr-cam/src/dexel.rs:1132",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "geometry: lowest height where a vertical ray enters a tilted torus",
@@ -1803,10 +1803,10 @@
       "if_broken": "Bull-nose corner cuts would be the wrong shape.",
       "gotchas": "A root can be missed if the sampling misses a narrow dip between the 12 steps.",
       "cases": "Non-test calling functions: 1 (stamp_tool).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::vertical_ray_triangle_z": {
-      "id": "crates/calibr-cam/src/dexel.rs:936",
+      "id": "crates/calibr-cam/src/dexel.rs:972",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "geometry: height where a vertical ray hits a triangle",
@@ -1817,10 +1817,10 @@
       "if_broken": "Missed or wrong target heights.",
       "gotchas": "The final finiteness test is always true when the barycentric values are finite, so it does not catch NaN vertices.",
       "cases": "Non-test calling functions: 1 (verify_toolpath_gouges_with_runtime).",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::dexel::DexelGrid::deepest_cut_mm": {
-      "id": "crates/calibr-cam/src/dexel.rs:618",
+      "id": "crates/calibr-cam/src/dexel.rs:649",
       "layer": 4,
       "file": "crates/calibr-cam/src/dexel.rs",
       "character": "accessor: deepest single-move cut of the last simulated operation",
@@ -1831,7 +1831,7 @@
       "if_broken": "A tool buried past its flute would pass the gates.",
       "gotchas": "A drill cycle is stamped once, so it counts the whole hole depth. The value is per operation and is not accumulated across a program.",
       "cases": "Called by the safety gates after each operation, which flag a value above the flute length plus 1e-6.",
-      "file_sha16": "a6e803c2e358810f"
+      "file_sha16": "8c26418350e8c83a"
     },
     "calibr-cam::collision::MoveHits::record": {
       "id": "crates/calibr-cam/src/collision.rs:69",
@@ -2170,7 +2170,7 @@
       "file_sha16": "f2b46fb706b7e5a6"
     },
     "calibr-cam::brep_features::clean_polygon_xy": {
-      "id": "crates/calibr-cam/src/brep_features.rs:464",
+      "id": "crates/calibr-cam/src/brep_features.rs:507",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "helper: removes duplicate and closing points from a sampled 2D loop",
@@ -2181,10 +2181,10 @@
       "if_broken": "Degenerate segments reach the offset and contour generators.",
       "gotchas": "Tolerance is absolute, not relative to the part size.",
       "cases": "Non-test calling functions: 1 (extract_brep_machining_features).",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::brep_features::convex_hull_ccw": {
-      "id": "crates/calibr-cam/src/brep_features.rs:505",
+      "id": "crates/calibr-cam/src/brep_features.rs:548",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "helper: counter-clockwise convex hull of 2D points (monotone chain)",
@@ -2195,7 +2195,7 @@
       "if_broken": "A hull around a non-convex part adds material to the outer cut.",
       "gotchas": "Always convex: a concave part without a horizontal face loses its concavities.",
       "cases": "Non-test calling functions: 1 (extract_brep_machining_features).",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::brep_features::extract_brep_machining_features": {
       "id": "crates/calibr-cam/src/brep_features.rs:73",
@@ -2212,7 +2212,7 @@
       "file_sha16": "fe818e3be3790ca1"
     },
     "calibr-cam::brep_features::is_loop_circular_hole": {
-      "id": "crates/calibr-cam/src/brep_features.rs:389",
+      "id": "crates/calibr-cam/src/brep_features.rs:432",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "predicate: loop is a full circle around a known hole centre",
@@ -2223,10 +2223,10 @@
       "if_broken": "A hole would also be cut as a pocket, or a pocket circle would be dropped as a hole.",
       "gotchas": "Centre matching is rounded to 0.01 mm, which is coarser than the 1e-3 mm hole merge key. A non-circular loop with circular arcs fails the test and stays a pocket.",
       "cases": "Non-test calling functions: 1 (extract_brep_machining_features).",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::brep_features::sample_loop_3d": {
-      "id": "crates/calibr-cam/src/brep_features.rs:428",
+      "id": "crates/calibr-cam/src/brep_features.rs:471",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "helper: samples a B-Rep loop into 3D points",
@@ -2237,10 +2237,10 @@
       "if_broken": "Skipped points quietly shorten the outline or the height range.",
       "gotchas": "Silent point skipping is the main risk; no error is returned for a failed evaluation.",
       "cases": "Called by the extractor and neighbour_z_range.",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::brep_features::signed_area_xy": {
-      "id": "crates/calibr-cam/src/brep_features.rs:494",
+      "id": "crates/calibr-cam/src/brep_features.rs:537",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "helper: signed shoelace area of a 2D polygon",
@@ -2251,10 +2251,10 @@
       "if_broken": "A wrong sign reverses the pocket or outer loop direction.",
       "gotchas": "Returns zero for fewer than three points without a check.",
       "cases": "Non-test calling functions: 2 (extract_brep_machining_features, convex_hull_ccw).",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::brep_features::mouth_outline": {
-      "id": "crates/calibr-cam/src/brep_features.rs:340",
+      "id": "crates/calibr-cam/src/brep_features.rs:383",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "helper: polygon just inside a hole's mouth",
@@ -2265,10 +2265,10 @@
       "if_broken": "A hole would be flagged obstructed by its own wall, or real material near the rim missed.",
       "gotchas": "Material within 0.05 mm of the wall is not seen.",
       "cases": "Called by extract_brep_machining_features for each hole.",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::brep_features::neighbour_z_range": {
-      "id": "crates/calibr-cam/src/brep_features.rs:354",
+      "id": "crates/calibr-cam/src/brep_features.rs:397",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "helper: Z span of the faces around an inner loop",
@@ -2279,10 +2279,10 @@
       "if_broken": "A boss would be cleared away as a pocket, or a through pocket dropped.",
       "gotchas": "With no neighbouring face it returns an empty range (infinity, minus infinity), which passes the through test.",
       "cases": "Called by extract_brep_machining_features for each inner loop on an upward face.",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::brep_features::follows": {
-      "id": "crates/calibr-cam/src/brep_features.rs:488",
+      "id": "crates/calibr-cam/src/brep_features.rs:531",
       "layer": 6,
       "file": "crates/calibr-cam/src/brep_features.rs",
       "character": "predicate: an outline runs along a half-round wall",
@@ -2293,7 +2293,7 @@
       "if_broken": "Unmachined walls would go unreported, or machined ones reported.",
       "gotchas": "Three points on the circle are enough, even if they do not cover the whole arc.",
       "cases": "Called by extract_brep_machining_features for each half-round wall.",
-      "file_sha16": "fe818e3be3790ca1"
+      "file_sha16": "817da70883fc8a91"
     },
     "calibr-cam::post::ModalMotion::code": {
       "id": "crates/calibr-cam/src/post.rs:91",
@@ -2307,10 +2307,10 @@
       "if_broken": "Every motion block would use the wrong motion mode.",
       "gotchas": "Only four codes; canned cycles are not represented here.",
       "cases": "Called by emit_motion_line.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::axis_to_bc_deg": {
-      "id": "crates/calibr-cam/src/post.rs:1165",
+      "id": "crates/calibr-cam/src/post.rs:1097",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "converter: tool axis to B and C angles in degrees",
@@ -2321,10 +2321,10 @@
       "if_broken": "The tool tilts the wrong way on the machine.",
       "gotchas": "One fixed convention. B is always between 0 and 180 degrees, so tilts in the other half of the sphere are represented by C rotation, not by a negative B. The machine must use the same convention.",
       "cases": "Non-test calling functions: 1 (emit_motion_line).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::detect_cycle800": {
-      "id": "crates/calibr-cam/src/post.rs:1205",
+      "id": "crates/calibr-cam/src/post.rs:1137",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "predicate: a CYCLE800 line activates or cancels the workplane",
@@ -2335,10 +2335,10 @@
       "if_broken": "A workplane activation or cancel is counted the wrong way.",
       "gotchas": "A CYCLE800 with no closing parenthesis is treated as an activation.",
       "cases": "Non-test calling functions: 1 (lint_gcode_safety).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::emit_expanded_drill": {
-      "id": "crates/calibr-cam/src/post.rs:1081",
+      "id": "crates/calibr-cam/src/post.rs:1013",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: drill cycle written as plain G00 and G01 moves (Grbl)",
@@ -2349,10 +2349,10 @@
       "if_broken": "Holes are too shallow or the tool does not retract between pecks.",
       "gotchas": "The moves are written with a vertical axis, so the drill move's own axis is ignored.",
       "cases": "Non-test calling functions: 1 (emit_operation_body).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::emit_motion_line": {
-      "id": "crates/calibr-cam/src/post.rs:1012",
+      "id": "crates/calibr-cam/src/post.rs:944",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: one motion block with modal omission",
@@ -2363,10 +2363,10 @@
       "if_broken": "A missing modal word moves the tool the wrong way or at the wrong feed.",
       "gotchas": "B and C are written only on XY moves, never on XZ. B and C come from one fixed convention (B from acos of Z, C from atan2 of Y and X), which must match the machine.",
       "cases": "Non-test calling functions: 2 (emit_operation_body, emit_expanded_drill).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::emit_operation_body": {
-      "id": "crates/calibr-cam/src/post.rs:782",
+      "id": "crates/calibr-cam/src/post.rs:714",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: body of one operation (spindle, coolant, motion, cycles and stop)",
@@ -2377,10 +2377,10 @@
       "if_broken": "Wrong spindle or coolant state, or a cycle left active.",
       "gotchas": "The built-in templates always start the spindle with M03. G98 comes from the template text.",
       "cases": "Non-test calling functions: 2 (post_process_with_template, post_process_indexed_gcode).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::emit_program_footer": {
-      "id": "crates/calibr-cam/src/post.rs:765",
+      "id": "crates/calibr-cam/src/post.rs:697",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: dialect program footer",
@@ -2391,10 +2391,10 @@
       "if_broken": "The machine keeps running or does not retract at program end.",
       "gotchas": "Spindle and coolant are stopped by the operation body; a custom template decides what the footer contains.",
       "cases": "Non-test calling functions: 2 (post_process_with_template, post_process_indexed_gcode).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::emit_program_header": {
-      "id": "crates/calibr-cam/src/post.rs:750",
+      "id": "crates/calibr-cam/src/post.rs:682",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: dialect program header and first safe retract",
@@ -2405,10 +2405,10 @@
       "if_broken": "Wrong units, plane or offset at program start.",
       "gotchas": "The built-in Fanuc and Haas headers take the program number modulo 10000 and 100000, so 10001 becomes 0001 without warning.",
       "cases": "Non-test calling functions: 2 (post_process_with_template, post_process_indexed_gcode).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::emit_safe_retract": {
-      "id": "crates/calibr-cam/src/post.rs:746",
+      "id": "crates/calibr-cam/src/post.rs:678",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: dialect's safe machine retract block",
@@ -2419,10 +2419,10 @@
       "if_broken": "A workplane change starts with the tool still in the part.",
       "gotchas": "A custom template can change these words, and the linter only recognises G28, G53 and SUPA as a retract.",
       "cases": "Called by post_process_indexed_gcode; header and footer retracts come from the template.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::emit_tool_change": {
-      "id": "crates/calibr-cam/src/post.rs:769",
+      "id": "crates/calibr-cam/src/post.rs:701",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: tool change block for a dialect",
@@ -2433,10 +2433,10 @@
       "if_broken": "A wrong tool or length offset is used for the cut.",
       "gotchas": "Length compensation is written only for XY operations, so lathe programs get no G43.",
       "cases": "Non-test calling functions: 2 (post_process_with_template, post_process_indexed_gcode).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::fmt_err": {
-      "id": "crates/calibr-cam/src/post.rs:1268",
+      "id": "crates/calibr-cam/src/post.rs:1200",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "helper: converts a formatting error into a post-process error",
@@ -2447,10 +2447,10 @@
       "if_broken": "Formatting failures would surface with the wrong error type.",
       "gotchas": "Writing into a String rarely fails, so this path is almost never taken.",
       "cases": "Passed to map_err by the post functions and the motion and operation emitters.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::fmt_finite": {
-      "id": "crates/calibr-cam/src/post.rs:1171",
+      "id": "crates/calibr-cam/src/post.rs:1103",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "formatter: finite number with fixed precision",
@@ -2461,10 +2461,10 @@
       "if_broken": "NaN or infinite words reach the machine.",
       "gotchas": "The zero clamp only prevents a negative zero such as -0.000; values are otherwise rounded to the requested decimals.",
       "cases": "Called by emit_motion_line, emit_operation_body and post_process_indexed_gcode.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::is_tilted_five_axis": {
-      "id": "crates/calibr-cam/src/post.rs:1161",
+      "id": "crates/calibr-cam/src/post.rs:1093",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "predicate: tool axis differs from Z by more than 1e-5",
@@ -2475,10 +2475,10 @@
       "if_broken": "Tilted moves emitted as straight Z moves, or straight moves given needless rotary words.",
       "gotchas": "This tolerance (1e-5) is looser than the workplane one (1e-6), so a nearly vertical tool can behave differently across the two.",
       "cases": "Non-test calling functions: 1 (emit_motion_line).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::lint_gcode_safety": {
-      "id": "crates/calibr-cam/src/post.rs:400",
+      "id": "crates/calibr-cam/src/post.rs:332",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "linter: safety checks over G-code text",
@@ -2489,7 +2489,7 @@
       "if_broken": "A low rapid or an unbalanced workplane goes unreported.",
       "gotchas": "It stops at the first M30 or M02. After a machine retract, an XY rapid with no Z is accepted. It reads text patterns, not a machine model.",
       "cases": "Called by the safety gates, the CLI CAM command, the app's post actions, the Python binding and the impeller bench.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::post_process_gcode": {
       "id": "crates/calibr-cam/src/post.rs:103",
@@ -2520,7 +2520,7 @@
       "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::sanitize_comment": {
-      "id": "crates/calibr-cam/src/post.rs:1181",
+      "id": "crates/calibr-cam/src/post.rs:1113",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "helper: makes a name safe to put in a G-code comment",
@@ -2531,10 +2531,10 @@
       "if_broken": "A name containing a parenthesis would end the comment early.",
       "gotchas": "Other special characters are kept unchanged.",
       "cases": "Non-test calling functions: 3 (post_process_with_template, post_process_indexed_gcode, emit_program_header).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::strip_comments": {
-      "id": "crates/calibr-cam/src/post.rs:1246",
+      "id": "crates/calibr-cam/src/post.rs:1178",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "helper: removes comments from a G-code line",
@@ -2545,10 +2545,10 @@
       "if_broken": "Comment words are read as codes, or code words are lost.",
       "gotchas": "Parentheses do not nest: a nested comment closes at its first inner closing parenthesis, and the rest of it is kept as code.",
       "cases": "Non-test calling functions: 2 (validate_gcode, lint_gcode_safety).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::strip_semicolon_outside_quotes_and_parens": {
-      "id": "crates/calibr-cam/src/post.rs:1190",
+      "id": "crates/calibr-cam/src/post.rs:1122",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "helper: cuts a line at its first semicolon that is not inside quotes or parentheses",
@@ -2559,10 +2559,10 @@
       "if_broken": "A CYCLE800 call is misread as cancelled or activated.",
       "gotchas": "Parenthesis nesting is counted, but quotes are recognised only outside parentheses.",
       "cases": "Non-test calling functions: 1 (lint_gcode_safety).",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::validate_gcode": {
-      "id": "crates/calibr-cam/src/post.rs:306",
+      "id": "crates/calibr-cam/src/post.rs:238",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "validator: parses G-code text into a summary and rejects malformed words",
@@ -2573,7 +2573,7 @@
       "if_broken": "A malformed program passes or a valid one fails.",
       "gotchas": "The NaN and inf test is a substring search over the whole text, so a comment containing info is rejected. N line numbers are not an accepted address. Lines starting with ; or ( are skipped. Missing percent framing or program end is only reported in the summary, not refused.",
       "cases": "Called by lint_gcode_safety, the CLI CAM command, the app's post actions and the AXP CAM workflow.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::post_process_with_template": {
       "id": "crates/calibr-cam/src/post.rs:108",
@@ -2590,7 +2590,7 @@
       "file_sha16": "a6bd7cca24e3b283"
     },
     "calibr-cam::post::emit_block": {
-      "id": "crates/calibr-cam/src/post.rs:736",
+      "id": "crates/calibr-cam/src/post.rs:668",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "helper: append one rendered template block",
@@ -2601,10 +2601,10 @@
       "if_broken": "A missing block would drop safety lines from the program without an error.",
       "gotchas": "Only a line that is exactly {safe_retract} expands to the retract block.",
       "cases": "Called by the header, footer, retract, tool change and operation body emitters.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::post::special_cycle": {
-      "id": "crates/calibr-cam/src/post.rs:961",
+      "id": "crates/calibr-cam/src/post.rs:893",
       "layer": 7,
       "file": "crates/calibr-cam/src/post.rs",
       "character": "refusal: which non-drill hole cycles the post can write",
@@ -2615,7 +2615,7 @@
       "if_broken": "A tap or bore would be posted as the wrong cycle or at a feed that strips the thread.",
       "gotchas": "Of the built-in templates only Fanuc and Haas define these blocks, so Siemens, Grbl and LinuxCnc refuse them.",
       "cases": "Called by emit_operation_body for cycles other than spot and peck.",
-      "file_sha16": "a6bd7cca24e3b283"
+      "file_sha16": "093c02f7f167cd44"
     },
     "calibr-cam::cutting_data::advise": {
       "id": "crates/calibr-cam/src/cutting_data.rs:52",
@@ -2657,7 +2657,7 @@
       "if_broken": "Faces of one bore land in different groups and a full hole looks like partial arcs.",
       "gotchas": "A face with no boundary points is silently dropped. Values that round to different 0.001 mm bins do not group, however close they are.",
       "cases": "No errors.",
-      "file_sha16": "7512c7643cab4d79"
+      "file_sha16": "eef02a8a048b077b"
     },
     "calibr-cam::hole_features::CylinderFaces::into_holes": {
       "id": "crates/calibr-cam/src/hole_features.rs:72",
@@ -2685,7 +2685,7 @@
       "if_broken": "Full holes read as open, or open arcs read as closed.",
       "gotchas": "The result depends on how densely the boundary was sampled. An empty list returns a full turn.",
       "cases": "No errors.",
-      "file_sha16": "7512c7643cab4d79"
+      "file_sha16": "eef02a8a048b077b"
     },
     "calibr-cam::mesh_check::checked_solid_mesh": {
       "id": "crates/calibr-cam/src/mesh_check.rs:11",
@@ -2727,7 +2727,7 @@
       "if_broken": "A path that gouges the pocket wall would be accepted.",
       "gotchas": "Motion at or above top_z is not checked, and neither is anything about depth below the floor.",
       "cases": "Toolpath error when the path is outside or too close.",
-      "file_sha16": "798141e1ffd52352"
+      "file_sha16": "570e11a2f6adca71"
     },
     "calibr-cam::path_bounds::check_outside": {
       "id": "crates/calibr-cam/src/path_bounds.rs:26",
@@ -2741,7 +2741,7 @@
       "if_broken": "The contour would be posted with a gouge into the finished wall.",
       "gotchas": "Only the moves passed in are judged, and the caller may pass only the ring or only the lead moves. An empty outline passes.",
       "cases": "Toolpath error when the path enters or crowds the outline.",
-      "file_sha16": "798141e1ffd52352"
+      "file_sha16": "570e11a2f6adca71"
     },
     "calibr-cam::path_bounds::stays_clear": {
       "id": "crates/calibr-cam/src/path_bounds.rs:41",
@@ -2755,7 +2755,7 @@
       "if_broken": "Both outline refusals stop working.",
       "gotchas": "The first move only sets the start point. A drill cycle is treated as a straight line to its target. With radius at or below 0.01 mm the distance test can never fail.",
       "cases": "Returns true for a clear path or an empty move list.",
-      "file_sha16": "798141e1ffd52352"
+      "file_sha16": "570e11a2f6adca71"
     },
     "calibr-cam::path_bounds::path_points": {
       "id": "crates/calibr-cam/src/path_bounds.rs:65",
@@ -2769,7 +2769,7 @@
       "if_broken": "Arcs would be judged by their chord only and could cross a wall unnoticed.",
       "gotchas": "A sweep below 1e-9 rad is taken as a full circle. The radius comes from the start offset; an end point at another radius is not noticed.",
       "cases": "No errors.",
-      "file_sha16": "798141e1ffd52352"
+      "file_sha16": "570e11a2f6adca71"
     },
     "calibr-cam::path_bounds::below": {
       "id": "crates/calibr-cam/src/path_bounds.rs:100",
@@ -2783,7 +2783,7 @@
       "if_broken": "Rapid traverses above the stock would be refused, or cutting portions skipped.",
       "gotchas": "An end exactly at z counts as not below.",
       "cases": "No errors.",
-      "file_sha16": "798141e1ffd52352"
+      "file_sha16": "570e11a2f6adca71"
     },
     "calibr-cam::path_bounds::keeps_clear": {
       "id": "crates/calibr-cam/src/path_bounds.rs:111",
@@ -2797,7 +2797,7 @@
       "if_broken": "A path on the wrong side of the wall, or touching it, would pass.",
       "gotchas": "The side test relies on radius being positive; with no clearance a crossing segment is judged by its first point only.",
       "cases": "Strict less-than: a distance equal to radius passes.",
-      "file_sha16": "798141e1ffd52352"
+      "file_sha16": "570e11a2f6adca71"
     },
     "calibr-cam::path_bounds::segment_distance": {
       "id": "crates/calibr-cam/src/path_bounds.rs:127",
@@ -2839,7 +2839,7 @@
       "if_broken": "A path is generated through material that must remain.",
       "gotchas": "Material within 0.05 mm of the wall or of the floor is ignored. A triangle with a vertex index out of range counts as obstruction.",
       "cases": "true: obstructed or malformed mesh. false: clear.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::sticks_out": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:24",
@@ -2853,7 +2853,7 @@
       "if_broken": "The contour would cut off flanges or steps that extend past the profile.",
       "gotchas": "Because of the slack in reaches_out, an overhang up to allowance + 0.02 mm may pass. It does not restrict itself to triangles below the profile face.",
       "cases": "true on overhang beyond allowance or bad index.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::reaches_out": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:35",
@@ -2867,7 +2867,7 @@
       "if_broken": "Overhangs are missed, or the outer contour is refused for every part.",
       "gotchas": "Precision is limited by the 0.02 mm slack.",
       "cases": "Returns false when all parts are bounded within allowance + 0.02 mm.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::distance_to": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:68",
@@ -2881,7 +2881,7 @@
       "if_broken": "Wall tolerance and overhang decisions go wrong.",
       "gotchas": "Unsigned; an empty outline gives infinity.",
       "cases": "No errors.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::above": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:84",
@@ -2895,7 +2895,7 @@
       "if_broken": "Floor faces would count as obstructions, or real ones would vanish.",
       "gotchas": "Returns an empty list when nothing is strictly above z; a vertical triangle projects to a degenerate polygon.",
       "cases": "No errors.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::edges": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:99",
@@ -2909,7 +2909,7 @@
       "if_broken": "The closing edge is lost and the outline appears open.",
       "gotchas": "An empty slice yields nothing.",
       "cases": "No errors.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::lerp": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:106",
@@ -2923,7 +2923,7 @@
       "if_broken": "Sample and split points are misplaced.",
       "gotchas": "t is not clamped.",
       "cases": "No errors.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::crosses_interior": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:110",
@@ -2937,7 +2937,7 @@
       "if_broken": "Thin ribs across a pocket are missed.",
       "gotchas": "It samples, so it is not exact. Edges parallel within a 1e-12 cross product add no cut.",
       "cases": "Returns true if any sample is more than 0.05 mm inside.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::contains": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:133",
@@ -2951,7 +2951,7 @@
       "if_broken": "Probes and overhang signs invert.",
       "gotchas": "Points exactly on an edge have no defined answer.",
       "cases": "No errors.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::deep_inside": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:145",
@@ -2965,7 +2965,7 @@
       "if_broken": "Every pocket wall would read as an obstruction.",
       "gotchas": "A pocket narrower than 0.1 mm has no deep-inside point.",
       "cases": "Strict greater-than at the tolerance.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::pocket_clearance::interior_points": {
       "id": "crates/calibr-cam/src/pocket_clearance.rs:149",
@@ -2979,7 +2979,7 @@
       "if_broken": "A roof over a pocket goes undetected.",
       "gotchas": "Features of the outline thinner than the scan spacing may get no probe.",
       "cases": "Can return an empty list.",
-      "file_sha16": "d02dd031ba086b1a"
+      "file_sha16": "28e650aaedb7fbb9"
     },
     "calibr-cam::post_template::PostTemplate::builtin": {
       "id": "crates/calibr-cam/src/post_template.rs:50",
@@ -3136,7 +3136,7 @@
       "file_sha16": "a0408b1070e65fee"
     },
     "calibr-cam::safety::run_safety_gates_with_template": {
-      "id": "crates/calibr-cam/src/safety.rs:80",
+      "id": "crates/calibr-cam/src/safety.rs:127",
       "layer": 8,
       "file": "crates/calibr-cam/src/safety.rs",
       "character": "entry point: gates on G-code from a user template",
@@ -3147,7 +3147,7 @@
       "if_broken": "Custom-template programs would be judged on built-in text.",
       "gotchas": "cfg.dialect is not used for posting here; the template's base dialect is.",
       "cases": "Same outcomes as the built-in route.",
-      "file_sha16": "a0408b1070e65fee"
+      "file_sha16": "896d8b2d5fea2443"
     },
     "calibr-cam::safety::run_safety_gates_with_runtime": {
       "id": "crates/calibr-cam/src/safety.rs:92",
@@ -3192,7 +3192,7 @@
       "file_sha16": "9cdd3bb61d7cbb01"
     },
     "calibr-cam::setup_sheet::gate_text": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:142",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:153",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "label for one gate result",
@@ -3203,10 +3203,10 @@
       "if_broken": "An unchecked or failed gate could print as passed.",
       "gotchas": "The reason text is inserted unchanged.",
       "cases": "Three variants.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::stock_line": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:150",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:161",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "one-line stock description",
@@ -3217,10 +3217,10 @@
       "if_broken": "The wrong blank size is loaded.",
       "gotchas": "Non-box stock is shown as raw internal field names.",
       "cases": "No errors.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::build_setup_sheet": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:166",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:177",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "builder: sheet data from a program and its gate report",
@@ -3231,10 +3231,10 @@
       "if_broken": "The sheet lists one tool where the machine needs two, and the operator loads the wrong cutter.",
       "gotchas": "It does not verify that the report belongs to this program or that it passed.",
       "cases": "InvalidParameter for a tool id with two specifications; validation errors propagate.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::split_into_nc_programs": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:205",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:216",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "splitter: one CAM program into several NC programs",
@@ -3245,10 +3245,10 @@
       "if_broken": "An operation is dropped or machined twice.",
       "gotchas": "Operations run in the order the group lists them, which may differ from the original order.",
       "cases": "InvalidParameter: no groups; empty group; repeated program number; index out of range; operation in two groups or in none.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::move_feed": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:266",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:277",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "accessor: programmed feed of a move",
@@ -3259,10 +3259,10 @@
       "if_broken": "Listed feeds and times are wrong.",
       "gotchas": "A new move variant must be added here.",
       "cases": "No errors.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::feed_range": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:276",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:287",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "reducer: lowest and highest feed of an operation",
@@ -3273,10 +3273,10 @@
       "if_broken": "The sheet shows feeds the program does not use.",
       "gotchas": "Plunge feeds are included, so the low end is often the plunge.",
       "cases": "None when there is no feed move.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::dist": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:286",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:297",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "3D point distance for time estimation",
@@ -3287,10 +3287,10 @@
       "if_broken": "Cutting time estimates are wrong.",
       "gotchas": "No finiteness check of its own.",
       "cases": "No errors.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::xy_arc_length": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:290",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:301",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "length of an XY arc or helix",
@@ -3301,10 +3301,10 @@
       "if_broken": "Time for circles and helices is badly underestimated.",
       "gotchas": "The radius is taken from the start offset only.",
       "cases": "No errors.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::setup_sheet::cut_time_s": {
-      "id": "crates/calibr-cam/src/setup_sheet.rs:305",
+      "id": "crates/calibr-cam/src/setup_sheet.rs:316",
       "layer": 7,
       "file": "crates/calibr-cam/src/setup_sheet.rs",
       "character": "estimator: seconds of feed motion in one operation",
@@ -3315,7 +3315,7 @@
       "if_broken": "Planning is based on a wrong cycle time.",
       "gotchas": "Pecks and dwell in drill cycles are not counted. The first move has zero length as a linear move; if it were an XY arc its start would be taken as its target. Rapids add nothing.",
       "cases": "None for non-XY arcs, else seconds.",
-      "file_sha16": "9cdd3bb61d7cbb01"
+      "file_sha16": "6eba957c51e0ed08"
     },
     "calibr-cam::tool_library::ToolLibrary::new": {
       "id": "crates/calibr-cam/src/tool_library.rs:56",
@@ -3682,7 +3682,7 @@
       "file_sha16": "1269bb733ee81998"
     },
     "calibr-cam::strategies::mod::require_kind": {
-      "id": "crates/calibr-cam/src/strategies/mod.rs:19",
+      "id": "crates/calibr-cam/src/strategies/mod.rs:23",
       "layer": 3,
       "file": "crates/calibr-cam/src/strategies/mod.rs",
       "character": "gate: valid tool of an allowed kind",
@@ -3693,10 +3693,10 @@
       "if_broken": "A drill or insert could be driven sideways.",
       "gotchas": "Kind lists live at each call site.",
       "cases": "Validation error, or InvalidParameter for a kind not listed.",
-      "file_sha16": "9e5f906d0743ba36"
+      "file_sha16": "6831807e4c2936ee"
     },
     "calibr-cam::strategies::mod::check_heights": {
-      "id": "crates/calibr-cam/src/strategies/mod.rs:31",
+      "id": "crates/calibr-cam/src/strategies/mod.rs:35",
       "layer": 3,
       "file": "crates/calibr-cam/src/strategies/mod.rs",
       "character": "gate: ordering of cut heights",
@@ -3707,10 +3707,10 @@
       "if_broken": "Rapids below the stock top.",
       "gotchas": "Safe Z only has to be above top_z, not above any fixture.",
       "cases": "InvalidParameter on non-finite values, bottom >= top or safe <= top.",
-      "file_sha16": "9e5f906d0743ba36"
+      "file_sha16": "6831807e4c2936ee"
     },
     "calibr-cam::strategies::mod::rapid": {
-      "id": "crates/calibr-cam/src/strategies/mod.rs:43",
+      "id": "crates/calibr-cam/src/strategies/mod.rs:47",
       "layer": 3,
       "file": "crates/calibr-cam/src/strategies/mod.rs",
       "character": "move builder: vertical-axis rapid",
@@ -3721,10 +3721,10 @@
       "if_broken": "Positioning moves would be wrong in every 2D strategy.",
       "gotchas": "No check of the target.",
       "cases": "No errors.",
-      "file_sha16": "9e5f906d0743ba36"
+      "file_sha16": "6831807e4c2936ee"
     },
     "calibr-cam::strategies::mod::line": {
-      "id": "crates/calibr-cam/src/strategies/mod.rs:50",
+      "id": "crates/calibr-cam/src/strategies/mod.rs:54",
       "layer": 3,
       "file": "crates/calibr-cam/src/strategies/mod.rs",
       "character": "move builder: vertical-axis feed line",
@@ -3735,7 +3735,7 @@
       "if_broken": "Cuts run at the wrong feed or position.",
       "gotchas": "The caller chooses plunge or cutting feed.",
       "cases": "No errors.",
-      "file_sha16": "9e5f906d0743ba36"
+      "file_sha16": "6831807e4c2936ee"
     },
     "calibr-cam::strategies::mod::operation": {
       "id": "crates/calibr-cam/src/strategies/mod.rs:58",

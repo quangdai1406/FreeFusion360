@@ -51,7 +51,7 @@
       "file_sha16": "7e5ae8ca7aa06b68"
     },
     "calibr-dogfood::actor::BlindActorSession::describe_batch": {
-      "id": "crates/calibr-dogfood/src/actor.rs:211",
+      "id": "crates/calibr-dogfood/src/actor.rs:204",
       "layer": 0,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "public call: asks the server for the detailed description of a set of capabilities",
@@ -61,10 +61,10 @@
       "when": "Called from ScriptedBlindActor::run when a step needs its description.",
       "if_broken": "The actor calls a tool without its parameter shape.",
       "cases": "1 caller (ScriptedBlindActor::run).",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::BlindActorSession::discovery_title": {
-      "id": "crates/calibr-dogfood/src/actor.rs:169",
+      "id": "crates/calibr-dogfood/src/actor.rs:162",
       "layer": 0,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "public accessor: the server's title from discovery",
@@ -74,10 +74,10 @@
       "when": "No resolved caller in this graph.",
       "if_broken": "A caller shows the wrong server name.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::BlindActorSession::fmt": {
-      "id": "crates/calibr-dogfood/src/actor.rs:84",
+      "id": "crates/calibr-dogfood/src/actor.rs:88",
       "layer": 0,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "manual Debug impl for the blind actor session (redacts the capability token)",
@@ -87,10 +87,10 @@
       "when": "Used when a session is printed with {:?}. No resolved caller in this graph.",
       "if_broken": "A derived Debug would leak the capability token into logs.",
       "cases": "No resolved caller in this graph.",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::BlindActorSession::get_artifact": {
-      "id": "crates/calibr-dogfood/src/actor.rs:285",
+      "id": "crates/calibr-dogfood/src/actor.rs:276",
       "layer": 0,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "public call: downloads one artifact (media type and bytes) by id",
@@ -100,7 +100,7 @@
       "when": "Called from check_screenshots.",
       "if_broken": "The screenshot check cannot read the image and fails.",
       "cases": "1 caller (check_screenshots).",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::BlindActorSession::index_capabilities": {
       "id": "crates/calibr-dogfood/src/actor.rs:178",
@@ -156,7 +156,7 @@
       "file_sha16": "7e5ae8ca7aa06b68"
     },
     "calibr-dogfood::actor::BlindActorSession::session_id": {
-      "id": "crates/calibr-dogfood/src/actor.rs:163",
+      "id": "crates/calibr-dogfood/src/actor.rs:156",
       "layer": 0,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "public accessor: the session id",
@@ -166,10 +166,10 @@
       "when": "Called from ScriptedBlindActor::run to fill the trace.",
       "if_broken": "The trace names the wrong session.",
       "cases": "1 caller (ScriptedBlindActor::run).",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::BlindActorDriver::run": {
-      "id": "crates/calibr-dogfood/src/actor.rs:329",
+      "id": "crates/calibr-dogfood/src/actor.rs:317",
       "layer": 1,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "public trait method (declaration only): the contract a driver implements to run a scenario against a session",
@@ -179,10 +179,10 @@
       "when": "Implemented by ScriptedBlindActor (and by test drivers in this crate's tests).",
       "if_broken": "A driver that returns the wrong trace breaks the audit that reads it.",
       "cases": "No resolved caller in this graph (a trait signature; implementers are the callers).",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::ScriptedBlindActor::new": {
-      "id": "crates/calibr-dogfood/src/actor.rs:357",
+      "id": "crates/calibr-dogfood/src/actor.rs:345",
       "layer": 1,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "public constructor: builds a scripted actor from a list of steps",
@@ -192,10 +192,10 @@
       "when": "Called from the two end-to-end tests.",
       "if_broken": "A broken script changes what the test does.",
       "cases": "2 callers (end-to-end tests).",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::ScriptedBlindActor::run": {
-      "id": "crates/calibr-dogfood/src/actor.rs:363",
+      "id": "crates/calibr-dogfood/src/actor.rs:351",
       "layer": 1,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "driver run: discovers capabilities and state, describes what the steps need, replays the steps (and an initial CST if the scenario has one), and collects the trace",
@@ -206,7 +206,7 @@
       "if_broken": "A missing describe check lets a step run against a tool it has not seen; a wrong count gives a wrong retry metric.",
       "gotchas": "retry_count counts failed calls. Nothing is retried here, so the name overstates what happens. The describe response is checked only for presence; its content is not validated.",
       "cases": "No resolved caller in this graph (run_blind_actor calls it through the trait).",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::execute_and_record": {
       "id": "crates/calibr-dogfood/src/actor.rs:452",
@@ -222,7 +222,7 @@
       "file_sha16": "7e5ae8ca7aa06b68"
     },
     "calibr-dogfood::actor::run_blind_actor": {
-      "id": "crates/calibr-dogfood/src/actor.rs:438",
+      "id": "crates/calibr-dogfood/src/actor.rs:426",
       "layer": 1,
       "file": "crates/calibr-dogfood/src/actor.rs",
       "character": "public runner: connects a session, runs a driver against it, then closes the session, and returns the trace",
@@ -233,7 +233,7 @@
       "if_broken": "A session left open after a failure; or a close error hidden behind a run error.",
       "gotchas": "When the run fails and the close also fails, only the run error is returned, so the close failure is lost.",
       "cases": "2 callers (end-to-end tests).",
-      "file_sha16": "7e5ae8ca7aa06b68"
+      "file_sha16": "c3d93eef24510e97"
     },
     "calibr-dogfood::actor::summarize_job_response": {
       "id": "crates/calibr-dogfood/src/actor.rs:473",
@@ -274,7 +274,7 @@
       "when": "Called from the two end-to-end tests.",
       "if_broken": "Audit files go to the wrong folder.",
       "cases": "2 callers (end-to-end tests).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::IndependentAuditor::run_checks": {
       "id": "crates/calibr-dogfood/src/auditor.rs:140",
@@ -291,7 +291,7 @@
       "file_sha16": "9438215dba13f86c"
     },
     "calibr-dogfood::auditor::check_bbox": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:437",
+      "id": "crates/calibr-dogfood/src/auditor.rs:501",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: checks the union bounding box of all bodies against the expected box within a tolerance",
@@ -301,10 +301,10 @@
       "when": "Called from run_checks.",
       "if_broken": "A wrong size or position passes, or a correct one fails.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_body_counts": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:341",
+      "id": "crates/calibr-dogfood/src/auditor.rs:405",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: checks the body count from the topology and the summary against the scenario's bounds, and that the two agree",
@@ -314,10 +314,10 @@
       "when": "Called from run_checks.",
       "if_broken": "A disagreement between state sources goes unreported.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_cst_non_empty": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:317",
+      "id": "crates/calibr-dogfood/src/auditor.rs:381",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: fails when the CST document is empty but the scenario expects geometry",
@@ -327,10 +327,10 @@
       "when": "Called from run_checks.",
       "if_broken": "An empty document passes, and the body count check then reports a confusing mismatch.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_default_watertight_export": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:908",
+      "id": "crates/calibr-dogfood/src/auditor.rs:972",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: exports a 3MF probe and checks the export reports the solid as watertight",
@@ -341,10 +341,10 @@
       "if_broken": "A solid that is not watertight passes the check.",
       "gotchas": "The check trusts the export tool's watertight flag, as the export check does. The probe file is written to the workspace folder and is not removed.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_drawing": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:957",
+      "id": "crates/calibr-dogfood/src/auditor.rs:1021",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: reads the drawing review state, and when its only finding is a missing sheet, generates an SVG drawing and checks the result",
@@ -355,10 +355,10 @@
       "if_broken": "A review with real findings is reported as fixed; or a missing drawing counts as pass.",
       "gotchas": "The generated drawing passes when it has views or bytes, so a drawing with zero views and some bytes passes. The auditor writes the missing sheet itself, so the actor is not blamed for that finding.",
       "cases": "1 caller (run_checks). The later branch (about 40 lines) was not read in full.",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_exports": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:848",
+      "id": "crates/calibr-dogfood/src/auditor.rs:912",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: exports the model in each requested format and checks the file is non-empty and has at least one body (and is watertight when the scenario asks)",
@@ -369,10 +369,10 @@
       "if_broken": "An empty or bodyless export passes.",
       "gotchas": "The watertight requirement is checked against the export's own report, not against an independent mesh check. The auditor trusts the export tool's watertight flag.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_fea": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:785",
+      "id": "crates/calibr-dogfood/src/auditor.rs:849",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: runs a fixed linear static FEA and checks the equilibrium residual is within the scenario's limit",
@@ -383,10 +383,10 @@
       "if_broken": "A solver that does not balance passes, or a good one fails.",
       "gotchas": "The target edge and the load are fixed in the auditor, not set by the scenario. The result therefore does not depend on the part's real loads, only on the part's geometry and the fixed load.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_hygiene": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:536",
+      "id": "crates/calibr-dogfood/src/auditor.rs:600",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: runs the hygiene audit tool and fails unless it reports no non-manifold edges, no open edges, no broken references and no unnamed features",
@@ -397,7 +397,7 @@
       "if_broken": "A broken model with a missing count passes, or a schema gap is reported as geometry.",
       "gotchas": "DFM warnings are counted in the detail but never fail the check, so a model with many manufacturability warnings still passes.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_retry_budget": {
       "id": "crates/calibr-dogfood/src/auditor.rs:282",
@@ -413,7 +413,7 @@
       "file_sha16": "9438215dba13f86c"
     },
     "calibr-dogfood::auditor::check_screenshots": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:602",
+      "id": "crates/calibr-dogfood/src/auditor.rs:666",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: orients the view to each angle, takes a viewport screenshot, downloads it, and checks the PNG",
@@ -424,10 +424,10 @@
       "if_broken": "A blank render passes, or a missing angle goes unreported.",
       "gotchas": "An angle that fails to orient is skipped with a UI ticket, and the loop moves on to the next angle.",
       "cases": "1 caller (run_checks). Part of the body was not read.",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::check_volume": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:400",
+      "id": "crates/calibr-dogfood/src/auditor.rs:464",
       "layer": 3,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private oracle: checks the total volume is within the scenario's inclusive band",
@@ -437,10 +437,10 @@
       "when": "Called from run_checks.",
       "if_broken": "A wrong solid volume passes or a correct one fails.",
       "cases": "1 caller (run_checks).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::bbox_within_tol": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:524",
+      "id": "crates/calibr-dogfood/src/auditor.rs:588",
       "layer": 4,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private comparator: checks each min and max coordinate of a box against the expected box within a tolerance",
@@ -450,7 +450,7 @@
       "when": "Called from check_bbox.",
       "if_broken": "A bbox outside tolerance passes.",
       "cases": "1 caller (check_bbox).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::compute_friction": {
       "id": "crates/calibr-dogfood/src/auditor.rs:225",
@@ -467,7 +467,7 @@
       "file_sha16": "9438215dba13f86c"
     },
     "calibr-dogfood::auditor::compute_union_bbox": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:481",
+      "id": "crates/calibr-dogfood/src/auditor.rs:545",
       "layer": 4,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private calculator: the union bounding box of all bodies in the topology state",
@@ -477,7 +477,7 @@
       "when": "Called from check_bbox.",
       "if_broken": "A wrong union gives a wrong bbox result.",
       "cases": "1 caller (check_bbox).",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::invoke_json_tool": {
       "id": "crates/calibr-dogfood/src/auditor.rs:1069",
@@ -493,7 +493,7 @@
       "file_sha16": "9438215dba13f86c"
     },
     "calibr-dogfood::auditor::parse_vec3": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:505",
+      "id": "crates/calibr-dogfood/src/auditor.rs:569",
       "layer": 4,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private parser: reads a 3-element numeric JSON array as a point",
@@ -503,10 +503,10 @@
       "when": "Called from compute_union_bbox for each box corner.",
       "if_broken": "A malformed point gives a wrong or missing bounding box.",
       "cases": "2 callers in compute_union_bbox.",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::auditor::verify_png_has_rendered_pixels": {
-      "id": "crates/calibr-dogfood/src/auditor.rs:717",
+      "id": "crates/calibr-dogfood/src/auditor.rs:781",
       "layer": 4,
       "file": "crates/calibr-dogfood/src/auditor.rs",
       "character": "crate-private verifier: checks the bytes are a PNG of the expected size and decodes its pixels",
@@ -517,7 +517,7 @@
       "if_broken": "A blank or wrong-size image passes.",
       "gotchas": "The size check is on the header, and the rest of the check (blank pixels) was not read here, so what counts as rendered is not stated.",
       "cases": "1 caller (check_screenshots). Part of the body was not read.",
-      "file_sha16": "9438215dba13f86c"
+      "file_sha16": "06eead801870c819"
     },
     "calibr-dogfood::scenario::OracleSpec::default": {
       "id": "crates/calibr-dogfood/src/scenario.rs:68",
