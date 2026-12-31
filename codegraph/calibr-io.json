@@ -26,32 +26,32 @@
       "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::export_dxf_document": {
-      "id": "crates/calibr-io/src/dxf.rs:186",
+      "id": "crates/calibr-io/src/dxf.rs:188",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
       "character": "DXF writer: serialises a full DxfDocument to ASCII DXF text",
-      "what": "Writes a HEADER with AC1015 version and $INSUNITS and $MEASUREMENT from the unit, a TABLES section with LTYPE and LAYER tables (adding CONTINUOUS and layer 0 to the written copy if absent), an optional BLOCKS section, then entities and inserts, and ends with EOF.",
+      "what": "Returns a geometry error when no drawable entity is found in the entities or in the blocks placed by inserts. Writes a HEADER with AC1015, $INSUNITS and $MEASUREMENT from the unit (mm 4 and 1, metre 6 and 1, inch 1 and 0). The TABLES section holds LTYPE and LAYER tables; CONTINUOUS and layer 0 are added to the written copy when absent. Then an optional BLOCKS section with one BLOCK per block, then ENTITIES, one INSERT per insert, and EOF.",
       "why": "Produces a DXF file that the importer and CAD tools can read back.",
       "ux": "The text is the DXF output of the app export; no UI in this crate.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "A bad header or table count would make CAD tools reject or misread the file.",
-      "gotchas": "Inch maps to INSUNITS 1 and MEASUREMENT 0, mm to 4 and 1, metre to 6 and 1. Blocks and inserts tail lines not reviewed in detail (not verified).",
-      "cases": "Resolved callers: 1 (one test).",
-      "file_sha16": "2db6c42bd876db64"
+      "when": "Callers: Not verified.",
+      "if_broken": "A wrong $INSUNITS or table count would make CAD tools scale or reject the file.",
+      "gotchas": "Layer and linetype names go through sanitize_dxf_layer and linetype descriptions have newlines replaced. The entity writer write_dxf_entity was not read, so the output of each entity is Not verified.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::export_dxf_profiles": {
-      "id": "crates/calibr-io/src/dxf.rs:867",
+      "id": "crates/calibr-io/src/dxf.rs:893",
       "layer": 0,
       "file": "crates/calibr-io/src/dxf.rs",
-      "character": "DXF writer: exports 2D profiles as LINE, ARC, CIRCLE and SPLINE entities",
-      "what": "Sanitises the layer name, writes HEADER and a one-entry LAYER table, then validates and normalises each profile and writes the outer loop and hole loops through write_dxf_segment.",
+      "character": "DXF writer: exports 2D profile loops as DXF segments through write_dxf_segment (entity types not verified)",
+      "what": "Returns a geometry error when the profiles hold no segments in total. Sanitises the layer name and writes HEADER with $INSUNITS and $MEASUREMENT from cfg.unit. Writes a TABLES section with a one-entry LAYER table (the config layer, colour 7, CONTINUOUS). Then, for each profile, validates and normalises it and writes the outer loop and each hole loop through write_dxf_segment.",
       "why": "Produces DXF outlines for laser or waterjet and CAD use.",
       "ux": "The DXF file is the app's profile export; no UI in this crate.",
-      "when": "Resolved callers: 2 (see calls.csv).",
-      "if_broken": "A profile that fails validation returns an error and the whole export stops.",
-      "gotchas": "The layer colour is hard-coded to 7 and the linetype to CONTINUOUS, so the config cannot set them. The layer table holds only the one layer.",
-      "cases": "Resolved callers: 2 (calibr-app export path and the interchange roundtrip test).",
-      "file_sha16": "2db6c42bd876db64"
+      "when": "Callers: Not verified.",
+      "if_broken": "A profile that fails validation returns an error and the whole export stops. A wrong $INSUNITS would scale the profile in CAD.",
+      "gotchas": "The layer colour is hard-coded to 7 and the linetype to CONTINUOUS, so cfg cannot set them. The layer table holds only the config layer. The geometry check counts segments before validation runs.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "20d4cbebe538d71c"
     },
     "calibr-io::dxf::normalize_deg": {
       "id": "crates/calibr-io/src/dxf.rs:1071",
@@ -964,18 +964,18 @@
       "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_design_json_value": {
-      "id": "crates/calibr-io/src/f3d.rs:953",
+      "id": "crates/calibr-io/src/f3d.rs:1092",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: reads a design JSON object for name, unit, parameters and timeline",
-      "what": "Takes the design name if none is set, reads the first unit key found, then reads parameters from an object or an array of name and value objects. Parameters are converted with parse_json_quantity_mm. Timeline items are then read.",
+      "what": "Does nothing when the value is not an object. Sets the design name from design_name, designName, name or title when none is set yet. Reads the first of units, unit, lengthUnit or length_unit that is a string: a recognised unit sets the local scale and, if none was set, the design unit scale; an unrecognised unit adds a warning. Reads parameters or userParameters: an object maps name to value, and an array takes name plus value or expression with an optional per-item unit. Then reads timeline (or features) items: kind or type, name (default Kind_N), suppressed flag, a warning for each unknown item key, and params converted with parse_json_quantity_mm. Each item becomes an F3dFeatureEntry.",
       "why": "JSON counterpart of parse_design_xml_node.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 2 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A wrong unit would mis-scale every parameter in the file.",
-      "gotchas": "An unrecognised unit gives a warning and then the first unit key still stops the search. Top-level parameters are read with dimensionless=false, as in the XML path.",
-      "cases": "Resolved callers: 2 (import_f3d_bytes and parse_manifest_text).",
-      "file_sha16": "f571c70a4e77cae6"
+      "gotchas": "An unrecognised unit still ends the unit search, so a later unit key is never tried. Top-level parameters that cannot be read are dropped silently, while feature parameters that cannot be read add a warning. Top-level parameters are read with dimensionless set to false. If a timeline key exists but is not an array, features is not tried, because or_else runs only when timeline is missing.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::parse_design_xml_node": {
       "id": "crates/calibr-io/src/f3d.rs:919",
@@ -1076,18 +1076,18 @@
       "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::reconstruct_timeline_brep": {
-      "id": "crates/calibr-io/src/f3d.rs:368",
+      "id": "crates/calibr-io/src/f3d.rs:506",
       "layer": 2,
       "file": "crates/calibr-io/src/f3d.rs",
       "character": "helper: rebuilds solids from the parametric timeline",
-      "what": "Walks non-suppressed features in order. Box, Cylinder, Sphere and Extrude build primitives from named dimensions (with a box fallback for extrudes that have no radius). Hole subtracts a cylinder from the most recent solid with a coplanar overhang retry. Revolve, Fillet, Chamfer and unknown kinds are skipped. All solids are then copied into one model.",
+      "what": "Runs check_applied_settings first, so any unapplied setting aborts. Walks the non-suppressed timeline entries in order. Box, Cylinder, Sphere and Extrude build primitives from named dimensions; an Extrude with a radius becomes a cylinder, otherwise a box. Hole takes the last built solid off the stack and subtracts a cylinder from it, retrying with a coplanar overhang tool if the first boolean fails. Revolve, Fillet, Chamfer and unknown kinds are skipped. Then every built solid is copied into one model with a manifold and Euler check.",
       "why": "Gives an approximate B-Rep when no embedded STEP geometry exists.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "A missing dimension aborts the whole reconstruction with InvalidInput.",
-      "gotchas": "Fillet, chamfer, revolve and unknown features are dropped silently, so the result can differ from the source. A Hole takes the last built solid, not one chosen by name. The Extrude radius lookup passes an empty parameter map, so radius expressions that name document parameters do not resolve.",
-      "cases": "Resolved callers: 1 (f3d_to_brep).",
-      "file_sha16": "f571c70a4e77cae6"
+      "when": "Callers: Not verified.",
+      "if_broken": "A missing dimension aborts the whole reconstruction with InvalidInput. A Hole aimed at the wrong solid would cut the wrong part.",
+      "gotchas": "Fillet, chamfer, revolve and unknown features are dropped here without a message. f3d_to_brep_complete rejects them when there is no embedded STEP solid. A Hole takes the last built solid, not one chosen by name, and a Hole with no preceding solid is an error. Hole depth defaults to the base height, with a minimum of 1.0. The Extrude radius lookup passes an empty parameter map, so document parameters do not resolve for radius.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "e75748a8417ed4f2"
     },
     "calibr-io::f3d::remap_f3d_error": {
       "id": "crates/calibr-io/src/f3d.rs:774",
@@ -1510,18 +1510,18 @@
       "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::fcstd_to_brep": {
-      "id": "crates/calibr-io/src/fcstd.rs:573",
+      "id": "crates/calibr-io/src/fcstd.rs:690",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "converter: builds B-Rep solids from an FCStd document in document order",
-      "what": "Builds each primitive at its placement, then processes Cut (base minus tool with an overhang retry), Fuse and Common (multi-operand booleans). Pad, Pocket, Fillet, Chamfer and Sketch produce no solid. Operands of a boolean are marked consumed, and only the solids nobody consumed are copied into the output model after a manifold and Euler check.",
+      "what": "Runs check_settings first, so any unapplied setting aborts. Builds Box, Cylinder, Sphere, Cone and Torus primitives at each object's placement. Cut subtracts the tool from the base, retrying with a cylinder overhang if the first boolean fails. Fuse and Common run a multi-operand union or intersection. Each result is transformed by its placement. Pad, Pocket, Fillet, Chamfer and Sketch produce no solid. Operands of a boolean are marked consumed. Solids that are not consumed are copied into the output model after a manifold and Euler check.",
       "why": "Turns the parsed FCStd tree into the solids the document uses.",
       "ux": "Not visible; the solids appear in the imported model.",
-      "when": "Resolved callers: 4 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A wrong consumed set would drop a visible solid or keep an operand that should be hidden.",
-      "gotchas": "PartDesign Pad, Pocket, Fillet, Chamfer and Sketch objects produce no solid, and the code does not warn about it. Fillet radius and Chamfer size are read but unused. A Cut whose base or tool is a Pad or Sketch fails with an unknown-operand error.",
-      "cases": "Resolved callers: 4 (same callers as import_fcstd_bytes).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "gotchas": "Pad, Pocket, Fillet, Chamfer and Sketch produce no solid here, and this function adds no warning for them. Fillet radius and Chamfer size are not used here. A Cut whose base or tool is not a built solid, such as a Pad or Sketch, fails with an unknown-operand error.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::first_solid": {
       "id": "crates/calibr-io/src/fcstd.rs:1340",
@@ -1538,18 +1538,18 @@
       "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::import_fcstd_bytes": {
-      "id": "crates/calibr-io/src/fcstd.rs:395",
+      "id": "crates/calibr-io/src/fcstd.rs:410",
       "layer": 2,
       "file": "crates/calibr-io/src/fcstd.rs",
       "character": "FCStd reader: parses Document.xml from an .FCStd zip into objects and parameters",
-      "what": "Reads the zip, finds Document.xml (at the root or any path ending in document.xml), and requires a Document root. It collects declared objects and their property data, then builds parameters from VarSet and Spreadsheet objects and builds one FcstdObject per supported type (Box, Cylinder, Sphere, Cone, Torus, Cut, Fuse, MultiFuse, Common, MultiCommon, Pad, Pocket, Fillet, Chamfer and Sketch). Missing numeric properties fall back to defaults with a warning. Unsupported types are skipped with a warning.",
+      "what": "Reads the zip. Document.xml is taken from the root or from any path ending in document.xml, and its root element must be Document. Declared objects and their property data are collected. VarSet and Spreadsheet objects add parameters. Every other object is mapped by exact type name: Part::Box, Cylinder, Sphere, Cone, Torus, Cut, Fuse, MultiFuse, Common, MultiCommon, PartDesign::Pad, Pocket, Fillet, Chamfer and Sketcher::SketchObject. Missing numeric properties fall back to defaults with a warning, except Cone Radius2, which defaults to 0. Missing required properties and unapplied settings are recorded in lists for the later checks. Unsupported types are skipped with a warning.",
       "why": "Entry point for importing FreeCAD documents.",
       "ux": "Imported FCStd files appear in the app through calibr-app's import path.",
-      "when": "Resolved callers: 4 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A wrong default or a missed object would import the wrong or incomplete model.",
-      "gotchas": "Cone Radius2 defaults to 0.0 with no warning, unlike the other numeric fields. A Part::Cut with no Base or Tool link only warns here and fails later in fcstd_to_brep. Object type matching is exact, so a variant name is skipped.",
-      "cases": "Resolved callers: 4 (calibr-app import_file_from_disk, calibr-axp parse_import_file_to_cst, calibr-cli cmd_convert and one test).",
-      "file_sha16": "92fa3edb7d3c7f19"
+      "gotchas": "Cone Radius2 defaults to 0.0 with no warning, unlike the other numeric fields. A Part::Cut with no Base or Tool link only warns here and fails later in fcstd_to_brep. Object type matching is exact, so a variant name is skipped. Pad, Pocket, Fillet and Chamfer are added to the incomplete list here. Unsupported types that are not non-solid types are also added to the incomplete list.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "5cd3abaad6af6958"
     },
     "calibr-io::fcstd::map_loop_edges": {
       "id": "crates/calibr-io/src/fcstd.rs:1544",
@@ -2756,32 +2756,32 @@
       "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::export_iges": {
-      "id": "crates/calibr-io/src/iges/writer.rs:25",
+      "id": "crates/calibr-io/src/iges/writer.rs:27",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "IGES writer: exports a B-Rep model as an IGES text file",
-      "what": "Validates the config, then collects the solids and the shells that are not solid boundaries. Errors when there is nothing to write. With more than one body each is wrapped in a subfigure definition and instance. Solids are emitted with emit_solid and open shells with emit_open_shell_trimmed, then the writer is finished.",
+      "what": "Validates the config, then collects the solids and the shells that are not solid boundaries. Returns a geometry error when the written shells have no faces. With more than one body, each body is wrapped in a subfigure definition and an instance; an open shell is wrapped only when it yields entities. Solids are emitted with emit_solid and open shells with emit_open_shell_trimmed. Then the writer is finished.",
       "why": "Entry point for IGES export of a whole model.",
       "ux": "The IGES text is the output of the app's export; no UI in this crate.",
-      "when": "Resolved callers: 7 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A missed body would be absent from the exported file.",
-      "gotchas": "Body names are generated as Solid_N and Shell_N from the body index, not from the model's own names.",
-      "cases": "Resolved callers: 7 (calls.csv names calibr-app export_scene_with_eval_and_meshes, calibr-cli cmd_convert, export_evaluation_to_iges, convert_meshes_to_cad, export_brep_solids and one IGES roundtrip test).",
-      "file_sha16": "2880fd39494e4bd9"
+      "gotchas": "Body names are Solid_N and Shell_N, numbered from one counter shared by solids and open shells, not from the model's own names. An open shell that yields no entities still uses a number. With a single body, no subfigure wrapper is written.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::export_solid_iges": {
-      "id": "crates/calibr-io/src/iges/writer.rs:80",
+      "id": "crates/calibr-io/src/iges/writer.rs:79",
       "layer": 2,
       "file": "crates/calibr-io/src/iges/writer.rs",
       "character": "IGES writer: exports one solid of a B-Rep model as IGES text",
-      "what": "Validates the config, checks the solid exists, and emits that solid alone with no subfigure wrapper.",
+      "what": "Validates the config. Returns an input error when the solid id is not in the model. Returns a geometry error when the solid's shells have no faces. Emits that one solid with emit_solid and no subfigure wrapper, then finishes the writer.",
       "why": "Single-solid export path.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "A missing solid would be reported as an input error.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A missing solid would be reported as an input error, and a solid with no faces as a geometry error.",
       "gotchas": "Open shells are not written by this function.",
-      "cases": "Resolved callers: 1 (one IGES roundtrip test).",
-      "file_sha16": "2880fd39494e4bd9"
+      "cases": "Callers: Not verified.",
+      "file_sha16": "c002f96571051ac1"
     },
     "calibr-io::iges::writer::format_start_lines": {
       "id": "crates/calibr-io/src/iges/writer.rs:1094",
@@ -2924,18 +2924,18 @@
       "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::GlbBuilder::append_scene_node": {
-      "id": "crates/calibr-io/src/gltf.rs:482",
+      "id": "crates/calibr-io/src/gltf.rs:484",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "writer: adds one scene node and its children, recursively",
-      "what": "Rejects non-finite translation, rotation or scale. Appends the node's mesh when it has one. Reserves the node's slot before recursing so index order is stable, then appends each child and records their indices.",
+      "what": "Rejects a non-finite translation, rotation or scale with an input error. Appends the node's mesh only when it has triangles. Pushes the node with its name, mesh index and TRS values, reserving its index before the children are added. Then appends each child, recursively, and stores their indices as the node's children.",
       "why": "Keeps the exported node hierarchy and transforms of the source scene.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A wrong child index would attach geometry to the wrong node.",
-      "gotchas": "The node is pushed before its children are added, so the parent index is stable. There is no recursion depth limit.",
-      "cases": "Resolved callers: 1 (export_glb_scene).",
-      "file_sha16": "ae46db01fc25765c"
+      "gotchas": "The node is pushed before its children are added, so the parent index is stable. Recursion has no depth limit. A node with no triangles is still written as an empty node.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::GlbBuilder::finish": {
       "id": "crates/calibr-io/src/gltf.rs:537",
@@ -3050,32 +3050,32 @@
       "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::export_glb": {
-      "id": "crates/calibr-io/src/gltf.rs:592",
+      "id": "crates/calibr-io/src/gltf.rs:594",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "GLB writer: exports a list of meshes as one scene with one node each",
-      "what": "Rejects an empty list. Appends each mesh and adds a node that names it, then finishes the builder with those nodes as the scene roots.",
+      "what": "Returns a geometry error when the meshes hold no triangles in total, which includes an empty list. Appends each mesh that has triangles, then adds one node per such mesh with that mesh's name and no transform. Finishes the builder with those nodes as the scene roots.",
       "why": "Entry point for flat mesh export to GLB.",
       "ux": "The GLB file is what the app's export produces; no UI in this crate.",
-      "when": "Resolved callers: 5 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A missing mesh would be absent from the exported file.",
-      "gotchas": "Node names come from the mesh names, which may be empty or duplicated. Transforms are never set on these nodes.",
-      "cases": "Resolved callers: 5 (calibr-app export_scene_with_eval_and_meshes, calibr-cli export_meshes, the interchange roundtrip test and two gltf tests).",
-      "file_sha16": "ae46db01fc25765c"
+      "gotchas": "Node names are copied from the mesh names without checks, so empty or repeated names pass through. Meshes with no triangles are skipped silently.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::export_glb_scene": {
-      "id": "crates/calibr-io/src/gltf.rs:620",
+      "id": "crates/calibr-io/src/gltf.rs:618",
       "layer": 3,
       "file": "crates/calibr-io/src/gltf.rs",
       "character": "GLB writer: exports a scene graph of nodes with transforms and meshes",
-      "what": "Rejects an empty root list. Appends each root through append_scene_node, then finishes the builder with those roots as scene roots.",
+      "what": "Returns a geometry error when the roots hold no triangles in total, counting their children, which includes an empty root list. Appends each root through append_scene_node, then finishes the builder with those roots as the scene roots.",
       "why": "Keeps node hierarchy, transforms and per-node meshes in the GLB export.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A broken hierarchy would move or drop parts of the exported assembly.",
-      "gotchas": "None found in this function.",
-      "cases": "Resolved callers: 1 (one gltf test).",
-      "file_sha16": "ae46db01fc25765c"
+      "gotchas": "A root with no triangles in its tree is still written as a node. The geometry check counts all triangles, so a scene with some empty roots passes.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "edf7905a20dc6295"
     },
     "calibr-io::gltf::extract_gltf_extras": {
       "id": "crates/calibr-io/src/gltf.rs:1042",
@@ -3232,18 +3232,18 @@
       "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::obj::export_obj": {
-      "id": "crates/calibr-io/src/obj.rs:12",
+      "id": "crates/calibr-io/src/obj.rs:14",
       "layer": 3,
       "file": "crates/calibr-io/src/obj.rs",
       "character": "exporter: writes meshes as a Wavefront OBJ string",
-      "what": "Validates every mesh first. Writes one 'o' and 'g' group per mesh, its vertices, normals (the mesh's own, or smooth normals computed when none are given), and triangles as 'v//vn' references with running offsets. Names go through sanitize_token, and an empty name becomes object_N.",
+      "what": "Validates every mesh first and returns a geometry error when the meshes hold no triangles in total. Writes one 'o' and 'g' group per mesh, its vertices, its normals, and triangles as 'v//vn' references with running offsets. A mesh's own normals are each normalised to unit length, with +Z used for zero-length ones. When a mesh has no normals, smooth normals are computed. Names go through sanitize_token, and an empty name becomes object_N.",
       "why": "Gives an interchange text format for meshes that other tools can read.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 4 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A wrong offset would point faces at the wrong vertices in every object after the first.",
-      "gotchas": "Triangles always reference normals, so meshes with no normals get the computed ones. The offset arithmetic is checked, so an overflow returns an error.",
-      "cases": "Resolved callers: 4 (export_scene_with_eval_and_meshes, CadSessionEngine::export_file, export_meshes in calibr-cli and the OBJ roundtrip test).",
-      "file_sha16": "41ca053fb70590c9"
+      "gotchas": "Faces always name normals, so each normal index equals its vertex index. The running offsets are checked for overflow and return an error.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "bc7d730c2dd0838c"
     },
     "calibr-io::obj::import_obj": {
       "id": "crates/calibr-io/src/obj.rs:93",
@@ -3414,32 +3414,32 @@
       "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::export_stl_ascii": {
-      "id": "crates/calibr-io/src/stl.rs:94",
+      "id": "crates/calibr-io/src/stl.rs:97",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "exporter: writes a mesh as ASCII STL text",
-      "what": "Validates the mesh, then writes 'solid name', a facet block for each triangle with its face normal and three vertices, and 'endsolid name'. The name is sanitised and falls back to calibr_mesh. Face normals are recomputed from the geometry.",
+      "what": "Validates the mesh and returns a geometry error when there are no triangles. Writes 'solid name', then a facet block for each triangle with its face normal and three vertices, then 'endsolid name'. The name is sanitised, with calibr_mesh as fallback. Face normals are recomputed from the geometry. A triangle index outside the positions returns an input error.",
       "why": "Writes a text STL that people can read and diff.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A bad facet block would make the file fail in STL readers.",
-      "gotchas": "Values are written with full f64 text, so the output is larger than the binary form. The mesh's own normals are ignored.",
-      "cases": "Resolved callers: 1 (stl_binary_ascii_roundtrip_and_malformed_checks test).",
-      "file_sha16": "bd711008a942c853"
+      "gotchas": "Vertex and normal values are written with fmt_f64, whose precision was not verified. The mesh's own normals are ignored.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::export_stl_binary": {
-      "id": "crates/calibr-io/src/stl.rs:40",
+      "id": "crates/calibr-io/src/stl.rs:42",
       "layer": 3,
       "file": "crates/calibr-io/src/stl.rs",
       "character": "exporter: writes a mesh as a binary STL byte buffer",
-      "what": "Validates the mesh and checks the triangle count fits in u32. Writes an 80-byte header that starts with 'calibr-io binary stl:' and never with 'solid'. Then writes each triangle with its face normal, three vertices and a zero attribute word. Face normals are recomputed from the geometry, so the mesh's own normals are not written.",
+      "what": "Validates the mesh and returns a geometry error when there are no triangles. Checks that the triangle count fits in u32. Writes an 80-byte header that starts with 'calibr-io binary stl:' followed by the sanitised name (fallback mesh), so it never starts with 'solid'. Then writes the count and each triangle: face normal, three vertices as f32, and a zero attribute word. A triangle index outside the positions returns an input error.",
       "why": "Writes the compact STL form used by most 3D printing and CAD tools.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 8 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A wrong record would corrupt the file for every reader.",
-      "gotchas": "The mesh's own normals are ignored. Values are written as f32, so they lose precision compared with the ASCII exporter. The header name is cut at 80 bytes.",
-      "cases": "Resolved callers: 8 (CadSessionEngine::export_file, export_meshes, export_scene_with_eval_and_meshes, export_urdf_robot and two tests).",
-      "file_sha16": "bd711008a942c853"
+      "gotchas": "The mesh's own normals are ignored. Vertex values are rounded to f32 with canon_f32. The header is cut at 80 bytes.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "6eb047a25f262486"
     },
     "calibr-io::stl::import_stl": {
       "id": "crates/calibr-io/src/stl.rs:141",
@@ -3876,18 +3876,18 @@
       "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::export_minimal_3dm": {
-      "id": "crates/calibr-io/src/three_dm.rs:160",
+      "id": "crates/calibr-io/src/three_dm.rs:196",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "exporter: writes layers, curves, surfaces and meshes as a .3dm byte buffer",
-      "what": "Checks the version is 50, 60, 70 or 80 and writes the header. Then it writes a properties table with the version, a layer table, an object table with the NURBS curves, NURBS surfaces and meshes, and an end-of-file marker.",
-      "why": "Writes the minimal Rhino file that the importer and other tools can read.",
+      "what": "Checks that the version is 50, 60, 70 or 80, else returns an input error. Returns a geometry error when there are no curves, surfaces or welded triangles in total. Writes the header with the version. Then writes a properties table with the version, a layer table with one record per layer, an object table with one OpenNURBS-wrapped record per curve, surface and mesh, and an end-of-file marker. The inner encoders encode_nurbs_curve, encode_nurbs_surface and encode_mesh were not read.",
+      "why": "Per its doc comment, it writes a deterministic minimal archive for round-trip verification and interchange.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "A bad record would leave the output unreadable in Rhino.",
-      "gotchas": "Object records are not linked to a layer, so layer assignments are lost on export. Only the minimal set of tables is written. Each object is written in an OpenNURBS class wrapper.",
-      "cases": "Resolved callers: 1 (write_minimal_3dm_v7_test_bytes).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "when": "Callers: Not verified.",
+      "if_broken": "A bad record would leave the output unreadable by .3dm readers.",
+      "gotchas": "Only the properties, layer and object tables and the end-of-file marker are written. Each object is wrapped in an OpenNURBS class record. Whether object records link to a layer is Not verified.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::import_3dm_bytes": {
       "id": "crates/calibr-io/src/three_dm.rs:98",
@@ -3960,18 +3960,18 @@
       "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::parse_object_record": {
-      "id": "crates/calibr-io/src/three_dm.rs:388",
+      "id": "crates/calibr-io/src/three_dm.rs:427",
       "layer": 3,
       "file": "crates/calibr-io/src/three_dm.rs",
       "character": "parser: decodes the geometry classes in an object record",
-      "what": "Reads chunks and, for each OpenNURBS class it can unwrap, decodes a NURBS curve, a NURBS surface or a mesh into the document. Other class types add a warning.",
+      "what": "Reads chunks until the record body ends. For each OpenNURBS class chunk that unwraps to a UUID and data, decodes a NURBS curve, a NURBS surface or a mesh into the document. Any other class UUID adds the skipped-object warning. Chunks that are not OpenNURBS classes are ignored. The running total_items counter is passed to each decoder. Read and decode errors propagate.",
       "why": "Turns each object record into document geometry.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 1 (see calls.csv).",
-      "if_broken": "A missed geometry class would silently drop that object.",
-      "gotchas": "A class chunk that has no UUID or no data is skipped without any warning.",
-      "cases": "Resolved callers: 1 (parse_object_table).",
-      "file_sha16": "8ef5371b4f590ba7"
+      "when": "Callers: Not verified.",
+      "if_broken": "A UUID matched to the wrong class would decode an object as the wrong geometry type.",
+      "gotchas": "A class chunk with no UUID or no data is skipped without a warning. Chunks that are not OpenNURBS classes are ignored without a warning. The skipped-object warning is counted later by three_dm_solid_meshes.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "559c4cdff950dac4"
     },
     "calibr-io::three_dm::parse_object_table": {
       "id": "crates/calibr-io/src/three_dm.rs:402",
@@ -4212,18 +4212,18 @@
       "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::export_3mf_with_compression": {
-      "id": "crates/calibr-io/src/threemf.rs:88",
+      "id": "crates/calibr-io/src/threemf.rs:90",
       "layer": 3,
       "file": "crates/calibr-io/src/threemf.rs",
       "character": "exporter: builds the 3MF package and writes it as a ZIP",
-      "what": "Validates each mesh, builds the model XML, and adds the fixed content-types and relationships parts. Stores the model under 3D/3dmodel.model. Writes the ZIP as stored or deflated.",
+      "what": "Validates each mesh and returns a geometry error when there are no triangles in total. Builds the model XML with build_3dmodel_xml. Adds the fixed content-types and relationships parts, and stores the model under 3D/3dmodel.model. Writes the ZIP as stored or deflated, as use_deflate says.",
       "why": "Single place that assembles the 3MF package for both compression modes.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 2 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A malformed package would be rejected by slicers and other 3MF readers.",
-      "gotchas": "The package parts are fixed strings, so the package layout cannot be changed through the config.",
-      "cases": "Resolved callers: 2 (export_3mf and the stored and deflated round-trip test).",
-      "file_sha16": "66dac89f9ad22859"
+      "gotchas": "The package parts are fixed strings, so the layout cannot be changed through the config.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "4e2bbbba8308e642"
     },
     "calibr-io::threemf::identity_3mf_transform": {
       "id": "crates/calibr-io/src/threemf.rs:1297",
@@ -5150,18 +5150,18 @@
       "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::export_svg_profiles": {
-      "id": "crates/calibr-io/src/svg.rs:44",
+      "id": "crates/calibr-io/src/svg.rs:46",
       "layer": 4,
       "file": "crates/calibr-io/src/svg.rs",
       "character": "exporter: writes 2D profiles as an SVG document",
-      "what": "Rejects an empty list, a negative or non-finite stroke width, and a negative or non-finite padding. Validates and normalises each profile, grows a bounding box over outer loops and holes, and sets the viewBox with the padding (flipping Y when requested). Empty stroke or fill become 'none'. Each loop is written as one path.",
+      "what": "Returns a geometry error when the profiles hold no segments in total. Rejects a negative or non-finite stroke width and a negative or non-finite padding with input errors. Validates and normalises each profile, grows a bounding box over outer loops and holes, and sets the viewBox with the padding, flipping Y when requested. Width and height are at least 1e-6 mm. Empty stroke or fill become 'none'. A full-circle outer loop is written as a circle with the fill, and a full-circle hole as a circle with fill none. The other loops of a profile are written into one path with fill-rule evenodd.",
       "why": "Writes 2D sketches and profiles as SVG for viewing and laser or plotter use.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 2 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "A wrong viewBox would crop or shift the drawing.",
-      "gotchas": "Width and height are at least 1e-6 mm, so a single point still gets a size. Each profile's loops are written into one path data string, so holes depend on the fill rule.",
-      "cases": "Resolved callers: 2 (export_scene_with_eval_and_meshes and the SVG roundtrip test).",
-      "file_sha16": "d0c2ade85d0600fc"
+      "gotchas": "A profile whose loops are all full circles gets no path element. Holes that are not circles share the path with the outer loop and depend on evenodd.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "c59843a7c687c284"
     },
     "calibr-io::svg::get_opt_len": {
       "id": "crates/calibr-io/src/svg.rs:701",
@@ -5626,18 +5626,18 @@
       "file_sha16": "900b570abd21274b"
     },
     "calibr-io::urdf::export_urdf_robot": {
-      "id": "crates/calibr-io/src/urdf.rs:95",
+      "id": "crates/calibr-io/src/urdf.rs:97",
       "layer": 5,
       "file": "crates/calibr-io/src/urdf.rs",
-      "character": "exporter: writes a URDF robot description with one STL per link",
-      "what": "Checks the robot name, that there is at least one link, and each link's name, mesh filename, mass properties and visual mesh. Scales the link meshes and their inertia to metres from the source unit, writes each mesh as a binary STL, and rejects two different payloads that share one filename. Then it checks the joints and writes the URDF XML.",
+      "character": "exporter: writes a URDF robot description with one STL per distinct mesh filename",
+      "what": "Checks that the robot name is not blank, that there is at least one link, and that the links hold triangles in total (geometry error otherwise). Each link needs a non-blank unique name, a non-blank mesh filename, valid mass properties and a valid visual mesh. A link with triangles gets its mesh scaled to metres and written as a binary STL. Two links that share a filename must have identical STL bytes, or an input error is returned. Joints are checked with validate_joints. Then the XML is written: each link with an inertial block, and with visual and collision blocks when it has triangles; then each joint with parent, child and origin, plus an axis and limit for revolute, prismatic and continuous joints.",
       "why": "Produces a URDF bundle with exact mass and inertia for robot simulators.",
       "ux": "Not visible.",
-      "when": "Resolved callers: 2 (see calls.csv).",
+      "when": "Callers: Not verified.",
       "if_broken": "Wrong scale or inertia would make the simulated robot the wrong size or mass.",
-      "gotchas": "Duplicate link names and conflicting mesh filenames are rejected. The XML writing part (about 145 lines) was not read in full, so the exact output format is not verified.",
-      "cases": "Resolved callers: 2 (export_assembly_urdf in calibr-assembly and the URDF export roundtrip test).",
-      "file_sha16": "9da01e9053f7d170"
+      "gotchas": "Duplicate link names and conflicting mesh filenames are rejected. A link with no triangles has no visual, collision or mesh entry, but keeps its inertial block. Visual and collision use the same mesh file. The material colour is the link colour, else the visual mesh colour, and the material name is the link name with _material. The joint axis is normalised, with +Z when it is zero.",
+      "cases": "Callers: Not verified.",
+      "file_sha16": "dd0eca894a09f5ad"
     },
     "calibr-io::urdf::validate_joints": {
       "id": "crates/calibr-io/src/urdf.rs:354",
@@ -6086,6 +6086,188 @@
       "gotchas": "None found in this function.",
       "cases": "Resolved callers: 1 (IoColorRgba::new, four calls).",
       "file_sha16": "899f7ab176ebbf1e"
+    },
+    "calibr-io::dxf::drawn_count": {
+      "id": "crates/calibr-io/src/dxf.rs:876",
+      "layer": 1,
+      "file": "crates/calibr-io/src/dxf.rs",
+      "character": "helper: counts the entities that can be drawn",
+      "what": "Counts every entity except LWPOLYLINE entities with fewer than two vertices.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "Overcounting would let an empty document pass the geometry check.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "Other entity kinds are counted even when they carry no geometry.",
+      "file_sha16": "20d4cbebe538d71c"
+    },
+    "calibr-io::dxf::segment_count": {
+      "id": "crates/calibr-io/src/dxf.rs:884",
+      "layer": 1,
+      "file": "crates/calibr-io/src/dxf.rs",
+      "character": "helper: counts the segments of all profile loops",
+      "what": "Adds the segment count of each profile's outer loop and of each of its hole loops.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A wrong count would let an empty export pass the geometry check, or reject a non-empty one.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "The count is taken before validation, so invalid profiles are counted too.",
+      "file_sha16": "20d4cbebe538d71c"
+    },
+    "calibr-io::f3d::f3d_to_brep_complete": {
+      "id": "crates/calibr-io/src/f3d.rs:369",
+      "layer": 2,
+      "file": "crates/calibr-io/src/f3d.rs",
+      "character": "converter: strict .f3d import that fails when any solid-shaping item cannot be built",
+      "what": "Unpacks the archive entries and collects problems. For each embedded STEP path, reads the entry as UTF-8 and imports its bodies: a non-solid body or a placed body adds a problem, and a closed solid with identity placement is counted. An unreadable STEP entry adds a problem. A STEP parse error propagates. If no embedded solid was counted, each non-suppressed timeline entry of kind Revolve, Fillet or Chamfer, or of an unknown kind other than sketch, origin, axis, plane, point and group, adds a problem. Any problem fails with an input error. Otherwise calls f3d_to_brep and fails when it yields no solids.",
+      "why": "Per its doc comment, it fails when a solid-shaping item cannot be built or no solid results.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A wrongly accepted item would let a partial model import as if it were complete.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "The timeline check runs only when no embedded solid is counted. The model comes from f3d_to_brep; how it uses the embedded STEP was not read.",
+      "file_sha16": "e75748a8417ed4f2"
+    },
+    "calibr-io::f3d::check_applied_settings": {
+      "id": "crates/calibr-io/src/f3d.rs:443",
+      "layer": 2,
+      "file": "crates/calibr-io/src/f3d.rs",
+      "character": "helper: fails when a built feature has a setting the builder does not read",
+      "what": "Starts with the parameter warnings that carry the unread-parameter marker. For each non-suppressed Box, Cylinder, Sphere, Extrude and Hole entry, checks each parameter against the keys that kind reads, plus the origin keys x, y, z, cx, cy, cz, origin_x, origin_y and origin_z. A value is neutral when angle or angle_deg is 360, taper_deg is 0, or count or instances is 1; neutral values are accepted. Any other unread key adds a problem. No problems returns Ok. Otherwise an input error lists all problems.",
+      "why": "Per its doc comment, it fails when a built feature carries a setting the builder does not apply.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A missed unread setting would import a model that ignores a dimension the source used.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "Revolve, Fillet, Chamfer and unknown kinds are not checked here. Keys are compared in lower case, but the message shows the original key.",
+      "file_sha16": "e75748a8417ed4f2"
+    },
+    "calibr-io::fcstd::FcstdDocument::check_settings": {
+      "id": "crates/calibr-io/src/fcstd.rs:249",
+      "layer": 2,
+      "file": "crates/calibr-io/src/fcstd.rs",
+      "character": "method: fails when the document holds unapplied settings",
+      "what": "Returns Ok when the unapplied list is empty. Otherwise returns an input error that joins the unapplied messages with '; '.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "If the check passed when it should fail, the model would silently ignore a setting the source used.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "None found in this function.",
+      "file_sha16": "5cd3abaad6af6958"
+    },
+    "calibr-io::fcstd::unapplied_settings": {
+      "id": "crates/calibr-io/src/fcstd.rs:607",
+      "layer": 2,
+      "file": "crates/calibr-io/src/fcstd.rs",
+      "character": "helper: records properties and placements that the importer does not apply",
+      "what": "For Part::Cylinder, Part::Sphere, Part::Cone and Part::Torus, compares the listed angle properties with the full-primitive value: Cylinder Angle 360, FirstAngle 0, SecondAngle 0; Sphere Angle1 -90, Angle2 90, Angle3 360; Cone Angle 360; Torus Angle1 -180, Angle2 180, Angle3 360. A present property that differs, or cannot be read, adds a message. Then, for App::Part, App::LinkGroup or any type with a Group property, a position or rotation that is not the identity adds a message.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A missed partial primitive would be imported as a full one.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "A container's placement is reported, not applied. The angle check uses exact float equality.",
+      "file_sha16": "5cd3abaad6af6958"
+    },
+    "calibr-io::fcstd::required_properties": {
+      "id": "crates/calibr-io/src/fcstd.rs:641",
+      "layer": 2,
+      "file": "crates/calibr-io/src/fcstd.rs",
+      "character": "helper: lists the numeric properties that each primitive type needs",
+      "what": "Returns Length, Width and Height for Part::Box; Radius and Height for Part::Cylinder; Radius for Part::Sphere; Radius1, Radius2 and Height for Part::Cone; Radius1 and Radius2 for Part::Torus. Any other type returns an empty list.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A missing entry here would let an incomplete primitive import without being reported.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "Cone Radius2 is required here, so a missing value makes the document incomplete, while import_fcstd_bytes defaults it to 0 without a warning.",
+      "file_sha16": "5cd3abaad6af6958"
+    },
+    "calibr-io::fcstd::is_non_solid_type": {
+      "id": "crates/calibr-io/src/fcstd.rs:652",
+      "layer": 2,
+      "file": "crates/calibr-io/src/fcstd.rs",
+      "character": "helper: tells whether an unsupported type is a non-solid type",
+      "what": "Returns true for App::Origin, App::Line, App::Plane, App::Point, App::Part, App::DocumentObjectGroup, PartDesign::Line, PartDesign::Plane and PartDesign::Point. Any other name returns false.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A wrong true would hide an unbuilt solid from the incomplete list.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "Matching is exact and case-sensitive.",
+      "file_sha16": "5cd3abaad6af6958"
+    },
+    "calibr-io::fcstd::fcstd_to_brep_complete": {
+      "id": "crates/calibr-io/src/fcstd.rs:668",
+      "layer": 2,
+      "file": "crates/calibr-io/src/fcstd.rs",
+      "character": "converter: strict FCStd import that fails on incomplete or empty documents",
+      "what": "Runs check_settings, then fails with an input error when the document has any incomplete entry. Calls fcstd_to_brep and fails with an input error when it yields no solids. Otherwise returns the model and its solids.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A missed incomplete entry would return a partial model as if it were complete.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "Incomplete entries include unsupported solid types, missing required values, and Pad, Pocket, Fillet and Chamfer objects.",
+      "file_sha16": "5cd3abaad6af6958"
+    },
+    "calibr-io::gltf::scene_triangle_count": {
+      "id": "crates/calibr-io/src/gltf.rs:629",
+      "layer": 3,
+      "file": "crates/calibr-io/src/gltf.rs",
+      "character": "helper: counts the triangles in a scene node and its children",
+      "what": "Adds the triangle count of the node's own mesh, if it has one, to the sum over its children, recursively.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A wrong total would let an empty scene pass the geometry check, or reject a non-empty one.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "The count recurses with no depth limit.",
+      "file_sha16": "edf7905a20dc6295"
+    },
+    "calibr-io::iges::writer::face_count": {
+      "id": "crates/calibr-io/src/iges/writer.rs:102",
+      "layer": 2,
+      "file": "crates/calibr-io/src/iges/writer.rs",
+      "character": "helper: counts the faces that belong to the given shells",
+      "what": "Counts the faces of the model whose shell is in the given set.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A wrong count would let an empty model pass the IGES geometry check.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "Only face records are counted; the faces are not checked for valid geometry.",
+      "file_sha16": "c002f96571051ac1"
+    },
+    "calibr-io::step::pmi::PmiFaceTarget::from@148": {
+      "id": "crates/calibr-io/src/step/pmi.rs:148",
+      "layer": 4,
+      "file": "crates/calibr-io/src/step/pmi.rs",
+      "character": "conversion: builds a PmiFaceTarget from a face index",
+      "what": "Returns the FaceIndex variant holding the given index. This is the From<usize> implementation for PmiFaceTarget.",
+      "why": "Not verified.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "A wrong variant would point a PMI annotation at the wrong kind of target.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "None found in this function.",
+      "file_sha16": "a05edeb2d09fc934"
+    },
+    "calibr-io::three_dm::three_dm_solid_meshes": {
+      "id": "crates/calibr-io/src/three_dm.rs:166",
+      "layer": 3,
+      "file": "crates/calibr-io/src/three_dm.rs",
+      "character": "helper: returns the meshes of a .3dm document if it can be used as solids",
+      "what": "Collects problems: any NURBS surface, the number of skipped-object warnings, and a document with no mesh. Any problem fails with an input error that lists them joined with '; '. Otherwise returns the document's meshes as a slice. NURBS curves are not checked, so a document with curves and meshes passes.",
+      "why": "Per its doc comment, it fails when the document has no mesh, or holds surfaces or unsupported objects.",
+      "ux": "Callers: Not verified.",
+      "when": "Callers: Not verified.",
+      "if_broken": "Accepting a document with surfaces would drop them silently from the solid import.",
+      "cases": "Callers: Not verified.",
+      "gotchas": "Unsupported-object warnings are counted by matching the warning text exactly.",
+      "file_sha16": "559c4cdff950dac4"
     }
   }
 }
