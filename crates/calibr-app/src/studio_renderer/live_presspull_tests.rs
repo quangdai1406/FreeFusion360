@@ -93,13 +93,24 @@ fn settle_until_quiet(
     }
 }
 
+/// Settles until the committed volume moves off `base`: a face release commits off the UI thread.
+fn settle_until_committed(
+    renderer: &mut PersistentStudioRenderer,
+    base: f64,
+) -> Result<(), String> {
+    settle_until(renderer, |r| {
+        committed_volume(r).is_ok_and(|v| (v - base).abs() > 1e-9)
+    })
+}
+
+/// Volume of the preview on screen: the live drag override, else the release preview of the snapshot.
 fn preview_volume(renderer: &PersistentStudioRenderer) -> Result<Option<f64>, String> {
     let bridge = renderer.bridge.lock().map_err(|e| e.to_string())?;
-    Ok(bridge
-        .live_overrides
-        .preview_bodies
-        .as_ref()
-        .map(|bodies| bodies.values().map(|b| b.mesh.signed_volume()).sum()))
+    let live = bridge.live_overrides.preview_bodies.as_ref();
+    let shown = live.or_else(|| {
+        (!bridge.latest.preview_bodies.is_empty()).then_some(&bridge.latest.preview_bodies)
+    });
+    Ok(shown.map(|bodies| bodies.values().map(|b| b.mesh.signed_volume()).sum()))
 }
 
 /// Committed volume in cm3, as `compute_scene_mass_props` reports it.
@@ -148,6 +159,7 @@ fn presspull_preview_arrives_after_moves_stop_and_asks_once_more() -> Result<(),
     let handle = grab_handle(&mut renderer, &mut state)?;
     let asks_before = count.load(Ordering::SeqCst);
     let rebuilds_before = rebuilds_on_current_thread();
+    let base_volume = committed_volume(&renderer)?;
     let last = drag_to(&mut renderer, handle);
     assert_eq!(
         rebuilds_on_current_thread(),
@@ -162,11 +174,51 @@ fn presspull_preview_arrives_after_moves_stop_and_asks_once_more() -> Result<(),
     let preview_mm3 = preview_volume(&renderer)?.ok_or("no preview after the moves")?;
     let preview = preview_mm3 / 1000.0;
     renderer.send_mouse_up(last[0], last[1], MouseEventButton::Main);
-    settle_for(&mut renderer, Duration::from_millis(50));
+    settle_until_committed(&mut renderer, base_volume)?;
     let committed = committed_volume(&renderer)?;
     assert!(
         (committed - preview).abs() <= 0.02 * preview.abs().max(1.0),
         "preview {preview} cm3 must match the committed last distance {committed} cm3"
+    );
+    Ok(())
+}
+
+#[test]
+fn face_release_preview_stays_while_the_release_computes() -> Result<(), String> {
+    let _serial = serial();
+    let mut state = default_launch_state();
+    let (hook, _count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = grab_handle(&mut renderer, &mut state)?;
+    let base_volume = committed_volume(&renderer)?;
+    renderer.send_mouse_down(
+        handle[0],
+        handle[1],
+        MouseEventButton::Main,
+        Modifiers::empty(),
+    );
+    renderer.poll_and_settle();
+    renderer.send_mouse_move(handle[0], handle[1] + GOOD_PX, MouseEventButtons::Primary);
+    settle_until(&mut renderer, |r| {
+        preview_volume(r).is_ok_and(|v| v.is_some())
+    })?;
+    let hold = HoldJobs::engage();
+    renderer.send_mouse_up(handle[0], handle[1] + GOOD_PX, MouseEventButton::Main);
+    settle_for(&mut renderer, Duration::from_millis(300));
+    assert!(
+        preview_volume(&renderer)?.is_some(),
+        "the preview must stay on screen while the release computes"
+    );
+    assert!(
+        (committed_volume(&renderer)? - base_volume).abs() <= 1e-9 * base_volume.abs().max(1.0),
+        "nothing commits while the release computes"
+    );
+    drop(hold);
+    settle_until_committed(&mut renderer, base_volume)?;
+    assert!(
+        preview_volume(&renderer)?.is_none(),
+        "the committed release drops the preview"
     );
     Ok(())
 }
@@ -189,7 +241,9 @@ fn presspull_result_after_escape_is_dropped() -> Result<(), String> {
     renderer.poll_and_settle();
     renderer.send_mouse_move(handle[0], handle[1] - 8.0, MouseEventButtons::Primary);
     renderer.poll_and_settle();
-    renderer.ui_key_press("Escape", &mut state)?;
+    renderer.sync_state_from_mounted(&mut state);
+    let _ = state.cancel_gizmo_drag();
+    renderer.sync_mounted_from_state(&state);
     renderer.poll_and_settle();
     let asks = count.load(Ordering::SeqCst);
     drop(hold);
@@ -226,7 +280,7 @@ fn committed_after_drag(hold_until_release: bool) -> Result<Committed, String> {
     renderer.send_mouse_up(last[0], last[1], MouseEventButton::Main);
     renderer.poll_and_settle();
     drop(hold);
-    settle_for(&mut renderer, Duration::from_millis(300));
+    settle_until_committed(&mut renderer, base_volume)?;
     let stray_preview = preview_volume(&renderer)?.is_some();
     let volume = committed_volume(&renderer)?;
     renderer.sync_state_from_mounted(&mut state);
@@ -608,7 +662,7 @@ fn presspull_good_release_commits_the_preview_and_one_undo_restores_the_shape() 
     let shown = painted_crop(&mut renderer, crop);
     assert!(shown != base, "the good preview must change the picture");
     renderer.send_mouse_up(handle[0], handle[1] + GOOD_PX, MouseEventButton::Main);
-    settle_for(&mut renderer, Duration::from_millis(300));
+    settle_until_committed(&mut renderer, base_volume)?;
     renderer.sync_state_from_mounted(&mut state);
     assert!(
         preview_volume(&renderer)?.is_none(),
@@ -757,4 +811,65 @@ fn presspull_failed_commit_raises_the_revision_and_clears_the_preview() -> Resul
         "no tried distance failed the commit: {}",
         tried.join("; ")
     ))
+}
+
+/// A default box with its top face selected, so the Push/Pull handle moves that face.
+fn face_drag_fixture() -> Result<StudioState, String> {
+    let mut state = StudioState::default();
+    let _ = state
+        .evaluate_and_sync_scene()
+        .map_err(|err| err.to_string())?;
+    let (bid, body) = state
+        .scene
+        .bodies
+        .iter()
+        .next()
+        .map(|(bid, body)| (*bid, body.clone()))
+        .ok_or("the box has no body")?;
+    let face = body
+        .mesh
+        .welded_triangles
+        .iter()
+        .enumerate()
+        .find(|(_, tri)| {
+            tri.iter()
+                .all(|&vi| body.mesh.welded_positions[vi][2] > 15.9)
+        })
+        .and_then(|(t, _)| body.mesh.triangle_faces.get(t).copied())
+        .ok_or("the box has no top face")?;
+    state.scene.selection.selected_faces.insert((bid, face));
+    state.refresh_gizmo_handles();
+    Ok(state)
+}
+
+#[test]
+fn face_drag_changes_frame_on_screen() -> Result<(), String> {
+    let _serial = serial();
+    let state = face_drag_fixture()?;
+    let (hook, _count) = counting_hook();
+    let mut renderer =
+        PersistentStudioRenderer::new_with_redraw_hook(&state, WIN_W, WIN_H, 1.0, Some(hook))?;
+    let handle = gizmo_screen_points(&renderer)?
+        .first()
+        .copied()
+        .ok_or("no Push/Pull handle on the selected face")?;
+    let crop = view_crop(&renderer)?;
+    let before = painted_crop(&mut renderer, crop);
+    let last = drag_to(&mut renderer, handle);
+    settle_for(&mut renderer, Duration::from_millis(100));
+    let near = painted_crop(&mut renderer, crop);
+    assert!(
+        near != before,
+        "the face drag must change the frame on screen"
+    );
+    let further = [last[0], last[1] - 60.0];
+    renderer.send_mouse_move(further[0], further[1], MouseEventButtons::Primary);
+    settle_for(&mut renderer, Duration::from_millis(100));
+    let far = painted_crop(&mut renderer, crop);
+    assert!(
+        far != near,
+        "two different distances must give two different frames"
+    );
+    renderer.send_mouse_up(further[0], further[1], MouseEventButton::Main);
+    Ok(())
 }

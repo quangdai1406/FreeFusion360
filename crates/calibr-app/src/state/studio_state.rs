@@ -270,6 +270,10 @@ pub struct StudioState {
     pub active_gizmo_handles: Vec<GizmoHandle>,
     /// Active interactive 3D gizmo drag session, if a handle is currently being dragged.
     pub active_gizmo_drag: Option<ActiveGizmoDrag>,
+    /// Face push/pull release computing on a worker, with the moved body it keeps on screen.
+    pub(crate) gizmo_release: Option<super::gizmo_release::PendingGizmoRelease>,
+    /// Shared counter bumped at every drag start and end, so late preview results can be dropped.
+    pub(crate) drag_generation: Arc<std::sync::atomic::AtomicU64>,
     /// First-click 2D anchor point `[u, v]` for interactive canvas sketching.
     pub sketch_draw_anchor: Option<[f64; 2]>,
     /// Live 2D cursor hover coordinate `[u, v]` on the active sketch plane for snap crosshair and rubber-band preview.
@@ -523,6 +527,8 @@ impl Default for StudioState {
             sim_mesh_wireframe_lines: Vec::new(),
             active_gizmo_handles: Vec::new(),
             active_gizmo_drag: None,
+            gizmo_release: None,
+            drag_generation: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             sketch_draw_anchor: None,
             sketch_hover_point: None,
             sketch_scribble_points: Vec::new(),

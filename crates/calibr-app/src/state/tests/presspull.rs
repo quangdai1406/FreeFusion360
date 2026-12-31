@@ -109,12 +109,13 @@ fn press_pull_held_job_skips_intermediate_distances_and_runs_one_follow_up() -> 
             "no second job may start while one is in flight"
         );
     }
-    let PreviewStep::Next(follow) = live.finish_preview_job(job.id, None) else {
+    let PreviewStep::Next(follow) = live.finish_preview_job(job.id, job.request.token, None, None)
+    else {
         return Err(AppError::Render("expected one follow-up job".to_owned()));
     };
     assert!((follow.request.drag.current_delta_mm - newest).abs() < 1e-9);
     assert!(matches!(
-        live.finish_preview_job(follow.id, None),
+        live.finish_preview_job(follow.id, follow.request.token, None, None),
         PreviewStep::Idle
     ));
     Ok(())
@@ -132,7 +133,7 @@ fn press_pull_results_of_an_ended_or_replaced_drag_are_discarded() -> Result<(),
     assert!(state.cancel_gizmo_drag());
     live.reset_from_state(&state);
     assert!(matches!(
-        live.finish_preview_job(job_a.id, Some(bodies_a.clone())),
+        live.finish_preview_job(job_a.id, job_a.request.token, None, Some(bodies_a.clone())),
         PreviewStep::Idle
     ));
     assert_eq!(
@@ -149,7 +150,7 @@ fn press_pull_results_of_an_ended_or_replaced_drag_are_discarded() -> Result<(),
         .request_preview_job(request_b.clone())
         .ok_or_else(|| AppError::Render("drag B must get its own job".to_owned()))?;
     assert!(matches!(
-        live.finish_preview_job(job_a.id, Some(bodies_a)),
+        live.finish_preview_job(job_a.id, job_a.request.token, None, Some(bodies_a)),
         PreviewStep::Idle
     ));
     assert_eq!(preview_count(&live), 0, "drag A must not show in drag B");
@@ -158,7 +159,7 @@ fn press_pull_results_of_an_ended_or_replaced_drag_are_discarded() -> Result<(),
     live.sync_from_state_if_needed(&state);
     let bodies_b = rebuilt(&request_b, None)?;
     assert!(matches!(
-        live.finish_preview_job(job_b.id, Some(bodies_b)),
+        live.finish_preview_job(job_b.id, job_b.request.token, None, Some(bodies_b)),
         PreviewStep::Idle
     ));
     assert_eq!(
@@ -178,7 +179,7 @@ fn press_pull_failed_job_keeps_the_slot_free_for_the_next_good_distance() -> Res
         .request_preview_job(first)
         .ok_or_else(|| AppError::Render("first job must start".to_owned()))?;
     assert!(matches!(
-        live.finish_preview_job(job.id, None),
+        live.finish_preview_job(job.id, job.request.token, None, None),
         PreviewStep::Idle
     ));
     let second = request_move(&live, 300.0)?;
@@ -187,7 +188,7 @@ fn press_pull_failed_job_keeps_the_slot_free_for_the_next_good_distance() -> Res
         .ok_or_else(|| AppError::Render("next distance must get a job".to_owned()))?;
     let bodies = rebuilt(&second, None)?;
     assert!(matches!(
-        live.finish_preview_job(job2.id, Some(bodies)),
+        live.finish_preview_job(job2.id, job2.request.token, None, Some(bodies)),
         PreviewStep::Published
     ));
     assert!(preview_count(&live) > 0, "the good distance must preview");
@@ -222,7 +223,7 @@ fn press_pull_published_preview_matches_a_plain_rebuild_of_the_last_distance()
         .ok_or_else(|| AppError::Render("job must start".to_owned()))?;
     let published = rebuilt(&request, None)?;
     assert!(matches!(
-        live.finish_preview_job(job.id, Some(published)),
+        live.finish_preview_job(job.id, job.request.token, None, Some(published)),
         PreviewStep::Published
     ));
     assert!(
@@ -497,7 +498,7 @@ fn press_pull_layout_change_drops_the_result() -> Result<(), AppError> {
     state.bump_layout_revision();
     live.sync_from_state_if_needed(&state);
     assert!(matches!(
-        live.finish_preview_job(job.id, Some(bodies)),
+        live.finish_preview_job(job.id, job.request.token, None, Some(bodies)),
         PreviewStep::Idle
     ));
     assert_eq!(
@@ -523,7 +524,9 @@ fn press_pull_finished_result_publishes_while_a_newer_distance_waits() -> Result
         live.request_preview_job(newer).is_none(),
         "a newer distance waits behind the job in flight"
     );
-    let PreviewStep::Next(follow) = live.finish_preview_job(job.id, Some(finished)) else {
+    let PreviewStep::Next(follow) =
+        live.finish_preview_job(job.id, job.request.token, None, Some(finished))
+    else {
         return Err(AppError::Render("expected a follow-up job".to_owned()));
     };
     assert!(
@@ -554,7 +557,7 @@ fn press_pull_undo_during_a_held_job_drops_its_result() -> Result<(), AppError> 
         "undo keeps the drag open, so only the revision check can drop the job"
     );
     assert!(matches!(
-        live.finish_preview_job(job.id, Some(bodies)),
+        live.finish_preview_job(job.id, job.request.token, None, Some(bodies)),
         PreviewStep::Idle
     ));
     assert_eq!(

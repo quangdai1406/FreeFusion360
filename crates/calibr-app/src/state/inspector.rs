@@ -323,6 +323,7 @@ impl StudioState {
             .cloned()
             .map_or((None, String::new()), |(a, l)| (Some(a), l));
         self.active_gizmo_drag = None;
+        self.bump_drag_generation();
         self.dim_hud = None;
         self.inspector_dismissed = false;
         self.inspector = InspectorPanel::FeatureBuilder(Box::new(FeatureBuilderState {
@@ -385,6 +386,7 @@ impl StudioState {
             .is_some_and(|d| d.feature_builder_target.is_some())
         {
             self.active_gizmo_drag = None;
+            self.bump_drag_generation();
             self.dim_hud = None;
         }
         self.refresh_gizmo_handles();

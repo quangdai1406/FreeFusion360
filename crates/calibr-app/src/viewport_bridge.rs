@@ -260,7 +260,7 @@ impl ViewportSnapshot {
             preview_bodies: if in_drawing_workspace {
                 BTreeMap::new()
             } else {
-                state.copilot.preview_ghost_bodies.clone()
+                state.with_gizmo_release_preview(state.copilot.preview_ghost_bodies.clone())
             },
             overlay: if in_drawing_workspace {
                 OverlayScene::new()

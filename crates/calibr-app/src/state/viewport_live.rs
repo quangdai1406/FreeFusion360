@@ -13,12 +13,14 @@ use calibr::view::{
 
 use super::core::{orbit_camera_by, pan_camera_by, zoom_camera_by};
 use super::explode::translate_scene_body_delta;
+use super::face_preview::{face_drag_body, face_is_planar, shapes_agree};
 use super::gizmo::{
     compute_gizmo_delta, format_length_mm_in_unit, resolve_explode_drag_axis,
     step_feature_builder_gizmo_drag,
 };
 use super::gizmo_preview::{
-    PressPullState, PreviewJob, PreviewRequest, PreviewStep, PreviewStore, rebuild_drag_preview,
+    FastShape, PressPullState, PreviewJob, PreviewRequest, PreviewStep, PreviewStore,
+    rebuild_drag_preview,
 };
 use super::picking::{hover_pick_with_bvh, pixel_pick_tolerance_for};
 use super::sketch::{
@@ -98,6 +100,8 @@ pub struct LiveGizmoContext {
     pub explode_base_body: Option<SceneBody>,
     /// Explode factor captured at drag start.
     pub explode_factor: f64,
+    /// Base body for a push/pull face drag that moves the face in place, without a rebuild.
+    pub face_base_body: Option<SceneBody>,
 }
 
 /// Plain mutable state for high-frequency pointer hover, orbit/pan/zoom, sketch preview, and gizmo drags.
@@ -177,7 +181,7 @@ pub struct ViewportLiveData {
     pub pointer_drag: PointerDragState,
 }
 
-fn active_tab_id_for_state(state: &StudioState) -> u64 {
+pub(crate) fn active_tab_id_for_state(state: &StudioState) -> u64 {
     state
         .open_tabs
         .get(state.active_tab_idx)
@@ -289,6 +293,7 @@ pub struct ViewportLiveSlice {
     data: Arc<Mutex<ViewportLiveData>>,
     revision: Arc<AtomicU64>,
     press_pull: Arc<Mutex<PressPullState>>,
+    drag_generation: Arc<AtomicU64>,
 }
 
 impl ViewportLiveSlice {
@@ -299,7 +304,21 @@ impl ViewportLiveSlice {
             data: Arc::new(Mutex::new(ViewportLiveData::from_state(state))),
             revision: Arc::new(AtomicU64::new(0)),
             press_pull: Arc::new(Mutex::new(PressPullState::default())),
+            drag_generation: Arc::clone(&state.drag_generation),
         }
+    }
+
+    /// Returns the preview bodies on screen now, if any, without clearing them.
+    pub(crate) fn last_preview_bodies(&self) -> Option<BTreeMap<BodyId, SceneBody>> {
+        self.data
+            .lock()
+            .ok()
+            .and_then(|data| data.preview_bodies.clone())
+    }
+
+    /// Folds the shared drag generation into a press-pull session token.
+    fn effective_token(&self, session: u64) -> u64 {
+        session.rotate_left(32) ^ self.drag_generation.load(Ordering::Acquire)
     }
 
     /// Returns the monotonic off-VDOM live revision counter.
@@ -523,6 +542,9 @@ impl ViewportLiveSlice {
             return;
         };
         self.invalidate_preview_jobs();
+        if let Ok(mut pp) = self.press_pull.lock() {
+            pp.verified = None;
+        }
         let fid = state.next_feature_id();
         let deps: Vec<FeatureId> = state
             .latest_feature_id_for_body(drag.target_body)
@@ -545,6 +567,13 @@ impl ViewportLiveSlice {
         } else {
             None
         };
+        let face_base_body = (drag.kind == calibr::view::GizmoKind::PushPullArrow
+            && drag.feature_builder_target.is_none()
+            && drag.explode_base_steps.is_none()
+            && drag.target_face.is_some()
+            && resolved_face_anchor.is_some())
+        .then(|| state.scene.bodies.get(&drag.target_body).cloned())
+        .flatten();
         let ctx = LiveGizmoContext {
             next_fid: fid,
             deps,
@@ -557,6 +586,7 @@ impl ViewportLiveSlice {
             base_materials,
             explode_base_body,
             explode_factor: state.explode_factor,
+            face_base_body,
         };
         if let Ok(mut data) = self.data.lock() {
             data.active_gizmo_drag = Some(drag.clone());
@@ -843,6 +873,8 @@ impl ViewportLiveSlice {
 
     /// Applies a gizmo drag move: delta, label and handles now, and the preview rebuild deferred.
     pub(crate) fn move_gizmo_drag_live(&self, screen_x: f64, screen_y: f64) -> GizmoMove {
+        let verified = self.press_pull.lock().map_or(None, |pp| pp.verified);
+        let mut fast_shown = false;
         let (explode_work, cst_work) = {
             let Ok(mut data) = self.data.lock() else {
                 return GizmoMove::Idle;
@@ -885,8 +917,31 @@ impl ViewportLiveSlice {
             data_ref.gizmo_dim_label = Some(format!("{delta:+.2} {unit}"));
             data_ref.gizmo_dirty = true;
             if let Some(ctx) = data_ref.gizmo_context.as_ref() {
-                if drag.explode_base_steps.is_some() {
-                    (
+                let fast = match (ctx.face_base_body.as_ref(), drag.target_face) {
+                    (Some(base), Some(face)) => {
+                        face_drag_body(base, face, delta, camera.eye).map(|body| FastShape {
+                            body,
+                            planar: face_is_planar(base, face),
+                        })
+                    }
+                    _ => None,
+                };
+                match fast {
+                    Some(shape) if verified == Some(true) || delta.abs() < 1e-3 => {
+                        data_ref.preview_bodies =
+                            Some(BTreeMap::from([(drag.target_body, shape.body)]));
+                        fast_shown = true;
+                        (None, None)
+                    }
+                    check if drag.explode_base_steps.is_none() => (
+                        None,
+                        Some((
+                            drag.clone(),
+                            ctx.clone(),
+                            check.filter(|_| verified.is_none()),
+                        )),
+                    ),
+                    _ => (
                         Some((
                             drag.kind,
                             drag.explode_base_offset,
@@ -898,9 +953,7 @@ impl ViewportLiveSlice {
                             camera.eye,
                         )),
                         None,
-                    )
-                } else {
-                    (None, Some((drag.clone(), ctx.clone())))
+                    ),
                 }
             } else {
                 (None, None)
@@ -951,9 +1004,17 @@ impl ViewportLiveSlice {
             return GizmoMove::Applied;
         }
 
-        if let Some((drag, ctx)) = cst_work {
+        if fast_shown {
+            self.invalidate_preview_jobs();
+        }
+        if let Some((drag, ctx, expect)) = cst_work {
             let token = self.press_pull_token();
-            return GizmoMove::Rebuild(Box::new(PreviewRequest { token, drag, ctx }));
+            return GizmoMove::Rebuild(Box::new(PreviewRequest {
+                token,
+                drag,
+                ctx,
+                expect,
+            }));
         }
         self.bump_revision();
         GizmoMove::Applied
@@ -967,14 +1028,30 @@ impl ViewportLiveSlice {
             &request.ctx,
             store.as_ref().map(|s| s.model.as_ref()),
         );
+        let verdict = request_verdict(&request.expect, request.drag.target_body, bodies.as_ref());
+        self.record_verdict(request.token, verdict);
         if let Some(bodies) = bodies {
             self.publish_preview(request.token, bodies);
         }
     }
 
+    /// Stores whether this drag's fast preview matched the kernel, when `token` is still current.
+    fn record_verdict(&self, token: u64, verdict: Option<bool>) {
+        let Some(verdict) = verdict else {
+            return;
+        };
+        if let Ok(mut pp) = self.press_pull.lock()
+            && self.effective_token(pp.token) == token
+        {
+            pp.verified = Some(verdict);
+        }
+    }
+
     /// Returns the drag session token that a new preview request must carry.
     pub(crate) fn press_pull_token(&self) -> u64 {
-        self.press_pull.lock().map_or(0, |pp| pp.token)
+        self.press_pull
+            .lock()
+            .map_or(0, |pp| self.effective_token(pp.token))
     }
 
     /// Returns the preview store, opening it on first use.
@@ -1016,7 +1093,7 @@ impl ViewportLiveSlice {
         let Ok(mut pp) = self.press_pull.lock() else {
             return None;
         };
-        if request.token != pp.token {
+        if request.token != self.effective_token(pp.token) {
             return None;
         }
         if pp.active_job.is_some() {
@@ -1032,9 +1109,11 @@ impl ViewportLiveSlice {
     pub(crate) fn finish_preview_job(
         &self,
         id: u64,
+        token: u64,
+        verdict: Option<bool>,
         bodies: Option<BTreeMap<BodyId, SceneBody>>,
     ) -> PreviewStep {
-        let (token, next) = {
+        let next = {
             let Ok(mut pp) = self.press_pull.lock() else {
                 return PreviewStep::Idle;
             };
@@ -1042,8 +1121,14 @@ impl ViewportLiveSlice {
                 return PreviewStep::Idle;
             }
             let pending = pp.pending.take();
-            let next = match pending {
-                Some(request) if request.token == pp.token => {
+            let current = self.effective_token(pp.token);
+            if let Some(verdict) = verdict
+                && token == current
+            {
+                pp.verified = Some(verdict);
+            }
+            match pending {
+                Some(request) if request.token == current => {
                     let next_id = pp.start_job();
                     let store = pp.preview_store();
                     Some(Box::new(PreviewJob {
@@ -1056,8 +1141,7 @@ impl ViewportLiveSlice {
                     pp.active_job = None;
                     None
                 }
-            };
-            (pp.token, next)
+            }
         };
         let published = bodies.is_some_and(|bodies| self.publish_preview(token, bodies));
         match (next, published) {
@@ -1313,4 +1397,19 @@ mod tests {
         assert_eq!(state.hovered_sketch_constraint, Some(glyph_cid));
         Ok(())
     }
+}
+
+/// Returns whether the kernel rebuild `bodies` of the drag's target agrees with the fast shape
+/// `expect`, or `None` when the request carried no fast shape to check.
+pub(crate) fn request_verdict(
+    expect: &Option<FastShape>,
+    target: BodyId,
+    bodies: Option<&BTreeMap<BodyId, SceneBody>>,
+) -> Option<bool> {
+    let shape = expect.as_ref()?;
+    Some(
+        bodies
+            .and_then(|map| map.get(&target))
+            .is_some_and(|kernel| shapes_agree(kernel, &shape.body, shape.planar)),
+    )
 }
