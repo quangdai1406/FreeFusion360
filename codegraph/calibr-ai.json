@@ -237,18 +237,18 @@
       "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::diff_bodies": {
-      "id": "crates/calibr-ai/src/diff.rs:325",
+      "id": "crates/calibr-ai/src/diff.rs:316",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "helper: 3D body diff by body id",
-      "what": "Walks the sorted union of body ids from both evaluations. For a body in both, it compares a geometry hash at the given density (the open-shell hash for an open surface, the solid hash otherwise) and its name. Equal hashes with equal names give Unchanged with zero deltas. Otherwise the body is Modified with volume, surface area, mass and centroid deltas. A body only in the new evaluation is Added with its full values, and a body only in the old one is Removed with negated values. Each body gets a volume warning from the delta of its two volume checks. Hash errors are returned with ?.",
+      "what": "Walks the union of body ids. For a body in both revisions it hashes each solid at the given density and compares names; equal hashes with equal names give Unchanged and zero deltas, otherwise Modified with volume, area, mass and centroid deltas. Added and removed bodies get their full values, with removed values negated. Hash errors are returned with ?.",
       "why": "Gives per-body volume, surface, mass and centroid changes for the diff summary.",
       "ux": "Not visible. The deltas appear in the body rows of the diff.",
-      "when": "Callers: Not verified.",
+      "when": "Resolved callers: 1 (see calls.csv): diff::diff_evaluations.",
       "if_broken": "Body deltas and the summary totals would be wrong.",
-      "gotchas": "Modified is decided by hash equality and name, so a change the hash does not capture would be reported as Unchanged. Not verified: what canonical_hash and canonical_open_shell_hash cover.",
-      "cases": "Callers: Not verified.",
-      "file_sha16": "ad59ab3ae9c230b9"
+      "gotchas": "Modified is decided by canonical hash equality of the solids, so a change that the hash does not capture would be reported as Unchanged. Not verified: what canonical_hash covers.",
+      "cases": "Resolved callers: 1 (see calls.csv): diff::diff_evaluations.",
+      "file_sha16": "66ece4795c4bb9fe"
     },
     "calibr-ai::diff::diff_documents": {
       "id": "crates/calibr-ai/src/diff.rs:116",
@@ -265,18 +265,18 @@
       "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::diff_evaluations": {
-      "id": "crates/calibr-ai/src/diff.rs:132",
+      "id": "crates/calibr-ai/src/diff.rs:126",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "public entry: builds a ModelDiff from already evaluated states",
-      "what": "Diffs parameters and features between the two documents. It takes the density from the first body in the new evaluation with positive volume and mass, as mass over volume, and otherwise uses the default density converted with KG_M3_TO_KG_MM3. It diffs bodies, counts added, removed and modified features, and sets the summary volume and mass deltas from the combined masses. The summary volume warning comes from the delta of the two volume checks. An absent old evaluation is replaced by an empty one. The result carries the content hashes of both documents.",
+      "what": "Diffs parameters and features from the documents, computes a body density from the new evaluation (first body with positive volume and mass, else the default density), diffs bodies, counts added, removed and modified features, and builds the summary from combined mass. An absent old evaluation is replaced by an empty one.",
       "why": "Doc comment: lets callers that already hold evaluations skip re-evaluation.",
       "ux": "Shown indirectly through the diff inspector and the patch preview.",
-      "when": "Callers: Not verified.",
-      "if_broken": "Body, feature and volume deltas in the returned diff would be wrong.",
+      "when": "Resolved callers: 7 (see calls.csv): diff::diff_documents, calibr-axp::engine::CadSessionEngine::preview_patch, calibr-axp::engine::CadSessionEngine::commit_patch, calibr-axp::engine::CadSessionEngine::undo, calibr-axp::engine::CadSessionEngine::redo, calibr-axp::workflows::CadSessionEngine::apply_cst, calibr-axp::workflows_optimize::compute_diff_for_outcome.",
+      "if_broken": "Undo, redo and patch previews would report stale or wrong 3D deltas.",
       "gotchas": "When old_eval is None the baseline is an empty evaluation, so every body in the new revision is reported as Added and the volume delta equals the full new volume. The density used for body hashing comes from the new evaluation only.",
-      "cases": "Callers: Not verified.",
-      "file_sha16": "ad59ab3ae9c230b9"
+      "cases": "Resolved callers: 7 (see calls.csv): diff::diff_documents, calibr-axp::engine::CadSessionEngine::preview_patch, calibr-axp::engine::CadSessionEngine::commit_patch, calibr-axp::engine::CadSessionEngine::undo, calibr-axp::engine::CadSessionEngine::redo, calibr-axp::workflows::CadSessionEngine::apply_cst, calibr-axp::workflows_optimize::compute_diff_for_outcome.",
+      "file_sha16": "66ece4795c4bb9fe"
     },
     "calibr-ai::diff::diff_features": {
       "id": "crates/calibr-ai/src/diff.rs:274",
@@ -307,32 +307,32 @@
       "file_sha16": "ad59ab3ae9c230b9"
     },
     "calibr-ai::diff::empty_part_evaluation": {
-      "id": "crates/calibr-ai/src/diff.rs:196",
+      "id": "crates/calibr-ai/src/diff.rs:188",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "helper: empty PartEvaluation used as a diff baseline",
-      "what": "Builds a PartEvaluation with no warnings, no active config, no bodies, no combined mass, and empty datum, flat pattern, feature history and skipped feature collections. Its doc_hash and digest are both the document content hash.",
+      "what": "Builds a PartEvaluation with every map and set empty, no active config and no combined mass. Its doc_hash and digest are both the document content hash.",
       "why": "Gives diff_evaluations a valid baseline when no old evaluation exists.",
       "ux": "Not visible.",
-      "when": "Callers: Not verified.",
-      "if_broken": "Without a valid baseline, the diff would compare against the wrong state.",
-      "gotchas": "The baseline has no bodies and no combined mass, so every body in the new evaluation is shown as Added.",
-      "cases": "Callers: Not verified.",
-      "file_sha16": "ad59ab3ae9c230b9"
+      "when": "Resolved callers: 1 (see calls.csv): diff::diff_evaluations.",
+      "if_broken": "A missing baseline would be treated as a different document or would crash the diff.",
+      "gotchas": "None noted.",
+      "cases": "Resolved callers: 1 (see calls.csv): diff::diff_evaluations.",
+      "file_sha16": "66ece4795c4bb9fe"
     },
     "calibr-ai::diff::extract_document_sketches": {
-      "id": "crates/calibr-ai/src/diff.rs:422",
+      "id": "crates/calibr-ai/src/diff.rs:395",
       "layer": 1,
       "file": "crates/calibr-ai/src/diff.rs",
       "character": "crate helper: sketch profiles from sketch features under one configuration",
-      "what": "Resolves the family table for the config. For each feature that is not suppressed and whose kind is sketch (case-insensitive), it parses the operation. If the operation has an inline profile, that profile is converted to a sketch. Otherwise, if the feature has a sketch_json parameter, the text is unquoted and parsed as a sketch, and a parse failure gives no sketch. A sketch is stored under the operation name. It is also stored under the feature name when that name differs and is not already present. Profiles that give no sketch are skipped. Errors from the table, the operation parsing and the inline conversion are returned with ?.",
-      "why": "Evaluation needs the sketch geometry that sketch features define inline or in their JSON.",
+      "what": "Resolves the family table for the config, then for each non-suppressed feature whose kind is sketch (case-insensitive) parses its op. When the op has an inline profile that converts to a sketch, it is stored under the op name, and under the feature name too if that name is new. Profiles that convert to nothing are skipped.",
+      "why": "Evaluation needs the sketch geometry that sketch features define inline.",
       "ux": "Not visible.",
-      "when": "Callers: Not verified.",
+      "when": "Resolved callers: 3 (see calls.csv): diff::diff_documents (2 call sites), diff::tests::diff_documents_evaluates_rectangular_circular_and_polygonal_sketches, mcp::McpServer::tool_compute_mass.",
       "if_broken": "Sketch-based solids would evaluate without their profile, or be skipped.",
-      "gotchas": "A profile that refers to another sketch (ProfileSource::Sketch) gives no entry. A sketch_json value is not read when the operation has an inline profile. A sketch_json value that does not parse is skipped without an error.",
-      "cases": "Callers: Not verified.",
-      "file_sha16": "ad59ab3ae9c230b9"
+      "gotchas": "Sketch features whose profile is a reference to another sketch (ProfileSource::Sketch) are silently skipped here, so they produce no entry.",
+      "cases": "Resolved callers: 3 (see calls.csv): diff::diff_documents, diff::tests::diff_documents_evaluates_rectangular_circular_and_polygonal_sketches, mcp::McpServer::tool_compute_mass.",
+      "file_sha16": "66ece4795c4bb9fe"
     },
     "calibr-ai::diff::feature_semantically_equal": {
       "id": "crates/calibr-ai/src/diff.rs:315",
@@ -1959,18 +1959,18 @@
       "file_sha16": "8a8ebf4a5a7227ce"
     },
     "calibr-ai::mcp::McpServer::tool_compute_mass": {
-      "id": "crates/calibr-ai/src/mcp.rs:482",
+      "id": "crates/calibr-ai/src/mcp.rs:478",
       "layer": 6,
       "file": "crates/calibr-ai/src/mcp.rs",
       "character": "tool: compute_mass",
-      "what": "Reads the optional config_id and density_kg_m3 from the arguments, and returns an invalid-input error when they do not parse. It copies the server config and replaces the density in the copy when one is given. It extracts the sketches, evaluates the document under that config, and returns a report with the document hash, the active config, one mass entry per body (id, name, mass and volume check), and the combined mass when present.",
-      "why": "Gives the mass properties of the design as a tool result.",
-      "ux": "The MCP client receives the report as the result of this tool.",
-      "when": "Callers: Not verified.",
+      "what": "Reads the optional config id and density. Uses a copy of the config with the density replaced when given. Extracts sketches, evaluates the document and returns mass properties per body and combined.",
+      "why": "Gives the mass and inertia of the design for checks and optimization.",
+      "ux": "Visible to the MCP client through the tool result.",
+      "when": "Resolved callers: 1 (see calls.csv): mcp::McpServer::call_tool.",
       "if_broken": "Mass results would use the wrong density or be missing.",
-      "gotchas": "The density override applies to this call only, because the config is copied and the stored config is not changed.",
-      "cases": "Callers: Not verified.",
-      "file_sha16": "8a8ebf4a5a7227ce"
+      "gotchas": "The density override applies to this call only, so the stored config is unchanged.",
+      "cases": "Resolved callers: 1 (see calls.csv): mcp::McpServer::call_tool.",
+      "file_sha16": "d837c80170a6ce60"
     },
     "calibr-ai::mcp::McpServer::tool_dry_run_patch": {
       "id": "crates/calibr-ai/src/mcp.rs:527",
@@ -2197,18 +2197,18 @@
       "file_sha16": "dde17f351326ca29"
     },
     "calibr-ai::optimize::OptimizeOutcome::format_summary": {
-      "id": "crates/calibr-ai/src/optimize.rs:253",
+      "id": "crates/calibr-ai/src/optimize.rs:227",
       "layer": 7,
       "file": "crates/calibr-ai/src/optimize.rs",
       "character": "public method: before and after summary text",
-      "what": "Writes Min FOS, Peak VM, Max Disp and Mass as before to after values, with two, one, three and one decimal places, in that order. It then appends the note from FeaMetricSnapshot::mass_note, which is empty when neither side has a volume warning. Returns the string.",
+      "what": "Writes Min FOS, Peak VM, Max Disp and Mass as before to after values, with two, one, three and one decimal places. Returns the string.",
       "why": "Doc comment: concise human before and after summary.",
       "ux": "Visible: the before and after line in optimization output.",
-      "when": "Callers: Not verified.",
-      "if_broken": "The before and after numbers shown would be wrong.",
-      "gotchas": "The write result is ignored with let _ =. Writing into a String does not fail, so this is safe in practice. The appended note can add a volume warning and the mesh mass values.",
-      "cases": "Callers: Not verified.",
-      "file_sha16": "dde17f351326ca29"
+      "when": "Resolved callers: 0 in calls.csv. Correction: the call graph missed callers. A text search of the v0.15.0 source finds the name used in non-test code at crates/calibr-app/src/state/copilot_optimize.rs:257, crates/calibr-app/src/state/copilot_optimize.rs:264.",
+      "if_broken": "The user would see wrong before and after numbers.",
+      "gotchas": "The write result is ignored with let _ =. Writing into a String cannot fail, so this is safe in practice.",
+      "cases": "Resolved callers: 0 in calls.csv. The count is unreliable; see when.",
+      "file_sha16": "ed6138c579c2e384"
     },
     "calibr-ai::optimize::default_max_iterations": {
       "id": "crates/calibr-ai/src/optimize.rs:44",
@@ -2334,48 +2334,6 @@
       "if_broken": "Numbers and units would be split or joined wrongly, and every limit would be wrong.",
       "gotchas": "A hyphen between letters stays inside a word, so wall-thickness is one token. A sign is part of a number only when a digit follows it.",
       "cases": "Resolved callers: 1 (see calls.csv): optimize::parse_optimize_goal_from_prompt.",
-      "file_sha16": "dde17f351326ca29"
-    },
-    "calibr-ai::diff::body_hash": {
-      "id": "crates/calibr-ai/src/diff.rs:407",
-      "layer": 1,
-      "file": "crates/calibr-ai/src/diff.rs",
-      "character": "private: geometry hash of one body",
-      "what": "If the body has an open shell, it returns the open-shell hash of the solid, using the body's mass properties. Otherwise it returns the canonical hash of the solid at the given density. Errors from either hash are returned with ?.",
-      "why": "Lets diff_bodies compare closed solids and open surfaces with one test.",
-      "ux": "Callers: Not verified.",
-      "when": "Callers: Not verified.",
-      "if_broken": "Two different bodies could be seen as equal, or an unchanged body could be seen as modified.",
-      "cases": "Callers: Not verified.",
-      "gotchas": "The density is used only for closed solids. Not verified: what canonical_hash and canonical_open_shell_hash cover, and whether the mass properties affect the open-shell hash.",
-      "file_sha16": "ad59ab3ae9c230b9"
-    },
-    "calibr-ai::diff::unquote_cst_sketch_json": {
-      "id": "crates/calibr-ai/src/diff.rs:456",
-      "layer": 1,
-      "file": "crates/calibr-ai/src/diff.rs",
-      "character": "private: unwraps a sketch_json parameter value",
-      "what": "Trims the text. If it parses as a JSON string, it returns the decoded string. Otherwise, if the trimmed text starts and ends with a double quote, it removes those quotes and replaces the escaped quote sequence and then the escaped backslash sequence. Otherwise it returns the trimmed text.",
-      "why": "A sketch_json value can be stored as a quoted, escaped string, so it has to be unwrapped before it is parsed as JSON.",
-      "ux": "Callers: Not verified.",
-      "when": "Callers: Not verified.",
-      "if_broken": "A valid sketch would fail to parse and be skipped.",
-      "cases": "Callers: Not verified.",
-      "gotchas": "The fallback branch replaces escaped quotes before escaped backslashes, so some escape sequences may decode wrongly. Not verified for all inputs.",
-      "file_sha16": "ad59ab3ae9c230b9"
-    },
-    "calibr-ai::optimize::FeaMetricSnapshot::mass_note": {
-      "id": "crates/calibr-ai/src/optimize.rs:164",
-      "layer": 7,
-      "file": "crates/calibr-ai/src/optimize.rs",
-      "character": "public function: note text for a mass change between two snapshots",
-      "what": "Combines the volume checks of both snapshots. If there is no warning, it returns an empty string. Otherwise it returns the warning message with a leading ' · '. When both snapshots have a mesh mass, it adds the mesh mass before and after in grams with one decimal place, in the form ' (mesh mass B -> A g)'.",
-      "why": "Gives the optimization output a short note when a mass value may not be reliable.",
-      "ux": "Callers: Not verified.",
-      "when": "Callers: Not verified.",
-      "if_broken": "The text would show a wrong mesh mass, or leave out a volume warning.",
-      "cases": "Callers: Not verified.",
-      "gotchas": "The mesh mass part appears only when both snapshots have a mesh mass. The note is empty when neither side has a warning.",
       "file_sha16": "dde17f351326ca29"
     }
   }
