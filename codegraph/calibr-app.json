@@ -6576,7 +6576,7 @@
       "if_broken": "See sketches_for_doc: a wrong map entry changes the geometry that evaluates.",
       "gotchas": "The parse and alias rules are documented on sketches_for_doc, which holds the code after the split.",
       "cases": "Resolved callers: 12 (Inspector, render_sketch_inspector, sync_live_axp_engine_on, evaluate_patched_document, prepare_design_optimize_job, evaluate_and_sync_scene, update_gizmo_drag, surface_loft, surface_sweep, surface_boundary_fill, seed_gizmo_context_from_state, prepare_design_study_input_stamped).",
-      "file_sha16": "23db3eec217233eb"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::evaluate::StudioState::evaluate_and_sync_scene": {
       "id": "crates/calibr-app/src/state/evaluate.rs:72",
@@ -6590,10 +6590,10 @@
       "if_broken": "An error from add_shell, add_solid or the pose re-apply returns with ? after the scene bodies were already cleared, so the scene is left partly rebuilt. The pose error is dropped by let _ and is not reported.",
       "gotchas": "The 'Manifold OK' label is set whenever there are no cache hits, but this function does not check the manifold result. The rebuild path resets motion and CAM results on every rebuild, not only when the sketch changed. An open surface with no solid record is added as a solid instead of a shell.",
       "cases": "Resolved callers: 117 (see calls.csv). Verified examples: sync_cam_from_eval, affected_outputs_summary_tracks_mesh_and_drawing_presence test, pending_patch_rejects_empty_hash_doc_mutation_and_config_change test.",
-      "file_sha16": "23db3eec217233eb"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::evaluate::quote_cst_string": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:301",
+      "id": "crates/calibr-app/src/state/evaluate.rs:320",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "helper: quotes a Rust string as a CST string literal",
@@ -6604,10 +6604,10 @@
       "if_broken": "A missing escape would break the document text, since a raw quote or newline ends the literal early.",
       "gotchas": "Only five characters are escaped. Other control characters are written as they are, so a string with them may not round trip exactly.",
       "cases": "Resolved callers: 5 (build_sketch_feature_decl, apply_feature_builder, stage_surface_loft_test_sketches, stage_loft_test_sketches, g2_2_sheet_metal_v2_workflows_bend_overlay_and_flat_dxf test).",
-      "file_sha16": "23db3eec217233eb"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::evaluate::unquote_cst_string": {
-      "id": "crates/calibr-app/src/state/evaluate.rs:318",
+      "id": "crates/calibr-app/src/state/evaluate.rs:337",
       "layer": 3,
       "file": "crates/calibr-app/src/state/evaluate.rs",
       "character": "helper: reads a CST string literal back into its plain text",
@@ -6618,7 +6618,7 @@
       "if_broken": "Because it never returns None, a caller that expects None for bad input never sees one. A bad literal is returned with its contents as they are.",
       "gotchas": "The Option return type is always Some, so the error path is never taken. A trailing backslash inside the quotes is dropped. A value that only starts with a quote is returned as the raw text.",
       "cases": "Resolved callers: 2 (evaluate_patched_document, active_sketches_map).",
-      "file_sha16": "23db3eec217233eb"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::explode::StudioState::add_or_update_explode_step": {
       "id": "crates/calibr-app/src/state/explode.rs:318",
@@ -25462,7 +25462,7 @@
       "if_broken": "A sketch feature whose JSON does not parse is skipped in the first pass, then given the active sketch in the second pass, so a broken feature can silently evaluate against the wrong sketch. A wrong map entry changes the geometry that evaluates.",
       "gotchas": "Parse errors are skipped with no message. The 'sketch' parameter is cleaned with trim_matches on double quotes, not unquote_cst_string, so escaped characters are not decoded. An alias insert can overwrite an earlier entry with the same name without a check.",
       "cases": "Callers (text search): active_sketches_map, check_delete_patch.",
-      "file_sha16": "23db3eec217233eb"
+      "file_sha16": "96357f42a4ab3093"
     },
     "calibr-app::state::feature_edit::delete_closure": {
       "id": "crates/calibr-app/src/state/feature_edit.rs:35",
