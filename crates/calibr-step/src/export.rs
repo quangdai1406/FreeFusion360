@@ -476,6 +476,7 @@ impl<'a> Exporter<'a> {
         let len_unit_id = match self.cfg.unit {
             StepLengthUnit::Millimetre => self.emit_si_length_unit(Some("MILLI")),
             StepLengthUnit::Metre => self.emit_si_length_unit(None),
+            StepLengthUnit::Centimetre => self.emit_si_length_unit(Some("CENTI")),
             StepLengthUnit::Inch => {
                 let mm_id = self.emit_si_length_unit(Some("MILLI"));
                 let dim_id = self.push_simple(
