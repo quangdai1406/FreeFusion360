@@ -255,7 +255,7 @@ fn first_result(
     let top = app
         .command_palette
         .as_ref()
-        .and_then(|(_, list)| list.first().map(|(label, _, _)| label.clone()))
+        .and_then(|(_, list)| list.first().map(|(label, _, _, _)| label.clone()))
         .filter(|label| {
             MAIN_LABELS
                 .iter()
@@ -326,7 +326,7 @@ pub fn search_baseline_lines() -> Result<Vec<String>, AppError> {
     for profile in PROFILES {
         let labels: Vec<String> = crate::state::palette_items_for_profile(profile)
             .into_iter()
-            .map(|(label, _, _)| label)
+            .map(|(label, _, _, _)| label)
             .collect();
         lines.push(format!("order | {profile:?} | - | {}", labels.join(" ; ")));
     }

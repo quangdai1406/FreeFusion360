@@ -58,26 +58,35 @@ pub(super) fn shot_b03_palette_tooltip(
     state.command_palette = Some((
         "fil".to_string(),
         vec![
-            ("Fillet Edge".to_string(), "F".to_string(), CadIcon::Fillet),
+            (
+                "Fillet Edge".to_string(),
+                "F".to_string(),
+                CadIcon::Fillet,
+                None,
+            ),
             (
                 "Sketch Fillet Corner".to_string(),
                 "Shift+F".to_string(),
                 CadIcon::Fillet2d,
+                None,
             ),
             (
                 "Filter Feature Tree".to_string(),
                 "Ctrl+Shift+F".to_string(),
                 CadIcon::Search,
+                None,
             ),
             (
                 "Fill Boundary".to_string(),
                 "Alt+F".to_string(),
                 CadIcon::Heal,
+                None,
             ),
             (
                 "Chamfer Asymmetric Edge".to_string(),
                 "K".to_string(),
                 CadIcon::Chamfer,
+                None,
             ),
         ],
     ));

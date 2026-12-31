@@ -165,3 +165,38 @@ fn assign_names_replaced_keys() -> Result<(), AppError> {
     }
     Ok(())
 }
+
+#[test]
+fn fillet_2d_is_assignable_and_clearable() -> Result<(), AppError> {
+    let mut app = StudioState::default();
+    app.set_profile(WorkspaceProfile::Drafting2d);
+    let row_keys = |app: &StudioState| {
+        app.palette_items()
+            .into_iter()
+            .find(|row| row.3 == Some("fillet_2d"))
+            .map(|row| row.1)
+    };
+    if row_keys(&app).is_none() {
+        return Err(AppError::Cli(
+            "no search row for fillet_2d in Drafting2d".to_owned(),
+        ));
+    }
+    assign_key(&mut app, "fillet_2d", "F9");
+    if app.key_hint("fillet_2d") != "F9" || row_keys(&app).as_deref() != Some("F9") {
+        return Err(AppError::Cli(format!(
+            "fillet_2d did not take F9: hint {:?}, row {:?}",
+            app.key_hint("fillet_2d"),
+            row_keys(&app)
+        )));
+    }
+    app.begin_key_capture("fillet_2d");
+    app.capture_key("Delete");
+    let cleared = app
+        .key_bindings()
+        .get("fillet_2d")
+        .is_none_or(Vec::is_empty);
+    if !cleared || row_keys(&app).as_deref() != Some("") {
+        return Err(AppError::Cli("fillet_2d key was not cleared".to_owned()));
+    }
+    Ok(())
+}

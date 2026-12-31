@@ -86,7 +86,7 @@ fn assign_ctrl_f_to_fit_view_moves_key_from_fillet() -> Result<(), AppError> {
         state
             .palette_items()
             .iter()
-            .any(|(label, keys, _)| label == "Fillet Edges" && keys.is_empty())
+            .any(|(label, keys, _, _)| label == "Fillet Edges" && keys.is_empty())
     );
     let fit = state
         .command_for_key("Ctrl+F", false, false)
@@ -489,7 +489,7 @@ fn search_lists_every_command_in_every_profile() -> Result<(), AppError> {
         let found = state
             .command_palette
             .as_ref()
-            .is_some_and(|(_, items)| items.iter().any(|(label, _, _)| label == "Fit View"));
+            .is_some_and(|(_, items)| items.iter().any(|(label, _, _, _)| label == "Fit View"));
         assert!(found, "Fit View is not found in {profile:?}");
     }
     for id in [
@@ -531,7 +531,7 @@ fn every_hint_equals_the_running_key() -> Result<(), AppError> {
     assert_eq!(state.command_title("fit_view", "Fit View"), "Fit View (F)");
     for profile in WorkspaceProfile::ALL {
         state.set_profile(profile);
-        for (label, keys, _) in state.palette_items() {
+        for (label, keys, _, _) in state.palette_items() {
             if keys.is_empty() {
                 continue;
             }
@@ -756,7 +756,7 @@ fn every_listed_search_row_has_an_assign_command() -> Result<(), AppError> {
     for profile in WorkspaceProfile::ALL {
         let mut state = keys_state();
         state.set_profile(profile);
-        for (label, _, _) in state.palette_items() {
+        for (label, _, _, _) in state.palette_items() {
             assert!(
                 commands::find_by_label_in(&label, profile).is_some(),
                 "{label} in {profile:?} has no assign command"
@@ -830,7 +830,15 @@ fn every_toolbar_entry_reaches_the_action_its_button_runs() -> Result<(), AppErr
                 if !visible.contains(&label) {
                     continue;
                 }
-                if crate::state::keys::is_main_name(cmd.label) {
+                assert!(
+                    crate::state::palette_items_for_profile(profile)
+                        .iter()
+                        .any(|row| row.3 == Some(cmd.id)),
+                    "{} ({}) has no search row in {profile:?}",
+                    cmd.label,
+                    cmd.id
+                );
+                if crate::state::palette::main_lists(profile, cmd.label) {
                     continue;
                 }
                 let mut direct = keys_state();
@@ -844,7 +852,7 @@ fn every_toolbar_entry_reaches_the_action_its_button_runs() -> Result<(), AppErr
                 search.set_profile(profile);
                 search.set_workspace(mode);
                 let search_result = search
-                    .run_search_entry(cmd.label)
+                    .run_search_entry(cmd.id)
                     .map(|_| ())
                     .map_err(|err| err.to_string());
                 let context = format!("{} ({label}) in {profile:?}/{mode:?}", cmd.label);

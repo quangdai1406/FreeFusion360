@@ -295,9 +295,14 @@ impl StudioState {
     ///
     /// Returns [`AppError`] when the command is refused, unknown or fails.
     pub fn run_command(&mut self, input: &str) -> Result<SearchRun, AppError> {
-        let found = commands::find_by_id(input)
-            .filter(|cmd| commands::valid_in(cmd, self.active_profile))
-            .or_else(|| commands::find_by_label_in(input, self.active_profile));
+        let by_id =
+            commands::find_by_id(input).filter(|cmd| commands::valid_in(cmd, self.active_profile));
+        if let Some(cmd) = by_id
+            && !crate::state::palette::main_lists(self.active_profile, cmd.label)
+        {
+            return self.run_listed_command(cmd);
+        }
+        let found = by_id.or_else(|| commands::find_by_label_in(input, self.active_profile));
         let Some(cmd) = found else {
             return self.execute_palette_command(input).map(SearchRun::Done);
         };
@@ -314,6 +319,16 @@ impl StudioState {
             if !self.toolbar_label_shown(label) {
                 return Err(AppError::Cli(self.toolbar_refusal(cmd.label, label)));
             }
+        }
+        self.run_command_entry(cmd)
+    }
+
+    /// Runs a search row that main never listed: its own command, with the button check a row needs.
+    fn run_listed_command(&mut self, cmd: &'static Command) -> Result<SearchRun, AppError> {
+        if let KeyAction::Toolbar(label) = cmd.action
+            && !self.toolbar_label_shown(label)
+        {
+            return Err(AppError::Cli(self.toolbar_refusal(cmd.label, label)));
         }
         self.run_command_entry(cmd)
     }

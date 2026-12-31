@@ -82,7 +82,7 @@ impl StudioState {
         } else {
             ranked
                 .into_iter()
-                .filter(|(label, shortcut, _)| {
+                .filter(|(label, shortcut, _, _)| {
                     let shortcut = main_static_key(label).unwrap_or(shortcut.as_str());
                     palette_item_matches_query(label, shortcut, &q)
                         || (!crate::state::keys::is_main_name(label)
@@ -736,29 +736,52 @@ pub fn palette_items_with(
         .filter(|cmd| commands::valid_in(cmd, profile))
         .collect();
     let mut items: Vec<CommandPaletteItem> = Vec::new();
-    let main_labels = MAIN_PALETTE_ORDER
-        .iter()
-        .find(|(listed, _)| *listed == profile)
-        .map_or(&[][..], |(_, labels)| *labels);
-    for label in main_labels {
-        let (keys, icon) = match valid
+    let mut listed: Vec<&'static str> = Vec::new();
+    for label in main_palette_labels(profile) {
+        let matched = valid
             .iter()
-            .find(|cmd| cmd.label.eq_ignore_ascii_case(label))
-        {
-            Some(cmd) => (key_for(cmd), cmd.icon),
-            None => (String::new(), CadIcon::Part),
+            .find(|cmd| cmd.label.eq_ignore_ascii_case(label));
+        let (keys, icon, id) = match matched {
+            Some(cmd) => {
+                listed.push(cmd.id);
+                (key_for(cmd), cmd.icon, Some(cmd.id))
+            }
+            None => (String::new(), CadIcon::Part, None),
         };
-        items.push(((*label).to_owned(), keys, icon));
+        items.push(((*label).to_owned(), keys, icon, id));
     }
     for cmd in valid {
-        let listed = items
-            .iter()
-            .any(|(label, _, _)| label.eq_ignore_ascii_case(cmd.label));
-        if !listed && !crate::state::keys::is_main_name(cmd.label) {
-            items.push((cmd.label.to_owned(), key_for(cmd), cmd.icon));
+        if listed.contains(&cmd.id) || UNLISTED_ROW_IDS.contains(&cmd.id) {
+            continue;
         }
+        items.push((cmd.label.to_owned(), key_for(cmd), cmd.icon, Some(cmd.id)));
     }
     items
+}
+
+/// Commands that stay out of search rows: main never listed them there, and a row would change main's
+/// first result for a query (`osnap`, `ortho`) or run a different setup (Group Selection opened Boolean).
+pub(crate) const UNLISTED_ROW_IDS: &[&str] = &[
+    "group_selection",
+    "quick_dimensions",
+    "toggle_osnap",
+    "toggle_ortho",
+];
+
+/// The palette labels main listed for a profile, in main's order.
+fn main_palette_labels(profile: WorkspaceProfile) -> &'static [&'static str] {
+    MAIN_PALETTE_ORDER
+        .iter()
+        .find(|(listed, _)| *listed == profile)
+        .map_or(&[][..], |(_, labels)| *labels)
+}
+
+/// Whether main listed this label in the profile's palette, so its row runs main's outcome.
+#[must_use]
+pub(crate) fn main_lists(profile: WorkspaceProfile, label: &str) -> bool {
+    main_palette_labels(profile)
+        .iter()
+        .any(|listed| listed.eq_ignore_ascii_case(label))
 }
 
 #[cfg(test)]
@@ -791,7 +814,9 @@ mod tests {
                     .ok_or_else(|| AppError::Cli("missing open command palette".to_owned()))?
                     .1;
                 assert!(
-                    results.iter().any(|(label, _, _)| label == expected_owner),
+                    results
+                        .iter()
+                        .any(|(label, _, _, _)| label == expected_owner),
                     "query '{query}' in {profile:?} must match '{expected_owner}', got: {results:?}"
                 );
             }

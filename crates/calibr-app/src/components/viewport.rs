@@ -1743,7 +1743,7 @@ pub fn Viewport() -> Element {
                                             .command_palette
                                             .as_ref()
                                             .and_then(|(_, list)| {
-                                                list.first().map(|(label, _, _)| label.clone())
+                                                list.first().map(|(label, _, _, id)| id.map_or_else(|| label.clone(), str::to_owned))
                                             });
                                         if let Some(cmd_label) = top_cmd {
                                             state.write().text_input_focused = false;
@@ -1801,14 +1801,14 @@ pub fn Viewport() -> Element {
                         }
                     }
                     div { class: "palette-list",
-                        for (idx, (label, shortcut, icon)) in items.iter().enumerate() {
+                        for (idx, (label, shortcut, icon, id)) in items.iter().enumerate() {
                             div {
                                 key: "pal-{idx}-{label}",
                                 class: "palette-row",
                             button {
                                 class: if idx == 0 { "palette-item first" } else { "palette-item" },
                                 onclick: {
-                                    let cmd_label = label.clone();
+                                    let cmd_label = id.map_or_else(|| label.clone(), str::to_owned);
                                     let live = palette_live.clone();
                                     let win = palette_window.clone();
                                     move |_| {

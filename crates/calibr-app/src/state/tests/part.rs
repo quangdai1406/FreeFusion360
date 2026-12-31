@@ -123,14 +123,14 @@ fn profile_switch_preserves_nav_preset_and_prioritizes_palette_commands() {
         maker_top
             .iter()
             .take(4)
-            .any(|(l, _, _)| l.contains("Solid / Hole"))
+            .any(|(l, _, _, _)| l.contains("Solid / Hole"))
     );
     let draft_top = palette_items_for_profile(WorkspaceProfile::Drafting2d);
     assert!(
         draft_top
             .iter()
             .take(4)
-            .any(|(l, _, _)| l.contains("2D Line"))
+            .any(|(l, _, _, _)| l.contains("2D Line"))
     );
 }
 
@@ -915,21 +915,25 @@ fn direct_workspace_profile_defaults_palette_and_move_face_gizmo_patch() -> Resu
 
     let palette = palette_items_for_profile(WorkspaceProfile::Direct);
     assert!(!palette.is_empty());
-    assert!(palette.iter().any(|(l, k, _)| l == "Extrude" && k == "E"));
     assert!(
         palette
             .iter()
-            .any(|(l, k, _)| l == "Bevel / Fillet" && k == "B")
+            .any(|(l, k, _, _)| l == "Extrude" && k == "E")
     );
     assert!(
         palette
             .iter()
-            .any(|(l, k, _)| l == "Knife Imprint" && k == "K")
+            .any(|(l, k, _, _)| l == "Bevel / Fillet" && k == "B")
     );
     assert!(
         palette
             .iter()
-            .any(|(l, k, _)| l == "Delete Face + Heal" && k == "X")
+            .any(|(l, k, _, _)| l == "Knife Imprint" && k == "K")
+    );
+    assert!(
+        palette
+            .iter()
+            .any(|(l, k, _, _)| l == "Delete Face + Heal" && k == "X")
     );
 
     let mut state = StudioState::default();

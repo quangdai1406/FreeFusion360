@@ -2397,7 +2397,9 @@ fn GlobalShortcutsHost() -> Element {
                                 .command_palette
                                 .as_ref()
                                 .and_then(|(_, items)| {
-                                    items.first().map(|(label, _, _)| label.clone())
+                                    items.first().map(|(label, _, _, id)| {
+                                        id.map_or_else(|| label.clone(), str::to_owned)
+                                    })
                                 })
                         } else {
                             None

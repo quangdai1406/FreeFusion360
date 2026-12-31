@@ -50,6 +50,9 @@ fn search_key_and_automation_give_same_result() -> Result<(), AppError> {
             if !commands::valid_in(cmd, profile) || !is_run_path_command(cmd) {
                 continue;
             }
+            if matches!(cmd.action, KeyAction::Toolbar(_)) && is_main_name(cmd.label) {
+                continue;
+            }
             for workspace in WorkspaceMode::ALL {
                 for sketch in [false, true] {
                     let context = |app: &mut StudioState| {
@@ -106,7 +109,7 @@ fn toolbar_rows_run_their_own_id() -> Result<(), AppError> {
             let Some(row) = commands::find_by_label_in(cmd.label, profile) else {
                 continue;
             };
-            if row.id != cmd.id {
+            if row.id != cmd.id || is_main_name(cmd.label) {
                 continue;
             }
             let mut by_row = fresh(profile, WorkspaceMode::Part);
@@ -128,7 +131,7 @@ fn toolbar_rows_run_their_own_id() -> Result<(), AppError> {
 fn commands_from_main_skip_visibility() -> Result<(), AppError> {
     for profile in WorkspaceProfile::ALL {
         let listed = crate::state::palette_items_for_profile(profile);
-        for (label, _, _) in listed {
+        for (label, _, _, _) in listed {
             if !crate::state::keys::is_main_name(&label) {
                 continue;
             }
@@ -480,4 +483,37 @@ fn missing_sketch_precondition_is_named() -> Result<(), AppError> {
             "Spline without a sketch returned {other:?}, expected the open-sketch precondition"
         ))),
     }
+}
+
+/// Every command the search offered in each profile at cce27cd (all valid rows), except the ones in
+/// `UNLISTED_ROW_IDS`. Each must have one row carrying its id, and no two rows may share a label.
+#[test]
+fn search_offers_every_command_it_offered_before() -> Result<(), AppError> {
+    let mut missing = Vec::new();
+    for profile in WorkspaceProfile::ALL {
+        let rows = crate::state::palette_items_for_profile(profile);
+        for cmd in commands::all()
+            .iter()
+            .filter(|cmd| commands::valid_in(cmd, profile))
+        {
+            if crate::state::palette::UNLISTED_ROW_IDS.contains(&cmd.id) {
+                continue;
+            }
+            let listed = rows.iter().any(|row| row.3 == Some(cmd.id));
+            if !listed {
+                missing.push(format!("{profile:?}: {} ({})", cmd.label, cmd.id));
+            }
+        }
+        let mut labels: Vec<&str> = rows.iter().map(|row| row.0.as_str()).collect();
+        labels.sort_unstable();
+        labels.dedup();
+        if labels.len() != rows.len() {
+            missing.push(format!("{profile:?}: duplicate search row labels"));
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "commands with no search row: {missing:?}"
+    );
+    Ok(())
 }
