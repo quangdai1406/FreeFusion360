@@ -17,14 +17,14 @@ use dioxus_native::winit::keyboard::{Key, ModifiersState, NamedKey};
 use dioxus_native::winit::monitor::MonitorHandle;
 use dioxus_native::winit::window::{Theme as WinitTheme, Window};
 
+use crate::commands::{self, KeyAction, WindowAction};
 use crate::components::feature_delete_dialog::FeatureDeleteDialog;
-use crate::components::icons::CadIcon;
 use crate::components::inspector::Inspector;
 use crate::components::modals::AppModals;
 use crate::components::sidebar::Sidebar;
 use crate::components::start_hub::StartHub;
 use crate::components::status_bar::StatusBar;
-use crate::components::tool_strip::{ToolStrip, execute_toolbar_action};
+use crate::components::tool_strip::ToolStrip;
 use crate::components::top_bar::TopBar;
 use crate::components::viewport::{Viewport, dispatch_open_file};
 use crate::components::widgets::{
@@ -40,7 +40,7 @@ use crate::settings::{
 };
 use crate::state::{
     DockResizeTarget, FilePromptMode, FilePromptState, InitialStudioState, LEFT_DOCK_MAX_PX,
-    LEFT_DOCK_MIN_PX, RIGHT_INSPECTOR_MAX_PX, RIGHT_INSPECTOR_MIN_PX, StudioState,
+    LEFT_DOCK_MIN_PX, RIGHT_INSPECTOR_MAX_PX, RIGHT_INSPECTOR_MIN_PX, SearchRun, StudioState,
     ViewportLiveSlice, WorkspaceMode, WorkspaceProfile, compute_layout, responsive_dock_widths,
     scale_chrome_px,
 };
@@ -155,6 +155,81 @@ pub(crate) struct PreferencesOpenSignal(pub(crate) Signal<bool>);
 pub(crate) struct HeadlessSyncCompute(pub(crate) bool);
 
 /// Opens a new document tab, flushing and resetting `viewport_live` when mounted.
+/// Runs a search row the same way for click, Enter and the automation API.
+pub(crate) fn run_search_label(
+    mut state: Signal<StudioState>,
+    bridge: CopyValue<SharedViewportBridge>,
+    viewport_live: Option<&ViewportLiveSlice>,
+    window_ctx: Option<&Arc<dyn Window>>,
+    prefs: Option<PreferencesOpenSignal>,
+    lower_panel: Option<LowerPanelOpenSignal>,
+    label: &str,
+) {
+    let run = state.write().run_search_entry(label);
+    match run {
+        Ok(SearchRun::Window(action)) => {
+            state.write().command_palette = None;
+            run_window_action(
+                action,
+                state,
+                bridge,
+                viewport_live,
+                window_ctx,
+                prefs,
+                lower_panel,
+            );
+        }
+        Ok(SearchRun::Done(_)) => {
+            let app = state.read();
+            sync_bridge(&bridge.read(), &app);
+            if let Some(slice) = viewport_live {
+                slice.reset_from_state(&app);
+            }
+        }
+        Err(err) => {
+            let mut app = state.write();
+            app.toast = Some((true, format!("{err}")));
+            sync_bridge(&bridge.read(), &app);
+        }
+    }
+}
+
+/// Runs a window-layer command from a key, the search palette or a menu.
+pub(crate) fn run_window_action(
+    window: WindowAction,
+    state: Signal<StudioState>,
+    bridge: CopyValue<SharedViewportBridge>,
+    viewport_live: Option<&ViewportLiveSlice>,
+    window_ctx: Option<&Arc<dyn Window>>,
+    prefs: Option<PreferencesOpenSignal>,
+    lower_panel: Option<LowerPanelOpenSignal>,
+) {
+    match window {
+        WindowAction::Save => {
+            trigger_save_document(state, bridge, viewport_live, window_ctx, false)
+        }
+        WindowAction::SaveAs => {
+            trigger_save_document(state, bridge, viewport_live, window_ctx, true)
+        }
+        WindowAction::Open => trigger_open_file(state, bridge),
+        WindowAction::New => trigger_new_document_tab(state, bridge, viewport_live),
+        WindowAction::Import => trigger_import_file(state, bridge),
+        WindowAction::CloseTab => trigger_close_document_tab(state, bridge, viewport_live, None),
+        WindowAction::Preferences => {
+            if let Some(mut prefs) = prefs {
+                let next = !*prefs.0.read();
+                prefs.0.set(next);
+            }
+        }
+        WindowAction::Jobs => {
+            if let Some(mut lp) = lower_panel {
+                let job_key = active_background_job_key(&state.peek());
+                lp.toggle_for_job(job_key);
+            }
+        }
+    }
+}
+
 pub(crate) fn trigger_new_document_tab(
     mut state: Signal<StudioState>,
     bridge: CopyValue<SharedViewportBridge>,
@@ -1183,6 +1258,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
     let live_timeline_preview = viewport_live.clone();
     let live_timeline_commit = viewport_live.clone();
 
+    let jobs_key = state.read().key_hint("background_jobs");
     rsx! {
         style { "{TOKENS_CSS}" }
         style { "{LAYOUT_CSS}" }
@@ -1447,7 +1523,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                     button {
                                         id: "lower_panel.close",
                                         class: "icon-btn",
-                                        title: "Collapse Lower Panel (Ctrl+J)",
+                                        title: state.read().command_title("background_jobs", "Collapse Lower Panel"),
                                         onclick: move |_| {
                                             lower_panel.open.set(false);
                                             lower_panel.dismissed_job.set(active_job_key);
@@ -1698,7 +1774,7 @@ pub fn StudioRoot(props: StudioRootProps) -> Element {
                                         }
                                         if !has_active_job && !lp_snap.has_fea_results {
                                             div { class: "lower-panel-empty",
-                                                "No active background jobs. Press Ctrl+J to toggle this panel."
+                                                "No active background jobs. Press {jobs_key} to toggle this panel."
                                             }
                                         }
                                     },
@@ -2146,7 +2222,7 @@ fn GlobalShortcutsHost() -> Element {
                 let ctrl = mods.control_key() || mods.meta_key();
                 let alt = mods.alt_key();
                 let shift = mods.shift_key();
-                let (input_focused, has_blocking_modal, palette_open) = {
+                let (input_focused, has_blocking_modal) = {
                     let app = state.read();
                     let palette_open = app.command_palette.is_some();
                     let modal = app.show_start_hub
@@ -2162,8 +2238,49 @@ fn GlobalShortcutsHost() -> Element {
                             crate::state::InspectorPanel::ExportModal { .. }
                         )
                         || palette_open;
-                    (app.text_input_focused, modal, palette_open)
+                    (app.text_input_focused, modal)
                 };
+
+                let token = key_token(&key_event.logical_key);
+                let key_name = token
+                    .as_deref()
+                    .and_then(|name| commands::key_name(ctrl, alt, shift, name));
+                if state.peek().key_capture_pending() {
+                    if let Some(name) = key_name {
+                        let mut app = state.write();
+                        app.capture_key(&name);
+                        sync_bridge(&bridge.read(), &app);
+                    }
+                    return;
+                }
+                let matched = key_name.as_deref().and_then(|name| {
+                    state
+                        .peek()
+                        .command_for_key(name, input_focused, has_blocking_modal)
+                });
+                if let Some(cmd) = matched {
+                    if let KeyAction::Window(window) = cmd.action {
+                        run_window_action(
+                            window,
+                            state,
+                            bridge,
+                            viewport_live.as_ref(),
+                            win_for_events.as_ref(),
+                            prefs_open,
+                            lower_panel_toggle,
+                        );
+                        return;
+                    }
+                    let mut app = state.write();
+                    if let Err(err) = app.run_key_command(cmd) {
+                        app.toast = Some((true, format!("{err}")));
+                    }
+                    sync_bridge(&bridge.read(), &app);
+                    if let Some(ref slice) = viewport_live {
+                        slice.reset_from_state(&app);
+                    }
+                    return;
+                }
 
                 match &key_event.logical_key {
                     Key::Named(NamedKey::Escape) => {
@@ -2280,19 +2397,25 @@ fn GlobalShortcutsHost() -> Element {
                                 .command_palette
                                 .as_ref()
                                 .and_then(|(_, items)| {
-                                    items.first().map(|(label, _, _)| label.clone())
+                                    items.first().map(|(label, _, _, id)| {
+                                        id.map_or_else(|| label.clone(), str::to_owned)
+                                    })
                                 })
                         } else {
                             None
                         };
                         if let Some(cmd_label) = top_palette_cmd {
-                            let mut app = state.write();
-                            if let Err(err) = app.execute_palette_command(&cmd_label) {
-                                app.toast = Some((true, format!("{err}")));
-                            }
-                            app.text_input_focused = false;
+                            state.write().text_input_focused = false;
                             vp_focus.set(None);
-                            sync_bridge(&bridge.read(), &app);
+                            run_search_label(
+                                state,
+                                bridge,
+                                viewport_live.as_ref(),
+                                win_for_events.as_ref(),
+                                prefs_open,
+                                lower_panel_toggle,
+                                &cmd_label,
+                            );
                         } else if !has_blocking_modal
                             && state.read().dim_hud.is_some()
                             && (!input_focused || cur_focus == Some(ViewportInputFocus::DimHud))
@@ -2316,273 +2439,6 @@ fn GlobalShortcutsHost() -> Element {
                             sync_bridge(&bridge.read(), &app);
                         }
                     }
-                    Key::Character(ch)
-                        if !input_focused
-                            && !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && ch.eq_ignore_ascii_case("z") =>
-                    {
-                        let mut app = state.write();
-                        if let Err(err) = app.undo() {
-                            app.toast = Some((true, format!("Undo failed: {err}")));
-                        }
-                        sync_bridge(&bridge.read(), &app);
-                        if let Some(ref slice) = viewport_live {
-                            slice.reset_from_state(&app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !input_focused
-                            && !has_blocking_modal
-                            && ((ctrl && ch.eq_ignore_ascii_case("y"))
-                                || (ctrl && shift && ch.eq_ignore_ascii_case("z"))) =>
-                    {
-                        let mut app = state.write();
-                        if let Err(err) = app.redo() {
-                            app.toast = Some((true, format!("Redo failed: {err}")));
-                        }
-                        sync_bridge(&bridge.read(), &app);
-                        if let Some(ref slice) = viewport_live {
-                            slice.reset_from_state(&app);
-                        }
-                    }
-                    Key::Character(ch) if !has_blocking_modal && ctrl && ch == "1" => {
-                        let mut app = state.write();
-                        app.toggle_feature_inspector();
-                        sync_bridge(&bridge.read(), &app);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && ch.eq_ignore_ascii_case("o") =>
-                    {
-                        trigger_open_file(state, bridge);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && !shift && !alt && ch == "," =>
-                    {
-                        if let Some(mut prefs) = prefs_open {
-                            let next = !*prefs.0.read();
-                            prefs.0.set(next);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("n") =>
-                    {
-                        trigger_new_document_tab(state, bridge, viewport_live.as_ref());
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("s") =>
-                    {
-                        trigger_save_document(
-                            state,
-                            bridge,
-                            viewport_live.as_ref(),
-                            win_for_events.as_ref(),
-                            false,
-                        );
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("s") =>
-                    {
-                        trigger_save_document(
-                            state,
-                            bridge,
-                            viewport_live.as_ref(),
-                            win_for_events.as_ref(),
-                            true,
-                        );
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("i") =>
-                    {
-                        trigger_import_file(state, bridge);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && !alt
-                            && ch.eq_ignore_ascii_case("w") =>
-                    {
-                        trigger_close_document_tab(state, bridge, viewport_live.as_ref(), None);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && shift && ch.eq_ignore_ascii_case("e") =>
-                    {
-                        state.write().open_export_modal();
-                    }
-                    Key::Named(NamedKey::F3) if !input_focused && !has_blocking_modal => {
-                        state.write().toggle_osnap();
-                    }
-                    Key::Named(NamedKey::F8) if !input_focused && !has_blocking_modal => {
-                        state.write().toggle_ortho();
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && ch.eq_ignore_ascii_case("g") =>
-                    {
-                        let mut app = state.write();
-                        if let Err(err) = app.group_maker_selection() {
-                            app.toast = Some((true, format!("Group failed: {err}")));
-                        }
-                        sync_bridge(&bridge.read(), &app);
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal && ctrl && shift && ch.eq_ignore_ascii_case("a") =>
-                    {
-                        let mut app = state.write();
-                        app.toggle_copilot();
-                        app.assistant_save_popup_geometry();
-                    }
-                    Key::Character(ch)
-                        if (!has_blocking_modal || palette_open)
-                            && ctrl
-                            && ch.eq_ignore_ascii_case("k") =>
-                    {
-                        state.write().toggle_command_palette();
-                    }
-                    Key::Character(ch)
-                        if !has_blocking_modal
-                            && ctrl
-                            && !shift
-                            && ch.eq_ignore_ascii_case("j") =>
-                    {
-                        if let Some(mut lp) = lower_panel_toggle {
-                            let job_key = active_background_job_key(&state.peek());
-                            lp.toggle_for_job(job_key);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !alt
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("o") =>
-                    {
-                        let mut app = state.write();
-                        if app.active_profile == WorkspaceProfile::Direct {
-                            app.active_tool = Some(CadIcon::OffsetFace);
-                            app.start_direct_edit();
-                            sync_bridge(&bridge.read(), &app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !alt
-                            && !input_focused
-                            && !has_blocking_modal
-                            && matches!(
-                                ch.as_bytes(),
-                                [b'e'
-                                    | b'E'
-                                    | b'b'
-                                    | b'B'
-                                    | b'f'
-                                    | b'F'
-                                    | b'c'
-                                    | b'C'
-                                    | b'q'
-                                    | b'Q'
-                                    | b'x'
-                                    | b'X'
-                                    | b'k'
-                                    | b'K']
-                            ) =>
-                    {
-                        let mut app = state.write();
-                        if let Some((label, icon)) =
-                            match_toolbar_shortcut(ch.as_str(), app.active_profile)
-                        {
-                            if let Err(err) = execute_toolbar_action(&mut app, label, icon) {
-                                app.toast = Some((true, format!("{err}")));
-                            }
-                            sync_bridge(&bridge.read(), &app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("h") =>
-                    {
-                        let mut app = state.write();
-                        if app.active_profile == WorkspaceProfile::Maker {
-                            if let Err(err) = app.toggle_active_body_hole_role() {
-                                app.toast = Some((true, format!("Role toggle failed: {err}")));
-                            }
-                            sync_bridge(&bridge.read(), &app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("d") =>
-                    {
-                        let mut app = state.write();
-                        if app.active_profile == WorkspaceProfile::Maker {
-                            if let Err(err) = app.drop_to_workplane() {
-                                app.toast = Some((true, format!("Drop failed: {err}")));
-                            }
-                            sync_bridge(&bridge.read(), &app);
-                        } else {
-                            app.open_dim_hud();
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("n") =>
-                    {
-                        state.write().open_dim_hud();
-                    }
-                    Key::Character(ch)
-                        if !ctrl
-                            && !input_focused
-                            && !has_blocking_modal
-                            && ch.eq_ignore_ascii_case("z") =>
-                    {
-                        let mut app = state.write();
-                        app.toggle_zen_mode();
-                        sync_bridge(&bridge.read(), &app);
-                        if let Some(ref slice) = viewport_live {
-                            slice.reset_from_state(&app);
-                        }
-                    }
-                    Key::Character(ch)
-                        if !ctrl && !input_focused && !has_blocking_modal && ch.len() == 1 =>
-                    {
-                        if let Some(byte) = ch.bytes().next()
-                            && (b'1'..=b'9').contains(&byte)
-                            && let Some(mode) = WorkspaceMode::from_digit(byte - b'0')
-                        {
-                            let mut app = state.write();
-                            app.set_workspace(mode);
-                            sync_bridge(&bridge.read(), &app);
-                            if let Some(ref slice) = viewport_live {
-                                slice.reset_from_state(&app);
-                            }
-                        }
-                    }
                     _ => {}
                 }
             }
@@ -2600,21 +2456,32 @@ const fn winit_theme_to_mode(theme: WinitTheme) -> ThemeMode {
     }
 }
 
-fn match_toolbar_shortcut(ch: &str, profile: WorkspaceProfile) -> Option<(&'static str, CadIcon)> {
-    match (ch.as_bytes(), profile) {
-        ([b'e' | b'E'], WorkspaceProfile::Direct | WorkspaceProfile::Mcad) => {
-            Some(("Extrude", CadIcon::Extrude))
-        }
-        ([b'b' | b'B'], WorkspaceProfile::Direct) => Some(("Bevel", CadIcon::Fillet)),
-        ([b'f' | b'F'], WorkspaceProfile::Mcad) => Some(("Fillet", CadIcon::Fillet)),
-        ([b'c' | b'C'], WorkspaceProfile::Direct | WorkspaceProfile::Mcad) => {
-            Some(("Chamfer", CadIcon::Chamfer))
-        }
-        ([b'q' | b'Q'], WorkspaceProfile::Direct) => Some(("Boolean", CadIcon::CutExtrude)),
-        ([b'x' | b'X'], WorkspaceProfile::Direct) => Some(("Delete + Heal", CadIcon::DeleteFace)),
-        ([b'k' | b'K'], WorkspaceProfile::Direct) => Some(("Knife", CadIcon::Trim)),
-        _ => None,
-    }
+fn key_token(key: &Key) -> Option<String> {
+    let token = match key {
+        Key::Character(ch) => return Some(ch.to_string()),
+        Key::Named(named) => match named {
+            NamedKey::Escape => "Esc",
+            NamedKey::Enter => "Enter",
+            NamedKey::Tab => "Tab",
+            NamedKey::Delete => "Delete",
+            NamedKey::Backspace => "Backspace",
+            NamedKey::F1 => "F1",
+            NamedKey::F2 => "F2",
+            NamedKey::F3 => "F3",
+            NamedKey::F4 => "F4",
+            NamedKey::F5 => "F5",
+            NamedKey::F6 => "F6",
+            NamedKey::F7 => "F7",
+            NamedKey::F8 => "F8",
+            NamedKey::F9 => "F9",
+            NamedKey::F10 => "F10",
+            NamedKey::F11 => "F11",
+            NamedKey::F12 => "F12",
+            _ => return None,
+        },
+        _ => return None,
+    };
+    Some(token.to_owned())
 }
 
 fn resolve_body_window_width(

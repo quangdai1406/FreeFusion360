@@ -993,8 +993,9 @@ pub struct ParamRow {
     pub error: Option<String>,
 }
 
-/// One entry `(label, shortcut, icon)` displayed in the `Ctrl+K` command palette.
-pub type CommandPaletteItem = (String, String, CadIcon);
+/// One entry `(label, shortcut, icon, command id)` in the `Ctrl+K` palette. The id is the command the row runs;
+/// main's own rows run by label when main listed them.
+pub type CommandPaletteItem = (String, String, CadIcon, Option<&'static str>);
 
 /// Active `Ctrl+K` fuzzy command palette `(query, results)` overlay state.
 pub type CommandPaletteState = (String, Vec<CommandPaletteItem>);

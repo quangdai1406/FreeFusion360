@@ -22,7 +22,7 @@ use super::helpers::{
     resolve_axp_sim_target,
 };
 use crate::automation::build_studio_automation_state;
-use crate::components::tool_strip::{execute_toolbar_action, resolve_toolbar_spec};
+use crate::components::tool_strip::resolve_toolbar_spec;
 use crate::document::export_scene_bytes_with_eval_and_meshes;
 use crate::error::AppError;
 use crate::volume_notice::{mesh_mass_note, suffix};
@@ -109,7 +109,7 @@ impl StudioState {
                     label,
                 )
                 .ok_or_else(|| AppError::Cli(format!("unknown toolbar tool '{label}'")))?;
-                execute_toolbar_action(self, spec.label, spec.icon)?;
+                self.run_toolbar_tool(spec.label, spec.icon)?;
                 let summary = format!("Invoked tool: {}", spec.label);
                 let data = json!({
                     "label": spec.label,
@@ -1083,11 +1083,18 @@ impl StudioState {
                 )
             }
             StudioAction::PaletteExecute { label } => {
-                let msg = self.execute_palette_command(label)?;
+                let msg = match self.run_search_entry(label)? {
+                    crate::state::SearchRun::Done(msg) => msg,
+                    crate::state::SearchRun::Window(_) => {
+                        return Err(AppError::Cli(format!(
+                            "'{label}' runs from the window and cannot run in automation"
+                        )));
+                    }
+                };
                 self.command_palette = None;
                 let summary = format!("Executed palette command: {msg}");
                 let data = json!({ "label": label, "message": msg });
-                if msg == "Manufacturing NC Program" {
+                if matches!(msg.as_str(), "Manufacturing NC Program" | "Post G-Code") {
                     self.cam_post_reply(summary, data)
                 } else {
                     (summary, data)

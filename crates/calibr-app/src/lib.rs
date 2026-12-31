@@ -3,6 +3,8 @@
 pub mod assembly_diag;
 pub mod automation;
 pub mod cam;
+pub mod commands;
+pub mod commands_toolbar;
 pub mod components;
 pub mod document;
 pub mod ergo;

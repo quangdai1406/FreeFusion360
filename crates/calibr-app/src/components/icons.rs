@@ -344,33 +344,6 @@ impl CadIcon {
         }
     }
 
-    /// Default keyboard shortcut badge string for tooltips.
-    #[must_use]
-    pub const fn shortcut(self) -> &'static str {
-        match self {
-            Self::Extrude => "E",
-            Self::CutExtrude => "Shift+E",
-            Self::Revolve => "R",
-            Self::Hole => "H",
-            Self::Fillet | Self::Fillet2d => "F",
-            Self::Chamfer => "C",
-            Self::Line => "L",
-            Self::Arc => "A",
-            Self::Circle => "O",
-            Self::Rectangle => "G",
-            Self::Construction => "Q",
-            Self::Trim => "T",
-            Self::Measure => "M",
-            Self::Section => "X",
-            Self::Undo => "Ctrl+Z",
-            Self::Redo => "Ctrl+Y",
-            Self::Search => "Ctrl+K",
-            Self::Export => "Ctrl+Shift+E",
-            Self::Zen => "Z",
-            _ => "",
-        }
-    }
-
     /// Concise one-line description for tooltips and command palette hints.
     #[must_use]
     pub const fn description(self) -> &'static str {

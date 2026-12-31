@@ -287,6 +287,21 @@ impl StudioState {
         }
     }
 
+    /// Deletes the selected feature for a search or shortcut run.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AppError`] when no feature is selected or the delete is refused.
+    pub(crate) fn delete_selected_feature_command(&mut self) -> Result<(), AppError> {
+        let selected = self
+            .features
+            .iter()
+            .find(|row| row.is_selected)
+            .map(|row| row.id)
+            .ok_or_else(|| AppError::Cli("Select a feature in the tree first".to_string()))?;
+        self.request_feature_delete(FeatureId(selected))
+    }
+
     /// Handles the Delete key: deletes the selected feature unless a text box, modal or sketch session has priority.
     ///
     /// # Errors

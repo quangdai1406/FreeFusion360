@@ -555,7 +555,7 @@ pub(super) fn shot_a04_dark_cst_diff() -> Result<ShotSpec, AppError> {
             },
             BodyTreeRow {
                 id: 3,
-                label: "Legacy Lug (Del)".to_string(),
+                label: "Legacy Lug".to_string(),
                 is_open_surface: false,
                 visible: true,
                 color_hex: [239, 68, 68],

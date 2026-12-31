@@ -335,6 +335,31 @@ const VIZ_TOOLS: &[&[ToolSpec]] = &[
 
 /// Returns the profile-filtered tool groups for `profile` and `mode`.
 ///
+/// Every toolbar button descriptor in every profile and workspace, in table order.
+#[must_use]
+pub fn all_toolbar_specs() -> Vec<ToolSpec> {
+    let mut out: Vec<ToolSpec> = Vec::new();
+    for groups in [
+        MESH_TOOLS,
+        DIRECT_TOOLS,
+        MAKER_TOOLS,
+        DRAFTING_2D_TOOLS,
+        SIM_CAM_TOOLS,
+        VIZ_TOOLS,
+    ] {
+        out.extend(groups.iter().flat_map(|g| g.iter()).copied());
+    }
+    for mode in WorkspaceMode::ALL {
+        out.extend(
+            tools_for_workspace(mode)
+                .iter()
+                .flat_map(|g| g.iter())
+                .copied(),
+        );
+    }
+    out
+}
+
 /// Non-`Part` workspace tabs always take precedence over non-MCAD profiles so switching to
 /// `Sketch`, `Surface`, `Assembly`, `Drawing`, `SheetMetal`, `Sim`, `Inspect`, or `Render`
 /// displays that workspace's dedicated tools.
@@ -427,6 +452,20 @@ pub fn visible_tool_labels(profile: WorkspaceProfile, mode: WorkspaceMode) -> Ve
         .iter()
         .flat_map(|group| group.iter().map(|spec| spec.label))
         .collect()
+}
+
+/// Whether the toolbar lists a button with this label in the profile, workspace and mesh state.
+#[must_use]
+pub fn toolbar_label_visible(
+    profile: WorkspaceProfile,
+    workspace: WorkspaceMode,
+    has_mesh_bodies: bool,
+    label: &str,
+) -> bool {
+    active_tool_groups(profile, workspace, has_mesh_bodies)
+        .iter()
+        .flat_map(|group| group.iter())
+        .any(|spec| spec.label == label)
 }
 
 /// Returns flat ordered tool labels visible in [`ToolStrip`] for the live `state`, hiding Sketch
@@ -523,17 +562,17 @@ pub fn resolve_toolbar_spec(
     {
         return Some(*spec);
     }
-    if let Some(spec) = EXTRA_COMPAT_TOOLS
-        .iter()
-        .find(|s| s.label.eq_ignore_ascii_case(target))
-    {
-        return Some(*spec);
-    }
     if workspace == WorkspaceMode::Sketch
         && let Some(spec) = DRAFTING_2D_TOOLS
             .iter()
             .flat_map(|g| g.iter())
             .find(|s| s.label.eq_ignore_ascii_case(target))
+    {
+        return Some(*spec);
+    }
+    if let Some(spec) = EXTRA_COMPAT_TOOLS
+        .iter()
+        .find(|s| s.label.eq_ignore_ascii_case(target))
     {
         return Some(*spec);
     }

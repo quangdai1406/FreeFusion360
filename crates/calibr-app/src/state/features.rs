@@ -243,7 +243,10 @@ impl StudioState {
         for row in &mut self.features {
             row.is_selected = row.id == fid.0;
         }
-        self.toast = Some((false, format!("Grouped selection: {label} (Ctrl+G)")));
+        self.toast = Some((
+            false,
+            self.command_title("group_selection", &format!("Grouped selection: {label}")),
+        ));
         Ok(fid)
     }
 
@@ -311,7 +314,10 @@ impl StudioState {
             feature: Box::new(decl),
         });
         self.apply_cst_patch(patch, format!("Drop to workplane ({label})"))?;
-        self.toast = Some((false, "Dropped active body to XY workplane (D)".to_string()));
+        self.toast = Some((
+            false,
+            self.command_title("drop_to_workplane", "Dropped active body to XY workplane"),
+        ));
         Ok(fid)
     }
 

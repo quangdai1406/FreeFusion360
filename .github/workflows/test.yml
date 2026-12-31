@@ -66,6 +66,9 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || (github.ref == 'refs/heads/main' && 'HEAD^') || 'origin/main' }}
         run: python3 -I scripts/ci/check_codegraph_changed.py "$BASE"
 
+      - name: Key hints name the bound key
+        run: python3 -I scripts/ci/check_key_hints.py
+
       - name: UI colour and size tokens
         run: python3 -I scripts/ci/check_ui_tokens.py
 

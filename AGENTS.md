@@ -34,6 +34,7 @@ Workspace rules for `calibr` — pure-Rust parametric 3D CAD, assembly, drawing,
 ## Before and after a change
 
 - Before the done card, map the code: find every route the rule touches by search.
+- Before replacing existing behaviour, record what it does now in a test. One task changes at most one run path.
 - Before code, write a done card: the rule that must hold, every code site found by search, the cases including hostile ones, what is out of scope, and the stop rule.
 - A reviewer lists the attack cases before the implementer starts. The same list judges the result. A new finding outside it is a new item unless it is a safety or data-loss risk.
 - After a second failed check on one change, stop. Redesign or park it and ask.

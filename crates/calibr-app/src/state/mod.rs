@@ -22,6 +22,7 @@ mod features;
 mod gizmo;
 mod history;
 mod inspector;
+mod keys;
 mod mesh_surface;
 mod palette;
 mod part_types;
@@ -67,7 +68,8 @@ pub(crate) use fea_solve::{
     extract_face_boundary_box,
 };
 pub use feature_edit::{FeatureDeleteScope, PendingFeatureDelete};
-pub use palette::{default_palette_items, palette_items_for_profile};
+pub use keys::{KeyConflict, SearchRun};
+pub use palette::{default_palette_items, palette_items_for_profile, palette_items_with};
 pub use part_types::{
     ActiveGizmoDrag, ActiveSketchDrag, ContextMenuState, DimHudState, DraftingCommand,
     ExplodeStepEntry, FeatureBuilderDragTarget, MakerShapeKind, SketchDimEditState,
